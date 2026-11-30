@@ -11,7 +11,7 @@
   // 🪙 v216: الشعار فالرأس: إلا ما تحمّلاتش الصورة ← أيقونة التطبيق ← ولا الاسم مكتوب (ما تبقاش دائرة خاوية أبداً)
   (function logoGuard() {
     const im = document.querySelector('.coin-img'); if (!im) return;
-    const alt = ['icons/icon-192.png?v=9'];
+    const alt = ['icons/icon-192.png?v=10'];
     const fix = () => { const n = alt.shift(); if (n) { im.src = n; return; } const c = im.parentNode; im.remove(); if (c) c.classList.add('coin-txt'); };
     im.addEventListener('error', fix);
     if (im.complete && !im.naturalWidth) fix();
@@ -876,7 +876,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v263'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v264'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1665,7 +1665,7 @@
   const ICO_RE = new RegExp('^(\\s*)(' + Object.keys(EMO_ICO).join('|') + ')\\uFE0F?\\s*', 'u');
   const ICO_SEL = 'h1, h2, h3, .section-title, .nav-group, .em, .hst-ic, .opp-ic, .stat .ic, .chip, .seg > *, .btn, b, .big, .gd-k, .fl-title, .badge, .fab-menu a, .fab-menu button';
   const ICO_SOLO = '.em, .hst-ic, .opp-ic, .stat .ic';
-  const icoImg = f => `<img class="xi${ICO_PH.has(f) ? ' ph' : ''}" src="${f === '@logo' ? 'icons/logo.png' : `icons/hub/${f}.webp?v=9`}" alt="" decoding="async">`;
+  const icoImg = f => `<img class="xi${ICO_PH.has(f) ? ' ph' : ''}" src="${f === '@logo' ? 'icons/logo.png' : `icons/hub/${f}.webp?v=10`}" alt="" decoding="async">`;
   function iconize(root) {
     if (!root || root.nodeType !== 1) return;
     const over = ICO_OVER[(location.hash.split('/')[1] || '').split('?')[0]] || {};
@@ -1743,22 +1743,22 @@
     news: '#a0aec0', donations: '#ffc83d', disputes: '#b39ddb', investors: '#f4a62a', notaries: '#3d8bfd', associations: '#34d399', terms: '#e6c77e' };
   // الرئيسية: 3 أزرار كبار ← نافذة فيها الخانات الدائرية
   const hubTile = (href, c, icon, l, s) => `<a class="hub-tile" href="${href}" style="--c:${c}"><span class="hi">${icon}</span><b>${l}</b>${s ? `<small>${s}</small>` : ''}</a>`;
-  const hubImg = (r, l) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${r}.webp?v=9" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
+  const hubImg = (r, l) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${r}.webp?v=10" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
   // أيقونة صورة (بلاصة الإيموجي) داخل الدائرة: icons/hub/<f>.webp
   // صورة كاملة كتعمّر الدائرة: icons/hub/<f>.webp
-  const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="icons/hub/${f}.webp?v=9" alt="" decoding="async">`, l, s);
-  const hubIco = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<i class="emo"><img class="ico" src="icons/hub/${f}.webp?v=9" alt="" decoding="async"></i>`, l, s);
+  const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="icons/hub/${f}.webp?v=10" alt="" decoding="async">`, l, s);
+  const hubIco = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<i class="emo"><img class="ico" src="icons/hub/${f}.webp?v=10" alt="" decoding="async"></i>`, l, s);
   // زر «التمويل العقاري»: شعارات الجهات كتدوز داخل الدائرة (CSS فقط)
   const FIN_HUB = ['awb', 'bcp', 'boa', 'cih', 'bmci', 'cdm', 'saham', 'cam', 'abb', 'cfg', 'assafa', 'yousr'];
   const finHub = () => hubTile('#/tamwil', '#c8102e', `<i class="emo fin-rot" style="--n:${FIN_HUB.length}">${FIN_HUB.map((k, i) => `<img src="icons/fin/${k}.webp" alt="" decoding="async" loading="lazy" style="--i:${i}">`).join('')}<b class="fin-777">٪</b></i>`, 'التمويل العقاري', 'البنوك وجهات التمويل');
   // الخانات ديال كل قائمة (نفس اللائحة فالنافذة وفالسطر المتمرر ديال الرئيسية)
   function hubItems(kind) {
     return {
-      add: ['➕ إضافة', [hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=9" alt="" decoding="async"></i>', 'إضافة عقار', 'بيع، كراء…'), hubTile('#/request/new', '#4aa3ff', '<i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=9" alt="" decoding="async"></i>', 'إضافة طلب', 'زبون كيقلب'), hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=9" alt="" decoding="async"></i>', 'إضافة موعد', 'زيارة، لقاء…'),
-        ...(S.role === 'admin' ? [hubTile('#/agencies/manage?add=1', '#c8102e', '<i class="emo"><img class="ico" src="icons/hub/agencies.webp?v=9" alt="" decoding="async"></i>', 'مشترك جديد', 'دعوة بواتساب ولا QR')] : [])]],
+      add: ['➕ إضافة', [hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=10" alt="" decoding="async"></i>', 'إضافة عقار', 'بيع، كراء…'), hubTile('#/request/new', '#4aa3ff', '<i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=10" alt="" decoding="async"></i>', 'إضافة طلب', 'زبون كيقلب'), hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=10" alt="" decoding="async"></i>', 'إضافة موعد', 'زيارة، لقاء…'),
+        ...(S.role === 'admin' ? [hubTile('#/agencies/manage?add=1', '#c8102e', '<i class="emo"><img class="ico" src="icons/hub/agencies.webp?v=10" alt="" decoding="async"></i>', 'مشترك جديد', 'دعوة بواتساب ولا QR')] : [])]],
       svc: ['🧰 خدمات المجموعة', [ // الترتيب والسميات اللي اختارهم المدير
         // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 3 فكل سطر، من اليمين لليسار)
-        hubIco('#/guide', 'guide', 'تعلم استعمال التطبيق', 'دروس بالصور'), hubPic('#/learn', 'academy', 'أكاديمية مجموعة الوسيط', '7 وحدات + شهادة', '#b8860b'), hubIco('#/news', 'news-ico', 'الأخبار العقارية', 'المغرب والعالم', HUB_C.news),
+        hubPic('#/guide', 'guide', 'تعلم استعمال التطبيق', 'دروس بالصور'), hubPic('#/learn', 'academy', 'أكاديمية مجموعة الوسيط', '7 وحدات + شهادة', '#b8860b'), hubIco('#/news', 'news-ico', 'الأخبار العقارية', 'المغرب والعالم', HUB_C.news),
         hubPic('#/matching', 'matching', 'المطابقة الذكية', 'طلب ↔ عقار'), hubPic('#/rentals', 'rentals', 'تدبير الكراء', 'الكاريين والتوصيلات'), hubPic('#/estimate', 'estimate', 'مقارنة الأسعار', 'درهم/م²'),
         hubIco('#/loan', 'loan-ico', 'حساب القرض', 'القسط الشهري'), hubIco('#/projects', 'projects-ico', 'عرض المشاريع', 'البحث عن تمويل', HUB_C.projects), hubImg('stays', 'الحجز الفوري'),
         hubImg('events', 'المناسبات العقارية'), hubIco('#/finance', 'finance-ico', 'المداخيل والمصاريف', 'حسابات المكتب'), hubIco('#/map', 'map-ico', 'الخريطة العقارية', 'العقارات'),
@@ -1766,7 +1766,7 @@
       // 👤➕ v234: دائرة «مشترك جديد» مع الدوائر السبعة: المدير ← نافذة الإضافة (واتساب، QR)؛ المشترك ← شاشة QR بالكود ديالو باش يدعي شي واحد
       // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 2 فكل سطر، من اليمين لليسار): مشترك جديد، الوكالات / الوسطاء، الموثقون / المقاولات، التشطيب / المستثمرون، الجمعيات
       net: ['✦ مجموعة الوسيط', ['new', 'agencies', 'brokers', 'notaries', 'contractors', 'finishing', 'investors', 'associations'].map(r => r !== 'new' ? hubImg(r)
-        : hubTile(S.role === 'admin' ? '#/agencies/manage?add=1' : '#/qr', '#c8102e', '<i class="nm-ring" aria-hidden="true"></i><i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=9" alt="" decoding="async"></i>', 'مشترك جديد', S.role === 'admin' ? 'دعوة بواتساب ولا QR' : 'ادعُ صاحبك').replace('class="hub-tile"', 'class="hub-tile hub-newmem"'))], // r => … باش الرقم ديال map ما يتحطّش بلاصة السمية
+        : hubTile(S.role === 'admin' ? '#/agencies/manage?add=1' : '#/qr', '#c8102e', '<i class="nm-ring" aria-hidden="true"></i><i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=10" alt="" decoding="async"></i>', 'مشترك جديد', S.role === 'admin' ? 'دعوة بواتساب ولا QR' : 'ادعُ صاحبك').replace('class="hub-tile"', 'class="hub-tile hub-newmem"'))], // r => … باش الرقم ديال map ما يتحطّش بلاصة السمية
     }[kind];
   }
   // 🎠 v232: سطر فالرئيسية: العنوان على اليمين، والدوائر كتتمرر باليد (اليسار ← اليمين)
@@ -4260,7 +4260,7 @@
   function agSetBg(p) {
     p = p || $('#agent-panel'); if (!p) return;
     const h = location.hash || '#/', m = AG_BG.find(x => x[0].test(h)), st = $('#ag-stage', p);
-    p.style.setProperty('--ag-bg', `url("${m ? 'icons/hub/' + m[1] + '.webp?v=9' : 'icons/hero-bg2.webp'}")`);
+    p.style.setProperty('--ag-bg', `url("${m ? 'icons/hub/' + m[1] + '.webp?v=10' : 'icons/hero-bg2.webp'}")`);
     if (m && m[3]) p.style.setProperty('--ag-bgc', m[3]); else p.style.removeProperty('--ag-bgc');
     if (st) { st.classList.toggle('bg-ico', !!(m && m[2] === 'i')); st.dataset.bg = m ? m[1] : 'home'; }
   }
@@ -5816,7 +5816,7 @@
       toast('⏰ موعد: ' + body, 8000);
       try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) { /* */ }
       if ('Notification' in window && Notification.permission === 'granted') {
-        const opt = { body, icon: 'icons/icon-192.png?v=9', badge: 'icons/icon-192.png?v=9', tag: key, data: { url: '#/appointments' }, requireInteraction: true };
+        const opt = { body, icon: 'icons/icon-192.png?v=10', badge: 'icons/icon-192.png?v=10', tag: key, data: { url: '#/appointments' }, requireInteraction: true };
         try {
           const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
           if (reg) await reg.showNotification('⏰ موعد ' + (APPT_TYPES[a.type] || ''), opt); else new Notification('⏰ موعد', opt);
@@ -6084,7 +6084,7 @@
     const msg = fresh.length === 1 ? 'عقار جديد كيناسب البحث ديالك' : fresh.length + ' عقارات جداد كيناسبو البحث ديالك';
     toast('🔔 ' + msg, 7000);
     if ('Notification' in window && Notification.permission === 'granted') {
-      try { const reg = await swReg(); const opt = { body: msg, icon: 'icons/icon-192.png?v=9', badge: 'icons/icon-192.png?v=9', tag: 'w777-alert', data: { url: '#/agencies' }, lang: 'ar', dir: 'rtl' };
+      try { const reg = await swReg(); const opt = { body: msg, icon: 'icons/icon-192.png?v=10', badge: 'icons/icon-192.png?v=10', tag: 'w777-alert', data: { url: '#/agencies' }, lang: 'ar', dir: 'rtl' };
         if (reg) await reg.showNotification('🔔 مجموعة الوسيط', opt); else new Notification('🔔 مجموعة الوسيط', opt); } catch (e) { /* */ }
     }
   }
@@ -6963,9 +6963,9 @@
     const T = wkMine(); if (!T.length) return null;
     const C = ['#ff5a5f', '#4aa3ff', '#20c997', '#ffb02e', '#b39ddb', '#e84393'];
     const tiles = T.map((t, i) => hubTile('#/work/' + t.id + '/new', C[i % C.length], `<i class="emo">${t.ic}</i>`, t.t, ''));
-    if (S.kind === 'investor') tiles.push(hubTile('#/investors', '#f4a62a', '<i class="emo">💼</i>', 'عرض استثمار', 'فالشبكة'), hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=9" alt="" decoding="async"></i>', 'عقار للبيع', ''));
+    if (S.kind === 'investor') tiles.push(hubTile('#/investors', '#f4a62a', '<i class="emo">💼</i>', 'عرض استثمار', 'فالشبكة'), hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=10" alt="" decoding="async"></i>', 'عقار للبيع', ''));
     if (S.kind === 'member') tiles.push(hubTile('#/agencies', '#4aa3ff', '<i class="emo">🔍</i>', 'تصفح العقارات', 'ديال الوكالات'));
-    if (S.kind !== 'member') tiles.push(hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=9" alt="" decoding="async"></i>', 'موعد جديد', ''));
+    if (S.kind !== 'member') tiles.push(hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=10" alt="" decoding="async"></i>', 'موعد جديد', ''));
     tiles.push(hubTile('#/works', '#6c757d', '<i class="emo">📋</i>', 'ملفاتي', 'كل اللي سجلتي'));
     return tiles;
   }
@@ -8488,7 +8488,7 @@
     const chat = syOn() ? `<a class="grp-logo grp-chat" id="btn-chat" href="#/inbox" title="الرسائل" aria-label="الرسائل">${CHAT_LOGO}<b id="chat-n" class="chat-n hidden"></b></a>` : '';
     // فالرئيسية: غير الشعارات (بلا مربعات)
     // + أيقونة «الوسيط GAMES» فالجهة الخاوية (اليسار) كتفتح اللعبة
-    if (!full) return `<div class="grp-strip"><div class="grp-side"><span class="grp-word2" role="img" aria-label="المجموعات" title="المجموعات"><img class="gw-img gw-day" src="icons/brand/majmouat-dark.webp?v=1" alt="" decoding="async"><img class="gw-img gw-night" src="icons/brand/majmouat-white.webp?v=1" alt="" decoding="async"><i class="gw-shine" aria-hidden="true"></i></span><div class="grp-logos">${chat}${keys.map(k => `<a class="grp-logo" target="_blank" rel="noopener" href="${safeUrl(g[k])}" title="${GRP_NAME[k]}" aria-label="${GRP_NAME[k]}">${GRP_LOGO[k]}</a>`).join('')}</div></div><a class="grp-game" href="#/game" title="الوسيط GAMES" aria-label="الوسيط GAMES — 7 ألعاب عقارية"><span class="grp-pad" aria-hidden="true"><svg viewBox="0 0 64 40" width="44" height="28"><defs><linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde6"/></linearGradient></defs><path d="M14 6h36c7 0 11 5 12 12l2 12c1 6-4 9-8 6l-8-7H16l-8 7c-4 3-9 0-8-6l2-12C3 11 7 6 14 6z" fill="url(#gpd)" stroke="#1b1f2a" stroke-width="1.6"/><path d="M22 6h20l-2 9H24z" fill="#1b1f2a"/><rect x="11" y="15" width="3" height="10" rx="1" fill="#1b1f2a"/><rect x="7.5" y="18.5" width="10" height="3" rx="1" fill="#1b1f2a"/><circle cx="50" cy="15" r="2" fill="#2f6fd6"/><circle cx="54.5" cy="19.5" r="2" fill="#c8102e"/><circle cx="45.5" cy="19.5" r="2" fill="#e55aa8"/><circle cx="50" cy="24" r="2" fill="#1f9d68"/><circle cx="24" cy="27" r="3.4" fill="#1b1f2a"/><circle cx="40" cy="27" r="3.4" fill="#1b1f2a"/><rect x="29" y="25" width="6" height="2" rx="1" fill="#2f6fd6" opacity=".8"/></svg></span><img src="icons/hub/games.webp?v=9" alt="" decoding="async"></a></div>`;
+    if (!full) return `<div class="grp-strip"><div class="grp-side"><span class="grp-word2" role="img" aria-label="المجموعات" title="المجموعات"><img class="gw-img gw-day" src="icons/brand/majmouat-dark.webp?v=1" alt="" decoding="async"><img class="gw-img gw-night" src="icons/brand/majmouat-white.webp?v=1" alt="" decoding="async"><i class="gw-shine" aria-hidden="true"></i></span><div class="grp-logos">${chat}${keys.map(k => `<a class="grp-logo" target="_blank" rel="noopener" href="${safeUrl(g[k])}" title="${GRP_NAME[k]}" aria-label="${GRP_NAME[k]}">${GRP_LOGO[k]}</a>`).join('')}</div></div><a class="grp-game" href="#/game" title="الوسيط GAMES" aria-label="الوسيط GAMES — 7 ألعاب عقارية"><span class="grp-pad" aria-hidden="true"><svg viewBox="0 0 64 40" width="44" height="28"><defs><linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde6"/></linearGradient></defs><path d="M14 6h36c7 0 11 5 12 12l2 12c1 6-4 9-8 6l-8-7H16l-8 7c-4 3-9 0-8-6l2-12C3 11 7 6 14 6z" fill="url(#gpd)" stroke="#1b1f2a" stroke-width="1.6"/><path d="M22 6h20l-2 9H24z" fill="#1b1f2a"/><rect x="11" y="15" width="3" height="10" rx="1" fill="#1b1f2a"/><rect x="7.5" y="18.5" width="10" height="3" rx="1" fill="#1b1f2a"/><circle cx="50" cy="15" r="2" fill="#2f6fd6"/><circle cx="54.5" cy="19.5" r="2" fill="#c8102e"/><circle cx="45.5" cy="19.5" r="2" fill="#e55aa8"/><circle cx="50" cy="24" r="2" fill="#1f9d68"/><circle cx="24" cy="27" r="3.4" fill="#1b1f2a"/><circle cx="40" cy="27" r="3.4" fill="#1b1f2a"/><rect x="29" y="25" width="6" height="2" rx="1" fill="#2f6fd6" opacity=".8"/></svg></span><img src="icons/hub/games.webp?v=10" alt="" decoding="async"></a></div>`;
     const btns = keys.map(k => `<a class="btn grp-btn" target="_blank" rel="noopener" href="${safeUrl(g[k])}"><i class="grp-ic">${GRP_LOGO[k]}</i> ${GRP_NAME[k]}</a>`).join('');
     return `<div class="card card-pad grp-card" id="grp">
       <h3 class="section-title">👥 مجموعات المشتركين</h3>
@@ -10687,7 +10687,7 @@
     const Sy = window.W777_SYNC, on = !!(Sy && Sy.isOn());
     const rpc = async (fn, body) => (await Sy.request('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })).json();
     window.W777_CW.mount($('#cw-root'), {
-      logo: 'icons/hub/games.webp?v=9',
+      logo: 'icons/hub/games.webp?v=10',
       shareUrl: location.href.split('#')[0].replace(/index\.html$/, '') + 'game.html',
       onFinish: on ? r => rpc('w777_game_submit', { p: r.points, n: r.words }) : null,
       loadBoard: on ? () => rpc('w777_game_top') : null,
@@ -11936,7 +11936,7 @@
       const j = sub.toJSON();
       await rqJson('/rest/v1/w777_push_subs?on_conflict=uid,endpoint', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ uid: myUid(), endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }) });
       localStorage.setItem('w777_push', '1');
-      reg.showNotification('🔔 الوسيط 777', { body: 'تفعّلو الإشعارات ✓ غادي يوصلوك هنا', icon: 'icons/icon-192.png?v=9', badge: 'icons/icon-192.png?v=9', lang: 'ar', dir: 'rtl' });
+      reg.showNotification('🔔 الوسيط 777', { body: 'تفعّلو الإشعارات ✓ غادي يوصلوك هنا', icon: 'icons/icon-192.png?v=10', badge: 'icons/icon-192.png?v=10', lang: 'ar', dir: 'rtl' });
       toast('🔔 تفعّلو الإشعارات ✓'); viewSettings();
     } catch (e) { toast('تعذر: ' + e.message, 5000); }
   }
@@ -12113,6 +12113,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v264: ['🎓 صورة جديدة لدائرة «تعلم استعمال التطبيق» (دليل الوسيط)'],
     v263: ['📋 مراجعة ملف العقار فصفحة كل عقار (الوثائق حسب النوع)', '🚩 منير كينبّهك لعلامات الخطر (ثمن رخيص بزاف، غير محفظ، بلا تفويض، مالك فالخارج…)', '✍️ الزائر كيوقّع بالصبع على التيليفون ← كتطبع فورقة الزيارة', '🎓 «تحدي الأكاديمية» فلعبة «صح ولا غلط»'],
     v262: ['🎓 الأكاديمية بشكل احترافي: أهداف كل درس، المصطلحات بالعربية والفرنسية، الخلاصة وتمرين تطبيقي', '🗺️ المسار: الأساس ← القانون ← التقني ← الأرقام ← التجارة ← التسويق ← المقاولة'],
     v261: ['👋 منير كيرحب بيك حسب الوقت وكيقول ليك شنو عندك اليوم', '🎉 منير كيحتافل معاك بالإنجازات: أول عقار، أول صفقة، وحدات الأكاديمية…', '💬 الدائرة الصفراء بلا كلمة «الرسائل»', '🎓 دائرة «تعلم استعمال التطبيق» بلا 777'],
