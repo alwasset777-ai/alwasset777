@@ -17,7 +17,7 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
     if (rows.length !== 15) bad.push(where + ' count ' + rows.length);
     for (const r of rows) {
       const f = MAP[r.l]; if (!f) { bad.push(where + ' unknown ' + r.l); continue; }
-      if (!r.src.includes('icons/hub/' + f + '.webp?v=11')) bad.push(where + ' wrong image ' + r.l + ' ' + r.src);
+      if (!r.src.includes('icons/hub/' + f + '.webp?v=12')) bad.push(where + ' wrong image ' + r.l + ' ' + r.src);
       if (r.w !== 256) bad.push(where + ' image not loaded ' + r.l + ' ' + r.w);
       if (r.emo) bad.push(where + ' small icon (emo) ' + r.l);
     }
@@ -39,5 +39,12 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
   for (const h of ['#/learn', '#/news', '#/stays', '#/events', '#/terms']) if (!hrefs.includes(h)) bad.push('missing link ' + h);
   await p.click('.modal .hub-menu .hub-tile[href="#/terms"]'); await p.waitForTimeout(1200);
   if (!/#\/terms/.test(p.url())) bad.push('terms tile did not open ' + p.url());
-  console.log(JSON.stringify({ bad, errs, fit })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
+  // (v267) الكلمة بالأسود: فوسط كل صورة (0.3–0.62 من العلو) ما كاين حتى أحمر قوي، وكاين بزاف ديال الأسود
+  const ink = await p.evaluate(async names => { const r = {}; for (const n of names) {
+    const i = new Image(); i.src = 'icons/hub/svc-' + n + '.webp?v=12'; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(20, 77, 216, 82).data; let red = 0, blk = 0;
+    for (let k = 0; k < d.length; k += 4) { if (d[k] - Math.max(d[k + 1], d[k + 2]) > 90) red++; if (Math.max(d[k], d[k + 1], d[k + 2]) < 60) blk++; }
+    r[n] = [red, blk]; } return r; }, ['academy', 'news', 'matching', 'rentals', 'estimate', 'loan', 'projects', 'stays', 'events', 'finance', 'map', 'donations', 'disputes', 'terms']);
+  for (const [n, [red, blk]] of Object.entries(ink)) { if (red > 40) bad.push('red left in word ' + n + ' ' + red); if (blk < 1500) bad.push('word not black ' + n + ' ' + blk); }
+  console.log(JSON.stringify({ bad, errs, fit, ink })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();

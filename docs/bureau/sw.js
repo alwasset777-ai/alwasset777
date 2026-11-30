@@ -1,5 +1,5 @@
 /* Service Worker — تشغيل التطبيق بدون إنترنت */
-const CACHE = 'w777-bureau-v266';
+const CACHE = 'w777-bureau-v267';
 // صور عقارات الشبكة (روابط موقّعة من التخزين السحابي): ذاكرة خاصة كتبقى بين التحديثات
 const IMG = 'w777-img-v1', IMG_MAX = 1500;
 // الأصوات المحفوظة ديال المساعد (w777-tts) كتبقى حتى هي بين التحديثات
@@ -8,9 +8,9 @@ const RT = 'w777-rt-v1', RT_MAX = 900;
 const FONTS = [400, 500, 700, 800, 900].flatMap(w => [`fonts/tajawal-arabic-${w}-normal.woff2`, `fonts/tajawal-latin-${w}-normal.woff2`]);
 const HUB_ICONS = ['academy', 'ad-maker', 'add-appointment', 'add-property', 'add-request', 'agencies', 'associations', 'bell', 'brokers', 'chart', 'chat', 'contractors', 'disputes', 'disputes-ico', 'donations', 'donations-ico', 'estimate', 'events', 'finance-ico', 'finishing', 'games', 'globe', 'groups', 'guide', 'investors', 'loan-ico', 'map-ico', 'matching', 'news', 'news-ico', 'notaries', 'opp', 'projects', 'projects-ico', 'rentals', 'stays', 'terms', 'toolbox', 'svc-academy', 'svc-news', 'svc-matching', 'svc-rentals', 'svc-estimate', 'svc-loan', 'svc-projects', 'svc-stays', 'svc-events', 'svc-finance', 'svc-map', 'svc-donations', 'svc-disputes', 'svc-terms'];
 const SHELL = ['./', 'index.html', 'guard.js', 'styles.css', 'fonts.css', 'data.js', 'db.js', 'sync.js', 'app.js', 'guide-data.js', 'wasla-levels.js', 'wasla.js', 'games.js', 'academy-data.js', 'academy.js', 'finance-data.js', 'manifest.webmanifest', ...FONTS,
-  'vendor/qrcode.js', 'icons/logo.png?v=11', 'icons/icon-192.png?v=11', 'icons/agent-mounir.webp?v=2', 'icons/earth-map.webp?v=1', 'icons/icon-512.png?v=11', 'icons/apple-touch-icon.png?v=11', 'icons/hero-bg.webp?v=2', 'icons/hero-bg2.webp?v=2',
-  // كل أيقونات الخانات (نفس رقم النسخة ?v=11 فكل التطبيق)
-  ...HUB_ICONS.map(n => `icons/hub/${n}.webp?v=11`),
+  'vendor/qrcode.js', 'icons/logo.png?v=12', 'icons/icon-192.png?v=12', 'icons/agent-mounir.webp?v=2', 'icons/earth-map.webp?v=1', 'icons/icon-512.png?v=12', 'icons/apple-touch-icon.png?v=12', 'icons/hero-bg.webp?v=2', 'icons/hero-bg2.webp?v=2',
+  // كل أيقونات الخانات (نفس رقم النسخة ?v=12 فكل التطبيق)
+  ...HUB_ICONS.map(n => `icons/hub/${n}.webp?v=12`),
   // إعدادات السحابة (بلاها التطبيق ما كيعرفش الحساب بلا إنترنت) + الخريطة + صانع الفيديو
   '../app/config.js', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'reels/index.html', 'reels/reels-bridge.js'];
 // الأساس: إلا فشل واحد منهم ما كنثبتوش النسخة الجديدة (القديمة كتبقى خدامة)
@@ -105,7 +105,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'مجموعة الوسيط', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'مجموعة الوسيط', {
-    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icons/icon-192.png?v=11', badge: 'icons/icon-192.png?v=11',
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icons/icon-192.png?v=12', badge: 'icons/icon-192.png?v=12',
     lang: 'ar', dir: 'rtl', data: { url: d.url || '#/' } }));
 });
 self.addEventListener('notificationclick', e => {
