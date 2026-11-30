@@ -39,7 +39,7 @@ const SHOT = process.env.SHOT;
   await p.goto(BASE + '#/'); await p.waitForTimeout(1500);
   if (await p.$('.grp-chat .chat-lbl')) bad.push('chat label still there');
   // 7) أيقونة «تعلم استعمال التطبيق» الجديدة كتتحمّل (?v=9)
-  const ico = await p.evaluate(async () => { const i = new Image(); i.src = 'icons/hub/guide.webp?v=9'; await i.decode().catch(() => {}); return i.naturalWidth; });
+  const ico = await p.evaluate(async () => { const i = new Image(); i.src = 'icons/hub/guide.webp?v=10'; await i.decode().catch(() => {}); return i.naturalWidth; });
   if (ico !== 256) bad.push('guide icon ' + ico);
   console.log(JSON.stringify({ bad, errs, hi: hi.slice(0, 80) })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();
