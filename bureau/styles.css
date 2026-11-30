@@ -2633,3 +2633,7 @@ button.fl-item:active { transform: scale(.96); }
 .sig-wrap { margin-top: 12px; }
 .sig-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .sig-pad { display: block; width: 100%; height: 130px; border: 2px dashed #9aa7c7; border-radius: 12px; background: #fff; touch-action: none; cursor: crosshair; }
+
+/* (v269) صورة كاملة داخل دائرة فقائمة «➕ إضافة» (بحال «مشترك جديد») */
+.add-drop .ad-c > img:not(.ico) { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.add-drop .ad-c:has(> img:not(.ico)) { overflow: hidden; padding: 0; }
