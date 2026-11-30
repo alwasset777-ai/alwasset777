@@ -877,7 +877,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v267'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v268'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1744,7 +1744,7 @@
     news: '#a0aec0', donations: '#ffc83d', disputes: '#b39ddb', investors: '#f4a62a', notaries: '#3d8bfd', associations: '#34d399', terms: '#e6c77e' };
   // الرئيسية: 3 أزرار كبار ← نافذة فيها الخانات الدائرية
   const hubTile = (href, c, icon, l, s) => `<a class="hub-tile" href="${href}" style="--c:${c}"><span class="hi">${icon}</span><b>${l}</b>${s ? `<small>${s}</small>` : ''}</a>`;
-  const hubImg = (r, l) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${r}.webp?v=12" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
+  const hubImg = (r, l, f) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${f || r}.webp?v=12" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
   // أيقونة صورة (بلاصة الإيموجي) داخل الدائرة: icons/hub/<f>.webp
   // صورة كاملة كتعمّر الدائرة: icons/hub/<f>.webp
   const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="icons/hub/${f}.webp?v=12" alt="" decoding="async">`, l, s);
@@ -1767,8 +1767,8 @@
         hubPic('#/donations', 'svc-donations', 'الهبة', 'سقف لكل عائلة', HUB_C.donations), hubPic('#/disputes', 'svc-disputes', 'نزاعات وحلول', 'الحل القانوني', HUB_C.disputes), hubPic('#/terms', 'svc-terms', 'قانون التطبيق', 'شروط الاشتراك', HUB_C.terms)]],
       // 👤➕ v234: دائرة «مشترك جديد» مع الدوائر السبعة: المدير ← نافذة الإضافة (واتساب، QR)؛ المشترك ← شاشة QR بالكود ديالو باش يدعي شي واحد
       // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 2 فكل سطر، من اليمين لليسار): مشترك جديد، الوكالات / الوسطاء، الموثقون / المقاولات، التشطيب / المستثمرون، الجمعيات
-      net: ['✦ مجموعة الوسيط', ['new', 'agencies', 'brokers', 'notaries', 'contractors', 'finishing', 'investors', 'associations'].map(r => r !== 'new' ? hubImg(r)
-        : hubTile(S.role === 'admin' ? '#/agencies/manage?add=1' : '#/qr', '#c8102e', '<i class="nm-ring" aria-hidden="true"></i><i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=12" alt="" decoding="async"></i>', 'مشترك جديد', S.role === 'admin' ? 'دعوة بواتساب ولا QR' : 'ادعُ صاحبك').replace('class="hub-tile"', 'class="hub-tile hub-newmem"'))], // r => … باش الرقم ديال map ما يتحطّش بلاصة السمية
+      net: ['✦ مجموعة الوسيط', ['new', 'agencies', 'brokers', 'notaries', 'contractors', 'finishing', 'investors', 'associations'].map(r => r !== 'new' ? hubImg(r, null, 'net-' + r) // (v268) صور المدير الجداد icons/hub/net-*.webp
+        : hubTile(S.role === 'admin' ? '#/agencies/manage?add=1' : '#/qr', '#c8102e', '<i class="nm-ring" aria-hidden="true"></i><img src="icons/hub/net-new.webp?v=12" alt="" decoding="async">', 'مشترك جديد', S.role === 'admin' ? 'دعوة بواتساب ولا QR' : 'ادعُ صاحبك').replace('class="hub-tile"', 'class="hub-tile hub-newmem"'))], // r => … باش الرقم ديال map ما يتحطّش بلاصة السمية
     }[kind];
   }
   // 🎠 v232: سطر فالرئيسية: العنوان على اليمين، والدوائر كتتمرر باليد (اليسار ← اليمين)
@@ -12159,6 +12159,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
     v266: ['🧰 صور جديدة لكل دوائر «خدمات المجموعة» (الأكاديمية، NEWS، المطابقة، التدبير، المقارنة، حساب القرض…)'],
     v265: ['🗣️ منير يتكلم الآن بالعربية الفصحى الفصيحة في التطبيق والألعاب والأكاديمية', '🎓 صورة جديدة لدائرة «تعلم استعمال التطبيق» (دليل)'],
