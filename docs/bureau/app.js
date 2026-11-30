@@ -877,7 +877,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v268'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v269'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1756,7 +1756,7 @@
   function hubItems(kind) {
     return {
       add: ['➕ إضافة', [hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=12" alt="" decoding="async"></i>', 'إضافة عقار', 'بيع، كراء…'), hubTile('#/request/new', '#4aa3ff', '<i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=12" alt="" decoding="async"></i>', 'إضافة طلب', 'زبون كيقلب'), hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=12" alt="" decoding="async"></i>', 'إضافة موعد', 'زيارة، لقاء…'),
-        ...(S.role === 'admin' ? [hubTile('#/agencies/manage?add=1', '#c8102e', '<i class="emo"><img class="ico" src="icons/hub/agencies.webp?v=12" alt="" decoding="async"></i>', 'مشترك جديد', 'دعوة بواتساب ولا QR')] : [])]],
+        ...(S.role === 'admin' ? [hubTile('#/agencies/manage?add=1', '#c8102e', '<img src="icons/hub/net-new.webp?v=12" alt="" decoding="async">', 'مشترك جديد', 'دعوة بواتساب ولا QR')] : [])]],
       svc: ['🧰 خدمات المجموعة', [ // الترتيب والسميات اللي اختارهم المدير
         // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 3 فكل سطر، من اليمين لليسار)
         // (v266) صور الدوائر الجديدة ديال المدير (icons/hub/svc-*.webp)
@@ -12159,6 +12159,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
     v266: ['🧰 صور جديدة لكل دوائر «خدمات المجموعة» (الأكاديمية، NEWS، المطابقة، التدبير، المقارنة، حساب القرض…)'],
