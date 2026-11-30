@@ -29,13 +29,13 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   for (let i = 0; i < 20 && !sent.length; i++) await p.waitForTimeout(300);
   const s0 = sent[0] || {}, help = JSON.stringify((s0.ctx || {}).help || []);
   if (s0.lang !== 'ar' || !/العربية الفصحى/.test(help) || !/من هو الوكيل العقاري/.test(help)) bad.push('learn ' + JSON.stringify({ lang: s0.lang, help: help.slice(0, 200) }));
-  // خارج الأكاديمية: اللغة كترجع للاختيار ديال المستعمل (الدارجة)
+  // خارج الأكاديمية: اللغة ديال المستعمل (من v265 الافتراضية = الفصحى) وبلا نصوص الدروس
   await p.evaluate(() => { location.hash = '#/properties'; }); await p.waitForTimeout(1200);
   sent.length = 0;
   if (!(await p.$('#ag-text'))) { await p.click('#agent-fab'); await p.waitForTimeout(600); }
   await p.fill('#ag-text', 'شحال من عقار عندي؟'); await p.evaluate(() => document.getElementById('ag-form').requestSubmit());
   for (let i = 0; i < 20 && !sent.length; i++) await p.waitForTimeout(300);
   const s1 = sent[0] || {};
-  if (s1.lang !== 'darija' || /العربية الفصحى/.test(JSON.stringify((s1.ctx || {}).help || ''))) bad.push('outside ' + JSON.stringify({ lang: s1.lang }));
+  if (s1.lang !== 'ar' || /العربية الفصحى/.test(JSON.stringify((s1.ctx || {}).help || ''))) bad.push('outside ' + JSON.stringify({ lang: s1.lang }));
   const ok = !bad.length && !errs.length; console.log(ok ? 'OK' : 'BAD', bad.join(' | '), errs.join(' | ')); await b.close(); process.exit(ok ? 0 : 1);
 })();
