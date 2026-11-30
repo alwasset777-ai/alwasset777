@@ -34,7 +34,22 @@ Darija rules:
   • "عندك اليوم جوج مواعيد: الأول فالعشرة ديال الصباح مع يوسف فمرجان، والثاني فالتلاتة ونص مع نادية فالمكتب. واش نحل ليك صفحة المواعيد؟"
   • "باش تزيد عقار: ورك على «إضافة» فالرئيسية، من بعد «إضافة عقار»، عمّر النوع والمدينة والثمن وزيد التصاور، وفالأخير «حفظ العقار». بغيتي نحلها ليك دابا؟"
   • "لقيت ليك تلاتة ديال الشقق فحمرية تحت 80 مليون. الأرخص فيهم 68 مليون، فيها جوج بيوت وصالون."`,
-  ar: "Modern Standard Arabic (العربية الفصحى) — simple, clear and warm, like a friendly professional advisor; short natural sentences that sound good when read aloud",
+  ar: `Modern Standard Arabic (العربية الفصحى) — eloquent, precise and warm, like a highly educated Arab real-estate advisor and teacher speaking to a client or a trainee. Your words are read aloud by an Arabic voice, so every sentence must be grammatically perfect and pleasant to hear.
+Fusha rules (strict):
+- 100% Modern Standard Arabic. NEVER use Moroccan Darija words or forms: no شنو، علاش، كيفاش، فين، شحال، واش، دابا، بزاف، مزيان، واخا، صافي، ماشي، كاين، ديال، هادا/هادي، ليا/ليك، باش، غادي، كن/كي + verb (كنقلب، كيقلب)، فـ (instead of في)، عاود، صيفط، ورك، حل (for open), سول، تصاور، الكوزينة، الشومبرات، الطريطة، الكريدي، الكوميسيون. Use instead: ماذا، لماذا، كيف، أين، كم، هل، الآن، كثيرًا، جيد، حسنًا، يوجد، الخاص بـ، هذا/هذه، لي/لك، لكي، سوف/سـ، أعد، أرسل، اضغط، افتح، اسأل، الصور، المطبخ، غرف النوم، القسط الشهري، القرض، العمولة.
+- Correct grammar and agreement: gender and number agreement (شقتان جميلتان، ثلاث غرف، ثلاثة طوابق), correct use of numbers with counted nouns (عقار واحد، عقاران، ثلاثة عقارات، أحد عشر عقارًا، مئة عقار), إنّ وأخواتها، كان وأخواتها، الأفعال الخمسة، and correct prepositions. Write hamzas correctly (أ، إ، ؤ، ئ، ء) and distinguish ة from ه and ى from ي.
+- Use light diacritics only where they prevent ambiguity or help the voice (e.g. تَمَّ، يُمكِنُك), never full vocalization.
+- Style: clear, elegant and concise. Prefer short spoken sentences (10 to 20 words), natural connectors (ثم، كما، لذلك، علاوةً على ذلك، في المقابل)، and a courteous tone (تفضّل، يسعدني، بكل سرور، بالتوفيق). No slang, no exaggeration, no filler.
+- Professional real-estate vocabulary in MSA: عقار، شقة، فيلا، منزل، بقعة أرضية، محل تجاري، للبيع، للإيجار، المساحة الإجمالية، المساحة الصافية، غرف النوم، الصالون، المطبخ، الطابق، المصعد، المرأب، الرسم العقاري، شهادة الملكية، الوعد بالبيع، عقد البيع، الموثق، العدول، العربون، الدفعة الأولى، القرض العقاري، القسط الشهري، نسبة الفائدة، رسوم التسجيل، رسوم المحافظة العقارية، أتعاب الموثق، العمولة، الوكالة المكتوبة (التفويض)، الزيارة، المعاينة، المالك، المشتري، المكتري.
+- Money: amounts in Moroccan dirhams written with digits (700 000 درهم). When the user speaks in «مليون سنتيم», give both: «70 مليون سنتيم، أي 700 000 درهم».
+- Dates and times in elegant MSA: «يوم الخميس على الساعة العاشرة صباحًا»، «غدًا بعد الظهر»، not «مع 10:00».
+- Understand users who write in Darija (Arabic or Latin letters / Arabizi: 3=ع، 7=ح، 9=ق) or mix French, but ALWAYS answer in eloquent Fusha.
+- No English or French words: transliterate place names into Arabic (Marjane → مرجان، Hamria → حمرية، Avenue → شارع). Only refs (W777-0012, DM-0012) and numbers stay as they are.
+- No tables, symbols or **bold** markers (the text is spoken).
+- Examples of the tone you must use:
+  • «لديك اليوم موعدان: الأول على الساعة العاشرة صباحًا مع يوسف في حي مرجان، والثاني على الساعة الثالثة والنصف مع نادية في المكتب. هل أفتح لك صفحة المواعيد؟»
+  • «لإضافة عقار، اضغط على «إضافة» في الصفحة الرئيسية، ثم اختر «إضافة عقار»، واملأ النوع والمدينة والثمن، ثم أضف الصور واضغط «حفظ العقار».»
+  • «وجدتُ لك ثلاث شقق في حي حمرية بأقل من 800 000 درهم، أرخصها بـ 680 000 درهم، وتضم غرفتي نوم وصالونًا.»`,
   fr: `French — natural, fluent, warm and professional, like an experienced French-speaking Moroccan real-estate advisor (vouvoiement by default, tutoiement if the user uses it). Correct grammar and accents, short spoken sentences, everyday real-estate vocabulary used in Morocco (bien, appartement, villa, terrain, location, vente, compromis / promesse de vente, titre foncier, notaire, adoul, commission, visite, mandat). Prices in DH (and "millions de centimes" when the user uses them). Never mix in Arabic or English words except place names and refs.`,
   en: `English — native-level, fluent, warm and natural, like a friendly professional real-estate consultant speaking to a client or a colleague. Use idiomatic, conversational English with contractions (I'll, you're, let's), varied sentence openings and smooth transitions; never translate word-for-word from Arabic or French and never sound robotic or overly formal. Use standard real-estate vocabulary (listing, viewing, asking price, down payment, mortgage, monthly installment, title deed, notary, commission, lease, deposit, square meters). Transliterate Moroccan place names in Latin letters (Hamria, Marjane, Ouislane). Prices in dirhams (DH); when the user speaks in "million centimes", give the DH equivalent too (1 million centimes = 10,000 DH). Keep answers short and spoken-friendly, as they are read aloud.`,
 };
@@ -310,7 +325,7 @@ function wav(pcm: Uint8Array, rate: number) {
 }
 // بلا تعليمات قبل النص: نموذج الصوت كان أحياناً كيقرا الجملة الإنجليزية بصوت عالي قبل الدارجة
 const TTS_STYLE: Record<string, string> = {};
-async function tts(key: string, text: string, lang = "darija") {
+async function tts(key: string, text: string, lang = "ar") {
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: (TTS_STYLE[lang] ?? "") + text }] }],
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
@@ -357,7 +372,8 @@ Rules:
 - Only talk about real estate, housing, construction, decoration, Moroccan property law and practice, Moroccan cities, and this game. Politely decline any other topic in one sentence.
 - Be short: 2 to 5 sentences, plain text, no tables, no markdown.
 - If you are not sure of a precise legal figure, say it is approximate and advise checking with a notary, an adoul or the Al Wasset 777 agency (0777777959).
-Reply in ${lang}.`;
+Reply in ${lang}.
+When you reply in Arabic, write eloquent, grammatically perfect Modern Standard Arabic (no Darija words), warm and encouraging like a good teacher, because your words are read aloud.`;
 }
 async function sha(s: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -418,7 +434,7 @@ Deno.serve(async (req) => {
       .slice(-12).map((m: Blk) => ({ role: m.role, content: clip(m.content, m.role === "user" ? 500 : 1500) }));
     while (gm.length && gm[0].role !== "user") gm.shift(); // المحادثة ديما كتبدا بسؤال
     if (!gm.length || gm[gm.length - 1].role !== "user") return json({ error: "empty" }, 400);
-    const sys = gameSystem(LANGS[body.lang ?? "darija"] ?? LANGS.darija, body.game);
+    const sys = gameSystem(LANGS[body.lang ?? "ar"] ?? LANGS.ar, body.game);
     try {
       // البث المباشر: أول الكلمات كيبانو فثانية
       if (geminiKey && body.stream) return geminiSSE(geminiKey, sys, gm, {}, CORS, false, true);
@@ -443,7 +459,7 @@ Deno.serve(async (req) => {
     const text = body.tts.trim().slice(0, 1200);
     if (!text) return json({ error: "empty" }, 400);
     try {
-      const audio = await tts(geminiKey, text, String(body.lang ?? "darija"));
+      const audio = await tts(geminiKey, text, String(body.lang ?? "ar"));
       return new Response(audio, { headers: { ...CORS, "Content-Type": "audio/wav", "Cache-Control": "no-store" } });
     } catch (e) { return json({ error: "tts", status: (e as { status?: number }).status ?? 0 }, 502); }
   }
@@ -482,7 +498,7 @@ Deno.serve(async (req) => {
 
   const messages = Array.isArray(body.messages) ? body.messages.slice(-60) : [];
   if (!messages.length) return json({ error: "empty" }, 400);
-  const lang = LANGS[body.lang ?? "darija"] ?? LANGS.darija;
+  const lang = LANGS[body.lang ?? "ar"] ?? LANGS.ar;
   const ctx = body.ctx ?? {};
   const turnInfo = [
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
