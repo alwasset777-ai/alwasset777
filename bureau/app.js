@@ -7,11 +7,11 @@
   const D = window.W777_DATA;
   // نسخة مدمجة (صفحة claude.ai): لا طباعة ولا تنزيل ملفات ولا اتصال خارجي
   const EMBED = !!window.W777_EMBED;
-  const LOGO = window.W777_LOGO || 'icons/logo.png?v=10';
+  const LOGO = window.W777_LOGO || 'icons/logo.png?v=11';
   // 🪙 v216: الشعار فالرأس: إلا ما تحمّلاتش الصورة ← أيقونة التطبيق ← ولا الاسم مكتوب (ما تبقاش دائرة خاوية أبداً)
   (function logoGuard() {
     const im = document.querySelector('.coin-img'); if (!im) return;
-    const alt = ['icons/icon-192.png?v=10'];
+    const alt = ['icons/icon-192.png?v=11'];
     const fix = () => { const n = alt.shift(); if (n) { im.src = n; return; } const c = im.parentNode; im.remove(); if (c) c.classList.add('coin-txt'); };
     im.addEventListener('error', fix);
     if (im.complete && !im.naturalWidth) fix();
@@ -612,6 +612,7 @@
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
     isoOf: n => isoOf(n), ctyAr: c => ctyAr(c), // v257: التعرف على الدولة
+    arN: (n, w) => arN(n, w), // v265: العدد مع المعدود بالفصحى
     offer: () => {
       const ago = m => { const d = new Date(); d.setMonth(d.getMonth() - m); return d.toISOString(); };
       const A = (n, z, m, sub) => ({ seat_no: n, seat_zone: z || 'ma', terms_at: ago(m || 1), sub_until: sub || null });
@@ -876,7 +877,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v264'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v265'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1665,7 +1666,7 @@
   const ICO_RE = new RegExp('^(\\s*)(' + Object.keys(EMO_ICO).join('|') + ')\\uFE0F?\\s*', 'u');
   const ICO_SEL = 'h1, h2, h3, .section-title, .nav-group, .em, .hst-ic, .opp-ic, .stat .ic, .chip, .seg > *, .btn, b, .big, .gd-k, .fl-title, .badge, .fab-menu a, .fab-menu button';
   const ICO_SOLO = '.em, .hst-ic, .opp-ic, .stat .ic';
-  const icoImg = f => `<img class="xi${ICO_PH.has(f) ? ' ph' : ''}" src="${f === '@logo' ? 'icons/logo.png' : `icons/hub/${f}.webp?v=10`}" alt="" decoding="async">`;
+  const icoImg = f => `<img class="xi${ICO_PH.has(f) ? ' ph' : ''}" src="${f === '@logo' ? 'icons/logo.png' : `icons/hub/${f}.webp?v=11`}" alt="" decoding="async">`;
   function iconize(root) {
     if (!root || root.nodeType !== 1) return;
     const over = ICO_OVER[(location.hash.split('/')[1] || '').split('?')[0]] || {};
@@ -1743,19 +1744,19 @@
     news: '#a0aec0', donations: '#ffc83d', disputes: '#b39ddb', investors: '#f4a62a', notaries: '#3d8bfd', associations: '#34d399', terms: '#e6c77e' };
   // الرئيسية: 3 أزرار كبار ← نافذة فيها الخانات الدائرية
   const hubTile = (href, c, icon, l, s) => `<a class="hub-tile" href="${href}" style="--c:${c}"><span class="hi">${icon}</span><b>${l}</b>${s ? `<small>${s}</small>` : ''}</a>`;
-  const hubImg = (r, l) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${r}.webp?v=10" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
+  const hubImg = (r, l) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${r}.webp?v=11" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
   // أيقونة صورة (بلاصة الإيموجي) داخل الدائرة: icons/hub/<f>.webp
   // صورة كاملة كتعمّر الدائرة: icons/hub/<f>.webp
-  const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="icons/hub/${f}.webp?v=10" alt="" decoding="async">`, l, s);
-  const hubIco = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<i class="emo"><img class="ico" src="icons/hub/${f}.webp?v=10" alt="" decoding="async"></i>`, l, s);
+  const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="icons/hub/${f}.webp?v=11" alt="" decoding="async">`, l, s);
+  const hubIco = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<i class="emo"><img class="ico" src="icons/hub/${f}.webp?v=11" alt="" decoding="async"></i>`, l, s);
   // زر «التمويل العقاري»: شعارات الجهات كتدوز داخل الدائرة (CSS فقط)
   const FIN_HUB = ['awb', 'bcp', 'boa', 'cih', 'bmci', 'cdm', 'saham', 'cam', 'abb', 'cfg', 'assafa', 'yousr'];
   const finHub = () => hubTile('#/tamwil', '#c8102e', `<i class="emo fin-rot" style="--n:${FIN_HUB.length}">${FIN_HUB.map((k, i) => `<img src="icons/fin/${k}.webp" alt="" decoding="async" loading="lazy" style="--i:${i}">`).join('')}<b class="fin-777">٪</b></i>`, 'التمويل العقاري', 'البنوك وجهات التمويل');
   // الخانات ديال كل قائمة (نفس اللائحة فالنافذة وفالسطر المتمرر ديال الرئيسية)
   function hubItems(kind) {
     return {
-      add: ['➕ إضافة', [hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=10" alt="" decoding="async"></i>', 'إضافة عقار', 'بيع، كراء…'), hubTile('#/request/new', '#4aa3ff', '<i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=10" alt="" decoding="async"></i>', 'إضافة طلب', 'زبون كيقلب'), hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=10" alt="" decoding="async"></i>', 'إضافة موعد', 'زيارة، لقاء…'),
-        ...(S.role === 'admin' ? [hubTile('#/agencies/manage?add=1', '#c8102e', '<i class="emo"><img class="ico" src="icons/hub/agencies.webp?v=10" alt="" decoding="async"></i>', 'مشترك جديد', 'دعوة بواتساب ولا QR')] : [])]],
+      add: ['➕ إضافة', [hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=11" alt="" decoding="async"></i>', 'إضافة عقار', 'بيع، كراء…'), hubTile('#/request/new', '#4aa3ff', '<i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=11" alt="" decoding="async"></i>', 'إضافة طلب', 'زبون كيقلب'), hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=11" alt="" decoding="async"></i>', 'إضافة موعد', 'زيارة، لقاء…'),
+        ...(S.role === 'admin' ? [hubTile('#/agencies/manage?add=1', '#c8102e', '<i class="emo"><img class="ico" src="icons/hub/agencies.webp?v=11" alt="" decoding="async"></i>', 'مشترك جديد', 'دعوة بواتساب ولا QR')] : [])]],
       svc: ['🧰 خدمات المجموعة', [ // الترتيب والسميات اللي اختارهم المدير
         // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 3 فكل سطر، من اليمين لليسار)
         hubPic('#/guide', 'guide', 'تعلم استعمال التطبيق', 'دروس بالصور'), hubPic('#/learn', 'academy', 'أكاديمية مجموعة الوسيط', '7 وحدات + شهادة', '#b8860b'), hubIco('#/news', 'news-ico', 'الأخبار العقارية', 'المغرب والعالم', HUB_C.news),
@@ -1766,7 +1767,7 @@
       // 👤➕ v234: دائرة «مشترك جديد» مع الدوائر السبعة: المدير ← نافذة الإضافة (واتساب، QR)؛ المشترك ← شاشة QR بالكود ديالو باش يدعي شي واحد
       // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 2 فكل سطر، من اليمين لليسار): مشترك جديد، الوكالات / الوسطاء، الموثقون / المقاولات، التشطيب / المستثمرون، الجمعيات
       net: ['✦ مجموعة الوسيط', ['new', 'agencies', 'brokers', 'notaries', 'contractors', 'finishing', 'investors', 'associations'].map(r => r !== 'new' ? hubImg(r)
-        : hubTile(S.role === 'admin' ? '#/agencies/manage?add=1' : '#/qr', '#c8102e', '<i class="nm-ring" aria-hidden="true"></i><i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=10" alt="" decoding="async"></i>', 'مشترك جديد', S.role === 'admin' ? 'دعوة بواتساب ولا QR' : 'ادعُ صاحبك').replace('class="hub-tile"', 'class="hub-tile hub-newmem"'))], // r => … باش الرقم ديال map ما يتحطّش بلاصة السمية
+        : hubTile(S.role === 'admin' ? '#/agencies/manage?add=1' : '#/qr', '#c8102e', '<i class="nm-ring" aria-hidden="true"></i><i class="emo"><img class="ico" src="icons/hub/add-request.webp?v=11" alt="" decoding="async"></i>', 'مشترك جديد', S.role === 'admin' ? 'دعوة بواتساب ولا QR' : 'ادعُ صاحبك').replace('class="hub-tile"', 'class="hub-tile hub-newmem"'))], // r => … باش الرقم ديال map ما يتحطّش بلاصة السمية
     }[kind];
   }
   // 🎠 v232: سطر فالرئيسية: العنوان على اليمين، والدوائر كتتمرر باليد (اليسار ← اليمين)
@@ -3754,7 +3755,7 @@
      الأدوات كتخدم هنا فالجهاز، على بيانات الحساب اللي داخل.
      ============================================================ */
   const AG_LANGS = [
-    { id: 'darija', l: 'الدارجة', dir: 'rtl' }, { id: 'ar', l: 'العربية', dir: 'rtl' }, { id: 'fr', l: 'Français', dir: 'ltr' },
+    { id: 'ar', l: 'العربية الفصحى', dir: 'rtl' }, { id: 'darija', l: 'الدارجة', dir: 'rtl' }, { id: 'fr', l: 'Français', dir: 'ltr' },
     { id: 'en', l: 'English', dir: 'ltr' },
   ];
   const AG_T = {
@@ -3768,7 +3769,11 @@
   // الدارجة هي اللغة الافتراضية (مرة وحدة كنرجعو ليها حتى اللي كانو مختارين العربية من قبل)
   try { if (!localStorage.getItem('w777_agent_lang_v2')) { localStorage.setItem('w777_agent_lang_v2', '1'); localStorage.removeItem('w777_agent_lang'); } } catch (e) { /* */ }
   // الإسبانية والإيطالية تحيدو: اللي كانو مختارينهم كيرجعو للدارجة
-  const agLang = () => { if (/^#\/learn/.test(location.hash || '')) return 'ar'; try { const l = localStorage.getItem('w777_agent_lang'); return AG_LANGS.some(x => x.id === l) ? l : 'darija'; } catch (e) { return 'darija'; } };
+  // 🗣️ v265: منير كيتكلم بالعربية الفصحى الفصيحة ديما (بطلب المدير)؛ الدارجة باقية غير إلا اختارها المستعمل من بعد
+  try { if (!localStorage.getItem('w777_fusha')) { localStorage.setItem('w777_fusha', '1'); if (localStorage.getItem('w777_agent_lang') === 'darija') localStorage.setItem('w777_agent_lang', 'ar'); } } catch (e) { /* */ }
+  const agLang = () => { if (/^#\/learn/.test(location.hash || '')) return 'ar'; try { const l = localStorage.getItem('w777_agent_lang'); return AG_LANGS.some(x => x.id === l) ? l : 'ar'; } catch (e) { return 'ar'; } };
+  // العدد مع المعدود بالفصحى: 1 «عقار واحد»، 2 «عقاران»، 3–10 «عقارات»، 11–99 «عقارًا»، 100… «عقار»
+  function arN(n, w) { const r = n % 100; return n === 1 ? w[0] : n === 2 ? w[1] : r >= 3 && r <= 10 ? `${n} ${w[2]}` : r === 0 ? `${n} ${w[4] || w[3]}` : `${n} ${w[3]}`; }
   const agT = () => AG_T[agLang()] || AG_T.darija;
   // لغة التطبيق تبدلات ← الوكيل كيتبعها (فرنسية/إنجليزية، والعربية ← الدارجة)؛ اللغات الأخرى كيبقى على اختيار المستعمل
   window.addEventListener('w777-lang', e => {
@@ -3999,8 +4004,8 @@
   function agVoiceTip(k) {
     if (agTipsSeen[k]) return; agTipsSeen[k] = 1;
     if (k === 'media') { try { if (localStorage.getItem('w777_tip_media')) return; localStorage.setItem('w777_tip_media', '1'); } catch (e) { return; } } // مرة وحدة فقط
-    const m = { novoice: '🔇 الجهاز ديالك ما فيهش صوت عربي، والصوت الطبيعي ما وصلش. شعّل الإنترنت، ولا نزّل «Speech Services by Google» (فابور) من Play Store ← عربي.',
-      media: '🔊 إلا ما سمعتيش منير: علّي «صوت الوسائط 🎵» (ماشي صوت الرنة)، وفالآيفون حيّد الوضع الصامت.' }[k];
+    const m = { novoice: '🔇 لا يتوفر جهازك على صوت عربي، ولم يصل الصوت الطبيعي. فعّل الإنترنت، أو ثبّت «Speech Services by Google» (مجانًا) من متجر Play ثم اختر العربية.',
+      media: '🔊 إن لم تسمع منير، فارفع «صوت الوسائط 🎵» (وليس صوت الرنين)، وألغِ الوضع الصامت في الآيفون.' }[k];
     if (m) toast(m, 7000);
   }
   // الطريقة القديمة (جواب كامل دفعة وحدة) — للمساعد البسيط
@@ -4189,9 +4194,9 @@
   // 🏆 v208: منير كيرتب الصور — كيقيس فالتيليفون (بلا إنترنت) الوضوح والإضاءة والتباين والدقة، والأحسن كتولي الغلاف
   // 👥 v208: بطاقة الزبناء المناسبين للعقار الجديد (واتساب بالرسالة واجدة)
   function agMatchCard(p, mt) {
-    return `<b>👥 ${mt.length} زبون مناسب لهاد العقار</b>` + mt.slice(0, 5).map(x => { const c = x.r.client || {};
+    return `<b>👥 ${mt.length === 1 ? 'زبون واحد مناسب' : mt.length === 2 ? 'زبونان مناسبان' : arN(mt.length, ['', '', 'زبائن مناسبين', 'زبونًا مناسبًا', 'زبون مناسب'])} لهذا العقار</b>` + mt.slice(0, 5).map(x => { const c = x.r.client || {};
       return `<div class="ag-card ag-mt"><a href="#/request/${x.r.id}"><b>${esc(c.name || 'زبون')}</b> <span class="ag-sc">${x.m.score}%</span><small>${esc(trxAr(x.r.transaction))} · ${esc(x.r.city || '')}${num(x.r.budgetMax) ? ' · ' + fmt(num(x.r.budgetMax)) + ' د' : ''}</small></a>${c.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waShareUrl(p, x.r))}">${ic('wa', 15)}</a>` : ''}</div>`; }).join('')
-      + `<a class="ag-more" href="#/property/${p.id}">🏠 حل العقار والمطابقة ←</a>`;
+      + `<a class="ag-more" href="#/property/${p.id}">🏠 افتح العقار والمطابقة ←</a>`;
   }
   // 💡 v215: الثمن المقترح من السوق (ثمن المتر فالحي ولا المدينة × المساحة) — للبيع فقط
   function agPriceHint(p) {
@@ -4202,11 +4207,11 @@
     return { ppm: ref.v, where: ref.where, area, est, low: r10(est * 0.9), high: r10(est * 1.1), price: price || null, diff: price ? Math.round((price / area - ref.v) / ref.v * 100) : null };
   }
   function agPriceCard(p, h) {
-    const d = h.diff, tag = d == null ? '<span class="badge blue">ما عطيتيش الثمن — هادا اقتراح</span>' : Math.abs(d) <= 5 ? `<span class="badge green">✅ قريب من السوق (${ltr((d > 0 ? '+' : '') + d + '%')})</span>`
-      : d > 0 ? `<span class="badge red">▲ فوق السوق بـ ${ltr(d + '%')}</span>` : `<span class="badge gold">▼ تحت السوق بـ ${ltr(-d + '%')}</span>`;
-    return `<div class="ag-card ag-ph"><b>💡 الثمن المقترح: ${ltr('~' + fmt(h.est))} د</b><small>المجال المعقول: ${ltr(fmt(h.low) + ' – ' + fmt(h.high))} د</small>`
-      + `<small>ثمن المتر فـ ${esc(h.where)} ≈ ${ltr(fmt(h.ppm))} د/م² × ${ltr(fmt(h.area))} م²</small>${tag}<small class="muted">تقريبي: الحالة والطابق والتشطيب كيبدلو الثمن.</small>`
-      + `<a class="ag-more" href="#/property/${p.id}">✏️ بدّل الثمن فالعقار ←</a></div>`;
+    const d = h.diff, tag = d == null ? '<span class="badge blue">لم تحدّد الثمن — هذا اقتراح</span>' : Math.abs(d) <= 5 ? `<span class="badge green">✅ قريب من السوق (${ltr((d > 0 ? '+' : '') + d + '%')})</span>`
+      : d > 0 ? `<span class="badge red">▲ أعلى من السوق بـ ${ltr(d + '%')}</span>` : `<span class="badge gold">▼ أقل من السوق بـ ${ltr(-d + '%')}</span>`;
+    return `<div class="ag-card ag-ph"><b>💡 الثمن المقترح: ${ltr('~' + fmt(h.est))} د</b><small>المجال المناسب: ${ltr(fmt(h.low) + ' – ' + fmt(h.high))} د</small>`
+      + `<small>ثمن المتر المربع في ${esc(h.where)} ≈ ${ltr(fmt(h.ppm))} د/م² × ${ltr(fmt(h.area))} م²</small>${tag}<small class="muted">تقدير تقريبي: حالة العقار والطابق والتشطيب تؤثر في الثمن.</small>`
+      + `<a class="ag-more" href="#/property/${p.id}">✏️ عدّل الثمن في صفحة العقار ←</a></div>`;
   }
   async function agRankPics(files) {
     const score = async f => {
@@ -4260,7 +4265,7 @@
   function agSetBg(p) {
     p = p || $('#agent-panel'); if (!p) return;
     const h = location.hash || '#/', m = AG_BG.find(x => x[0].test(h)), st = $('#ag-stage', p);
-    p.style.setProperty('--ag-bg', `url("${m ? 'icons/hub/' + m[1] + '.webp?v=10' : 'icons/hero-bg2.webp'}")`);
+    p.style.setProperty('--ag-bg', `url("${m ? 'icons/hub/' + m[1] + '.webp?v=11' : 'icons/hero-bg2.webp'}")`);
     if (m && m[3]) p.style.setProperty('--ag-bgc', m[3]); else p.style.removeProperty('--ag-bgc');
     if (st) { st.classList.toggle('bg-ico', !!(m && m[2] === 'i')); st.dataset.bg = m ? m[1] : 'home'; }
   }
@@ -4423,15 +4428,19 @@
     const L = agLang(); if (L !== 'darija' && L !== 'ar') return null;
     const dz = L === 'darija', h = new Date().getHours();
     const sal = h >= 5 && h < 12 ? 'صباح الخير ☀️' : h < 18 && h >= 12 ? 'مساء الخير 🌤️' : 'مساء الخير 🌙';
-    if (!S.role) return sal + (dz ? '! أنا منير، المساعد ديال مجموعة الوسيط. شنو نقدر نعاونك؟' : '! أنا منير، مساعد مجموعة الوسيط. كيف يمكنني مساعدتك؟');
+    if (!S.role) return sal + (dz ? '! أنا منير، المساعد ديال مجموعة الوسيط. شنو نقدر نعاونك؟' : '! أنا منير، مساعدك في مجموعة الوسيط. كيف يمكنني أن أساعدك؟');
     const td = today(), ap = (S.appts || []).filter(a => a.date === td && a.status === 'planned').length;
     const fu = (S.reqs || []).filter(r => openReq(r) && r.followUp && r.followUp <= td).length;
     const parts = [];
-    if (ap) parts.push(dz ? `${ap} ${ap === 1 ? 'موعد' : 'مواعيد'}` : `${ap} ${ap === 1 ? 'موعد' : 'مواعيد'}`);
-    if (fu) parts.push(dz ? `${fu} ${fu === 1 ? 'زبون خاصك تعيط ليه' : 'زبناء خاصك تعيط ليهم'}` : `${fu} ${fu === 1 ? 'متابعة' : 'متابعات'}`);
-    const day = parts.length ? (dz ? `عندك اليوم ${parts.join(' و')}.` : `لديك اليوم ${parts.join(' و')}.`)
-      : (dz ? 'ما عندك حتى موعد اليوم، نهار مزيان باش نجيبو عقارات وزبناء جداد ✨' : 'لا مواعيد اليوم، يوم مناسب لإضافة عقارات وزبناء جدد ✨');
-    return `${sal}! ${day} ${dz ? 'شنو نبداو بيه؟' : 'بماذا نبدأ؟'}`;
+    if (dz) {
+      if (ap) parts.push(`${ap} ${ap === 1 ? 'موعد' : 'مواعيد'}`);
+      if (fu) parts.push(`${fu} ${fu === 1 ? 'زبون خاصك تعيط ليه' : 'زبناء خاصك تعيط ليهم'}`);
+      return `${sal}! ${parts.length ? `عندك اليوم ${parts.join(' و')}.` : 'ما عندك حتى موعد اليوم، نهار مزيان باش نجيبو عقارات وزبناء جداد ✨'} شنو نبداو بيه؟`;
+    }
+    if (ap) parts.push(arN(ap, ['موعد واحد', 'موعدان', 'مواعيد', 'موعدًا', 'موعد']));
+    if (fu) parts.push(fu === 1 ? 'زبون واحد ينتظر اتصالك' : fu === 2 ? 'زبونان ينتظران اتصالك' : `${arN(fu, ['', '', 'زبائن', 'زبونًا', 'زبون'])} ينتظرون اتصالك`);
+    const day = parts.length ? `لديك اليوم ${parts.join('، و')}.` : 'ليست لديك مواعيد اليوم، وهو يوم مناسب لإضافة عقارات وزبائن جدد ✨';
+    return `${sal}! ${day} بماذا نبدأ؟`;
   }
   // 🎉 v261: منير كيحتافل بالإنجازات (أول عقار، 5، 10، 25…، أول صفقة، وحدات الأكاديمية) — مرة وحدة لكل عتبة، فالجهاز
   const CEL_STEPS = [1, 5, 10, 25, 50, 100, 150, 200, 300, 500, 750, 1000];
@@ -4441,6 +4450,12 @@
     return { p: pr.length, r: (S.reqs || []).length, d: pr.filter(x => x.status === 'sold' || x.status === 'rented').length, a: acad };
   }
   function celMsg(k, n) {
+    if (agLang() !== 'darija') {
+      if (k === 'p') return n === 1 ? ['🏠', 'مبارك! هذا أول عقار لك في التطبيق، والبداية دائمًا أصعب خطوة.'] : ['🏠', `أصبح لديك ${arN(n, ['', '', 'عقارات', 'عقارًا', 'عقار'])}! أحسنت، واصل على هذا النحو.`];
+      if (k === 'r') return n === 1 ? ['👥', 'أول طلب من زبون! وكل طلب فرصةٌ لصفقة جديدة.'] : ['👥', `بلغتْ طلبات زبائنك ${arN(n, ['', '', 'طلبات', 'طلبًا', 'طلب'])}! السوق بدأ يعرفك.`];
+      if (k === 'd') return n === 1 ? ['🤝', 'مبارك أول صفقة! هذه ثمرة عملك واجتهادك.'] : ['🤝', `أتممتَ ${arN(n, ['', '', 'صفقات', 'صفقةً', 'صفقة'])}! أنت بطل حقيقي 🏆`];
+      return n >= 7 ? ['🎓', 'أتممتَ أكاديمية مجموعة الوسيط كاملةً! شهادتك جاهزة.'] : ['🎓', n === 1 ? 'نجحتَ في أول وحدة من الأكاديمية! انتقل إلى الوحدة التالية.' : `نجحتَ في ${n === 2 ? 'وحدتين' : `${n} وحدات`} من الأكاديمية! انتقل إلى الوحدة التالية.`];
+    }
     if (k === 'p') return n === 1 ? ['🏠', 'مبروك أول عقار فالتطبيق! البداية هي الأصعب، والباقي ساهل.'] : ['🏠', `وصلتي ${n} عقار! برافو عليك، كمّل هكا.`];
     if (k === 'r') return n === 1 ? ['👥', 'أول طلب ديال زبون! كل طلب = فرصة ديال صفقة.'] : ['👥', `${n} طلب ديال الزبناء! السوق كيعرفك.`];
     if (k === 'd') return n === 1 ? ['🤝', 'مبروك أول صفقة! هادي هي الثمرة ديال الخدمة.'] : ['🤝', `${n} صفقات تمّت! نتا بطل 🏆`];
@@ -4602,7 +4617,7 @@
   async function agSend(text, att) {
     const Sy = window.W777_SYNC, t = agT();
     AG.view.push({ who: 'me', text: att ? `📎 ${att.name}\n${text}` : text });
-    if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 الملفات المرفقة كيقراهم غير الوكيل الذكي (المدير يقدر يفعّلو فالإعدادات).' }); agLocal(text); return; }
+    if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 لا يقرأ الملفاتِ المرفقة إلا المساعدُ الذكي (يفعّله المدير يقدر يفعّلو فالإعدادات).' }); agLocal(text); return; }
     if (!Sy || !Sy.isOn()) { AG.view.push({ who: 'bot', text: t.login }); agRender(); return; }
     // أسئلة «كيفاش نستعمل التطبيق»: الجواب كيتخبى فالتيليفون → نفس السؤال كيتجاوب فالحين
     const ck = !att && AG_HOWTO.test(text) && !AG_DATA.test(text) && agGuide(text, 1).length ? agCacheKey(text) : '';
@@ -4637,9 +4652,9 @@
           const m = String(e.message || e);
           // ما كاينش مفتاح: نجاوبو بالمساعد المجاني بلا ما نوقفو الخدمة
           if (/no_key/.test(m)) { AG.history.splice(base); AG.busy = false; agLocal(text); return; }
-          if (window.W777_SYNC.isExpired(e)) { AG.history.splice(base); AG.busy = false; AG.view.push({ who: 'bot', text: '🔐 خاصك تدخل من جديد للحساب باش يرجع الوكيل الذكي — دابا غادي نجاوبك بالمساعد المحلي ديال الجهاز.' }); agLocal(text); return; }
+          if (window.W777_SYNC.isExpired(e)) { AG.history.splice(base); AG.busy = false; AG.view.push({ who: 'bot', text: '🔐 يلزمك تسجيل الدخول من جديد لاستعادة المساعد الذكي؛ وسأجيبك الآن بالمساعد المحلي في جهازك.' }); agLocal(text); return; }
           // 📴 بلا إنترنت: المساعد المحلي كيجاوب (الحسابات، الشرح، معلومات الجهاز)
-          if (isOffErr(e) && !(AG.live && AG.live.text)) { AG.history.splice(base); AG.busy = false; AG.view.push({ who: 'bot', text: '📴 ما كاينش الإنترنت — غادي نجاوبك بالمساعد المحلي ديال الجهاز.' }); agLocal(text); return; }
+          if (isOffErr(e) && !(AG.live && AG.live.text)) { AG.history.splice(base); AG.busy = false; AG.view.push({ who: 'bot', text: '📴 لا يوجد اتصال بالإنترنت؛ سأجيبك بالمساعد المحلي في جهازك.' }); agLocal(text); return; }
           if (!AG.live || !AG.live.text) AG.view.push({ who: 'bot', text: /quota/.test(m) ? t.quota : t.err });
           AG.history.splice(base);
           break;
@@ -4887,13 +4902,30 @@
   const agReq = r => ({ ref: r.ref, client: (r.client || {}).name, phone: (r.client || {}).phone, transaction: trxAr(r.transaction), types: (r.types || []).map(typeAr), city: r.city, districts: r.districts || [], budget_max: r.budgetMax || null, status: (RSTATUS[r.status] || {}).ar || r.status, follow_up: r.followUp || null });
   const byRef = (list, ref) => list.find(x => String(x.ref || '').toLowerCase() === String(ref || '').trim().toLowerCase());
   const agAsk = async msg => confirmBox(msg, '✓', false);
-  const AG_TOOL_AR = { calculate: '🧮 كنحسب…', loan_calc: '🏦 كنحسب القرض…', buying_fees: '🧾 كنحسب مصاريف الشراء…',
-    search_properties: 'كنقلب فالعقارات…', get_property: 'كنشوف تفاصيل العقار…', search_requests: 'كنقلب فالطلبات…', get_request: 'كنشوف الطلب…',
-    matches_for_request: 'كنقلب على العقارات المناسبة…', matches_for_property: 'كنقلب على الزبناء المناسبين…', create_request: 'كنزيد الطلب…',
-    list_appointments: 'كنشوف المواعيد…', create_appointment: 'كنزيد الموعد…', update_property_status: 'كنبدل حالة العقار…', market_price: 'كنقارن مع ثمن السوق…',
-    office_stats: 'كنحسب الأرقام ديال المكتب…', network_search: 'كنقلب فالشبكة…', app_help: 'كنقلب فدليل التطبيق…', finance_summary: 'كنحسب المالية…',
-    rentals_summary: 'كنشوف الكراء…', open_page: 'كنحل الصفحة…', get_contract_template: 'كنقرا نموذج العقد…',
-    directory_search: 'كنقلب فدليل الأعضاء…', create_property: 'كنزيد العقار…',
+  const AG_TOOL_AR = { // v265: بالفصحى
+    calculate: '🧮 أحسب…',
+    loan_calc: '🏦 أحسب القرض…',
+    buying_fees: '🧾 أحسب مصاريف الشراء…',
+    search_properties: 'أبحث في العقارات…',
+    get_property: 'أطّلع على تفاصيل العقار…',
+    search_requests: 'أبحث في الطلبات…',
+    get_request: 'أطّلع على الطلب…',
+    matches_for_request: 'أبحث عن العقارات المناسبة…',
+    matches_for_property: 'أبحث عن الزبائن المناسبين…',
+    create_request: 'أضيف الطلب…',
+    list_appointments: 'أطّلع على المواعيد…',
+    create_appointment: 'أضيف الموعد…',
+    update_property_status: 'أغيّر حالة العقار…',
+    market_price: 'أقارن بثمن السوق…',
+    office_stats: 'أحسب أرقام المكتب…',
+    network_search: 'أبحث في الشبكة…',
+    app_help: 'أبحث في دليل التطبيق…',
+    finance_summary: 'أحسب الوضعية المالية…',
+    rentals_summary: 'أطّلع على الكراء…',
+    open_page: 'أفتح الصفحة…',
+    get_contract_template: 'أقرأ نموذج العقد…',
+    directory_search: 'أبحث في دليل الأعضاء…',
+    create_property: 'أضيف العقار…',
   };
   // حساب دقيق بلا eval: + - * / % ^ والأقواس (2.5% = 0.025، و«م» مليون سنتيم ماشي هنا: الوكيل كيحولها لدرهم)
   function agCalc(expr) {
@@ -5037,7 +5069,7 @@
         const mt = matchesForProp(o), top = mt.slice(0, 5);
         if (top.length) AG.view.push({ who: 'bot', html: agMatchCard(o, mt) });
         const flags = propFlags(o), ckl = propChecklist(o);
-        if (flags.length) AG.view.push({ who: 'bot', html: `<div class="ag-card ag-flags"><b>🚩 انتبه (${flags.length})</b>${flags.map(f => `<small>• ${esc(f)}</small>`).join('')}<a class="ag-more" href="#/property/${o.id}">📋 مراجعة الملف ←</a></div>` });
+        if (flags.length) AG.view.push({ who: 'bot', html: `<div class="ag-card ag-flags"><b>🚩 تنبيهات مهمة (${flags.length})</b>${flags.map(f => `<small>• ${esc(f)}</small>`).join('')}<a class="ag-more" href="#/property/${o.id}">📋 مراجعة ملف العقار ←</a></div>` });
         return { created: o.ref, photos_added: added, red_flags: flags, file_checklist_missing: ckl.items.filter(x => !x.ok).map(x => x.l), ...(added > 1 ? { photos_order: 'sorted by quality, the clearest photo is the cover' } : {}), ...(skipped ? { photos_skipped: skipped, why: `limit ${PHOTO_MAX} photos per property for members` } : {}),
           ...(hint ? { price_hint: { suggested_price: hint.est, fair_range: [hint.low, hint.high], price_per_m2: hint.ppm, reference: hint.where, area_m2: hint.area, asked_vs_market_pct: hint.diff,
             note: (hint.diff == null ? 'no price given: suggest this market price and offer to set it' : 'tell the manager if the asked price is above/below the market') + ' (a card is already shown; approximate, condition and floor change the price)' } } : {}),
@@ -5816,7 +5848,7 @@
       toast('⏰ موعد: ' + body, 8000);
       try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) { /* */ }
       if ('Notification' in window && Notification.permission === 'granted') {
-        const opt = { body, icon: 'icons/icon-192.png?v=10', badge: 'icons/icon-192.png?v=10', tag: key, data: { url: '#/appointments' }, requireInteraction: true };
+        const opt = { body, icon: 'icons/icon-192.png?v=11', badge: 'icons/icon-192.png?v=11', tag: key, data: { url: '#/appointments' }, requireInteraction: true };
         try {
           const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
           if (reg) await reg.showNotification('⏰ موعد ' + (APPT_TYPES[a.type] || ''), opt); else new Notification('⏰ موعد', opt);
@@ -6084,7 +6116,7 @@
     const msg = fresh.length === 1 ? 'عقار جديد كيناسب البحث ديالك' : fresh.length + ' عقارات جداد كيناسبو البحث ديالك';
     toast('🔔 ' + msg, 7000);
     if ('Notification' in window && Notification.permission === 'granted') {
-      try { const reg = await swReg(); const opt = { body: msg, icon: 'icons/icon-192.png?v=10', badge: 'icons/icon-192.png?v=10', tag: 'w777-alert', data: { url: '#/agencies' }, lang: 'ar', dir: 'rtl' };
+      try { const reg = await swReg(); const opt = { body: msg, icon: 'icons/icon-192.png?v=11', badge: 'icons/icon-192.png?v=11', tag: 'w777-alert', data: { url: '#/agencies' }, lang: 'ar', dir: 'rtl' };
         if (reg) await reg.showNotification('🔔 مجموعة الوسيط', opt); else new Notification('🔔 مجموعة الوسيط', opt); } catch (e) { /* */ }
     }
   }
@@ -6963,9 +6995,9 @@
     const T = wkMine(); if (!T.length) return null;
     const C = ['#ff5a5f', '#4aa3ff', '#20c997', '#ffb02e', '#b39ddb', '#e84393'];
     const tiles = T.map((t, i) => hubTile('#/work/' + t.id + '/new', C[i % C.length], `<i class="emo">${t.ic}</i>`, t.t, ''));
-    if (S.kind === 'investor') tiles.push(hubTile('#/investors', '#f4a62a', '<i class="emo">💼</i>', 'عرض استثمار', 'فالشبكة'), hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=10" alt="" decoding="async"></i>', 'عقار للبيع', ''));
+    if (S.kind === 'investor') tiles.push(hubTile('#/investors', '#f4a62a', '<i class="emo">💼</i>', 'عرض استثمار', 'فالشبكة'), hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=11" alt="" decoding="async"></i>', 'عقار للبيع', ''));
     if (S.kind === 'member') tiles.push(hubTile('#/agencies', '#4aa3ff', '<i class="emo">🔍</i>', 'تصفح العقارات', 'ديال الوكالات'));
-    if (S.kind !== 'member') tiles.push(hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=10" alt="" decoding="async"></i>', 'موعد جديد', ''));
+    if (S.kind !== 'member') tiles.push(hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=11" alt="" decoding="async"></i>', 'موعد جديد', ''));
     tiles.push(hubTile('#/works', '#6c757d', '<i class="emo">📋</i>', 'ملفاتي', 'كل اللي سجلتي'));
     return tiles;
   }
@@ -8488,7 +8520,7 @@
     const chat = syOn() ? `<a class="grp-logo grp-chat" id="btn-chat" href="#/inbox" title="الرسائل" aria-label="الرسائل">${CHAT_LOGO}<b id="chat-n" class="chat-n hidden"></b></a>` : '';
     // فالرئيسية: غير الشعارات (بلا مربعات)
     // + أيقونة «الوسيط GAMES» فالجهة الخاوية (اليسار) كتفتح اللعبة
-    if (!full) return `<div class="grp-strip"><div class="grp-side"><span class="grp-word2" role="img" aria-label="المجموعات" title="المجموعات"><img class="gw-img gw-day" src="icons/brand/majmouat-dark.webp?v=1" alt="" decoding="async"><img class="gw-img gw-night" src="icons/brand/majmouat-white.webp?v=1" alt="" decoding="async"><i class="gw-shine" aria-hidden="true"></i></span><div class="grp-logos">${chat}${keys.map(k => `<a class="grp-logo" target="_blank" rel="noopener" href="${safeUrl(g[k])}" title="${GRP_NAME[k]}" aria-label="${GRP_NAME[k]}">${GRP_LOGO[k]}</a>`).join('')}</div></div><a class="grp-game" href="#/game" title="الوسيط GAMES" aria-label="الوسيط GAMES — 7 ألعاب عقارية"><span class="grp-pad" aria-hidden="true"><svg viewBox="0 0 64 40" width="44" height="28"><defs><linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde6"/></linearGradient></defs><path d="M14 6h36c7 0 11 5 12 12l2 12c1 6-4 9-8 6l-8-7H16l-8 7c-4 3-9 0-8-6l2-12C3 11 7 6 14 6z" fill="url(#gpd)" stroke="#1b1f2a" stroke-width="1.6"/><path d="M22 6h20l-2 9H24z" fill="#1b1f2a"/><rect x="11" y="15" width="3" height="10" rx="1" fill="#1b1f2a"/><rect x="7.5" y="18.5" width="10" height="3" rx="1" fill="#1b1f2a"/><circle cx="50" cy="15" r="2" fill="#2f6fd6"/><circle cx="54.5" cy="19.5" r="2" fill="#c8102e"/><circle cx="45.5" cy="19.5" r="2" fill="#e55aa8"/><circle cx="50" cy="24" r="2" fill="#1f9d68"/><circle cx="24" cy="27" r="3.4" fill="#1b1f2a"/><circle cx="40" cy="27" r="3.4" fill="#1b1f2a"/><rect x="29" y="25" width="6" height="2" rx="1" fill="#2f6fd6" opacity=".8"/></svg></span><img src="icons/hub/games.webp?v=10" alt="" decoding="async"></a></div>`;
+    if (!full) return `<div class="grp-strip"><div class="grp-side"><span class="grp-word2" role="img" aria-label="المجموعات" title="المجموعات"><img class="gw-img gw-day" src="icons/brand/majmouat-dark.webp?v=1" alt="" decoding="async"><img class="gw-img gw-night" src="icons/brand/majmouat-white.webp?v=1" alt="" decoding="async"><i class="gw-shine" aria-hidden="true"></i></span><div class="grp-logos">${chat}${keys.map(k => `<a class="grp-logo" target="_blank" rel="noopener" href="${safeUrl(g[k])}" title="${GRP_NAME[k]}" aria-label="${GRP_NAME[k]}">${GRP_LOGO[k]}</a>`).join('')}</div></div><a class="grp-game" href="#/game" title="الوسيط GAMES" aria-label="الوسيط GAMES — 7 ألعاب عقارية"><span class="grp-pad" aria-hidden="true"><svg viewBox="0 0 64 40" width="44" height="28"><defs><linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde6"/></linearGradient></defs><path d="M14 6h36c7 0 11 5 12 12l2 12c1 6-4 9-8 6l-8-7H16l-8 7c-4 3-9 0-8-6l2-12C3 11 7 6 14 6z" fill="url(#gpd)" stroke="#1b1f2a" stroke-width="1.6"/><path d="M22 6h20l-2 9H24z" fill="#1b1f2a"/><rect x="11" y="15" width="3" height="10" rx="1" fill="#1b1f2a"/><rect x="7.5" y="18.5" width="10" height="3" rx="1" fill="#1b1f2a"/><circle cx="50" cy="15" r="2" fill="#2f6fd6"/><circle cx="54.5" cy="19.5" r="2" fill="#c8102e"/><circle cx="45.5" cy="19.5" r="2" fill="#e55aa8"/><circle cx="50" cy="24" r="2" fill="#1f9d68"/><circle cx="24" cy="27" r="3.4" fill="#1b1f2a"/><circle cx="40" cy="27" r="3.4" fill="#1b1f2a"/><rect x="29" y="25" width="6" height="2" rx="1" fill="#2f6fd6" opacity=".8"/></svg></span><img src="icons/hub/games.webp?v=11" alt="" decoding="async"></a></div>`;
     const btns = keys.map(k => `<a class="btn grp-btn" target="_blank" rel="noopener" href="${safeUrl(g[k])}"><i class="grp-ic">${GRP_LOGO[k]}</i> ${GRP_NAME[k]}</a>`).join('');
     return `<div class="card card-pad grp-card" id="grp">
       <h3 class="section-title">👥 مجموعات المشتركين</h3>
@@ -9792,14 +9824,27 @@
     ['#/learn', '🎓 الأكاديمية', '42 درس وشهادة — من مندوب حتى صاحب وكالة'],
     ['#/', '🤖 منير المساعد', 'كيسجّل العقارات والطلبات والمواعيد بالكلام ولا بالصور — وكيقترح الثمن'],
   ];
+  // 🗣️ v265: نفس المراحل بالفصحى لصوت منير
+  const TOUR_SAY = [
+    'الصفحة الرئيسية: كل شيء في نظرة واحدة، العقارات والطلبات والمواعيد وفرص اليوم.',
+    'العقارات: كل عقار بصوره وثمنه وحيّه، والبحث يتم في ثانية.',
+    'صفحة العقار: صور بالعلامة المائية، ووصف يُكتب تلقائيًا، ونشر في الشبكات بضغطة واحدة.',
+    'طلبات الزبائن: كل زبون وما يبحث عنه، ويمكنك لصق رسالة الواتساب فتُملأ الخانات تلقائيًا.',
+    'المطابقة: يربط التطبيق كل زبون بالعقار المناسب له تلقائيًا.',
+    'المواعيد: زيارات اليوم ومواعيده، مع تنبيه قبل الموعد.',
+    'حساب القرض: كم سيدفع الزبون شهريًا، في ثانية واحدة أمامه.',
+    'ألعاب الوسيط: ألعاب تعلّمك أثمان العقار في المدن المغربية بطريقة ممتعة.',
+    'الأكاديمية: اثنان وأربعون درسًا وشهادة، من مندوب عقاري إلى صاحب وكالة.',
+    'منير، مساعدك الذكي: يسجّل العقارات والطلبات والمواعيد بالصوت أو بالصور، ويقترح الثمن المناسب.',
+  ];
   const TOUR_MS = 6500;
   let tourT = null, tourI = 0, tourPaused = false, tourNav = false;
   // 🔊 v225: صوت منير فالعرض (كيتسد بـ🔇، والاختيار كيتحفظ)
   const tourSnd = () => { try { return localStorage.getItem('w777_tour_snd') !== '0'; } catch (e) { return true; } };
   function tourSay() {
     if (!tourSnd() || !agVoiceOn() || !TOUR[tourI]) return;
-    const [, t, d] = TOUR[tourI];
-    try { AGV.ext = true; agHush(); agSpeak(String(t).replace(/^[^\p{L}]+/u, '') + '. ' + d); } catch (e) { /* */ }
+    const [, t, d] = TOUR[tourI], f = TOUR_SAY[tourI];
+    try { AGV.ext = true; agHush(); agSpeak(f && agLang() !== 'darija' ? f : String(t).replace(/^[^\p{L}]+/u, '') + '. ' + d); } catch (e) { /* */ }
   }
   function tourHush() { try { agHush(); } catch (e) { /* */ } }
   function tourStop() {
@@ -10687,7 +10732,7 @@
     const Sy = window.W777_SYNC, on = !!(Sy && Sy.isOn());
     const rpc = async (fn, body) => (await Sy.request('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })).json();
     window.W777_CW.mount($('#cw-root'), {
-      logo: 'icons/hub/games.webp?v=10',
+      logo: 'icons/hub/games.webp?v=11',
       shareUrl: location.href.split('#')[0].replace(/index\.html$/, '') + 'game.html',
       onFinish: on ? r => rpc('w777_game_submit', { p: r.points, n: r.words }) : null,
       loadBoard: on ? () => rpc('w777_game_top') : null,
@@ -11187,15 +11232,15 @@
   const RISK_WORDS = /(فالخارج|ف الخارج|برا المغرب|بالخارج|مهاجر|بوكالة|procuration|وكالة من|تسبيق|عربون قبل|حوّل|حول ليه|virement|مستعجل|بالزربة|ورثة|ورثا|شياع|نزاع|محجوز|حجز)/i;
   function propFlags(p) {
     const F = [], ts = p.titleStatus || '', h = agPriceHint(p);
-    if (h && h.diff != null && h.diff <= -25) F.push(`الثمن تحت السوق بـ ${Math.abs(h.diff)}% — سوّل علاش (استعجال؟ مشكل فالوثائق؟) قبل ما تنشر.`);
-    if (/عرفي|غير محفظ/.test(ts)) F.push('العقار ماشي محفظ: الخطر أكبر — تحقق من العقد العدلي وسلسلة الملكية مع الموثق ولا العدل.');
-    if (/شياع/.test(ts)) F.push('ملكية على الشياع: خاص موافقة وتوقيع جميع المالكين (ولا الورثة).');
-    if (/طور التحفيظ/.test(ts)) F.push('فطور التحفيظ: تأكد من رقم المطلب وما كاينش تعرّض.');
-    if (!p.mandate) F.push('ما كاينش تفويض مكتوب: العمولة ديالك ماشي محمية — سجّل التفويض.');
-    else if (p.mandate.end && p.mandate.end < today()) F.push('التفويض سالا: جدّدو قبل أي زيارة ولا إعلان.');
+    if (h && h.diff != null && h.diff <= -25) F.push(`الثمن أقل من سعر السوق بنسبة ${Math.abs(h.diff)}%؛ تحقّق من السبب (استعجال البائع؟ مشكل في الوثائق؟) قبل نشر الإعلان.`);
+    if (/عرفي|غير محفظ/.test(ts)) F.push('العقار غير محفَّظ، والمخاطرة فيه أكبر؛ تحقّق من العقد العدلي وسلسلة الملكية لدى الموثق أو العدل.');
+    if (/شياع/.test(ts)) F.push('الملكية على الشياع؛ يلزم موافقة جميع المالكين أو الورثة وتوقيعهم.');
+    if (/طور التحفيظ/.test(ts)) F.push('العقار في طور التحفيظ؛ تأكّد من رقم المطلب ومن عدم وجود أي تعرّض.');
+    if (!p.mandate) F.push('لا يوجد تفويض مكتوب، فعمولتك غير محمية؛ سجّل التفويض أولًا.');
+    else if (p.mandate.end && p.mandate.end < today()) F.push('انتهت مدة التفويض؛ جدّده قبل أي زيارة أو إعلان.');
     const txt = [p.notes, p.legalNotes, p.description].filter(Boolean).join(' ');
     const w = txt.match(RISK_WORDS);
-    if (w) F.push(`فالملاحظات كاينة كلمة «${w[0]}»: المالك فالخارج / بيع بوكالة / تسبيق؟ تحقق من الوكالة المسجلة، وما يتخلّص حتى درهم غير عند الموثق ولا العدل.`);
+    if (w) F.push(`وردت في الملاحظات كلمة «${w[0]}»: إن كان المالك خارج المغرب أو كان البيع بوكالة أو بتسبيق، فتحقّق من الوكالة المسجلة، ولا يُدفع أي مبلغ إلا لدى الموثق أو العدل.`);
     return F;
   }
   function propCheckCard(p) {
@@ -11936,7 +11981,7 @@
       const j = sub.toJSON();
       await rqJson('/rest/v1/w777_push_subs?on_conflict=uid,endpoint', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ uid: myUid(), endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }) });
       localStorage.setItem('w777_push', '1');
-      reg.showNotification('🔔 الوسيط 777', { body: 'تفعّلو الإشعارات ✓ غادي يوصلوك هنا', icon: 'icons/icon-192.png?v=10', badge: 'icons/icon-192.png?v=10', lang: 'ar', dir: 'rtl' });
+      reg.showNotification('🔔 الوسيط 777', { body: 'تفعّلو الإشعارات ✓ غادي يوصلوك هنا', icon: 'icons/icon-192.png?v=11', badge: 'icons/icon-192.png?v=11', lang: 'ar', dir: 'rtl' });
       toast('🔔 تفعّلو الإشعارات ✓'); viewSettings();
     } catch (e) { toast('تعذر: ' + e.message, 5000); }
   }
@@ -12113,6 +12158,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v265: ['🗣️ منير يتكلم الآن بالعربية الفصحى الفصيحة في التطبيق والألعاب والأكاديمية', '🎓 صورة جديدة لدائرة «تعلم استعمال التطبيق» (دليل)'],
     v264: ['🎓 صورة جديدة لدائرة «تعلم استعمال التطبيق» (دليل الوسيط)'],
     v263: ['📋 مراجعة ملف العقار فصفحة كل عقار (الوثائق حسب النوع)', '🚩 منير كينبّهك لعلامات الخطر (ثمن رخيص بزاف، غير محفظ، بلا تفويض، مالك فالخارج…)', '✍️ الزائر كيوقّع بالصبع على التيليفون ← كتطبع فورقة الزيارة', '🎓 «تحدي الأكاديمية» فلعبة «صح ولا غلط»'],
     v262: ['🎓 الأكاديمية بشكل احترافي: أهداف كل درس، المصطلحات بالعربية والفرنسية، الخلاصة وتمرين تطبيقي', '🗺️ المسار: الأساس ← القانون ← التقني ← الأرقام ← التجارة ← التسويق ← المقاولة'],
