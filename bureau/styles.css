@@ -2675,3 +2675,15 @@ body.is-visitor #demo-bar .btn:not(.gold) { background: #fff; color: #111; borde
 .vis-card .vis-pi img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; transition: opacity .2s, filter .2s; }
 .vis-card .vis-pi.off img { opacity: .45; filter: grayscale(1); }
 .vis-card .vis-note { font-size: 12.5px; margin: 10px 0 0; }
+/* 🔒 v277: «خاص بيا» فبطاقة العقار وفصفحتو — الزر button[role=switch] (مشعول = ما يبانش للآخرين) */
+button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: middle; }
+.ios-sw[aria-checked="true"] { background: #65c466; }
+.ios-sw[aria-checked="true"]::after { transform: translateX(20px); }
+[dir=rtl] .ios-sw[aria-checked="true"]::after { transform: translateX(-20px); }
+.ios-sw.sm[aria-checked="true"]::after { transform: translateX(16px); }
+[dir=rtl] .ios-sw.sm[aria-checked="true"]::after { transform: translateX(-16px); }
+.prop-priv { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 14px; font-weight: 700; }
+.prop-priv small { font-weight: 400; color: var(--muted, #777); font-size: 12px; }
+.prop-priv.on span { color: #1f8f3a; }
+.vis-card .prop-priv.vis-master { margin: 6px 0 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.02)); }
+.prop-cover .tl .badge.priv-b, .badge.priv-b { background: #111 !important; color: #fff !important; border-color: #d4a531 !important; opacity: 1 !important; }
