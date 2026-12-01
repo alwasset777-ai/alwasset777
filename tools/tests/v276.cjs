@@ -19,7 +19,7 @@ const SHOT = process.env.SHOT;
   await p.reload(); await p.waitForTimeout(1500);
   await p.evaluate(() => { location.hash = '#/property/vt1'; }); await p.waitForSelector('#vis-card', { timeout: 8000 }).catch(() => bad.push('no visibility card'));
   await p.$eval('#vis-card', e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(900);
-  const sw = await p.$$eval('#vis-card .ios-sw', a => a.map(i => ({ k: i.dataset.vis || 'ph', on: i.checked, w: i.offsetWidth })));
+  const sw = await p.$$eval('#vis-card .ios-sw:not([data-privsw])', a => a.map(i => ({ k: i.dataset.vis || 'ph', on: i.checked, w: i.offsetWidth })));
   if (sw.length !== 5 || sw.filter(x => x.k === 'ph').length !== 3) bad.push('switches ' + JSON.stringify(sw));
   if (!sw[0] || !sw[0].on || sw[0].w < 45) bad.push('network switch default on / size ' + JSON.stringify(sw[0]));
   const green = await p.$eval('#vis-card [data-vis=net]', e => getComputedStyle(e).backgroundColor);
@@ -43,7 +43,7 @@ const SHOT = process.env.SHOT;
   if (SHOT) await p.screenshot({ path: SHOT + '/vis-off.png' });
   // بعد إعادة الفتح كيبقى كيف خليتيه
   await p.reload(); await p.waitForTimeout(1200); await p.evaluate(() => { location.hash = '#/property/vt1'; }); await p.waitForSelector('#vis-card');
-  const sw2 = await p.$$eval('#vis-card .ios-sw', a => a.map(i => i.checked));
+  const sw2 = await p.$$eval('#vis-card .ios-sw:not([data-privsw])', a => a.map(i => i.checked));
   if (JSON.stringify(sw2) !== '[false,false,true,false,true]') bad.push('after reload ' + JSON.stringify(sw2));
   console.log(JSON.stringify({ bad, errs })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();
