@@ -2652,3 +2652,26 @@ body.is-visitor #demo-bar .btn:not(.gold) { background: #fff; color: #111; borde
 /* 🏠 v275: العقار الحقيقي عند الزائر — بلا أدوات المكتب (التعديل، النشر، الوثائق) */
 .pd-actions.is-pub .pd-groups, .pd-actions.is-pub a[href$="/edit"] { display: none !important; }
 .pub-contact { border: 2px solid #d4a531; }
+
+/* 👁️ v276: زر الإظهار/الإخفاء بحال الآيفون (أخضر = ظاهر للآخرين، رمادي = خاص بيك) */
+.ios-sw { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 31px; background: #e3e3e8; cursor: pointer; transition: background .2s; outline-offset: 3px; }
+.ios-sw::after { content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2), 0 0 1px rgba(0,0,0,.2); transition: transform .2s; }
+.ios-sw:checked { background: #65c466; }
+.ios-sw:checked::after { transform: translateX(20px); }
+[dir=rtl] .ios-sw:checked::after, :root[dir=rtl] .ios-sw:checked::after { transform: translateX(-20px); }
+.ios-sw:disabled { opacity: .45; cursor: not-allowed; }
+.ios-sw.sm { width: 40px; height: 24px; }
+.ios-sw.sm::after { width: 20px; height: 20px; }
+.ios-sw.sm:checked::after { transform: translateX(16px); }
+[dir=rtl] .ios-sw.sm:checked::after, :root[dir=rtl] .ios-sw.sm:checked::after { transform: translateX(-16px); }
+:root[data-theme="dark"] .ios-sw:not(:checked) { background: #3a3a3c; }
+.vis-card .vis-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.vis-card .vis-row.dis { cursor: default; }
+.vis-card .vis-t { display: flex; flex-direction: column; gap: 2px; }
+.vis-card .vis-t small { font-size: 12.5px; }
+.vis-card .vis-ph-h { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 0 8px; }
+.vis-card .vis-ph { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.vis-card .vis-pi { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+.vis-card .vis-pi img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; transition: opacity .2s, filter .2s; }
+.vis-card .vis-pi.off img { opacity: .45; filter: grayscale(1); }
+.vis-card .vis-note { font-size: 12.5px; margin: 10px 0 0; }
