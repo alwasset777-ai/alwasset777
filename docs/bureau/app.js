@@ -238,7 +238,10 @@
   }
 
   /* ---------- ملفات الوسائط ---------- */
+  // 🏠 v275: صور العقارات الحقيقية ديال الزائر (الكتالوج العمومي) ← الرابط مباشرة، بلا تحميل كلشي للجهاز
+  const pubMedia = id => { if (!/^pub-/.test(id)) return null; for (const p of S.props) { if (!p.pub) continue; const m = (p.media || []).find(x => x.id === id); if (m) return m; } return null; };
   async function fileUrl(id, thumb) {
+    const pm = pubMedia(id); if (pm && pm.url) return pm.url;
     const key = id + (thumb ? ':t' : '');
     if (urlCache.has(key)) return urlCache.get(key);
     const blob = await getBlob(id, thumb);
@@ -252,6 +255,7 @@
   async function getBlob(id, thumb) {
     let rec = await DB.get('files', id);
     if (rec && ((thumb && rec.thumb) || rec.blob)) return (thumb && rec.thumb) || rec.blob;
+    const pm = pubMedia(id); if (pm && pm.url) { try { const r = await fetch(pm.url); return r.ok ? await r.blob() : null; } catch (e) { return null; } }
     const Sy = window.W777_SYNC;
     if (!Sy || !Sy.isOn()) return null;
     // ملف ماشي فالسحابة: ما نعاودوش نطلبوه فكل صفحة (كنعاودو المحاولة من بعد 10 دقايق)
@@ -276,6 +280,7 @@
       const id = el.dataset.thumb;
       el.removeAttribute('data-thumb');
       const url = await fileUrl(id, true);
+      if (url && /^https?:/.test(url)) el.loading = 'lazy';
       if (url) { el.src = url; el.classList.remove('hidden'); }
       else if (window.W777_SYNC && window.W777_SYNC.isOn() && navigator.onLine && el.parentElement && el.parentElement.classList.contains('prop-cover')) el.parentElement.classList.add('no-cloud');
     });
@@ -877,7 +882,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v274'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v275'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -2624,7 +2629,7 @@
         <a class="btn" href="#/properties">${ic('back', 18)} العقارات</a>
         <button class="btn" id="p-fav">${ic('star', 18)} ${p.fav ? 'في المفضلة' : 'مفضلة'}</button>
       </div>
-      <div class="pd-actions no-print">
+      <div class="pd-actions no-print${p.pub ? ' is-pub' : ''}">
         <div class="pd-main">
           <button class="btn gold" id="p-pres">📺 عرض للزبون</button>
           <button class="btn" id="p-share">${ic('share', 18)} مشاركة</button>
@@ -2682,7 +2687,7 @@
             ${p.partner.agent ? `<div class="muted" style="font-size:13px">المكلف: ${esc(p.partner.agent)}</div>` : ''}
             <div class="btn-row" style="margin-top:10px">${[p.partner.agentPhone, p.partner.phone].filter((x, i, a) => x && a.indexOf(x) === i).map(ph => `<a class="btn sm" href="${telLink(ph)}">${ic('phone', 16)} ${esc(ph)}</a><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(ph)}">${ic('wa', 16)}</a>`).join('')}</div>
           </div>` : ''}
-          <div class="card card-pad no-print">
+          ${p.pub ? pubContactCard(p) : ''}<div class="card card-pad no-print"${p.pub ? ' hidden' : ''}>
             <b style="display:block;margin-bottom:12px">صاحب العقار</b>
             <div class="contact-card"><div class="avatar">${esc((p.owner && p.owner.name || '؟').trim()[0])}</div>
               <div class="grow"><b>${esc(p.owner && p.owner.name)}</b><div class="muted" style="font-size:13px">${esc(p.owner && p.owner.relation || '')}${p.owner && p.owner.cin ? ' · ' + esc(p.owner.cin) : ''}</div></div></div>
@@ -2699,7 +2704,7 @@
               ${p.broker.notes ? `<div class="muted" style="font-size:13px;margin-top:6px">${esc(p.broker.notes)}</div>` : ''}` : ''}
           </div>
           ${p.gps ? `<a class="card card-pad no-print" style="text-decoration:none;display:flex;gap:10px;align-items:center" target="_blank" rel="noopener" href="${esc(mapUrl(p.gps))}">${ic('map', 22)}<b>فتح الموقع على الخريطة</b></a>` : ''}
-          ${propOfficeCards(p)}
+          ${p.pub ? '' : propOfficeCards(p)}
           <div class="no-print" id="nt-near"></div>
           <div class="card no-print">
             <div class="pair-head"><b>${ic('target', 18)} طلبات مطابقة</b><span class="badge ${matches.length ? 'green' : ''}">${matches.length}</span></div>
@@ -2714,8 +2719,8 @@
           <div class="card card-pad no-print muted" style="font-size:12.5px">
             أضيف: ${esc((p.createdAt || '').slice(0, 10))} · آخر تعديل: ${esc((p.updatedAt || '').slice(0, 10))}${byName(p._by) ? ' — ' + esc(byName(p._by)) : ''}
             <div class="btn-row" style="margin-top:10px">
-              <button class="btn sm" id="p-dup">${ic('copy', 15)} نسخ كعقار جديد</button>
-              <button class="btn sm danger" id="p-del">${ic('trash', 15)} حذف العقار</button>
+              <button class="btn sm" id="p-dup"${p.pub ? " hidden" : ""}>${ic('copy', 15)} نسخ كعقار جديد</button>
+              <button class="btn sm danger" id="p-del"${p.pub ? " hidden" : ""}>${ic('trash', 15)} حذف العقار</button>
             </div>
           </div>
         </div>
@@ -9803,7 +9808,7 @@
     if (!DB.isDemo || $('#demo-bar')) return;
     const bar = document.createElement('div'); bar.id = 'demo-bar'; bar.setAttribute('role', 'status');
     bar.innerHTML = DB.isVisitor
-      ? '<span class="db-hi">👋 <b>مرحبا بيك</b> <span class="db-sub">معلومات خيالية</span></span> <button type="button" class="btn sm gold" data-demo-exit data-join>📝 اشترك مجاناً</button> <button type="button" class="btn sm" data-demo-exit>🔑 دخول</button>'
+      ? '<span class="db-hi">👋 <b>مرحبا بيك</b> <span class="db-sub">تفرّج بحرية</span></span> <button type="button" class="btn sm gold" data-demo-exit data-join>📝 اشترك مجاناً</button> <button type="button" class="btn sm" data-demo-exit>🔑 دخول</button>'
       : '🎬 <b>وضع العرض</b> <span class="db-sub">معلومات خيالية</span> <button type="button" class="btn sm gold" data-tour>▶️ عرض</button> <button type="button" class="btn sm" data-demo-exit>📝 سجّل مجاناً</button>';
     document.body.prepend(bar); document.body.classList.add('is-demo'); if (DB.isVisitor) document.body.classList.add('is-visitor');
     // جا من رابط التجربة: نحيدو ?demo=1 من العنوان ونحسبو الزيارة (بلا اسم)
@@ -9815,7 +9820,7 @@
   }
   // 👋 v272: خانة الزائر فالرئيسية — الاشتراك باين، واللي بغا غير يتفرّج كيكمّل بحرية
   const visitCard = () => `<div class="card visit-cta"><div class="vc-t">👋 مرحبا بيك فتطبيق مجموعة الوسيط</div>
-    <p>هادشي اللي كتشوف <b>معلومات خيالية</b> — تفرّج وجرّب كلشي بحرية. ملي تبغي تسيّر عقاراتك وزبناءك ومواعيدك وتدخل لشبكة المجموعة: <b>اشترك مجاناً (${FREE_MONTHS} أشهر)</b>.</p>
+    <p>${S.props.some(p => p.pub) ? `هادو <b>${fmt(S.props.filter(p => p.pub).length)} عقار حقيقي معروض</b> فمجموعة الوسيط — تفرّج بحرية وتواصل مع الوكالة من صفحة العقار.` : 'هادشي اللي كتشوف <b>معلومات خيالية</b> — تفرّج وجرّب كلشي بحرية.'} ملي تبغي تسيّر عقاراتك وزبناءك ومواعيدك وتدخل لشبكة المجموعة: <b>اشترك مجاناً (${FREE_MONTHS} أشهر)</b>.</p>
     <div class="btn-row"><button type="button" class="btn gold" data-demo-exit data-join>📝 اشترك مجاناً</button><button type="button" class="btn" data-demo-exit>🔑 عندي حساب — دخول</button><button type="button" class="btn ghost" data-tour>▶️ جولة سريعة</button></div></div>`;
   // 📤 v224: رابط التجربة (وضع العرض + العرض الأوتوماتيكي) — للوكالات والزبناء قبل التسجيل
   const demoLink = ref => appBase() + '?demo=1&tour=1' + (ref ? '&ref=' + encodeURIComponent(ref) : '');
@@ -9910,6 +9915,45 @@
   // المستعمل بدّل الصفحة بيدو ← العرض كيتوقف
   window.addEventListener('hashchange', () => { if ($('#tour-bar') && !tourNav && !$('#tour-bar').classList.contains('done')) tourStop(); });
   document.addEventListener('click', ev => { if (ev.target.closest('[data-tour]')) { ev.preventDefault(); tourStart(); } });
+  // 🏠 v275: الزائر (بلا حساب) كيشوف العقارات الحقيقية المعروضة فالكتالوج العمومي (w777_catalog، نفس اللي فـcatalog.html:
+  //   العنوان، الثمن، الحي، المواصفات، الصور — بلا معلومات المالك) بلاصة الأمثلة؛ كتتجدد كل ساعة. بلا إنترنت ← اللي محفوظ، وإلا الأمثلة.
+  const PUB_IMG = (base, f) => base + '/storage/v1/object/public/w777-catalog/' + String(f).split('/').map(encodeURIComponent).join('/');
+  async function visitSeed() {
+    const Sy = window.W777_SYNC, c = Sy && Sy.defaults && Sy.defaults(); if (!c || !c.url || !c.key) return false;
+    const hasPub = S.props.some(p => p.pub);
+    if (hasPub && Date.now() - (await DB.getMeta('pub_at', 0)) < 3600000) return true;
+    const H = { apikey: c.key, Authorization: 'Bearer ' + c.key };
+    const get = q => fetch(c.url + '/rest/v1/' + q, { headers: H, cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    const [rows, ows] = await Promise.all([
+      within(get('w777_catalog?deleted=eq.false&select=id,owner,data,photos,updated_at&order=updated_at.desc&limit=500'), 15000, null),
+      within(get('w777_catalog_owner?select=owner,name,phone,city'), 15000, null)]);
+    if (!Array.isArray(rows) || !rows.length) return hasPub;
+    // أول مرة: نمسحو الأمثلة كاملين (العقارات، الطلبات، المواعيد، الصور)
+    if (!(await DB.getMeta('pub_init', 0))) { for (const st of ['properties', 'requests', 'appointments', 'files']) await DB.clear(st); await DB.setMeta('pub_init', Date.now()); }
+    const now = new Date().toISOString(), keep = new Set();
+    for (const r of rows) {
+      const d = r.data || {}, id = 'pub-' + r.id; keep.add(id);
+      const media = (r.photos || []).slice(0, 12).map((f, i) => ({ id: id + '-' + i, kind: 'photo', name: String(f).split('/').pop(), mime: 'image/webp', url: PUB_IMG(c.url, f) }));
+      await DB.saveRec('properties', Object.assign({ features: [], specs: {}, broker: {}, priceUnit: 'درهم' }, d, {
+        id, pub: true, pubOwner: r.owner, status: 'available', media, cover: media[0] ? media[0].id : null,
+        createdAt: d.createdAt || r.updated_at || now, updatedAt: r.updated_at || now }));
+    }
+    for (const p of S.props) if (p.pub && !keep.has(p.id)) await DB.del('properties', p.id);
+    if (Array.isArray(ows)) await DB.setMeta('pub_owners', Object.fromEntries(ows.map(o => [o.owner, { name: o.name || '', phone: o.phone || '', city: o.city || '' }])));
+    await DB.setMeta('pub_at', Date.now());
+    await loadAll(); S.pubOwners = await DB.getMeta('pub_owners', {});
+    if (/^#\/(properties)?$/.test(location.hash || '#/') || !location.hash) route();
+    return true;
+  }
+  // 📞 صفحة عقار حقيقي عند الزائر: بلاصة «صاحب العقار» ← التواصل مع الوكالة اللي عارضاه
+  function pubContactCard(p) {
+    const o = (S.pubOwners || {})[p.pubOwner] || {}, ph = o.phone || '';
+    const msg = `السلام عليكم، مهتم بالعقار ${p.ref || ''}: ${p.title || ''}`;
+    return `<div class="card card-pad no-print pub-contact"><b style="display:block;margin-bottom:8px">📞 مهتم بهاد العقار؟</b>
+      <div style="font-size:17px;font-weight:800">${esc(o.name || 'مجموعة الوسيط')}</div>
+      <div class="btn-row" style="margin-top:10px">${ph ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(ph)}?text=${encodeURIComponent(msg)}">${ic('wa', 16)} واتساب</a><a class="btn" href="${telLink(ph)}">${ic('phone', 16)} <span dir="ltr">${esc(ph)}</span></a>` : ''}</div>
+      <p class="muted" style="font-size:13px;margin:10px 0 0">باغي تعرض حتى نتا العقارات ديالك هنا؟ <a href="#" data-demo-exit data-join>📝 اشترك مجاناً</a></p></div>`;
+  }
   async function demoSeed() {
     if (S.props.length || S.reqs.length) return;
     await seedDemo(true);
@@ -12142,7 +12186,7 @@
     if (bootLate) logErr(new Error('boot-late t=' + Math.round(performance.now()) + ' [' + bootMarks.join(' ') + ']'), 'boot', 'slow');
     hideSplash();
     DB.persist();
-    if (DB.isDemo) demoSeed().then(() => { let go = false; try { go = sessionStorage.getItem('w777_tour') === '1'; sessionStorage.removeItem('w777_tour'); } catch (e) { /* */ } if (go) setTimeout(tourStart, 700); });
+    if (DB.isDemo) (DB.isVisitor ? DB.getMeta('pub_owners', {}).then(o => { S.pubOwners = o; return visitSeed(); }).catch(() => false).then(ok => ok || demoSeed()) : demoSeed()).then(() => { let go = false; try { go = sessionStorage.getItem('w777_tour') === '1'; sessionStorage.removeItem('w777_tour'); } catch (e) { /* */ } if (go) setTimeout(tourStart, 700); });
     if (window.W777_SYNC.isOn()) window.W777_SYNC.syncNow();
     checkAlarms(); setInterval(checkAlarms, 30000);
     setTimeout(() => autoHeal(true), window.W777_HEAL_DELAY || 6000); // 🔄 v241
@@ -12180,6 +12224,7 @@
     v272: ['👋 الزوار كيشوفو التطبيق مباشرة (معلومات خيالية) مع زر «📝 اشترك مجاناً» و«🔑 دخول» — روابط الدعوة كتحل شاشة التسجيل مباشرة'],
     v273: ['🔧 إصلاح: التنقل بزربة بين الإعدادات و«🩺 الفحص» ما بقاش كيطيّح أخطاء فالآيفون'],
     v274: ['🧰 صورة جديدة لـ«تدبير الكراء» فـ«خدمات المجموعة»'],
+    v275: ['🏠 الزوار كيشوفو دابا العقارات الحقيقية المعروضة (بالصور) بلاصة الأمثلة، مع زر «📞 مهتم — واتساب»'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
