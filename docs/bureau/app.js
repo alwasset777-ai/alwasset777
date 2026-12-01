@@ -616,6 +616,7 @@
   // اختبار محلي فقط (localhost): مفروش ↔ غير مفروش
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
+    fushaFix: s => fushaFix(s), // v283: صمّام الفصحى
     saveWork: it => saveListItem('works', it), // v282: عنصر قديم (قبل النشر) فالاختبار
     isoOf: n => isoOf(n), ctyAr: c => ctyAr(c), // v257: التعرف على الدولة
     arN: (n, w) => arN(n, w), // v265: العدد مع المعدود بالفصحى
@@ -883,7 +884,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v282'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v283'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3801,6 +3802,9 @@
     en: { hi: 'Hi there! I’m the Al Wasset Group app assistant. What can I do for you today?', ph: 'Type your question…', send: 'Send', fresh: 'New chat', think: 'Working…', login: 'Please sign in first (Settings → Sync).', nokey: 'The assistant isn’t activated yet: the admin must add the key in Settings.', quota: 'Daily message limit reached.', err: 'Something went wrong, try again.', s: ['What are today’s appointments?', 'Find an apartment for sale in Marjane under 700,000 DH', 'Office statistics'] },
   };
   const AG = { open: false, busy: false, history: [], view: [], cfg: null };
+  // ⚡ v283: الأزرار السريعة حسب لغة منير
+  const AG_QL = { ar: ['سجِّل عقارًا', 'سجِّل طلبًا', 'سجِّل موعدًا', 'بالصوت', 'سجِّل عقارًا بصوتك'], darija: ['سجّل عقار', 'سجّل طلب', 'سجّل موعد', 'بالكلام', 'سجّل عقار بالكلام'],
+    fr: ['Ajouter un bien', 'Ajouter une demande', 'Ajouter un RDV', 'À la voix', 'Ajouter un bien à la voix'], en: ['Add property', 'Add request', 'Add appointment', 'By voice', 'Add a property by voice'] };
   const agAI = () => !!(AG.cfg && AG.cfg.ai_enabled);
   // الدارجة هي اللغة الافتراضية (مرة وحدة كنرجعو ليها حتى اللي كانو مختارين العربية من قبل)
   try { if (!localStorage.getItem('w777_agent_lang_v2')) { localStorage.setItem('w777_agent_lang_v2', '1'); localStorage.removeItem('w777_agent_lang'); } } catch (e) { /* */ }
@@ -3947,7 +3951,7 @@
   const agStage = on => { const st = $('#ag-stage'); if (st) st.classList.toggle('talk', on); };
   // نص صالح للقراية: بلا رموز ولا روابط ولا إيموجي
   function agSpeechText(src, isHtml) {
-    let txt = src;
+    let txt = isHtml ? src : agFusha(src);
     if (isHtml) { const d = document.createElement('div'); d.innerHTML = src; $$('.ag-card small, .ag-stats small', d).forEach(x => x.remove()); $$('*', d).forEach(x => x.append(' ')); txt = d.textContent; }
     return String(txt).replace(/\*\*/g, '').replace(/[\p{Extended_Pictographic}️‍]/gu, ' ').replace(/[#*_`>|•]/g, ' ').replace(/https?:\/\/\S+/g, '').replace(/W777-0*(\d+)/g, '$1').replace(/DM-0*(\d+)/g, 'طلب $1').replace(/\s+/g, ' ').trim();
   }
@@ -4324,7 +4328,7 @@
         <div class="ag-wave"><span></span><span></span><span></span><span></span><span></span></div></div>
       <div class="ag-body" id="ag-body"></div>
       <div class="ag-acts" id="ag-acts"></div>
-      ${S.role ? `<div class="ag-quick" id="ag-quick"><button type="button" data-q="prop">🏠 سجّل عقار</button><button type="button" data-q="req">👥 سجّل طلب</button><button type="button" data-q="appt">📅 سجّل موعد</button>${agSR() ? '<button type="button" data-q="voice" title="سجّل عقار بالكلام">🎤 بالكلام</button>' : ''}</div>` : ''}
+      ${S.role ? (q => `<div class="ag-quick" id="ag-quick"><button type="button" data-q="prop">🏠 ${q[0]}</button><button type="button" data-q="req">👥 ${q[1]}</button><button type="button" data-q="appt">📅 ${q[2]}</button>${agSR() ? `<button type="button" data-q="voice" title="${q[4]}">🎤 ${q[3]}</button>` : ''}</div>`)(AG_QL[agLang()] || AG_QL.ar) : ''}
       <div class="ag-attc hidden" id="ag-attc"></div>
       <form class="ag-input" id="ag-form">${agSR() ? `<button type="button" class="ag-mic" id="ag-mic" title="🎤">${agMicSvg}</button>` : ''}<button type="button" class="ag-mic" id="ag-att" title="📎 صورة / PDF / Word" aria-label="📎">📎</button><input type="file" id="ag-file" multiple hidden accept="image/*,application/pdf,.pdf,.docx,.txt"><textarea id="ag-text" rows="1" placeholder="${esc(t.ph)}"></textarea><button class="btn gold sm" type="submit">${esc(t.send)}</button></form>`;
     document.body.appendChild(p); agSetBg(p);
@@ -4337,22 +4341,28 @@
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ag-form').requestSubmit(); } };
     $('#ag-form').onsubmit = e => {
       e.preventDefault(); agUnlockTTS(); const v = ta.value.trim(), att = AG.att;
-      const picsTxt = !v && AG.pics.length ? `هادي ${AG.pics.length} صورة ديال عقار. شوف الصور ووصف العقار، ومن بعد سولني على المعلومات الناقصة (بيع ولا كراء، النوع، المدينة، الحي، الثمن، المساحة، الغرف، اسم وهاتف المالك) باش تسجلو فالتطبيق بالصور.` : '';
-      if ((v || att) && !AG.busy) { ta.value = ''; AG.att = null; agAttShow(); agSend(v || picsTxt || (agLang() === 'fr' ? 'Lis ce document et corrige-le si nécessaire.' : agLang() === 'en' ? 'Read this document and fix it if needed.' : 'قرا هاد العقد وقول ليا شنو فيه من مشاكل، وصلحو.'), att); }
+      const picsTxt = !v && AG.pics.length && agLang() === 'ar' ? `هذه ${AG.pics.length} صور لعقار. صِف العقار من الصور، ثم اسألني عن المعلومات الناقصة (بيع أم إيجار، النوع، المدينة، الحي، الثمن، المساحة، الغرف، اسم المالك وهاتفه) لكي تسجِّله في التطبيق مع الصور.`
+        : !v && AG.pics.length ? `هادي ${AG.pics.length} صورة ديال عقار. شوف الصور ووصف العقار، ومن بعد سولني على المعلومات الناقصة (بيع ولا كراء، النوع، المدينة، الحي، الثمن، المساحة، الغرف، اسم وهاتف المالك) باش تسجلو فالتطبيق بالصور.` : '';
+      if ((v || att) && !AG.busy) { ta.value = ''; AG.att = null; agAttShow(); agSend(v || picsTxt || (agLang() === 'fr' ? 'Lis ce document et corrige-le si nécessaire.' : agLang() === 'en' ? 'Read this document and fix it if needed.' : agLang() === 'ar' ? 'اقرأ هذا العقد، وبيِّن لي ما فيه من مشكلات، ثم صحِّحه.' : 'قرا هاد العقد وقول ليا شنو فيه من مشاكل، وصلحو.'), att); }
     };
     // ⚡ v207: سجّل عقار / طلب / موعد من صفحة منير: بالذكاء ← منير كيسول ويسجّل؛ الوضع المجاني ← الاستمارة
+    const AGQ_AR = { prop: 'أريد تسجيل عقار جديد في التطبيق. اسألني عن المعلومات واحدةً تلو الأخرى (بيع أم إيجار، النوع، المدينة، الحي، الثمن، المساحة، عدد الغرف، اسم المالك وهاتفه)، ثم سجِّله. إن كانت لدي صور فسأضيفها بـ 📎.',
+      req: 'أريد تسجيل طلب عميل جديد. اسألني عن المعلومات (الاسم، الهاتف، بيع أم إيجار، النوع، المدينة والحي، الميزانية)، ثم سجِّله.',
+      appt: 'أريد تسجيل موعد جديد. اسألني عن اسم العميل وهاتفه، واليوم والساعة، والمكان، ثم سجِّله.' };
     const AGQ = { prop: ['#/property/new', 'بغيت نسجل عقار جديد فالتطبيق. سولني على المعلومات وحدة بوحدة (بيع ولا كراء، النوع، المدينة، الحي، الثمن، المساحة، الغرف، اسم وهاتف المالك) ومن بعد سجّلو. إلا عندي صور غادي نزيدها بـ 📎.'],
       req: ['#/request/new', 'بغيت نسجل طلب زبون جديد. سولني على المعلومات (الاسم، الهاتف، بيع ولا كراء، النوع، المدينة والحي، الميزانية) ومن بعد سجّلو.'],
       appt: ['#/appointment/new', 'بغيت نسجل موعد جديد. سولني على اسم وهاتف الزبون، النهار والساعة، والمكان، ومن بعد سجّلو.'] };
     $$('#ag-quick [data-q]').forEach(b => b.onclick = () => {
       if (b.dataset.q === 'voice') { // 🎤 v208: كتقول معلومات العقار بصوتك ومنير كيكتبها وكيسجلها
         if (AG.busy) return; agUnlockTTS(); agHush();
-        if (!agAI()) { toast('🎤 التسجيل بالكلام كيحتاج الوكيل الذكي — غادي نحل ليك الاستمارة', 3500); agClose(); location.hash = '#/property/new'; return; }
-        if (!agRec) toast('🎤 تكلم: النوع، بيع ولا كراء، المدينة، الحي، الثمن، المساحة، الغرف، اسم وهاتف المالك…', 5000);
-        agListen('سجّل هاد العقار من الكلام ديالي (إلا كانت شي معلومة ضرورية ناقصة سولني عليها، ومن بعد سجّلو بـ create_property' + (AG.pics.length ? ' مع الصور المرفقة' : '') + '): ', b); return;
+        const ar = agLang() !== 'darija';
+        if (!agAI()) { toast(ar ? '🎤 التسجيل بالصوت يحتاج إلى المساعد الذكي — سأفتح لك الاستمارة.' : '🎤 التسجيل بالكلام كيحتاج الوكيل الذكي — غادي نحل ليك الاستمارة', 3500); agClose(); location.hash = '#/property/new'; return; }
+        if (!agRec) toast(ar ? '🎤 تحدّث: النوع، بيع أم إيجار، المدينة، الحي، الثمن، المساحة، الغرف، اسم المالك وهاتفه…' : '🎤 تكلم: النوع، بيع ولا كراء، المدينة، الحي، الثمن، المساحة، الغرف، اسم وهاتف المالك…', 5000);
+        agListen(ar ? 'سجِّل هذا العقار من كلامي (إن نقصت معلومة ضرورية فاسألني عنها، ثم سجِّله بـ create_property' + (AG.pics.length ? ' مع الصور المرفقة' : '') + '): '
+          : 'سجّل هاد العقار من الكلام ديالي (إلا كانت شي معلومة ضرورية ناقصة سولني عليها، ومن بعد سجّلو بـ create_property' + (AG.pics.length ? ' مع الصور المرفقة' : '') + '): ', b); return;
       }
       const q = AGQ[b.dataset.q]; if (!q || AG.busy) return; agUnlockTTS();
-      if (agAI()) agSend(q[1]); else { agClose(); location.hash = q[0]; } });
+      if (agAI()) agSend(agLang() === 'ar' ? AGQ_AR[b.dataset.q] : q[1]); else { agClose(); location.hash = q[0]; } });
     const fi = $('#ag-file');
     $('#ag-att').onclick = () => fi.click();
     fi.onchange = async () => {
@@ -4368,7 +4378,7 @@
       const f = all[0];
       if (/^image\//.test(f.type)) AG.pics = [f];
       try { AG.att = { name: f.name, block: await agReadFile(f) }; agAttShow(); ta.focus(); }
-      catch (er) { toast(/big/.test(er.message) ? 'الملف كبير بزاف (الحد 8 ميغا)' : 'هاد النوع ديال الملفات ما مقبولش — صورة، PDF، Word ولا TXT'); }
+      catch (er) { toast(agLang() === 'darija' ? (/big/.test(er.message) ? 'الملف كبير بزاف (الحد 8 ميغا)' : 'هاد النوع ديال الملفات ما مقبولش — صورة، PDF، Word ولا TXT') : (/big/.test(er.message) ? 'الملف كبير جدًّا (الحد الأقصى 8 ميغا).' : 'هذا النوع من الملفات غير مقبول — صورة أو PDF أو Word أو TXT.')); }
     };
     agAttShow();
     agPing();
@@ -4388,7 +4398,21 @@
   // العقد اللي كيكتبو منير (بين العلامتين) كيبان فورقة، مع تحميل Word / PDF / نسخ
   const CT_A = '=== بداية العقد ===', CT_B = '=== نهاية العقد ===';
   const agCtParts = txt => { const i = txt.indexOf(CT_A); if (i < 0) return null; const j = txt.indexOf(CT_B, i); return { before: txt.slice(0, i), body: txt.slice(i + CT_A.length, j < 0 ? undefined : j).trim(), after: j < 0 ? '' : txt.slice(j + CT_B.length), done: j >= 0 }; };
+  // 🗣️ v283: صمّام الفصحى — الكلمات المغربية اللي كتطيح من الذكاء (الزبناء، دابا، واش…) كتتبدل قبل العرض والصوت
+  // كلمات ما كتكونش جزء من كلمة أخرى ← تبديل مباشر (حتى «للزبناء»، «بالتيليفون»)
+  const FUSHA_SUB = [['زبناء', 'زبائن'], ['التيليفون', 'الهاتف'], ['تيليفون', 'هاتف'], ['البورطابل', 'الهاتف المحمول'], ['بورطابل', 'هاتف محمول'],
+    ['التصاور', 'الصور'], ['تصاور', 'صور'], ['الكوزينة', 'المطبخ'], ['كوزينة', 'مطبخ'], ['الشومبرات', 'الغرف'], ['شومبرات', 'غرف'], ['الطريطة', 'القسط الشهري'],
+    ['الكريدي', 'القرض'], ['كريدي', 'قرض'], ['الكوميسيون', 'العمولة'], ['كوميسيون', 'عمولة'], ['الكاراج', 'المرأب'], ['كاراج', 'مرأب'], ['الطيراس', 'السطح'], ['البلاصة', 'المكان'], ['بلاصة', 'مكان']];
+  // كلمات قصيرة ← غير ملي تكون كلمة كاملة (مع «و/ف» قبلها)
+  const FUSHA_FIX = [['دابا', 'الآن'], ['بزاف', 'كثيرًا'], ['مزيان', 'جيد'], ['مزيانة', 'جيدة'], ['شنو', 'ماذا'], ['علاش', 'لماذا'], ['كيفاش', 'كيف'],
+    ['شحال', 'كم'], ['واش', 'هل'], ['عافاك', 'من فضلك'], ['واخا', 'حسنًا'], ['صافي', 'حسنًا'], ['كاين', 'يوجد'], ['كاينة', 'توجد'], ['كاينين', 'توجد'],
+    ['هادشي', 'هذا'], ['داكشي', 'ذلك']];
+  const FUSHA_B = '\\s،,.؛:!؟?()«»"\'\\-'; // حدود الكلمة
+  const FUSHA_RE = FUSHA_FIX.map(([a, b]) => [new RegExp('(^|[' + FUSHA_B + '])([وف]?)' + a + '(?=$|[' + FUSHA_B + '])', 'g'), b]);
+  const fushaFix = s => FUSHA_RE.reduce((t, [re, b]) => t.replace(re, (m, pre, w) => pre + w + b), FUSHA_SUB.reduce((t, [a, b]) => t.split(a).join(b), String(s || '')));
+  const agFusha = s => agLang() === 'ar' ? fushaFix(s) : s;
   function agMsgHtml(m) {
+    if (m.who === 'bot' && agLang() === 'ar' && m.text && !agCtParts(m.text)) return agFmt(fushaFix(m.text));
     const p = m.who === 'bot' && agCtParts(m.text || '');
     if (!p) return agFmt(m.text || '');
     const i = AG.view.indexOf(m), ltr = (p.body.match(/[A-Za-z]/g) || []).length > (p.body.match(/[\u0600-\u06FF]/g) || []).length;
@@ -4653,7 +4677,7 @@
   async function agSend(text, att) {
     const Sy = window.W777_SYNC, t = agT();
     AG.view.push({ who: 'me', text: att ? `📎 ${att.name}\n${text}` : text });
-    if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 لا يقرأ الملفاتِ المرفقة إلا المساعدُ الذكي (يفعّله المدير يقدر يفعّلو فالإعدادات).' }); agLocal(text); return; }
+    if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 لا يقرأ الملفاتِ المرفقةَ إلا المساعدُ الذكي، ويمكن للمدير تفعيله من الإعدادات.' }); agLocal(text); return; }
     if (!Sy || !Sy.isOn()) { AG.view.push({ who: 'bot', text: t.login }); agRender(); return; }
     // أسئلة «كيفاش نستعمل التطبيق»: الجواب كيتخبى فالتيليفون → نفس السؤال كيتجاوب فالحين
     const ck = !att && AG_HOWTO.test(text) && !AG_DATA.test(text) && agGuide(text, 1).length ? agCacheKey(text) : '';
@@ -4708,7 +4732,7 @@
         usedTools = true;
         // الأدوات كتخدم كاملين فنفس الوقت (أسرع)، والسمية ديالها كتبان بالعربية
         const uses = r.content.filter(x => x.type === 'tool_use');
-        uses.forEach(b => AG.view.push({ who: 'tool', text: AG_TOOL_AR[b.name] || '⏳ كنخدم…' }));
+        uses.forEach(b => AG.view.push({ who: 'tool', text: AG_TOOL_AR[b.name] || '⏳ جارٍ العمل…' }));
         AG.live = null; agRender();
         const run1 = async b => {
           let out, isErr = false;
@@ -12478,6 +12502,7 @@
     v280: ['🖋️ الموثقون: «خدمة توثيق» بالأتعاب والوثائق المطلوبة + 🧮 حاسبة مصاريف الشراء للزبناء والزوار'],
     v281: ['💼 المستثمرون: «🎯 طلب استثمار» و«💡 فرصة استثمارية» للمشتركين والزوار — تقدر تبقى مجهول والتواصل عبر مكتب الوسيط'],
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
+    v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
