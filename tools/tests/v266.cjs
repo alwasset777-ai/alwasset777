@@ -4,7 +4,7 @@ const SHOT = process.env.SHOT;
 // العنوان ← الصورة اللي خاصها تكون فالدائرة
 const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمية مجموعة الوسيط': 'svc-academy', 'الأخبار العقارية': 'svc-news', 'المطابقة الذكية': 'svc-matching',
   'تدبير الكراء': 'svc-rentals', 'مقارنة الأسعار': 'svc-estimate', 'حساب القرض': 'svc-loan', 'عرض المشاريع': 'svc-projects', 'الحجز الفوري': 'svc-stays',
-  'المناسبات العقارية': 'svc-events', 'المداخيل والمصاريف': 'svc-finance', 'الخريطة العقارية': 'svc-map', 'الهبة': 'svc-donations', 'نزاعات وحلول': 'svc-disputes', 'قانون التطبيق': 'svc-terms' };
+  'المناسبات العقارية': 'svc-events', 'المداخيل والمصاريف': 'svc-finance', 'الخريطة العقارية': 'svc-map', 'الهبة': 'svc-donations', 'نزاعات وحلول': 'svc-disputes', 'قانون التطبيق': 'svc-terms', 'طباعة العقود': 'svc-contracts' };
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [];
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push(e.message));
@@ -14,7 +14,7 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
   await p.goto(BASE + '#/'); await p.waitForSelector('.hrow[data-hr=svc] .hub-tile'); await p.waitForTimeout(1500);
   const read = sel => p.$$eval(sel, a => a.map(t => { const i = t.querySelector('.hi > img'); return { l: t.querySelector('b').textContent, href: t.getAttribute('href'), src: i ? i.getAttribute('src') : '', w: i ? i.naturalWidth : 0, emo: !!t.querySelector('.emo') }; }));
   const check = (rows, where) => {
-    if (rows.length !== 15) bad.push(where + ' count ' + rows.length);
+    if (rows.length !== 16) bad.push(where + ' count ' + rows.length);
     for (const r of rows) {
       const f = MAP[r.l]; if (!f) { bad.push(where + ' unknown ' + r.l); continue; }
       if (!r.src.includes('icons/hub/' + f + '.webp?v=14')) bad.push(where + ' wrong image ' + r.l + ' ' + r.src);
@@ -36,7 +36,7 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
   if (SHOT) await p.screenshot({ path: SHOT + '/modal.png' });
   // كل دائرة كتحل صفحتها (الروابط ما تبدلوش)
   const hrefs = modal.map(r => r.href);
-  for (const h of ['#/learn', '#/news', '#/stays', '#/events', '#/terms']) if (!hrefs.includes(h)) bad.push('missing link ' + h);
+  for (const h of ['#/learn', '#/news', '#/stays', '#/events', '#/terms', '#/contracts']) if (!hrefs.includes(h)) bad.push('missing link ' + h);
   await p.click('.modal .hub-menu .hub-tile[href="#/terms"]'); await p.waitForTimeout(1200);
   if (!/#\/terms/.test(p.url())) bad.push('terms tile did not open ' + p.url());
   // (v267) الكلمة بالأسود: فوسط كل صورة (0.3–0.62 من العلو) ما كاين حتى أحمر قوي، وكاين بزاف ديال الأسود
@@ -44,7 +44,7 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
     const i = new Image(); i.src = 'icons/hub/svc-' + n + '.webp?v=14'; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(20, 77, 216, 82).data; let red = 0, blk = 0;
     for (let k = 0; k < d.length; k += 4) { if (d[k] - Math.max(d[k + 1], d[k + 2]) > 90) red++; if (Math.max(d[k], d[k + 1], d[k + 2]) < 60) blk++; }
-    r[n] = [red, blk]; } return r; }, ['academy', 'news', 'matching', 'rentals', 'estimate', 'loan', 'projects', 'stays', 'events', 'finance', 'map', 'donations', 'disputes', 'terms']);
+    r[n] = [red, blk]; } return r; }, ['academy', 'news', 'matching', 'rentals', 'estimate', 'loan', 'projects', 'stays', 'events', 'finance', 'map', 'donations', 'disputes', 'terms', 'contracts']);
   for (const [n, [red, blk]] of Object.entries(ink)) { if (red > 40) bad.push('red left in word ' + n + ' ' + red); if (blk < 1500) bad.push('word not black ' + n + ' ' + blk); }
   console.log(JSON.stringify({ bad, errs, fit, ink })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();
