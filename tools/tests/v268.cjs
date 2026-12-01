@@ -16,7 +16,7 @@ const ORDER = Object.keys(MAP);
   const check = (rows, where) => {
     if (rows.map(r => r.l).join('|') !== ORDER.join('|')) bad.push(where + ' order ' + rows.map(r => r.l).join('|'));
     for (const r of rows) { const f = MAP[r.l];
-      if (!r.src.includes('icons/hub/' + f + '.webp?v=13')) bad.push(where + ' wrong image ' + r.l + ' ' + r.src);
+      if (!r.src.includes('icons/hub/' + f + '.webp?v=14')) bad.push(where + ' wrong image ' + r.l + ' ' + r.src);
       if (r.w !== 256) bad.push(where + ' not loaded ' + r.l + ' ' + r.w);
       if (r.emo) bad.push(where + ' small icon ' + r.l); }
     if (!rows[0] || !rows[0].ring) bad.push(where + ' new member pulse ring missing');
