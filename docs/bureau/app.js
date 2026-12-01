@@ -882,7 +882,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v275'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v276'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -2688,7 +2688,7 @@
             ${p.partner.agent ? `<div class="muted" style="font-size:13px">المكلف: ${esc(p.partner.agent)}</div>` : ''}
             <div class="btn-row" style="margin-top:10px">${[p.partner.agentPhone, p.partner.phone].filter((x, i, a) => x && a.indexOf(x) === i).map(ph => `<a class="btn sm" href="${telLink(ph)}">${ic('phone', 16)} ${esc(ph)}</a><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(ph)}">${ic('wa', 16)}</a>`).join('')}</div>
           </div>` : ''}
-          ${p.pub ? pubContactCard(p) : ''}<div class="card card-pad no-print"${p.pub ? ' hidden' : ''}>
+          ${p.pub ? pubContactCard(p) : visCard(p)}<div class="card card-pad no-print"${p.pub ? ' hidden' : ''}>
             <b style="display:block;margin-bottom:12px">صاحب العقار</b>
             <div class="contact-card"><div class="avatar">${esc((p.owner && p.owner.name || '؟').trim()[0])}</div>
               <div class="grow"><b>${esc(p.owner && p.owner.name)}</b><div class="muted" style="font-size:13px">${esc(p.owner && p.owner.relation || '')}${p.owner && p.owner.cin ? ' · ' + esc(p.owner.cin) : ''}</div></div></div>
@@ -2746,6 +2746,7 @@
     bindPropOffice(p, () => { const y = window.scrollY; viewProp(p.id).then(() => window.scrollTo(0, y)); });
     $('#p-poster').onclick = () => posterModal(p);
     const pc = $('#p-cat'); if (pc) pc.onclick = () => toggleCatalog(p, () => viewProp(p.id));
+    bindVisCard(p);
     $('#p-del').onclick = async () => {
       if (!(await confirmBox('حذف العقار ' + p.ref + ' وكل صوره وملفاته نهائيا؟', 'حذف نهائي'))) return;
       await DB.delRec('properties', p.id);
@@ -5932,8 +5933,8 @@
     const agency = myAgencyName(), phone = myAgencyPhone();
     const rows = [], next = {};
     for (const p of props) {
-      if (p.status !== 'available' || p.partner || String(p.id).startsWith('pt-') || isSeedDemo(p)) continue;
-      const photos = (p.media || []).filter(m => m.kind === 'photo' && (up[m.id] || !local.has(m.id)));
+      if (p.status !== 'available' || p.partner || p.private || String(p.id).startsWith('pt-') || isSeedDemo(p)) continue; // v276: 🔒 خاص
+      const photos = (p.media || []).filter(m => m.kind === 'photo' && !m.hide && (up[m.id] || !local.has(m.id)));
       const cv = p.cover && photos.find(m => m.id === p.cover);
       const ordered = cv ? [cv, ...photos.filter(m => m !== cv)] : photos;
       const data = {
@@ -11685,8 +11686,11 @@
       }
       const next = {};
       for (const p of list) {
-        const photos = (p.media || []).filter(m => m.kind === 'photo'); const cv = coverOf(p);
-        if (cv) { photos.splice(photos.indexOf(cv), 1); photos.unshift(cv); }
+        const photos = (p.media || []).filter(m => m.kind === 'photo' && !m.hide); const cv = coverOf(p);
+        if (cv && photos.includes(cv)) { photos.splice(photos.indexOf(cv), 1); photos.unshift(cv); }
+        // 🔒 v276: الصور اللي تخبّاو ← كتتمسح من التخزين العمومي
+        const hid = (p.media || []).filter(m => m.hide && up[m.id]);
+        if (hid.length) { Sy.request('/storage/v1/object/w777-catalog', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: hid.map(m => up[m.id]) }) }).catch(() => {}); hid.forEach(m => delete up[m.id]); await DB.setMeta('catalog_up', up); }
         const paths = [];
         for (const m of photos.slice(0, 8)) {
           if (up[m.id]) { paths.push(up[m.id]); continue; }
@@ -11717,6 +11721,37 @@
       await DB.setMeta('catalog_up', up); await DB.setMeta('catalog_hash', next); await DB.setMeta('catalog_uid', me);
       return list.length;
     } catch (e) { console.warn('catalog', e); return 0; } finally { catBusy = false; }
+  }
+  // 👁️ v276: شكون يشوف هاد العقار وصورو؟ — زر بحال الآيفون لكل اختيار (المشتركين، الزوار، كل صورة)
+  const swRow = (key, on, title, sub, dis) => `<label class="vis-row${dis ? ' dis' : ''}"><span class="vis-t"><b>${title}</b>${sub ? `<small class="muted">${sub}</small>` : ''}</span><input type="checkbox" role="switch" class="ios-sw" data-vis="${key}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}></label>`;
+  const visCount = p => { const ph = (p.media || []).filter(m => m.kind === 'photo'); return `ظاهرين ${fmt(ph.filter(m => !m.hide).length)} من ${fmt(ph.length)}`; };
+  function visCard(p) {
+    const photos = (p.media || []).filter(m => m.kind === 'photo'), can = p.status === 'available' && !p.partner;
+    return `<div class="card card-pad no-print vis-card" id="vis-card"><b style="display:block;margin-bottom:4px">👁️ شكون يشوف هاد العقار؟</b>
+      ${can ? '' : '<p class="muted" style="font-size:13px;margin:0 0 4px">كيبان للآخرين غير ملي يكون «متاح».</p>'}
+      ${swRow('net', !p.private, '👥 المشتركين', 'الوكالات والوسطاء فـ«عقارات الشبكة»', !can)}
+      ${swRow('cat', !!p.catalog, '🌍 الزوار', 'الموقع والكتالوج العمومي', !can)}
+      ${photos.length ? `<div class="vis-ph-h"><b>🖼️ الصور</b><small class="muted" id="vis-n">${visCount(p)}</small></div>
+      <div class="vis-ph">${photos.map(m => `<label class="vis-pi${m.hide ? ' off' : ''}"><img data-thumb="${m.id}" alt="" class="hidden"><input type="checkbox" role="switch" class="ios-sw sm" data-visph="${m.id}"${m.hide ? '' : ' checked'} aria-label="الصورة ظاهرة"></label>`).join('')}</div>` : ''}
+      <p class="muted vis-note">🔒 معلومات المالك، الأرقام، الملاحظات والوثائق ديما خاصة بيك.</p></div>`;
+  }
+  function bindVisCard(p) {
+    const box = $('#vis-card'); if (!box) return;
+    hydrateThumbs(box);
+    const republish = cat => { if (!syOn()) return; publishShared().catch(() => {}); if (cat && p.catalog) publishCatalog().catch(() => {}); };
+    box.querySelectorAll('[data-vis]').forEach(i => i.onchange = async () => {
+      if (i.dataset.vis === 'net') {
+        if (i.checked) delete p.private; else p.private = true;
+        await DB.saveRec('properties', p); toast(i.checked ? '👥 ظاهر للمشتركين' : '🔒 مخبّي على المشتركين'); republish(false);
+      } else { if (!!p.catalog !== i.checked) await toggleCatalog(p); i.checked = !!p.catalog; }
+    });
+    box.querySelectorAll('[data-visph]').forEach(i => i.onchange = async () => {
+      const m = (p.media || []).find(x => x.id === i.dataset.visph); if (!m) return;
+      if (i.checked) delete m.hide; else m.hide = true;
+      i.closest('.vis-pi').classList.toggle('off', !i.checked);
+      await DB.saveRec('properties', p); const n = $('#vis-n'); if (n) n.textContent = visCount(p);
+      toast(i.checked ? '👁️ الصورة ظاهرة للآخرين' : '🔒 الصورة خاصة بيك'); republish(true);
+    });
   }
   async function toggleCatalog(p, after) {
     if (!syOn()) { toast('الكتالوج كيحتاج المزامنة السحابية — دخل من الإعدادات', 4000); return; }
@@ -12226,6 +12261,7 @@
     v273: ['🔧 إصلاح: التنقل بزربة بين الإعدادات و«🩺 الفحص» ما بقاش كيطيّح أخطاء فالآيفون'],
     v274: ['🧰 صورة جديدة لـ«تدبير الكراء» فـ«خدمات المجموعة»'],
     v275: ['🏠 الزوار كيشوفو دابا العقارات الحقيقية المعروضة (بالصور) بلاصة الأمثلة، مع زر «📞 مهتم — واتساب»', '📄 دائرة جديدة «طباعة العقود» فـ«خدمات المجموعة»'],
+    v276: ['👁️ فصفحة كل عقار: زر بحال الآيفون باش تختار واش يبان للمشتركين، للزوار، وكل صورة بوحدها — ولا يبقى خاص بيك'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
