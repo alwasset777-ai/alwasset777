@@ -31,7 +31,7 @@ const ORDER = Object.keys(MAP);
   const nm = await p.evaluate(async () => { const a = [...document.querySelectorAll('.add-drop .ad-it')].find(x => /مشترك جديد/.test(x.textContent)); if (!a) return null;
     const i = a.querySelector('.ad-c > img'); if (!i) return { noimg: true }; await i.decode().catch(() => {}); const c = a.querySelector('.ad-c');
     return { src: i.getAttribute('src'), w: i.naturalWidth, iw: i.offsetWidth, cw: c.clientWidth }; });
-  if (!nm || !/net-new\.webp\?v=13/.test(nm.src || '') || nm.w !== 256 || Math.abs(nm.iw - nm.cw) > 2) bad.push('add menu new member ' + JSON.stringify(nm));
+  if (!nm || !/net-new\.webp\?v=14/.test(nm.src || '') || nm.w !== 256 || Math.abs(nm.iw - nm.cw) > 2) bad.push('add menu new member ' + JSON.stringify(nm));
   if (SHOT) await p.screenshot({ path: SHOT + '/add-drop.png' });
   await p.click('.hs-circ [data-hm=add]'); await p.waitForTimeout(400);
   await p.click('.hrow[data-hr=net] .hr-head'); await p.waitForSelector('.modal .hub-menu .hub-tile'); await p.waitForTimeout(900);
