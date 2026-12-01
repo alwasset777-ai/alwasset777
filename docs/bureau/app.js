@@ -877,7 +877,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v272'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v273'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3546,6 +3546,7 @@
     let list = [];
     try { list = await (await Sy.request('/rest/v1/w777_partners?select=token,name,phone,active,created_at&order=created_at.desc')).json(); }
     catch (e) { body.innerHTML = netErr(e, false); return; }
+    if (!body.isConnected) return; // v273: بدّل الصفحة وسط التحميل
     const count = name => S.props.filter(p => p.partner && p.partner.name === name).length;
     body.innerHTML = `
       <form class="form-grid" id="pt-add" style="margin-bottom:12px">
@@ -3644,6 +3645,7 @@
     const box = $('#mfa-card'), Sy = window.W777_SYNC; if (!box || !Sy || !Sy.isOn()) return;
     let fs = [];
     try { fs = (await Sy.mfaFactors()).filter(f => f.status === 'verified'); } catch (e) { box.querySelector('.muted').textContent = '📴 هاد الخانة كتحتاج الإنترنت'; return; }
+    if (!box.isConnected) return; // v273: بدّل الصفحة وسط التحميل
     const on = fs.length > 0;
     box.innerHTML = `<h3 class="section-title">🔐 التحقق بخطوتين <span class="badge ${on ? 'green' : 'gray'}">${on ? 'مفعّل' : 'غير مفعّل'}</span></h3>
       <p class="muted" style="margin-top:0">${on ? 'ملي كتدخل لحساب المدير من أي جهاز، التطبيق كيطلب كلمة السر + رمز من تطبيق Google Authenticator. حتى إلا عرف شي حد كلمة السر ما يقدرش يدخل.' : 'حماية زايدة لحساب المدير: من بعد كلمة السر، التطبيق كيطلب رمز من تطبيق Google Authenticator (فابور) فالتيليفون ديالك.'}</p>
@@ -10017,6 +10019,7 @@
       f(!old, old ? `كاينة نسخة جديدة (${nv}) — عندك ${cur}` : `آخر نسخة (${nv || cur})`, old ? '<button class="btn sm gold" type="button" data-ck-upd>⬇️ حدّث دابا</button>' : '');
     } catch (e) { f(null, 'ما تقدّش نتحقق (بلا إنترنت)'); }
     const bad = res.filter(x => x === false).length;
+    if (!$('#ck-sum')) return; // v273: خرج من صفحة الفحص قبل ما يكمل
     $('#ck-sum').innerHTML = bad ? `<p class="ck-bad">⚠️ ${fmt(bad)} حاجة خاصها تتصلح — استعمل الأزرار اللي حداها، ومن بعد «عاود الفحص».</p>` : '<p class="ck-good">✅ كلشي واجد — تقدر تورّي التطبيق بلا خوف.</p>';
     list.querySelectorAll('[data-ck-sync]').forEach(b => b.onclick = () => { Sy.syncNow(); toast('☁️ جاري المزامنة…'); setTimeout(viewCheck, 4000); });
     list.querySelectorAll('[data-ck-upd]').forEach(b => b.onclick = () => fullUpdate());
@@ -11941,6 +11944,7 @@
   async function bindStaffCard() {
     const box = $('#staff-list'); if (!box) return;
     const list = await loadStaff(true);
+    if (!box.isConnected) return; // v273: بدّل الصفحة وسط التحميل
     box.innerHTML = list.length ? list.map(s => `<div class="list-row" style="flex-wrap:wrap;gap:8px"><div class="avatar">${esc(s.name.trim()[0] || '؟')}</div>
       <div class="grow"><b>${esc(s.name)} ${s.active ? '' : '<span class="badge red">موقوف</span>'}</b><small class="muted" dir="ltr">${esc(s.login)}</small></div>
       <select data-srole="${s.uid}" class="btn sm">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${s.role === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
@@ -12174,6 +12178,7 @@
   const WHATS_NEW = {
     v270: ['🧰 صور جديدة لدوائر «خدمات المجموعة» (الكتابة الكحلة واضحة، من تصميم المدير)'],
     v272: ['👋 الزوار كيشوفو التطبيق مباشرة (معلومات خيالية) مع زر «📝 اشترك مجاناً» و«🔑 دخول» — روابط الدعوة كتحل شاشة التسجيل مباشرة'],
+    v273: ['🔧 إصلاح: التنقل بزربة بين الإعدادات و«🩺 الفحص» ما بقاش كيطيّح أخطاء فالآيفون'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
