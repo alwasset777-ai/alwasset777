@@ -882,7 +882,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v277'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v278'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -6954,6 +6954,15 @@
     fields: [...WK_CLIENT, WF('city', 'المدينة', 'city'), WF('address', 'العنوان / الحي'), WF('works', 'الأشغال المطلوبة', 'multi', { opts: works }),
       WF('area', 'المساحة (م²)', 'num'), WF('budget', 'الميزانية ديال الزبون (درهم)', 'money'), WF('wanted', 'متى بغا يبدا', 'date', { more: 1 }),
       WF('source', 'منين جا', 'select', { opts: WK_SRC, more: 1 }), WF('status', 'الحالة', 'status'), WF('notes', 'ملاحظات', 'area', { more: 1 })] });
+  const SVC_PMODES = ['ثمن ثابت', 'للمتر المربع (م²)', 'للمتر الخطي', 'للوحدة', 'من… إلى…', 'عند الاتصال'];
+  const SVC_KINDS = ['finishing']; // v278: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
+  const svcPrice = d => {
+    const m = d.pmode || '', a = wkN(d.price), b = wkN(d.priceMax);
+    if (m === 'عند الاتصال' || (!a && !b)) return 'الثمن عند الاتصال';
+    if (m === 'من… إلى…') return b && a ? `من ${fmtRaw(a)} إلى ${fmtRaw(b)} درهم` : `ابتداءً من ${fmtRaw(a || b)} درهم`;
+    const u = { 'للمتر المربع (م²)': ' / م²', 'للمتر الخطي': ' / م خطي', 'للوحدة': ' / الوحدة' }[m] || '';
+    return fmtRaw(a || b) + ' درهم' + u;
+  };
   const WORK_TYPES = {
     // 🏗️ شركات المقاولات
     c_site: { ic: '🏗️', t: 'ورش بناء', tp: 'الأوراش', kinds: ['contractor'], st: WK_SITE_ST, head: x => x.title, calc: wkLeft,
@@ -6966,6 +6975,15 @@
     c_quote: wkQuote(['أشغال كبرى (Gros œuvre)', 'الحفر والأساسات', 'الخرسانة المسلحة', 'البناء بالآجور', 'السقف والبلانشي', 'التلبيس (Enduit)', 'الترصيص', 'الكهرباء', 'التهيئة الخارجية', 'مفتاح فاليد'], ['contractor']),
     c_lead: wkLead(['بناء فيلا', 'بناء عمارة', 'ترميم', 'زيادة طابق', 'تجزئة', 'مفتاح فاليد'], ['contractor']),
     // 🎨 شركات التشطيب
+    // 🛍️ v278: «منتج / خدمة» — كيتنشر فـ«المنتجات والخدمات» للمشتركين والزوار (w777_services) إلا ما كانش «🔒 خاص بيا»
+    f_prod: { ic: '🛍️', t: 'منتج / خدمة', tp: 'المنتجات والخدمات', kinds: ['finishing'], pub: true, st: ['متوفر', 'موقوف مؤقتاً'], head: x => x.title,
+      calc: x => [['💰 الثمن', svcPrice(x)]],
+      fields: [WF('ptype', 'النوع', 'select', { opts: ['خدمة', 'منتج'], def: 'خدمة' }), WF('title', 'الاسم', 'text', { req: 1, ph: 'مثلا: صباغة داخلية — جودة عالية' }),
+        WF('cat', 'الصنف', 'select', { opts: KINDS.finishing.sv }), WF('pmode', 'طريقة الثمن', 'select', { opts: SVC_PMODES, def: SVC_PMODES[1] }),
+        WF('price', 'الثمن (درهم)', 'money'), WF('priceMax', 'حتى (درهم) — غير لـ«من… إلى…»', 'money'),
+        WF('desc', 'الوصف', 'area', { ph: 'شنو كيدخل فالخدمة، المواد، الجودة، الألوان…' }), WF('status', 'الحالة', 'status'),
+        WF('delay', 'مدة الإنجاز (يوم)', 'num', { more: 1 }), WF('warranty', 'الضمان (شهر)', 'num', { more: 1 }),
+        WF('zone', 'المدن اللي كتخدم فيها', 'text', { more: 1, ph: 'مثلا: مكناس، فاس، إفران' }), WF('brand', 'الماركة / المصدر (للمنتج)', 'text', { more: 1 })] },
     f_site: { ic: '🎨', t: 'ورش تشطيب', tp: 'الأوراش', kinds: ['finishing'], st: WK_SITE_ST, head: x => x.title || x.client, calc: wkLeft,
       fields: [WF('title', 'اسم الورش', 'text', { ph: 'مثلا: شقة السيدة… — حمرية' }), ...WK_CLIENT, WF('city', 'المدينة', 'city'), WF('address', 'العنوان / الحي'),
         WF('ptype', 'نوع العقار', 'select', { opts: ['شقة', 'فيلا', 'دار', 'رياض', 'محل تجاري', 'مكتب'] }), WF('works', 'الأشغال', 'multi', { opts: KINDS.finishing.sv }),
@@ -7064,6 +7082,49 @@
     if (f.t === 'multi') return `<div class="field full"><label>${esc(f.l)}</label>${fChecks(f.k, f.opts, v || [])}</div>`;
     return fInput(f.k, f.l, v, o);
   }
+  // 🛍️ v278: الصور (حتى 6، كيترفعو للتخزين العمومي ديال الكتالوج) + زر «🔒 خاص بيا» فاستمارة «منتج / خدمة»
+  const SVC_MAX = 6;
+  const svcImg = f => { const c = window.W777_SYNC && window.W777_SYNC.defaults(); return c && c.url ? PUB_IMG(c.url, f) : ''; };
+  const svcExtras = x => `<div class="svc-ex"><b>🖼️ الصور <small class="muted">(حتى ${SVC_MAX})</small></b><div class="svc-ph" id="svc-ph"></div>
+    <label class="btn sm" id="svc-add">📷 زيد صور<input type="file" accept="image/*" multiple hidden id="svc-file"></label>
+    <div class="prop-priv${x.private ? ' on' : ''}" id="svc-priv-row"><span>🔒 خاص بيا <small>(ما يبانش للمشتركين والزوار)</small></span><button type="button" role="switch" class="ios-sw" aria-checked="${!!x.private}" id="svc-priv" aria-label="خاص بيا"></button></div></div>`;
+  function bindSvcExtras(x, iid) {
+    const st = { photos: [...(x.photos || [])] }, box = $('#svc-ph'), pv = $('#svc-priv');
+    const paint = () => { box.innerHTML = st.photos.map((f, i) => `<span class="svc-pi"><img src="${esc(svcImg(f))}" alt="" loading="lazy"><button type="button" data-svcrm="${i}" aria-label="حيد">✕</button></span>`).join('') || '<small class="muted">ما كاين حتى صورة</small>';
+      $$('[data-svcrm]', box).forEach(b => b.onclick = () => { st.photos.splice(+b.dataset.svcrm, 1); paint(); }); };
+    paint();
+    pv.onclick = () => { const on = pv.getAttribute('aria-checked') !== 'true'; pv.setAttribute('aria-checked', String(on)); $('#svc-priv-row').classList.toggle('on', on); };
+    $('#svc-file').onchange = async e => {
+      const files = [...e.target.files].slice(0, SVC_MAX - st.photos.length); e.target.value = '';
+      if (!files.length) return toast('الحد ديال الصور هو ' + SVC_MAX);
+      if (!syOn()) return toast('الصور كتحتاج الحساب والإنترنت (باش يبانو للآخرين)', 4000);
+      const Sy = window.W777_SYNC, me = Sy.uid(); toast('⏳ كنرفعو الصور…');
+      for (const f of files) {
+        try {
+          const small = (await compressImage(f, 1280, 0.8)).blob, wm = await watermark(small, true);
+          const path = `${me}/svc/${iid}/${uid().slice(0, 8)}.jpg`;
+          await rqJson(`/storage/v1/object/w777-catalog/${path}`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: wm });
+          st.photos.push(path); paint();
+        } catch (er) { toast('تعذر رفع صورة: ' + (er.message || er), 4000); }
+      }
+    };
+    return { photos: st.photos, priv: () => pv.getAttribute('aria-checked') === 'true' };
+  }
+  // النشر: صف واحد فـ w777_services (خاص / موقوف / ممسوح ← deleted)، والصور اللي تحيّدات كتتحيد من التخزين
+  async function publishSvc(it, oldPhotos) {
+    if (!syOn() || DB.isDemo) return false;
+    const Sy = window.W777_SYNC, me = Sy.uid(), photos = it.gone ? [] : (it.photos || []);
+    const hide = !!(it.gone || it.private || it.status === 'موقوف مؤقتاً');
+    const data = {}; ['ptype', 'title', 'cat', 'pmode', 'price', 'priceMax', 'desc', 'delay', 'warranty', 'zone', 'brand', 'status'].forEach(k => { if (it[k] != null && it[k] !== '') data[k] = it[k]; });
+    try {
+      await rqJson('/rest/v1/w777_services?on_conflict=owner,id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ owner: me, id: it.id, kind: ((T => T && T.kinds.includes(S.kind) ? S.kind : T ? T.kinds[0] : 'finishing')(WORK_TYPES[it.type])), agency: myAgencyName().slice(0, 120), phone: (myAgencyPhone() || '').slice(0, 30) || null,
+          city: ((S.agency && S.agency.city) || S.settings.officeCity || '').slice(0, 60) || null, data, photos: hide ? [] : photos.slice(0, SVC_MAX), deleted: hide, updated_at: new Date().toISOString() }) });
+      const old = (oldPhotos || []).filter(f => !photos.includes(f));
+      if (old.length) Sy.request('/storage/v1/object/w777-catalog', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: old }) }).catch(() => {});
+      return true;
+    } catch (e) { console.warn('svc', e); return false; }
+  }
   const wkCalcHtml = (T, x) => { const c = T.calc ? T.calc(x) : []; return c.length ? `<div class="kv kv-sm wk-calc">${c.map(([l, v]) => `<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : ''; };
   async function viewWorks(query) {
     const T = wkMine();
@@ -7080,7 +7141,7 @@
       $('#wk-n').textContent = res.length + ' ' + cur.tp;
       if (sumK) $('#wk-sum').textContent = 'المجموع: ' + wkM(res.reduce((s, x) => s + wkN(x[sumK]), 0));
       $('#wk-list').innerHTML = res.map(x => {
-        return `<a class="card card-pad wk-item" href="#/work/${cur.id}/${encodeURIComponent(x.id)}"><div class="btn-row" style="justify-content:space-between"><b>${cur.ic} ${esc(cur.head(x) || cur.t)}</b>${x.status ? `<span class="badge">${esc(x.status)}</span>` : ''}</div>
+        return `<a class="card card-pad wk-item" href="#/work/${cur.id}/${encodeURIComponent(x.id)}"><div class="btn-row" style="justify-content:space-between"><b>${cur.ic} ${esc(cur.head(x) || cur.t)}${cur.pub ? (x.private ? ' <span class="badge priv-b">🔒 خاص</span>' : ' <span class="badge green">🌍 منشور</span>') : ''}</b>${x.status ? `<span class="badge">${esc(x.status)}</span>` : ''}</div>
           <small class="muted">${esc([x.city, x.phone, x.date || x.start || x.sign ? dAr(x.date || x.start || x.sign) : '', x.progress != null && x.progress !== '' ? '⏳ ' + x.progress + '%' : ''].filter(Boolean).join(' · '))}</small>${wkCalcHtml(cur, x)}</a>`; }).join('')
         || `<div class="card empty">ما كاين حتى ${esc(cur.t)} — <a href="#/work/${cur.id}/new">➕ زيد الأول</a></div>`;
     };
@@ -7093,10 +7154,11 @@
     const x = ex || {}, main1 = T.fields.filter(f => !f.more), more = T.fields.filter(f => f.more);
     main().innerHTML = `<div class="page-head"><h1>${T.ic} ${ex ? esc(T.head(ex) || T.t) : esc(T.t) + ' — جديد'}</h1><a class="btn" href="#/works?t=${type}">${ic('back', 18)} ${esc(T.tp)}</a></div>
       <form class="card card-pad form" id="wkf" onsubmit="return false">${placeLists()}<div class="form-grid">${main1.map(f => wkField(T, f, x)).join('')}${more.length ? moreF('wk-' + type, more.map(f => wkField(T, f, x)).join('')) : ''}</div>
-        <div id="wk-calc">${wkCalcHtml(T, x)}</div>
+        <div id="wk-calc">${wkCalcHtml(T, x)}</div>${T.pub ? svcExtras(x) : ''}
         <div class="btn-row" style="margin-top:14px"><button class="btn gold" id="wk-save" type="button">${ic('check', 18)} حفظ</button>
           ${ex ? `<button class="btn" id="wk-print" type="button">🖨️ طباعة / PDF</button>${x.phone ? `<a class="btn wa" id="wk-wa" target="_blank" rel="noopener" href="#">${ic('wa', 16)} واتساب</a>` : ''}${T.office ? '<button class="btn" id="wk-office" type="button">📤 صيفطو لمكتب الوسيط</button>' : ''}<button class="btn danger" id="wk-del" type="button">${ic('trash', 16)} مسح</button>` : ''}</div></form>`;
     const form = $('#wkf'); bindMoney(form); bindMore(form);
+    const iid = x.id || uid(), svc = T.pub ? bindSvcExtras(x, iid) : null; // v278: الصور + «خاص بيا»
     const val = () => { const v = collect(form); T.fields.forEach(f => { if (f.t === 'multi' && !Array.isArray(v[f.k])) v[f.k] = []; if (f.t === 'num' || f.t === 'pct') v[f.k] = v[f.k] === '' || v[f.k] == null ? '' : num(v[f.k]); }); return v; };
     const recalc = () => { $('#wk-calc').innerHTML = wkCalcHtml(T, val()); };
     form.addEventListener('input', recalc); form.addEventListener('change', recalc);
@@ -7104,10 +7166,14 @@
     $('#wk-save').onclick = async () => {
       const v = val(), miss = T.fields.find(f => f.req && (v[f.k] === '' || v[f.k] == null));
       if (miss) { toast('عمّر: ' + miss.l); const el = $(`[name="${miss.k}"]`, form); if (el) el.focus(); return; }
-      const it = Object.assign({}, x, v, { id: x.id || uid(), type, createdAt: x.createdAt || new Date().toISOString() });
-      await saveListItem('works', it); toast('✓ تحفظ'); location.hash = '#/works?t=' + type;
+      const it = Object.assign({}, x, v, { id: iid, type, createdAt: x.createdAt || new Date().toISOString() });
+      if (svc) { it.photos = svc.photos.slice(); it.private = svc.priv(); if (!it.private) delete it.private; }
+      await saveListItem('works', it);
+      if (svc) { const r = await publishSvc(it, x.photos || []); toast(r ? (it.private ? '✓ تحفظ — 🔒 خاص بيك' : '✓ تحفظ وتنشر فـ«المنتجات والخدمات»') : '✓ تحفظ فهاد الجهاز (النشر كيحتاج الحساب والإنترنت)'); }
+      else toast('✓ تحفظ');
+      location.hash = '#/works?t=' + type;
     };
-    const del = $('#wk-del'); if (del) del.onclick = async () => { if (!(await confirmBox('نمسحو هاد ' + T.t + '؟', 'مسح'))) return; await delListItem('works', x.id); location.hash = '#/works?t=' + type; };
+    const del = $('#wk-del'); if (del) del.onclick = async () => { if (!(await confirmBox('نمسحو هاد ' + T.t + '؟', 'مسح'))) return; await delListItem('works', x.id); if (T.pub) await publishSvc(Object.assign({}, x, { gone: true }), x.photos || []); location.hash = '#/works?t=' + type; };
     const pr = $('#wk-print'); if (pr) pr.onclick = () => printHtml(T.t + ' — ' + (T.head(x) || ''), `<table>${T.fields.map(f => { const s = wkVal(f, x); return s ? `<tr><th style="width:38%">${esc(f.l)}</th><td>${esc(s)}</td></tr>` : ''; }).join('')}</table>${T.calc && T.calc(x).length ? `<div class="kv">${T.calc(x).map(([l, v]) => `<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : ''}<p class="muted">التاريخ: ${esc(dAr(today()))}</p>`);
     const wa = $('#wk-wa'); if (wa) wa.href = `https://wa.me/${waPhone(x.phone)}?text=${encodeURIComponent(txt(x))}`;
     const of = $('#wk-office'); if (of) of.onclick = async () => { window.open(`https://wa.me/212${W777_OFFICE.slice(1)}?text=${encodeURIComponent('السلام عليكم، بغيت نعرض العقار ديالي عبر مجموعة الوسيط:\n' + txt(x))}`, '_blank');
@@ -7196,7 +7262,9 @@
   const pickTab = (tabs, want, def) => tabs.some(t => t[0] === want) ? want : def;
 
   async function viewNetKind(kind, parts, query) {
-    const K = KINDS[kind];
+    const K = KINDS[kind], SV = SVC_KINDS.includes(kind);
+    // 🛍️ v278: المنتجات والخدمات كتبان حتى للزوار (بلا حساب)
+    if (SV && (!parts[1] || parts[1] === 'svc') && (EMBED || !window.W777_SYNC || !window.W777_SYNC.isOn())) return viewServices(kind, `<div class="page-head"><h1>${K.ic} ${esc(K.ar)}</h1></div>`, query);
     if (!await netGate(K.ar, K.ic, kind === 'agency')) return;
     if (kind === 'agency' && parts[1] === 'p') return viewNetProp(parts[2], decodeURIComponent(parts[3] || ''));
     const tabs = [];
@@ -7204,15 +7272,17 @@
     if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
     if (kind === 'investor') tabs.push(['', '💼 فرص الاستثمار']);
     if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
+    if (SV) tabs.unshift(['svc', '🛍️ المنتجات والخدمات']);
     if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
     if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
     else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
-    const tab = pickTab(tabs, parts[1] || '', kind === 'agency' || kind === 'investor' ? '' : kind === 'notary' && S.kind === 'notary' ? 'inbox' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
+    const tab = pickTab(tabs, parts[1] || '', SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : kind === 'notary' && S.kind === 'notary' ? 'inbox' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
     const sub = kind === 'investor' ? 'المستثمرون كيحطّو الميزانية ديالهم (تمويل، شراكة، شراء ولا كراء طويل) وكيزيدو العقارات ديالهم فـ «العقارات».'
       : kind === 'notary' ? 'كل موثق كيتقترح أوتوماتيكيا مع العقارات القريبة ليه، وكيوصلو الاستشارات وطلبات توثيق العقود مباشرة.'
         : kind === 'association' ? 'الجمعيات والوداديات والتعاونيات السكنية: كتلقاو هنا الأراضي، المقاولين، الموثقين والتمويل لمشاريع السكن ديال أعضائكم.'
           : kind === 'member' ? 'الزبناء وأي واحد من خارج ميدان العقار: كيتصفحو عقارات الوكالات المشتركة وكيتواصلو معاهم مباشرة. المعلومات ديالهم خاصة (ما كتبانش فالدليل).' : '';
     const head = secHead(K.ic, K.ar, sub, tabs, tab, K.route);
+    if (tab === 'svc') return viewServices(kind, head, query);
     if (tab === 'manage') return viewAgManage(kind, head, query);
     if (tab === 'me') return viewAgMe(kind, head);
     if (tab === 'dir') return viewDir(kind, head, query);
@@ -7269,6 +7339,50 @@
   }
 
   // الدليل: كل عضو كمّل المعلومات ديالو كيبان هنا مع الخدمات والهاتف
+  // 🛍️ v278: «المنتجات والخدمات» ديال فئة (التشطيب…) — قراءة عمومية من w777_services (المشتركين والزوار)
+  async function viewServices(kind, head, query) {
+    const K = KINDS[kind], c = window.W777_SYNC && window.W777_SYNC.defaults();
+    const mine = S.kind === kind && wkMine().some(t => t.pub);
+    main().innerHTML = head + `<div class="card empty">جاري التحميل…</div>`;
+    let rows = [];
+    try {
+      if (!c || !c.url || !c.key) throw new Error('config');
+      const r = await fetch(c.url + `/rest/v1/w777_services?kind=eq.${encodeURIComponent(kind)}&deleted=eq.false&select=owner,id,agency,phone,city,data,photos,updated_at&order=updated_at.desc&limit=500`, { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key } });
+      if (!r.ok) throw new Error('HTTP ' + r.status); rows = await r.json();
+    } catch (e) { if (!$('#main') || !main().isConnected) return; main().innerHTML = head + netErr(e); return; }
+    const cats = [...new Set(rows.map(x => (x.data || {}).cat).filter(Boolean))];
+    const cities = [...new Set(rows.map(x => x.city).filter(Boolean))].sort();
+    main().innerHTML = head + `${mine ? `<div class="btn-row" style="margin-bottom:10px"><a class="btn gold" href="#/work/${wkMine().find(t => t.pub).id}/new">${ic('plus', 16)} زيد منتج / خدمة</a><a class="btn" href="#/works?t=${wkMine().find(t => t.pub).id}">📋 المنتجات ديالي</a></div>` : ''}
+      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
+        ${cities.length > 1 ? fSelect('sc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], '', { noEmpty: true }) : ''}</div>
+        ${cats.length ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-sct="">الكل</a>${cats.map(x => `<a class="chip" href="#" data-sct="${esc(x)}">${esc(x)}</a>`).join('')}</div>` : ''}</div>
+      <div class="svc-grid" id="svc-grid"></div>`;
+    let cat = '';
+    const card = (x, i) => { const d = x.data || {}, ph = (x.photos || [])[0];
+      return `<a class="card svc-card" href="#" data-svc="${i}"><div class="svc-cv">${ph ? `<img src="${esc(svcImg(ph))}" alt="" loading="lazy">` : `<div class="ph">${K.ic}</div>`}${d.cat ? `<span class="badge">${esc(d.cat)}</span>` : ''}${d.ptype === 'منتج' ? '<span class="badge gold svc-pt">منتج</span>' : ''}</div>
+        <div class="svc-b"><div class="prop-price">${esc(svcPrice(d))}</div><b>${esc(d.title || '')}</b><small class="muted">${K.ic} ${esc(x.agency || K.one)}${x.city ? ' · 📍 ' + esc(x.city) : ''}</small></div></a>`; };
+    const draw = () => {
+      const t = tokens(($('[name=sq]') || {}).value || ''), city = ($('[name=sc]') || {}).value || '';
+      const res = rows.map((x, i) => [x, i]).filter(([x]) => (!cat || (x.data || {}).cat === cat) && (!city || x.city === city)
+        && (!t.length || hit(norm([x.agency, x.city, ...Object.values(x.data || {})].join(' ')), t)));
+      $('#svc-grid').innerHTML = res.map(([x, i]) => card(x, i)).join('') || `<div class="card empty" style="grid-column:1/-1"><div class="big">${K.ic}</div><h3>${rows.length ? 'ما كاين والو بهاد البحث' : 'ما كاين حتى منتج ولا خدمة دابا'}</h3>${mine ? '<p>زيد الخدمات ديالك باش يبانو للوكالات والزبناء.</p>' : ''}</div>`;
+    };
+    $('[name=sq]').addEventListener('input', draw); const sc = $('[name=sc]'); if (sc) sc.addEventListener('change', draw);
+    $$('[data-sct]').forEach(a => a.onclick = e => { e.preventDefault(); cat = a.dataset.sct; $$('[data-sct]').forEach(b => b.classList.toggle('on', b === a)); draw(); });
+    $('#svc-grid').addEventListener('click', e => { const a = e.target.closest('[data-svc]'); if (!a) return; e.preventDefault(); svcModal(rows[+a.dataset.svc], K); });
+    draw();
+  }
+  function svcModal(x, K) {
+    const d = x.data || {}, ph = x.photos || [];
+    const msg = `السلام عليكم، شفت «${d.title || ''}» فتطبيق مجموعة الوسيط وبغيت نعرف أكثر.`;
+    modal(`<h3>${K.ic} ${esc(d.title || '')}</h3>
+      ${ph.length ? `<div class="svc-gal">${ph.map(f => `<img src="${esc(svcImg(f))}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      <div class="prop-price" style="margin:10px 0 4px">${esc(svcPrice(d))}</div>
+      <div class="muted" style="font-size:13.5px">${[d.ptype, d.cat, d.delay ? '⏱️ ' + d.delay + ' يوم' : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
+      ${d.desc ? `<p style="white-space:pre-wrap;margin:10px 0">${esc(d.desc)}</p>` : ''}
+      <div class="card card-pad" style="margin-top:10px"><b>${esc(x.agency || K.one)}</b>${x.city ? ` <small class="muted">· ${esc(x.city)}</small>` : ''}
+        <div class="btn-row" style="margin-top:8px">${x.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(x.phone)}?text=${encodeURIComponent(msg)}">${ic('wa', 16)} واتساب</a><a class="btn" href="${telLink(x.phone)}">${ic('phone', 16)} <span dir="ltr">${esc(x.phone)}</span></a>` : '<span class="muted">التواصل عبر مكتب الوسيط</span>'}</div></div>`);
+  }
   async function viewDir(kind, head, query) {
     const K = KINDS[kind];
     let all;
@@ -12288,6 +12402,7 @@
     v275: ['🏠 الزوار كيشوفو دابا العقارات الحقيقية المعروضة (بالصور) بلاصة الأمثلة، مع زر «📞 مهتم — واتساب»', '📄 دائرة جديدة «طباعة العقود» فـ«خدمات المجموعة»'],
     v276: ['👁️ فصفحة كل عقار: زر بحال الآيفون باش تختار واش يبان للمشتركين، للزوار، وكل صورة بوحدها — ولا يبقى خاص بيك'],
     v277: ['🔒 زر «خاص بيا» تحت كل عقار فاللائحة: مشعول = العقار ما كيبانش للآخرين (لا المشتركين لا الزوار)'],
+    v278: ['🛍️ شركات التشطيب: «منتج / خدمة» فـ«➕ إضافة» (الثمن، الصور، خاص ولا منشور) + صفحة «المنتجات والخدمات» للمشتركين والزوار'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
