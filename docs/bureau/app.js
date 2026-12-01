@@ -882,7 +882,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v276'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v277'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1999,7 +1999,7 @@
     return `<a class="card prop-card${tools === true ? selOn(p.id) : ''}" href="#/property/${p.id}"${tools === true ? ` data-sid="${p.id}"` : ''}>
       <div class="prop-cover">${tools === true ? propMenu(p) : `<span class="sel-tools on-cover">${favBtn(p)}</span>`}
         ${cv ? `<img class="hidden" data-thumb="${cv.id}" alt="" loading="lazy">${cv.wm ? '' : logoMark()}` : `<div class="ph">${ic('image', 40)}</div>`}
-        <div class="tl"><span class="badge deal">${esc(trxShort(p.transaction))}</span>${p.status !== 'available' ? `<span class="badge ${st.color}">${esc(st.ar)}</span>` : ''}${needsInfo(p) ? `<span class="badge amber">📥 للإكمال</span>` : ''}${p.partner ? `<span class="badge blue">🤝 ${esc(p.partner.name)}</span>` : ''}${isSeedDemo(p) ? '<span class="badge amber" title="عقار خيالي للتجربة — ما كيتنشرش فالشبكة">🧪 مثال</span>' : ''}${mktBadge(p)}</div>
+        <div class="tl"><span class="badge deal">${esc(trxShort(p.transaction))}</span>${p.status !== 'available' ? `<span class="badge ${st.color}">${esc(st.ar)}</span>` : ''}${needsInfo(p) ? `<span class="badge amber">📥 للإكمال</span>` : ''}${tools === true && isPriv(p) ? '<span class="badge priv-b">🔒 خاص</span>' : ''}${p.partner ? `<span class="badge blue">🤝 ${esc(p.partner.name)}</span>` : ''}${isSeedDemo(p) ? '<span class="badge amber" title="عقار خيالي للتجربة — ما كيتنشرش فالشبكة">🧪 مثال</span>' : ''}${mktBadge(p)}</div>
         <span class="ref">${esc(p.ref)}</span>
         ${nPh || nV ? `<span class="cnt">${nPh ? ic('camera', 14) + nPh : ''} ${nV ? ic('video', 14) + nV : ''}</span>` : ''}
       </div>
@@ -2014,8 +2014,31 @@
           ${sp.bathrooms ? `<span>${ic('bath', 15)} ${sp.bathrooms}</span>` : ''}
           ${sp.floor ? `<span>ط ${esc(sp.floor)}</span>` : ''}
         </div>
+        ${tools === true && !p.pub ? privRow(p) : ''}
       </div></a>`;
   }
+  // 🔒 v277: زر «خاص بيا» فبطاقة كل عقار (مشعول ← ما كيبانش للآخرين: لا المشتركين لا الزوار)
+  const isPriv = p => !!p.private && !p.catalog;
+  const privRow = p => `<div class="prop-priv${isPriv(p) ? ' on' : ''}"><span>🔒 خاص بيا <small>(ما يبانش للآخرين)</small></span><button type="button" role="switch" class="ios-sw sm" aria-checked="${isPriv(p)}" data-privsw="${esc(p.id)}" aria-label="خاص بيا"></button></div>`;
+  async function setPrivate(p, on) {
+    if (on) { p.private = true; if (p.catalog) { p.catWas = true; p.catalog = false; } }
+    else { delete p.private; if (p.catWas) { p.catalog = true; delete p.catWas; } }
+    await DB.saveRec('properties', p);
+    if (syOn()) { publishShared().catch(() => {}); publishCatalog().catch(() => {}); }
+    toast(on ? '🔒 العقار ولا خاص بيك — ما كيبانش للآخرين' : '👁️ العقار ظاهر للمشتركين' + (p.catalog ? ' والزوار' : ''));
+  }
+  // الضغط على الزر داخل البطاقة ما كيحلّش صفحة العقار
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-privsw]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const p = S.props.find(x => x.id === b.dataset.privsw); if (!p) return;
+    const on = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', String(on)); const row = b.closest('.prop-priv'); if (row) row.classList.toggle('on', on);
+    const tl = b.closest('.prop-card') && b.closest('.prop-card').querySelector('.tl');
+    if (tl) { const bd = tl.querySelector('.priv-b'); if (on && !bd) tl.insertAdjacentHTML('beforeend', '<span class="badge priv-b">🔒 خاص</span>'); else if (!on && bd) bd.remove(); }
+    await setPrivate(p, on);
+    const vc = $('#vis-card'); if (vc && vc.isConnected) { vc.outerHTML = visCard(p); bindVisCard(p); }
+  }, true);
 
   /* ---------- التحديد والمسح: العقارات، الطلبات، المواعيد، المطابقة الذكية (واحد ولا بزاف دفعة وحدة) ----------
      كل بطاقة فيها data-sid + زرين (data-psel / data-pdel). فالمطابقة «المسح» كيحيد غير الاقتراح (العقار والطلب كيبقاو). */
@@ -11728,6 +11751,7 @@
   function visCard(p) {
     const photos = (p.media || []).filter(m => m.kind === 'photo'), can = p.status === 'available' && !p.partner;
     return `<div class="card card-pad no-print vis-card" id="vis-card"><b style="display:block;margin-bottom:4px">👁️ شكون يشوف هاد العقار؟</b>
+      <div class="prop-priv vis-master${isPriv(p) ? ' on' : ''}"><span>🔒 خاص بيا <small>(ما يبانش للآخرين)</small></span><button type="button" role="switch" class="ios-sw" aria-checked="${isPriv(p)}" data-privsw="${esc(p.id)}" aria-label="خاص بيا"></button></div>
       ${can ? '' : '<p class="muted" style="font-size:13px;margin:0 0 4px">كيبان للآخرين غير ملي يكون «متاح».</p>'}
       ${swRow('net', !p.private, '👥 المشتركين', 'الوكالات والوسطاء فـ«عقارات الشبكة»', !can)}
       ${swRow('cat', !!p.catalog, '🌍 الزوار', 'الموقع والكتالوج العمومي', !can)}
@@ -11744,6 +11768,7 @@
         if (i.checked) delete p.private; else p.private = true;
         await DB.saveRec('properties', p); toast(i.checked ? '👥 ظاهر للمشتركين' : '🔒 مخبّي على المشتركين'); republish(false);
       } else { if (!!p.catalog !== i.checked) await toggleCatalog(p); i.checked = !!p.catalog; }
+      const vc = $('#vis-card'); if (vc && vc.isConnected) { vc.outerHTML = visCard(p); bindVisCard(p); } // v277: «خاص بيا» كيتبدل معاهم
     });
     box.querySelectorAll('[data-visph]').forEach(i => i.onchange = async () => {
       const m = (p.media || []).find(x => x.id === i.dataset.visph); if (!m) return;
@@ -12262,6 +12287,7 @@
     v274: ['🧰 صورة جديدة لـ«تدبير الكراء» فـ«خدمات المجموعة»'],
     v275: ['🏠 الزوار كيشوفو دابا العقارات الحقيقية المعروضة (بالصور) بلاصة الأمثلة، مع زر «📞 مهتم — واتساب»', '📄 دائرة جديدة «طباعة العقود» فـ«خدمات المجموعة»'],
     v276: ['👁️ فصفحة كل عقار: زر بحال الآيفون باش تختار واش يبان للمشتركين، للزوار، وكل صورة بوحدها — ولا يبقى خاص بيك'],
+    v277: ['🔒 زر «خاص بيا» تحت كل عقار فاللائحة: مشعول = العقار ما كيبانش للآخرين (لا المشتركين لا الزوار)'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
