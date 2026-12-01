@@ -616,6 +616,7 @@
   // اختبار محلي فقط (localhost): مفروش ↔ غير مفروش
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
+    saveWork: it => saveListItem('works', it), // v282: عنصر قديم (قبل النشر) فالاختبار
     isoOf: n => isoOf(n), ctyAr: c => ctyAr(c), // v257: التعرف على الدولة
     arN: (n, w) => arN(n, w), // v265: العدد مع المعدود بالفصحى
     offer: () => {
@@ -882,7 +883,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v281'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v282'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -6955,13 +6956,15 @@
       WF('area', 'المساحة (م²)', 'num'), WF('budget', 'الميزانية ديال الزبون (درهم)', 'money'), WF('wanted', 'متى بغا يبدا', 'date', { more: 1 }),
       WF('source', 'منين جا', 'select', { opts: WK_SRC, more: 1 }), WF('status', 'الحالة', 'status'), WF('notes', 'ملاحظات', 'area', { more: 1 })] });
   const SVC_PMODES = ['ثمن ثابت', 'للمتر المربع (م²)', 'للمتر الخطي', 'للوحدة', 'من… إلى…', 'عند الاتصال'];
-  const SVC_KINDS = ['finishing', 'contractor', 'notary', 'investor']; // v278 التشطيب، v279 المقاولات، v280 الموثقون: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
+  const SVC_KINDS = ['finishing', 'contractor', 'notary', 'investor', 'association']; // v278 التشطيب، v279 المقاولات، v280 الموثقون: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
   const NOT_PMODES = ['ثمن ثابت', 'نسبة من ثمن العقد (%)', 'من… إلى…', 'عند الاتصال']; // v280: أتعاب الموثق
   const INV_WHO = ['يبان اسمي ورقمي', 'مجهول — التواصل عبر مكتب الوسيط']; // v281: المستثمر كيختار
   const svcPrice = d => {
     const m = d.pmode || '', a = wkN(d.price), b = wkN(d.priceMax);
     if (d.wt === 'i_want') return a && b ? `الميزانية: من ${fmtRaw(a)} إلى ${fmtRaw(b)} درهم` : a ? `الميزانية: ابتداءً من ${fmtRaw(a)} درهم` : b ? `الميزانية: حتى ${fmtRaw(b)} درهم` : 'الميزانية عند الاتصال';
     if (d.wt === 'i_opp') return a ? `المبلغ المطلوب: ${fmtRaw(a)} درهم` : 'المبلغ عند الاتصال';
+    if (d.wt === 'a_proj') return wkN(d.contrib) ? `المساهمة: ${fmtRaw(wkN(d.contrib))} درهم للعضو` : 'المساهمة عند الاتصال'; // v282
+    if (d.wt === 'a_need') return wkN(d.budget) ? `الميزانية: ${fmtRaw(wkN(d.budget))} درهم` : 'الميزانية عند الاتصال';
     if (m === 'عند الاتصال' || (!a && !b)) return 'الثمن عند الاتصال';
     if (m === 'من… إلى…') return b && a ? `من ${fmtRaw(a)} إلى ${fmtRaw(b)} درهم` : `ابتداءً من ${fmtRaw(a || b)} درهم`;
     if (m === 'نسبة من ثمن العقد (%)') return `${String(d.price || d.priceMax).replace('.', ',')}% من ثمن العقد`;
@@ -7051,11 +7054,15 @@
         WF('city', 'المدينة', 'city'), WF('buyPrice', 'ثمن الشراء (درهم)', 'money'), WF('rent', 'الكراء الشهري (درهم)', 'money'), WF('costs', 'المصاريف السنوية (درهم)', 'money'),
         WF('value', 'القيمة الحالية (درهم)', 'money', { more: 1 }), WF('buyDate', 'تاريخ الشراء', 'date', { more: 1 }), WF('status', 'الحالة', 'status'), WF('notes', 'ملاحظات', 'area', { more: 1 })] },
     // 🏘️ الجمعيات السكنية
-    a_proj: { ic: '🏘️', t: 'مشروع سكني', tp: 'المشاريع', kinds: ['association'], st: ['التأسيس', 'شراء الأرض', 'الدراسات والرخص', 'البناء', 'التسليم'], head: x => x.title,
+    // v282: المشروع والحاجة كيتنشرو للمشتركين والزوار (غير الخانات العامة ديال pubData؛ الأعضاء والمساهمات ديما خاصين)
+    a_proj: { ic: '🏘️', t: 'مشروع سكني', tp: 'المشاريع', kinds: ['association'], pub: true, privOld: true, ptag: '🏘️ مشروع سكني', st: ['التأسيس', 'شراء الأرض', 'الدراسات والرخص', 'البناء', 'التسليم'], head: x => x.title,
+      pubData: x => ({ title: x.title, units: x.units, members: x.members, land: x.land, landArea: x.landArea, stage: x.status, contrib: x.contrib, open: x.open, zone: x.city, desc: x.pdesc }),
       calc: x => { const b = wkN(x.budget), u = wkN(x.units); return b && u ? [['👤 نصيب كل وحدة', wkM(b / u)]] : []; },
       fields: [WF('title', 'اسم المشروع', 'text', { req: 1 }), WF('city', 'المدينة', 'city'), WF('units', 'عدد الوحدات / البقع', 'num'), WF('members', 'عدد الأعضاء', 'num'),
         WF('land', 'الأرض', 'select', { opts: ['كنقلبو على أرض', 'فالمفاوضات', 'مشرية', 'محفظة'] }), WF('landArea', 'مساحة الأرض (م²)', 'num'), WF('budget', 'الميزانية الكلية (درهم)', 'money'),
-        WF('status', 'المرحلة', 'status'), WF('titre', 'الرسم العقاري', 'text', { more: 1 }), WF('contractor', 'المقاول', 'text', { more: 1 }), WF('notary', 'الموثق', 'text', { more: 1 }),
+        WF('status', 'المرحلة', 'status'), WF('contrib', 'مساهمة كل عضو (درهم) — كتبان للعموم', 'money'), WF('open', 'التسجيل ديال أعضاء جداد', 'select', { opts: ['مفتوح', 'مسدود'], def: 'مفتوح' }),
+        WF('pdesc', 'وصف المشروع (كيبان للعموم)', 'area', { ph: 'الموقع، نوع السكن، المساحات، المرافق، الشروط…' }),
+        WF('titre', 'الرسم العقاري', 'text', { more: 1 }), WF('contractor', 'المقاول', 'text', { more: 1 }), WF('notary', 'الموثق', 'text', { more: 1 }),
         WF('architect', 'المهندس', 'text', { more: 1 }), WF('notes', 'ملاحظات', 'area', { more: 1 })] },
     a_member: { ic: '👥', t: 'عضو', tp: 'الأعضاء', kinds: ['association'], st: ['نشيط', 'متأخر فالأداء', 'منسحب'], head: x => x.client, calc: x => { const d = wkN(x.due), p = wkN(x.paid); return d ? [['💰 الباقي', wkM(d - p)], ['📊 المدفوع', Math.round(p * 100 / d) + '%']] : []; },
       fields: [WF('client', 'الاسم الكامل', 'text', { req: 1 }), WF('phone', 'الهاتف', 'tel'), WF('no', 'رقم العضوية'), WF('unit', 'البقعة / الشقة'),
@@ -7064,7 +7071,8 @@
       calc: x => wkN(x.amount) ? [['💰 المبلغ', wkM(x.amount)]] : [],
       fields: [WF('client', 'العضو', 'member', { req: 1 }), WF('amount', 'المبلغ (درهم)', 'money', { req: 1 }), WF('date', 'التاريخ', 'date', { def: 'today' }),
         WF('method', 'الطريقة', 'select', { opts: ['نقدا', 'تحويل بنكي', 'شيك', 'إيداع'] }), WF('receipt', 'رقم الوصل'), WF('notes', 'ملاحظات', 'area', { more: 1 })] },
-    a_need: { ic: '📢', t: 'حاجة للجمعية', tp: 'الحاجات', kinds: ['association'], st: ['كنقلبو', 'لقينا', 'تم'], head: x => (x.ntype || '') + (x.city ? ' — ' + x.city : ''),
+    a_need: { ic: '📢', t: 'حاجة للجمعية', tp: 'الحاجات', kinds: ['association'], pub: true, noPh: true, privOld: true, hideSt: ['تم'], ptag: '📢 حاجة', st: ['كنقلبو', 'لقينا', 'تم'], head: x => (x.ntype || '') + (x.city ? ' — ' + x.city : ''),
+      pubData: x => ({ title: 'كنقلبو على: ' + (x.ntype || '') + (x.city ? ' — ' + x.city : ''), cat: x.ntype, budget: x.budget, zone: x.city, desc: x.details, stage: x.status }),
       fields: [WF('ntype', 'شنو خاصكم', 'select', { req: 1, opts: ['أرض', 'مقاول', 'شركة تشطيب', 'موثق', 'مهندس', 'تمويل / بنك'] }), WF('city', 'المدينة', 'city'),
         WF('budget', 'الميزانية (درهم)', 'money'), WF('details', 'التفاصيل', 'area'), WF('status', 'الحالة', 'status')] },
     // 👤 «آخر» (زبون ولا من خارج العقار)
@@ -7147,9 +7155,10 @@
   async function publishSvc(it, oldPhotos) {
     if (!syOn() || DB.isDemo) return false;
     const Sy = window.W777_SYNC, me = Sy.uid(), photos = it.gone ? [] : (it.photos || []);
-    const hide = !!(it.gone || it.private || it.status === 'موقوف مؤقتاً');
     const T = WORK_TYPES[it.type] || {}, data = T.pub === 'cert' ? { isCert: true } : {};
-    (T.fields || []).forEach(f => { const v = it[f.k]; if (f.k !== 'notes' && f.k !== 'who' && v != null && v !== '' && !(Array.isArray(v) && !v.length)) data[f.k] = v; });
+    const hide = !!(it.gone || it.private || (T.privOld && !it.pubSeen) || it.status === 'موقوف مؤقتاً' || (T.hideSt || []).includes(it.status));
+    if (T.pubData) Object.entries(T.pubData(it)).forEach(([k, v]) => { if (v != null && v !== '') data[k] = v; });
+    else (T.fields || []).forEach(f => { const v = it[f.k]; if (f.k !== 'notes' && f.k !== 'who' && v != null && v !== '' && !(Array.isArray(v) && !v.length)) data[f.k] = v; });
     if (T.pub === true) data.wt = it.type; // v281
     const anon = it.who === INV_WHO[1]; if (anon) data.anon = true;
     try {
@@ -7177,7 +7186,7 @@
       $('#wk-n').textContent = res.length + ' ' + cur.tp;
       if (sumK) $('#wk-sum').textContent = 'المجموع: ' + wkM(res.reduce((s, x) => s + wkN(x[sumK]), 0));
       $('#wk-list').innerHTML = res.map(x => {
-        return `<a class="card card-pad wk-item" href="#/work/${cur.id}/${encodeURIComponent(x.id)}"><div class="btn-row" style="justify-content:space-between"><b>${cur.ic} ${esc(cur.head(x) || cur.t)}${cur.pub ? (x.private ? ' <span class="badge priv-b">🔒 خاص</span>' : ' <span class="badge green">🌍 منشور</span>') : ''}</b>${x.status ? `<span class="badge">${esc(x.status)}</span>` : ''}</div>
+        return `<a class="card card-pad wk-item" href="#/work/${cur.id}/${encodeURIComponent(x.id)}"><div class="btn-row" style="justify-content:space-between"><b>${cur.ic} ${esc(cur.head(x) || cur.t)}${cur.pub ? (x.private || (cur.privOld && !x.pubSeen) ? ' <span class="badge priv-b">🔒 خاص</span>' : ' <span class="badge green">🌍 منشور</span>') : ''}</b>${x.status ? `<span class="badge">${esc(x.status)}</span>` : ''}</div>
           <small class="muted">${esc([x.city, x.phone, x.date || x.start || x.sign ? dAr(x.date || x.start || x.sign) : '', x.progress != null && x.progress !== '' ? '⏳ ' + x.progress + '%' : ''].filter(Boolean).join(' · '))}</small>${wkCalcHtml(cur, x)}</a>`; }).join('')
         || `<div class="card empty">ما كاين حتى ${esc(cur.t)} — <a href="#/work/${cur.id}/new">➕ زيد الأول</a></div>`;
     };
@@ -7188,7 +7197,8 @@
     if (!T || !T.kinds.includes(S.kind) && S.role !== 'admin') { location.hash = '#/works'; return; }
     if (T.single && id === 'new') { const one = wkItems(type)[0]; if (one) { location.replace('#/work/' + type + '/' + encodeURIComponent(one.id)); return; } }
     const ex = id && id !== 'new' ? live('works').find(x => x.id === decodeURIComponent(id) && x.type === type) : null;
-    const x = ex || {}, main1 = T.fields.filter(f => !f.more), more = T.fields.filter(f => f.more);
+    const x = ex ? Object.assign({}, ex) : {}, main1 = T.fields.filter(f => !f.more), more = T.fields.filter(f => f.more);
+    if (T.privOld && ex && !ex.pubSeen && ex.private == null) x.private = true; // v282
     main().innerHTML = `<div class="page-head"><h1>${T.ic} ${ex ? esc(T.head(ex) || T.t) : esc(T.t) + ' — جديد'}</h1><a class="btn" href="#/works?t=${type}">${ic('back', 18)} ${esc(T.tp)}</a></div>
       <form class="card card-pad form" id="wkf" onsubmit="return false">${placeLists()}<div class="form-grid">${main1.map(f => wkField(T, f, x)).join('')}${more.length ? moreF('wk-' + type, more.map(f => wkField(T, f, x)).join('')) : ''}</div>
         <div id="wk-calc">${wkCalcHtml(T, x)}</div>${T.pub ? svcExtras(x, T.pub === 'cert' || T.noPh) : ''}
@@ -7204,7 +7214,7 @@
       const v = val(), miss = T.fields.find(f => f.req && (v[f.k] === '' || v[f.k] == null));
       if (miss) { toast('عمّر: ' + miss.l); const el = $(`[name="${miss.k}"]`, form); if (el) el.focus(); return; }
       const it = Object.assign({}, x, v, { id: iid, type, createdAt: x.createdAt || new Date().toISOString() });
-      if (svc) { it.photos = svc.photos.slice(); it.private = svc.priv(); if (!it.private) delete it.private; }
+      if (svc) { it.photos = svc.photos.slice(); it.private = svc.priv(); if (!it.private) delete it.private; it.pubSeen = 1; }
       await saveListItem('works', it);
       if (svc) { const r = await publishSvc(it, x.photos || []); toast(r ? (it.private ? '✓ تحفظ — 🔒 خاص بيك' : '✓ تحفظ وتنشر فـ«المنتجات والخدمات»') : '✓ تحفظ فهاد الجهاز (النشر كيحتاج الحساب والإنترنت)'); }
       else toast('✓ تحفظ');
@@ -7309,7 +7319,7 @@
     if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
     if (kind === 'investor') tabs.push(['', '💼 فرص الاستثمار']);
     if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
-    if (SV) tabs.unshift(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : '🛍️ المنتجات والخدمات']);
+    if (SV) tabs.unshift(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : kind === 'association' ? '🏘️ المشاريع والحاجات' : '🛍️ المنتجات والخدمات']);
     if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
     if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
     else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
@@ -7395,7 +7405,7 @@
     const wts = [...new Set(rows.map(x => (x.data || {}).wt).filter(w => WORK_TYPES[w] && WORK_TYPES[w].ptag))];
     main().innerHTML = head + `${MT ? `<div class="btn-row" style="margin-bottom:10px">${MTS.map((t, i) => `<a class="btn ${i ? '' : 'gold'}" href="#/work/${t.id}/new">${ic('plus', 16)} زيد ${esc(t.t)}</a>`).join('')}<a class="btn" href="#/works?t=${MT.id}">📋 ${esc(MT.tp)} ديالي</a></div>` : ''}
       ${kind === 'notary' ? `<div class="card card-pad svc-calc" style="margin-bottom:12px"><div><b>🧮 حاسبة مصاريف الشراء</b><small class="muted">التسجيل، المحافظة العقارية، أتعاب الموثق — تقريبياً قبل ما تمشي للموثق</small></div><button class="btn sm gold" id="svc-calc">احسب</button></div>` : ''}
-      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: kind === 'notary' ? 'عقد بيع، هبة، كراء، مدينة، موثق…' : kind === 'investor' ? 'عمارة، أرض، فندق، شراكة، مدينة…' : 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
+      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: kind === 'notary' ? 'عقد بيع، هبة، كراء، مدينة، موثق…' : kind === 'association' ? 'مشروع، أرض، مقاول، مدينة…' : kind === 'investor' ? 'عمارة، أرض، فندق، شراكة، مدينة…' : 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
         ${cities.length > 1 ? fSelect('sc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], '', { noEmpty: true }) : ''}</div>
         ${wts.length > 1 ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-swt="">الكل</a>${wts.map(w => `<a class="chip" href="#" data-swt="${w}">${esc(WORK_TYPES[w].ptag)}</a>`).join('')}</div>` : ''}
         ${cats.length ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-sct="">الكل</a>${cats.map(x => `<a class="chip" href="#" data-sct="${esc(x)}">${esc(x)}</a>`).join('')}</div>` : ''}</div>
@@ -7436,7 +7446,7 @@
     modal(`<h3>${K.ic} ${esc(d.title || '')}</h3>
       ${ph.length ? `<div class="svc-gal">${ph.map(f => `<img src="${esc(svcImg(f))}" alt="" loading="lazy">`).join('')}</div>` : ''}
       <div class="prop-price" style="margin:10px 0 4px">${esc(svcPrice(d))}</div>
-      <div class="muted" style="font-size:13.5px">${[d.wt && WORK_TYPES[d.wt] ? WORK_TYPES[d.wt].ptag : '', d.ptype, d.cat, d.mode, d.need, d.yield ? '📈 ' + d.yield + '%' : '', d.delay ? '⏱️ ' + d.delay + (d.wt === 'i_opp' ? ' شهر' : ' يوم') : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="muted" style="font-size:13.5px">${[d.wt && WORK_TYPES[d.wt] ? WORK_TYPES[d.wt].ptag : '', d.ptype, d.cat, d.mode, d.need, d.yield ? '📈 ' + d.yield + '%' : '', d.units ? '🏠 ' + d.units + ' وحدة' : '', d.members ? '👥 ' + d.members + ' عضو' : '', d.land ? '🌍 الأرض: ' + d.land : '', d.landArea ? '📐 ' + d.landArea + ' م²' : '', d.stage ? '🚧 المرحلة: ' + d.stage : '', d.open ? (d.open === 'مفتوح' ? '✅ التسجيل مفتوح' : '⛔ التسجيل مسدود') : '', d.delay ? '⏱️ ' + d.delay + (d.wt === 'i_opp' ? ' شهر' : ' يوم') : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
       ${d.desc ? `<p style="white-space:pre-wrap;margin:10px 0">${esc(d.desc)}</p>` : ''}
       ${d.docs ? `<div class="svc-docs"><b>📄 الوثائق المطلوبة</b><p>${esc(d.docs)}</p></div>` : ''}
       <div class="card card-pad" style="margin-top:10px"><b>${esc(x.agency || K.one)}</b>${x.city ? ` <small class="muted">· ${esc(x.city)}</small>` : ''}
@@ -12467,6 +12477,7 @@
     v279: ['🏗️ شركات المقاولات: «خدمة بناء» + «✅ التصنيف والشهادات» (شارة «مصنفة» للزبناء والزوار)'],
     v280: ['🖋️ الموثقون: «خدمة توثيق» بالأتعاب والوثائق المطلوبة + 🧮 حاسبة مصاريف الشراء للزبناء والزوار'],
     v281: ['💼 المستثمرون: «🎯 طلب استثمار» و«💡 فرصة استثمارية» للمشتركين والزوار — تقدر تبقى مجهول والتواصل عبر مكتب الوسيط'],
+    v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
