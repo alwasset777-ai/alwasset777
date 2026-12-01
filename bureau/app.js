@@ -882,7 +882,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v278'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v280'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -6955,16 +6955,36 @@
       WF('area', 'المساحة (م²)', 'num'), WF('budget', 'الميزانية ديال الزبون (درهم)', 'money'), WF('wanted', 'متى بغا يبدا', 'date', { more: 1 }),
       WF('source', 'منين جا', 'select', { opts: WK_SRC, more: 1 }), WF('status', 'الحالة', 'status'), WF('notes', 'ملاحظات', 'area', { more: 1 })] });
   const SVC_PMODES = ['ثمن ثابت', 'للمتر المربع (م²)', 'للمتر الخطي', 'للوحدة', 'من… إلى…', 'عند الاتصال'];
-  const SVC_KINDS = ['finishing']; // v278: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
+  const SVC_KINDS = ['finishing', 'contractor', 'notary']; // v278 التشطيب، v279 المقاولات، v280 الموثقون: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
+  const NOT_PMODES = ['ثمن ثابت', 'نسبة من ثمن العقد (%)', 'من… إلى…', 'عند الاتصال']; // v280: أتعاب الموثق
   const svcPrice = d => {
     const m = d.pmode || '', a = wkN(d.price), b = wkN(d.priceMax);
     if (m === 'عند الاتصال' || (!a && !b)) return 'الثمن عند الاتصال';
     if (m === 'من… إلى…') return b && a ? `من ${fmtRaw(a)} إلى ${fmtRaw(b)} درهم` : `ابتداءً من ${fmtRaw(a || b)} درهم`;
+    if (m === 'نسبة من ثمن العقد (%)') return `${String(d.price || d.priceMax).replace('.', ',')}% من ثمن العقد`;
     const u = { 'للمتر المربع (م²)': ' / م²', 'للمتر الخطي': ' / م خطي', 'للوحدة': ' / الوحدة' }[m] || '';
     return fmtRaw(a || b) + ' درهم' + u;
   };
+  // 🛍️ v279: نموذج «منتج / خدمة» مشترك بين الفئات (التشطيب، المقاولات…)
+  const svcType = (kinds, ic, t, tp, cats, ph, dph, prod, o = {}) => ({ ic, t, tp, kinds, pub: true, st: ['متوفر', 'موقوف مؤقتاً'], head: x => x.title,
+    calc: x => [[o.calcLbl || '💰 الثمن', svcPrice(x)]],
+    fields: [...(prod ? [WF('ptype', 'النوع', 'select', { opts: ['خدمة', 'منتج'], def: 'خدمة' })] : []), WF('title', 'الاسم', 'text', { req: 1, ph }),
+      WF('cat', 'الصنف', 'select', { opts: cats }), WF('pmode', o.pmodeLbl || 'طريقة الثمن', 'select', { opts: o.pmodes || SVC_PMODES, def: o.pdef || SVC_PMODES[1] }),
+      WF('price', o.priceLbl || 'الثمن (درهم)', o.priceType || 'money'), WF('priceMax', 'حتى (درهم) — غير لـ«من… إلى…»', o.priceType || 'money'),
+      WF('desc', 'الوصف', 'area', { ph: dph }), ...(o.extra || []), WF('status', 'الحالة', 'status'),
+      WF('delay', o.delayLbl || 'مدة الإنجاز (يوم)', 'num', { more: 1 }), ...(o.noWarranty ? [] : [WF('warranty', 'الضمان (شهر)', 'num', { more: 1 })]),
+      WF('zone', 'المدن اللي كتخدم فيها', 'text', { more: 1, ph: 'مثلا: مكناس، فاس، إفران' }), ...(prod ? [WF('brand', 'الماركة / المصدر (للمنتج)', 'text', { more: 1 })] : [])] });
+  const BTP_CLASS = ['غير مصنفة', 'الصنف 5', 'الصنف 4', 'الصنف 3', 'الصنف 2', 'الصنف 1', 'الصنف الاستثنائي (S)'];
   const WORK_TYPES = {
     // 🏗️ شركات المقاولات
+    // v279: «خدمة بناء» (بثمن المتر، المدة، الصور) + «التصنيف والشهادات» (بطاقة وحدة، كتبان مع الخدمات بشارة «✅ مصنفة»)
+    c_prod: svcType(['contractor'], '🏗️', 'خدمة بناء', 'خدمات البناء', KINDS.contractor.sv, 'مثلا: بناء فيلا مفتاح فاليد', 'شنو كيدخل: الأشغال الكبرى، التشطيب، المواد، الدراسات…'),
+    c_cert: { ic: '✅', t: 'التصنيف والشهادات', tp: 'التصنيف والشهادات', kinds: ['contractor'], pub: 'cert', single: true, head: () => 'التصنيف والشهادات',
+      calc: x => [['🏅 التصنيف', x.cls || '—'], ...(x.insEnd ? [[new Date(x.insEnd) < new Date() ? '⚠️ التأمين سالا' : '🛡️ التأمين ساري حتى', dAr(x.insEnd)]] : [])],
+      fields: [WF('cls', 'تصنيف وزارة التجهيز', 'select', { opts: BTP_CLASS, def: BTP_CLASS[0] }), WF('sectors', 'المجالات المصنفة فيها', 'multi', { opts: KINDS.contractor.sv }),
+        WF('years', 'سنوات الخبرة', 'num'), WF('staff', 'عدد العمال', 'num'), WF('insurer', 'شركة التأمين (المسؤولية المدنية / العشرية)', 'text'), WF('insEnd', 'التأمين ساري حتى', 'date'),
+        WF('clsNo', 'رقم شهادة التصنيف', 'text', { more: 1 }), WF('rc', 'السجل التجاري', 'text', { more: 1 }), WF('ice', 'ICE', 'text', { more: 1 }),
+        WF('refs', 'زبناء / مشاريع مرجعية', 'area', { more: 1, ph: 'مثلا: جماعة…، تجزئة…، عمارة…' })] },
     c_site: { ic: '🏗️', t: 'ورش بناء', tp: 'الأوراش', kinds: ['contractor'], st: WK_SITE_ST, head: x => x.title, calc: wkLeft,
       fields: [WF('title', 'اسم المشروع', 'text', { req: 1, ph: 'مثلا: فيلا السيد… — الرياض' }), ...WK_CLIENT, WF('city', 'المدينة', 'city'), WF('address', 'العنوان / الحي'),
         WF('works', 'نوع الأشغال', 'select', { opts: ['بناء فيلا', 'بناء عمارة', 'دار سكنية', 'ترميم / إصلاح', 'زيادة طابق / توسعة', 'تجزئة وتهيئة', 'هندسة مدنية', 'طرق وقنوات', 'مستودع / هنكار', 'مفتاح فاليد'] }),
@@ -6976,14 +6996,7 @@
     c_lead: wkLead(['بناء فيلا', 'بناء عمارة', 'ترميم', 'زيادة طابق', 'تجزئة', 'مفتاح فاليد'], ['contractor']),
     // 🎨 شركات التشطيب
     // 🛍️ v278: «منتج / خدمة» — كيتنشر فـ«المنتجات والخدمات» للمشتركين والزوار (w777_services) إلا ما كانش «🔒 خاص بيا»
-    f_prod: { ic: '🛍️', t: 'منتج / خدمة', tp: 'المنتجات والخدمات', kinds: ['finishing'], pub: true, st: ['متوفر', 'موقوف مؤقتاً'], head: x => x.title,
-      calc: x => [['💰 الثمن', svcPrice(x)]],
-      fields: [WF('ptype', 'النوع', 'select', { opts: ['خدمة', 'منتج'], def: 'خدمة' }), WF('title', 'الاسم', 'text', { req: 1, ph: 'مثلا: صباغة داخلية — جودة عالية' }),
-        WF('cat', 'الصنف', 'select', { opts: KINDS.finishing.sv }), WF('pmode', 'طريقة الثمن', 'select', { opts: SVC_PMODES, def: SVC_PMODES[1] }),
-        WF('price', 'الثمن (درهم)', 'money'), WF('priceMax', 'حتى (درهم) — غير لـ«من… إلى…»', 'money'),
-        WF('desc', 'الوصف', 'area', { ph: 'شنو كيدخل فالخدمة، المواد، الجودة، الألوان…' }), WF('status', 'الحالة', 'status'),
-        WF('delay', 'مدة الإنجاز (يوم)', 'num', { more: 1 }), WF('warranty', 'الضمان (شهر)', 'num', { more: 1 }),
-        WF('zone', 'المدن اللي كتخدم فيها', 'text', { more: 1, ph: 'مثلا: مكناس، فاس، إفران' }), WF('brand', 'الماركة / المصدر (للمنتج)', 'text', { more: 1 })] },
+    f_prod: svcType(['finishing'], '🛍️', 'منتج / خدمة', 'المنتجات والخدمات', KINDS.finishing.sv, 'مثلا: صباغة داخلية — جودة عالية', 'شنو كيدخل فالخدمة، المواد، الجودة، الألوان…', true),
     f_site: { ic: '🎨', t: 'ورش تشطيب', tp: 'الأوراش', kinds: ['finishing'], st: WK_SITE_ST, head: x => x.title || x.client, calc: wkLeft,
       fields: [WF('title', 'اسم الورش', 'text', { ph: 'مثلا: شقة السيدة… — حمرية' }), ...WK_CLIENT, WF('city', 'المدينة', 'city'), WF('address', 'العنوان / الحي'),
         WF('ptype', 'نوع العقار', 'select', { opts: ['شقة', 'فيلا', 'دار', 'رياض', 'محل تجاري', 'مكتب'] }), WF('works', 'الأشغال', 'multi', { opts: KINDS.finishing.sv }),
@@ -6993,6 +7006,10 @@
     f_quote: wkQuote(KINDS.finishing.sv, ['finishing']),
     f_lead: wkLead(KINDS.finishing.sv, ['finishing']),
     // 🖋️ الموثقون
+    // v280: «خدمة توثيق» (الأتعاب: ثابتة / نسبة / من… إلى… / عند الاتصال + الوثائق المطلوبة) ← «المنتجات والخدمات» ديال الموثقين
+    n_prod: svcType(['notary'], '🖋️', 'خدمة توثيق', 'خدمات التوثيق', KINDS.notary.sv, 'مثلا: عقد بيع شقة محفّظة', 'شنو كيدخل: تحرير العقد، التسجيل، التقييد فالمحافظة، المدة…', false,
+      { pmodes: NOT_PMODES, pdef: NOT_PMODES[0], pmodeLbl: 'طريقة الأتعاب', priceType: 'num', priceLbl: 'الأتعاب (درهم) — ولا النسبة %', calcLbl: '💰 الأتعاب', noWarranty: 1, delayLbl: 'المدة التقريبية (يوم)',
+        extra: [WF('docs', 'الوثائق المطلوبة من الزبون', 'area', { ph: 'مثلا: البطاقة الوطنية، شهادة الملكية، رخصة السكن، شهادة إدارية…' })] }),
     n_deed: { ic: '📝', t: 'ملف توثيق', tp: 'ملفات التوثيق', kinds: ['notary'], head: x => (x.dtype || 'عقد') + (x.seller || x.buyer ? ' — ' + [x.seller, x.buyer].filter(Boolean).join(' / ') : ''),
       st: ['فتح الملف', 'جمع الوثائق', 'تحرير العقد', 'التوقيع', 'التسجيل', 'المحافظة العقارية', 'مكتمل'],
       calc: x => { const p = wkN(x.price), f = wkN(x.fees), r = wkN(x.taxes); return [...(p ? [['الثمن', wkM(p)]] : []), ...(f || r ? [['💰 الأتعاب + الرسوم', wkM(f + r)]] : []), ...(x.docs ? [['📎 الوثائق', (x.docs || []).length + ' / 8']] : [])]; },
@@ -7085,8 +7102,8 @@
   // 🛍️ v278: الصور (حتى 6، كيترفعو للتخزين العمومي ديال الكتالوج) + زر «🔒 خاص بيا» فاستمارة «منتج / خدمة»
   const SVC_MAX = 6;
   const svcImg = f => { const c = window.W777_SYNC && window.W777_SYNC.defaults(); return c && c.url ? PUB_IMG(c.url, f) : ''; };
-  const svcExtras = x => `<div class="svc-ex"><b>🖼️ الصور <small class="muted">(حتى ${SVC_MAX})</small></b><div class="svc-ph" id="svc-ph"></div>
-    <label class="btn sm" id="svc-add">📷 زيد صور<input type="file" accept="image/*" multiple hidden id="svc-file"></label>
+  const svcExtras = (x, noPh) => `<div class="svc-ex"><div${noPh ? ' hidden' : ''}><b>🖼️ الصور <small class="muted">(حتى ${SVC_MAX})</small></b><div class="svc-ph" id="svc-ph"></div>
+    <label class="btn sm" id="svc-add">📷 زيد صور<input type="file" accept="image/*" multiple hidden id="svc-file"></label></div>
     <div class="prop-priv${x.private ? ' on' : ''}" id="svc-priv-row"><span>🔒 خاص بيا <small>(ما يبانش للمشتركين والزوار)</small></span><button type="button" role="switch" class="ios-sw" aria-checked="${!!x.private}" id="svc-priv" aria-label="خاص بيا"></button></div></div>`;
   function bindSvcExtras(x, iid) {
     const st = { photos: [...(x.photos || [])] }, box = $('#svc-ph'), pv = $('#svc-priv');
@@ -7115,10 +7132,11 @@
     if (!syOn() || DB.isDemo) return false;
     const Sy = window.W777_SYNC, me = Sy.uid(), photos = it.gone ? [] : (it.photos || []);
     const hide = !!(it.gone || it.private || it.status === 'موقوف مؤقتاً');
-    const data = {}; ['ptype', 'title', 'cat', 'pmode', 'price', 'priceMax', 'desc', 'delay', 'warranty', 'zone', 'brand', 'status'].forEach(k => { if (it[k] != null && it[k] !== '') data[k] = it[k]; });
+    const T = WORK_TYPES[it.type] || {}, data = T.pub === 'cert' ? { isCert: true } : {};
+    (T.fields || []).forEach(f => { const v = it[f.k]; if (f.k !== 'notes' && v != null && v !== '' && !(Array.isArray(v) && !v.length)) data[f.k] = v; });
     try {
       await rqJson('/rest/v1/w777_services?on_conflict=owner,id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ owner: me, id: it.id, kind: ((T => T && T.kinds.includes(S.kind) ? S.kind : T ? T.kinds[0] : 'finishing')(WORK_TYPES[it.type])), agency: myAgencyName().slice(0, 120), phone: (myAgencyPhone() || '').slice(0, 30) || null,
+        body: JSON.stringify({ owner: me, id: it.id, kind: T.kinds ? (T.kinds.includes(S.kind) ? S.kind : T.kinds[0]) : 'finishing', agency: myAgencyName().slice(0, 120), phone: (myAgencyPhone() || '').slice(0, 30) || null,
           city: ((S.agency && S.agency.city) || S.settings.officeCity || '').slice(0, 60) || null, data, photos: hide ? [] : photos.slice(0, SVC_MAX), deleted: hide, updated_at: new Date().toISOString() }) });
       const old = (oldPhotos || []).filter(f => !photos.includes(f));
       if (old.length) Sy.request('/storage/v1/object/w777-catalog', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: old }) }).catch(() => {});
@@ -7150,11 +7168,12 @@
   async function viewWorkForm(type, id) {
     const T = WORK_TYPES[type];
     if (!T || !T.kinds.includes(S.kind) && S.role !== 'admin') { location.hash = '#/works'; return; }
+    if (T.single && id === 'new') { const one = wkItems(type)[0]; if (one) { location.replace('#/work/' + type + '/' + encodeURIComponent(one.id)); return; } }
     const ex = id && id !== 'new' ? live('works').find(x => x.id === decodeURIComponent(id) && x.type === type) : null;
     const x = ex || {}, main1 = T.fields.filter(f => !f.more), more = T.fields.filter(f => f.more);
     main().innerHTML = `<div class="page-head"><h1>${T.ic} ${ex ? esc(T.head(ex) || T.t) : esc(T.t) + ' — جديد'}</h1><a class="btn" href="#/works?t=${type}">${ic('back', 18)} ${esc(T.tp)}</a></div>
       <form class="card card-pad form" id="wkf" onsubmit="return false">${placeLists()}<div class="form-grid">${main1.map(f => wkField(T, f, x)).join('')}${more.length ? moreF('wk-' + type, more.map(f => wkField(T, f, x)).join('')) : ''}</div>
-        <div id="wk-calc">${wkCalcHtml(T, x)}</div>${T.pub ? svcExtras(x) : ''}
+        <div id="wk-calc">${wkCalcHtml(T, x)}</div>${T.pub ? svcExtras(x, T.pub === 'cert') : ''}
         <div class="btn-row" style="margin-top:14px"><button class="btn gold" id="wk-save" type="button">${ic('check', 18)} حفظ</button>
           ${ex ? `<button class="btn" id="wk-print" type="button">🖨️ طباعة / PDF</button>${x.phone ? `<a class="btn wa" id="wk-wa" target="_blank" rel="noopener" href="#">${ic('wa', 16)} واتساب</a>` : ''}${T.office ? '<button class="btn" id="wk-office" type="button">📤 صيفطو لمكتب الوسيط</button>' : ''}<button class="btn danger" id="wk-del" type="button">${ic('trash', 16)} مسح</button>` : ''}</div></form>`;
     const form = $('#wkf'); bindMoney(form); bindMore(form);
@@ -7276,7 +7295,7 @@
     if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
     if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
     else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
-    const tab = pickTab(tabs, parts[1] || '', SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : kind === 'notary' && S.kind === 'notary' ? 'inbox' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
+    const tab = pickTab(tabs, parts[1] || '', kind === 'notary' && S.kind === 'notary' ? 'inbox' : SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
     const sub = kind === 'investor' ? 'المستثمرون كيحطّو الميزانية ديالهم (تمويل، شراكة، شراء ولا كراء طويل) وكيزيدو العقارات ديالهم فـ «العقارات».'
       : kind === 'notary' ? 'كل موثق كيتقترح أوتوماتيكيا مع العقارات القريبة ليه، وكيوصلو الاستشارات وطلبات توثيق العقود مباشرة.'
         : kind === 'association' ? 'الجمعيات والوداديات والتعاونيات السكنية: كتلقاو هنا الأراضي، المقاولين، الموثقين والتمويل لمشاريع السكن ديال أعضائكم.'
@@ -7350,17 +7369,21 @@
       const r = await fetch(c.url + `/rest/v1/w777_services?kind=eq.${encodeURIComponent(kind)}&deleted=eq.false&select=owner,id,agency,phone,city,data,photos,updated_at&order=updated_at.desc&limit=500`, { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key } });
       if (!r.ok) throw new Error('HTTP ' + r.status); rows = await r.json();
     } catch (e) { if (!$('#main') || !main().isConnected) return; main().innerHTML = head + netErr(e); return; }
+    const certs = {}; rows = rows.filter(x => { if ((x.data || {}).isCert) { certs[x.owner] = x.data; return false; } return true; }); // v279: التصنيف والشهادات
+    const certOk = o => certs[o] && certs[o].cls && certs[o].cls !== BTP_CLASS[0];
     const cats = [...new Set(rows.map(x => (x.data || {}).cat).filter(Boolean))];
     const cities = [...new Set(rows.map(x => x.city).filter(Boolean))].sort();
-    main().innerHTML = head + `${mine ? `<div class="btn-row" style="margin-bottom:10px"><a class="btn gold" href="#/work/${wkMine().find(t => t.pub).id}/new">${ic('plus', 16)} زيد منتج / خدمة</a><a class="btn" href="#/works?t=${wkMine().find(t => t.pub).id}">📋 المنتجات ديالي</a></div>` : ''}
-      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
+    const MT = mine ? wkMine().find(t => t.pub === true) : null;
+    main().innerHTML = head + `${MT ? `<div class="btn-row" style="margin-bottom:10px"><a class="btn gold" href="#/work/${MT.id}/new">${ic('plus', 16)} زيد ${esc(MT.t)}</a><a class="btn" href="#/works?t=${MT.id}">📋 ${esc(MT.tp)} ديالي</a></div>` : ''}
+      ${kind === 'notary' ? `<div class="card card-pad svc-calc" style="margin-bottom:12px"><div><b>🧮 حاسبة مصاريف الشراء</b><small class="muted">التسجيل، المحافظة العقارية، أتعاب الموثق — تقريبياً قبل ما تمشي للموثق</small></div><button class="btn sm gold" id="svc-calc">احسب</button></div>` : ''}
+      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: kind === 'notary' ? 'عقد بيع، هبة، كراء، مدينة، موثق…' : 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
         ${cities.length > 1 ? fSelect('sc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], '', { noEmpty: true }) : ''}</div>
         ${cats.length ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-sct="">الكل</a>${cats.map(x => `<a class="chip" href="#" data-sct="${esc(x)}">${esc(x)}</a>`).join('')}</div>` : ''}</div>
       <div class="svc-grid" id="svc-grid"></div>`;
     let cat = '';
     const card = (x, i) => { const d = x.data || {}, ph = (x.photos || [])[0];
       return `<a class="card svc-card" href="#" data-svc="${i}"><div class="svc-cv">${ph ? `<img src="${esc(svcImg(ph))}" alt="" loading="lazy">` : `<div class="ph">${K.ic}</div>`}${d.cat ? `<span class="badge">${esc(d.cat)}</span>` : ''}${d.ptype === 'منتج' ? '<span class="badge gold svc-pt">منتج</span>' : ''}</div>
-        <div class="svc-b"><div class="prop-price">${esc(svcPrice(d))}</div><b>${esc(d.title || '')}</b><small class="muted">${K.ic} ${esc(x.agency || K.one)}${x.city ? ' · 📍 ' + esc(x.city) : ''}</small></div></a>`; };
+        <div class="svc-b"><div class="prop-price">${esc(svcPrice(d))}</div><b>${esc(d.title || '')}</b><small class="muted">${K.ic} ${esc(x.agency || K.one)}${certOk(x.owner) ? ' <span class="badge green svc-ok">✅ مصنفة</span>' : ''}${x.city ? ' · 📍 ' + esc(x.city) : ''}</small></div></a>`; };
     const draw = () => {
       const t = tokens(($('[name=sq]') || {}).value || ''), city = ($('[name=sc]') || {}).value || '';
       const res = rows.map((x, i) => [x, i]).filter(([x]) => (!cat || (x.data || {}).cat === cat) && (!city || x.city === city)
@@ -7369,18 +7392,34 @@
     };
     $('[name=sq]').addEventListener('input', draw); const sc = $('[name=sc]'); if (sc) sc.addEventListener('change', draw);
     $$('[data-sct]').forEach(a => a.onclick = e => { e.preventDefault(); cat = a.dataset.sct; $$('[data-sct]').forEach(b => b.classList.toggle('on', b === a)); draw(); });
-    $('#svc-grid').addEventListener('click', e => { const a = e.target.closest('[data-svc]'); if (!a) return; e.preventDefault(); svcModal(rows[+a.dataset.svc], K); });
+    $('#svc-grid').addEventListener('click', e => { const a = e.target.closest('[data-svc]'); if (!a) return; e.preventDefault(); svcModal(rows[+a.dataset.svc], K, certs[rows[+a.dataset.svc].owner]); });
+    const cb = $('#svc-calc'); if (cb) cb.onclick = feesModal;
     draw();
   }
-  function svcModal(x, K) {
+  // 🧮 v280: حاسبة مصاريف الشراء فصفحة الموثقين (ownCalc ديال «مراحل تملك العقار»)
+  function feesModal() {
+    modal(`<h3>🧮 حاسبة مصاريف الشراء</h3><form id="fm-c" class="form-grid">
+        ${fInput('price', 'ثمن الشراء (درهم)', '', { money: true })}
+        ${fSelect('kind', 'نوع العقار', [{ v: 'built', l: 'عقار مبني (شقة، دار، فيلا)' }, { v: 'pro', l: 'محل تجاري / مهني' }, { v: 'land', l: 'أرض عارية' }], 'built', { noEmpty: true })}
+        ${fSelect('cash', 'طريقة الأداء', [{ v: '0', l: 'شيك / تحويل بنكي (قابل للتتبع)' }, { v: '1', l: 'كاش / بلا مراجع (+2%)' }], '0', { noEmpty: true })}
+      </form><div id="fm-r" style="margin-top:12px"></div><p style="margin:10px 0 0"><a href="#/ownership" data-close>🏛️ مراحل تملك العقار والضرائب كاملة ←</a></p>`);
+    const f = $('#fm-c'); if (!f) return; bindMoney(f);
+    const draw = () => { const r = $('#fm-r'); if (r) r.innerHTML = ownCalc(collect(f)); };
+    $$('input, select', f).forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', draw)); draw();
+  }
+  function svcModal(x, K, cert) {
     const d = x.data || {}, ph = x.photos || [];
+    const cc = cert ? [cert.cls && cert.cls !== BTP_CLASS[0] ? '🏅 ' + cert.cls : '', cert.years ? '📆 ' + cert.years + ' سنة خبرة' : '', cert.staff ? '👷 ' + cert.staff + ' عامل' : '',
+      cert.insEnd && new Date(cert.insEnd) >= new Date() ? '🛡️ مؤمّنة حتى ' + dAr(cert.insEnd) : '', (cert.sectors || []).length ? '🧱 ' + cert.sectors.join('، ') : ''].filter(Boolean) : [];
     const msg = `السلام عليكم، شفت «${d.title || ''}» فتطبيق مجموعة الوسيط وبغيت نعرف أكثر.`;
     modal(`<h3>${K.ic} ${esc(d.title || '')}</h3>
       ${ph.length ? `<div class="svc-gal">${ph.map(f => `<img src="${esc(svcImg(f))}" alt="" loading="lazy">`).join('')}</div>` : ''}
       <div class="prop-price" style="margin:10px 0 4px">${esc(svcPrice(d))}</div>
       <div class="muted" style="font-size:13.5px">${[d.ptype, d.cat, d.delay ? '⏱️ ' + d.delay + ' يوم' : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
       ${d.desc ? `<p style="white-space:pre-wrap;margin:10px 0">${esc(d.desc)}</p>` : ''}
+      ${d.docs ? `<div class="svc-docs"><b>📄 الوثائق المطلوبة</b><p>${esc(d.docs)}</p></div>` : ''}
       <div class="card card-pad" style="margin-top:10px"><b>${esc(x.agency || K.one)}</b>${x.city ? ` <small class="muted">· ${esc(x.city)}</small>` : ''}
+        ${cc.length ? `<div class="svc-cert">✅ <b>التصنيف والشهادات</b><div>${cc.map(c => `<span>${esc(c)}</span>`).join('')}</div></div>` : ''}
         <div class="btn-row" style="margin-top:8px">${x.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(x.phone)}?text=${encodeURIComponent(msg)}">${ic('wa', 16)} واتساب</a><a class="btn" href="${telLink(x.phone)}">${ic('phone', 16)} <span dir="ltr">${esc(x.phone)}</span></a>` : '<span class="muted">التواصل عبر مكتب الوسيط</span>'}</div></div>`);
   }
   async function viewDir(kind, head, query) {
@@ -12403,6 +12442,8 @@
     v276: ['👁️ فصفحة كل عقار: زر بحال الآيفون باش تختار واش يبان للمشتركين، للزوار، وكل صورة بوحدها — ولا يبقى خاص بيك'],
     v277: ['🔒 زر «خاص بيا» تحت كل عقار فاللائحة: مشعول = العقار ما كيبانش للآخرين (لا المشتركين لا الزوار)'],
     v278: ['🛍️ شركات التشطيب: «منتج / خدمة» فـ«➕ إضافة» (الثمن، الصور، خاص ولا منشور) + صفحة «المنتجات والخدمات» للمشتركين والزوار'],
+    v279: ['🏗️ شركات المقاولات: «خدمة بناء» + «✅ التصنيف والشهادات» (شارة «مصنفة» للزبناء والزوار)'],
+    v280: ['🖋️ الموثقون: «خدمة توثيق» بالأتعاب والوثائق المطلوبة + 🧮 حاسبة مصاريف الشراء للزبناء والزوار'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
