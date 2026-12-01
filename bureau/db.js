@@ -10,7 +10,19 @@
     if (q.get('demo') === '1') { localStorage.setItem('w777_demo', '1'); sessionStorage.setItem('w777_demo_link', q.get('ref') || '1'); if (q.get('tour') === '1') sessionStorage.setItem('w777_tour', '1'); }
   } catch (e) { /* */ }
   // 🎬 v223: «وضع العرض» كيخدم على قاعدة منفصلة بمعلومات خيالية (المعلومات الحقيقية ما كتمسّش)
-  const DEMO = (() => { try { return localStorage.getItem('w777_demo') === '1'; } catch (e) { return false; } })();
+  // 👋 v272: الزائر (بلا حساب فهاد الجهاز) كيشوف التطبيق مباشرة بمعلومات خيالية + زر «اشترك» و«دخول» (بلاصة شاشة الدخول)
+  //   شاشة الدخول كتبقى: ?gate=1 (روابط الدعوة)، الجلسة المقطوعة، ولا جهاز سبق فيه الدخول. فالتطوير (localhost) غير بـ ?gate=visit
+  const VISIT = (() => {
+    try {
+      if (window.W777_EMBED || /^#\/check/.test(location.hash)) return false;
+      const g = new URLSearchParams(location.search).get('gate');
+      if (g === 'visit') sessionStorage.setItem('w777_gate', 'visit');
+      if (g === '1' || sessionStorage.getItem('w777_gate') === '1') return false;
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && sessionStorage.getItem('w777_gate') !== 'visit') return false;
+      return !['w777_cloud', 'w777_relogin', 'w777_known', 'w777_last_email'].some(k => localStorage.getItem(k));
+    } catch (e) { return false; }
+  })();
+  const DEMO = VISIT || (() => { try { return localStorage.getItem('w777_demo') === '1'; } catch (e) { return false; } })();
   const DB_NAME = DEMO ? 'wasset777_demo' : 'wasset777_bureau';
   const DB_VERSION = 2;
   let dbp = null;
@@ -157,5 +169,6 @@
   };
 
   DB.isDemo = DEMO;
+  DB.isVisitor = DEMO && (() => { try { return !localStorage.getItem('w777_cloud'); } catch (e) { return false; } })(); // 👋 v272: بلا حساب ← «اشترك / دخول»
   window.W777_DB = DB;
 })();

@@ -796,7 +796,7 @@
   /* ---------- 🔑 الدخول بالإيميل (كود 6 أرقام، بلا كلمة سر) + التسجيل الذاتي + إيقاف الحساب ملي تسالي المدة ----------
      البوابة كتخدم فالموقع؛ فجهاز التطوير (localhost) غير بـ ?gate=1 (للاختبارات). الحماية الحقيقية فالخادم (w777_can_use / w777_not_stopped). */
   try { if (/[?&]gate=1/.test(location.search)) sessionStorage.setItem('w777_gate', '1'); } catch (e) { /* */ }
-  const gateOn = () => { if (EMBED || DB.isDemo) return false; if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return true; try { return sessionStorage.getItem('w777_gate') === '1'; } catch (e) { return false; } };
+  const gateOn = () => { if (EMBED || DB.isDemo) return false; if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return true; try { return /^(1|visit)$/.test(sessionStorage.getItem('w777_gate') || ''); } catch (e) { return false; } };
   const PUBLIC_ROUTES = ['terms', 'check', 'qr'];
   const MEMBER_FREE = ['game', 'guide', 'learn']; // 👤 v242: «آخر» من بعد الفترة المجانية بلا اشتراك
   let MY = null; // { admin, staff, member, ok, email }
@@ -877,7 +877,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v270'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v272'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1245,7 +1245,9 @@
       };
       return;
     }
-    gatedShell(`<h1>تطبيق مجموعة الوسيط</h1>
+    let join = false; try { join = sessionStorage.getItem('w777_auth_join') === '1'; } catch (e) { /* */ }
+    gatedShell(`<h1>${join ? '📝 اشترك فتطبيق مجموعة الوسيط' : 'تطبيق مجموعة الوسيط'}</h1>
+      ${join ? `<p class="join-note">🎁 <b>${FREE_MONTHS} أشهر مجانية</b> — كتب الإيميل ديالك، كيوصلك كود، وكتعمر البطاقة ديالك. بلا كلمة سر.</p>` : ''}
       ${Sy.relogin && Sy.relogin() ? '<p class="relogin-note">🔐 لأسباب الأمان خاصك تدخل من جديد فهاد الجهاز (مرة وحدة). العقارات والطلبات والمواعيد ديالك محفوظة.</p>' : ''}
       <p class="muted">دخل بالإيميل ديالك: كيوصلك كود من 6 أرقام. <b>ماكايناش كلمة السر.</b></p>
       <input id="au-mail" type="email" dir="ltr" autocomplete="email" autocapitalize="off" placeholder="exemple@gmail.com" value="${esc(authMail)}" aria-label="الإيميل">
@@ -1913,7 +1915,7 @@
     const saleValue = avail.filter(p => p.transaction === 'sale').reduce((s, p) => s + (num(p.priceMax) || num(p.priceMin) || 0), 0);
     const todayAppts = S.appts.filter(a => a.status === 'planned' && a.date === today()).sort((x, y) => (x.time || '').localeCompare(y.time || ''));
 
-    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main">` + gdBanner() + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
+    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main">` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
       <div class="hero">
         <div class="hero-marq"><span>${S.role === 'agency' ? esc(myAgencyName()) : esc(String(S.settings.officeName || '').replace(/^مكتب الوسيط/, 'مجموعة الوسيط').replace(/\s*777/g, '')).replace(/الوسيط/, '<b class="r777">الوسيط</b>')} — قاعدة بيانات المكتب بين يديك، حتى بدون إنترنت — مع الوسيط حلّك بسيط ✨</span></div>
         <div id="home-flags" class="flag-band hidden"></div>
@@ -9786,15 +9788,22 @@
     document.addEventListener('click', ev => {
       const t = ev.target.closest('[data-demo-in],[data-demo-exit]'); if (!t) return;
       ev.preventDefault();
-      if (DB.isDemo && t.hasAttribute('data-demo-exit')) { try { localStorage.setItem('w777_from_demo', String(Date.now())); } catch (e) { /* */ } let rf = null; try { rf = (JSON.parse(localStorage.getItem('w777_ref_in') || 'null') || {}).r || null; } catch (e) { /* */ } logShare('demo', 'join', null, rf); }
+      if (DB.isDemo && t.hasAttribute('data-demo-exit') && (!DB.isVisitor || t.hasAttribute('data-join'))) { try { localStorage.setItem('w777_from_demo', String(Date.now())); } catch (e) { /* */ } let rf = null; try { rf = (JSON.parse(localStorage.getItem('w777_ref_in') || 'null') || {}).r || null; } catch (e) { /* */ } logShare('demo', 'join', null, rf); }
       try { if (t.hasAttribute('data-demo-in')) localStorage.setItem('w777_demo', '1'); else localStorage.removeItem('w777_demo'); } catch (e) { /* */ }
+      // 👋 v272: الزائر ← شاشة الدخول (فهاد الجلسة)؛ «اشترك» كتبين عنوان الاشتراك
+      try {
+        if (DB.isVisitor && t.hasAttribute('data-demo-exit')) { sessionStorage.setItem('w777_gate', '1'); sessionStorage.setItem('w777_auth_join', t.hasAttribute('data-join') ? '1' : '0'); }
+        if (t.hasAttribute('data-demo-in')) sessionStorage.removeItem('w777_auth_join');
+      } catch (e) { /* */ }
       location.replace(location.pathname + '#/');
       setTimeout(() => location.reload(), 50);
     });
     if (!DB.isDemo || $('#demo-bar')) return;
     const bar = document.createElement('div'); bar.id = 'demo-bar'; bar.setAttribute('role', 'status');
-    bar.innerHTML = '🎬 <b>وضع العرض</b> <span class="db-sub">معلومات خيالية</span> <button type="button" class="btn sm gold" data-tour>▶️ عرض</button> <button type="button" class="btn sm" data-demo-exit>📝 سجّل مجاناً</button>';
-    document.body.prepend(bar); document.body.classList.add('is-demo');
+    bar.innerHTML = DB.isVisitor
+      ? '<span class="db-hi">👋 <b>مرحبا بيك</b> <span class="db-sub">معلومات خيالية</span></span> <button type="button" class="btn sm gold" data-demo-exit data-join>📝 اشترك مجاناً</button> <button type="button" class="btn sm" data-demo-exit>🔑 دخول</button>'
+      : '🎬 <b>وضع العرض</b> <span class="db-sub">معلومات خيالية</span> <button type="button" class="btn sm gold" data-tour>▶️ عرض</button> <button type="button" class="btn sm" data-demo-exit>📝 سجّل مجاناً</button>';
+    document.body.prepend(bar); document.body.classList.add('is-demo'); if (DB.isVisitor) document.body.classList.add('is-visitor');
     // جا من رابط التجربة: نحيدو ?demo=1 من العنوان ونحسبو الزيارة (بلا اسم)
     try {
       const ln = sessionStorage.getItem('w777_demo_link');
@@ -9802,6 +9811,10 @@
       if (/[?&](demo|tour)=/.test(location.search)) history.replaceState(null, '', location.pathname + (location.hash || '#/'));
     } catch (e) { /* */ }
   }
+  // 👋 v272: خانة الزائر فالرئيسية — الاشتراك باين، واللي بغا غير يتفرّج كيكمّل بحرية
+  const visitCard = () => `<div class="card visit-cta"><div class="vc-t">👋 مرحبا بيك فتطبيق مجموعة الوسيط</div>
+    <p>هادشي اللي كتشوف <b>معلومات خيالية</b> — تفرّج وجرّب كلشي بحرية. ملي تبغي تسيّر عقاراتك وزبناءك ومواعيدك وتدخل لشبكة المجموعة: <b>اشترك مجاناً (${FREE_MONTHS} أشهر)</b>.</p>
+    <div class="btn-row"><button type="button" class="btn gold" data-demo-exit data-join>📝 اشترك مجاناً</button><button type="button" class="btn" data-demo-exit>🔑 عندي حساب — دخول</button><button type="button" class="btn ghost" data-tour>▶️ جولة سريعة</button></div></div>`;
   // 📤 v224: رابط التجربة (وضع العرض + العرض الأوتوماتيكي) — للوكالات والزبناء قبل التسجيل
   const demoLink = ref => appBase() + '?demo=1&tour=1' + (ref ? '&ref=' + encodeURIComponent(ref) : '');
   const demoMsg = ref => `🎬 جرّب تطبيق مجموعة الوسيط فدقيقة — بلا تسجيل وبلا كلمة سر (معلومات خيالية):\n${demoLink(ref)}\n\nالعقارات، الزبناء، المواعيد، منير المساعد، الألعاب والأكاديمية… فتيليفونك. 📲`;
@@ -12160,6 +12173,7 @@
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
     v270: ['🧰 صور جديدة لدوائر «خدمات المجموعة» (الكتابة الكحلة واضحة، من تصميم المدير)'],
+    v272: ['👋 الزوار كيشوفو التطبيق مباشرة (معلومات خيالية) مع زر «📝 اشترك مجاناً» و«🔑 دخول» — روابط الدعوة كتحل شاشة التسجيل مباشرة'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
