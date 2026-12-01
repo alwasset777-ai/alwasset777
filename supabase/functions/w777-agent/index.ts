@@ -5,7 +5,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // 🛡️ v210: المواقع المسموح ليها تعيط على هاد الخادم من المتصفح (W777_ORIGINS باش تزيد وحدة بلا ما تبدل الكود)
-const ORIGINS = (Deno.env.get("W777_ORIGINS") ?? "https://alwasset777-ai.github.io,http://localhost:8777,http://localhost:8779").split(",").map((x) => x.trim()).filter(Boolean);
+const ORIGINS = (Deno.env.get("W777_ORIGINS") ?? "https://alwasset777-ai.github.io,http://localhost:8777,http://localhost:8779").split(",").map((x) => x.trim()).filter(Boolean).concat(["https://groupealwasset.vercel.app"]); // v271: العنوان الفابور ديال «مجموعة الوسيط» (Vercel، كيعرض نفس gh-pages)
 const MAX_BODY = 15_000_000;
 const corsFor = (req: Request) => { const o = req.headers.get("Origin") ?? ""; return { ...CORS_BASE, "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Vary": "Origin" }; };
 const CORS_BASE = {
