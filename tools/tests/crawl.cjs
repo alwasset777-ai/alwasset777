@@ -24,7 +24,7 @@ for(const k of ['add','svc','net']){
   await p.evaluate(()=>location.hash='#/');await p.waitForTimeout(500);
   const n=await p.evaluate(k=>{const b=document.querySelector(`[data-hm="${k}"]`);if(!b)return -1;b.click();return document.querySelectorAll('.hub-menu .hub-tile').length},k);
   await p.waitForTimeout(300);
-  const tiles=await p.evaluate(()=>[...document.querySelectorAll('.hub-menu .hub-tile')].map(t=>t.getAttribute('href')));
+  const tiles=await p.evaluate(()=>[...document.querySelectorAll('.hub-menu .hub-tile, .add-drop a.ad-it')].map(t=>t.getAttribute('href')));
   if(!tiles.length) errs.push('menu '+k+' :: no tiles');
   await p.keyboard.press('Escape');
   for(const href of tiles){ cur='tile '+href; await p.evaluate(()=>{document.querySelectorAll('.modal-back,.modal,.wl-mod').forEach(m=>m.remove())}); await p.evaluate(h=>location.hash=h,href); await p.waitForTimeout(500);

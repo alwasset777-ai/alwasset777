@@ -40,7 +40,7 @@
   }
   function takeSession(url, key, d) {
     const prev = st;
-    try { localStorage.removeItem('w777_relogin'); } catch (e) { /* */ }
+    try { localStorage.removeItem('w777_relogin'); localStorage.setItem('w777_known', '1'); } catch (e) { /* */ } // v272: هاد الجهاز فيه حساب ← شاشة الدخول ماشي وضع الزائر
     st = {
       url, key, email: d.user && d.user.email, uid: d.user && d.user.id,
       access: d.access_token, refresh: d.refresh_token,
