@@ -2159,3 +2159,35 @@ alter table public.w777_agent_photo_bak enable row level security;
 revoke all on public.w777_agent_photo_bak from anon, authenticated, public;
 -- (طُبّق مرة وحدة) insert into w777_agent_photo_bak(photo, face) select photo, face from w777_agent_config where id = 1;
 -- update w777_agent_config set photo = 'icons/agent-mounir.webp?v=2', face = '{"mx":0.529,"my":0.775,"ex1":0.36,"ex2":0.713,"ey":0.537,"glasses":true}' where id = 1;
+
+-- ============================================================
+-- v278: 🛍️ «المنتجات والخدمات» ديال الفئات المهنية (التشطيب أولاً): كتبان للمشتركين والزوار (قراءة عمومية بلا معلومات خاصة)
+--   كل صف: صاحبو (owner)، الفئة، اسم الشركة والهاتف (للتواصل)، المدينة، المعطيات (العنوان، الصنف، الثمن…) والصور (bucket w777-catalog: {uid}/svc/…)
+-- ============================================================
+create table if not exists public.w777_services (
+  owner uuid not null references auth.users(id) on delete cascade,
+  id text not null check (char_length(id) <= 80),
+  kind text not null default 'finishing' check (kind in ('finishing', 'contractor', 'notary', 'investor', 'association')),
+  agency text check (char_length(agency) <= 120),
+  phone text check (char_length(phone) <= 30),
+  city text check (char_length(city) <= 60),
+  data jsonb not null default '{}'::jsonb check (pg_column_size(data) < 20000),
+  photos text[] not null default '{}' check (cardinality(photos) <= 6),
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (owner, id)
+);
+create index if not exists w777_services_kind_idx on public.w777_services (kind, deleted, updated_at desc);
+alter table public.w777_services enable row level security;
+drop policy if exists w777_sv_sel on public.w777_services;
+create policy w777_sv_sel on public.w777_services for select to anon, authenticated using (not deleted or owner = auth.uid());
+drop policy if exists w777_sv_ins on public.w777_services;
+create policy w777_sv_ins on public.w777_services for insert to authenticated with check (owner = auth.uid() and w777_can_use());
+drop policy if exists w777_sv_upd on public.w777_services;
+create policy w777_sv_upd on public.w777_services for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid() and w777_can_use());
+drop policy if exists w777_sv_del on public.w777_services;
+create policy w777_sv_del on public.w777_services for delete to authenticated using (owner = auth.uid() or w777_is_admin());
+drop policy if exists w777_mfa on public.w777_services;
+create policy w777_mfa on public.w777_services as restrictive for all to authenticated using ((select public.w777_aal_ok())) with check ((select public.w777_aal_ok()));
+grant select on public.w777_services to anon;
+grant select, insert, update, delete on public.w777_services to authenticated;
