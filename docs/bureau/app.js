@@ -882,7 +882,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v279'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v280'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -6955,22 +6955,24 @@
       WF('area', 'المساحة (م²)', 'num'), WF('budget', 'الميزانية ديال الزبون (درهم)', 'money'), WF('wanted', 'متى بغا يبدا', 'date', { more: 1 }),
       WF('source', 'منين جا', 'select', { opts: WK_SRC, more: 1 }), WF('status', 'الحالة', 'status'), WF('notes', 'ملاحظات', 'area', { more: 1 })] });
   const SVC_PMODES = ['ثمن ثابت', 'للمتر المربع (م²)', 'للمتر الخطي', 'للوحدة', 'من… إلى…', 'عند الاتصال'];
-  const SVC_KINDS = ['finishing', 'contractor']; // v278 التشطيب، v279 المقاولات: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
+  const SVC_KINDS = ['finishing', 'contractor', 'notary']; // v278 التشطيب، v279 المقاولات، v280 الموثقون: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
+  const NOT_PMODES = ['ثمن ثابت', 'نسبة من ثمن العقد (%)', 'من… إلى…', 'عند الاتصال']; // v280: أتعاب الموثق
   const svcPrice = d => {
     const m = d.pmode || '', a = wkN(d.price), b = wkN(d.priceMax);
     if (m === 'عند الاتصال' || (!a && !b)) return 'الثمن عند الاتصال';
     if (m === 'من… إلى…') return b && a ? `من ${fmtRaw(a)} إلى ${fmtRaw(b)} درهم` : `ابتداءً من ${fmtRaw(a || b)} درهم`;
+    if (m === 'نسبة من ثمن العقد (%)') return `${String(d.price || d.priceMax).replace('.', ',')}% من ثمن العقد`;
     const u = { 'للمتر المربع (م²)': ' / م²', 'للمتر الخطي': ' / م خطي', 'للوحدة': ' / الوحدة' }[m] || '';
     return fmtRaw(a || b) + ' درهم' + u;
   };
   // 🛍️ v279: نموذج «منتج / خدمة» مشترك بين الفئات (التشطيب، المقاولات…)
-  const svcType = (kinds, ic, t, tp, cats, ph, dph, prod) => ({ ic, t, tp, kinds, pub: true, st: ['متوفر', 'موقوف مؤقتاً'], head: x => x.title,
-    calc: x => [['💰 الثمن', svcPrice(x)]],
+  const svcType = (kinds, ic, t, tp, cats, ph, dph, prod, o = {}) => ({ ic, t, tp, kinds, pub: true, st: ['متوفر', 'موقوف مؤقتاً'], head: x => x.title,
+    calc: x => [[o.calcLbl || '💰 الثمن', svcPrice(x)]],
     fields: [...(prod ? [WF('ptype', 'النوع', 'select', { opts: ['خدمة', 'منتج'], def: 'خدمة' })] : []), WF('title', 'الاسم', 'text', { req: 1, ph }),
-      WF('cat', 'الصنف', 'select', { opts: cats }), WF('pmode', 'طريقة الثمن', 'select', { opts: SVC_PMODES, def: SVC_PMODES[1] }),
-      WF('price', 'الثمن (درهم)', 'money'), WF('priceMax', 'حتى (درهم) — غير لـ«من… إلى…»', 'money'),
-      WF('desc', 'الوصف', 'area', { ph: dph }), WF('status', 'الحالة', 'status'),
-      WF('delay', 'مدة الإنجاز (يوم)', 'num', { more: 1 }), WF('warranty', 'الضمان (شهر)', 'num', { more: 1 }),
+      WF('cat', 'الصنف', 'select', { opts: cats }), WF('pmode', o.pmodeLbl || 'طريقة الثمن', 'select', { opts: o.pmodes || SVC_PMODES, def: o.pdef || SVC_PMODES[1] }),
+      WF('price', o.priceLbl || 'الثمن (درهم)', o.priceType || 'money'), WF('priceMax', 'حتى (درهم) — غير لـ«من… إلى…»', o.priceType || 'money'),
+      WF('desc', 'الوصف', 'area', { ph: dph }), ...(o.extra || []), WF('status', 'الحالة', 'status'),
+      WF('delay', o.delayLbl || 'مدة الإنجاز (يوم)', 'num', { more: 1 }), ...(o.noWarranty ? [] : [WF('warranty', 'الضمان (شهر)', 'num', { more: 1 })]),
       WF('zone', 'المدن اللي كتخدم فيها', 'text', { more: 1, ph: 'مثلا: مكناس، فاس، إفران' }), ...(prod ? [WF('brand', 'الماركة / المصدر (للمنتج)', 'text', { more: 1 })] : [])] });
   const BTP_CLASS = ['غير مصنفة', 'الصنف 5', 'الصنف 4', 'الصنف 3', 'الصنف 2', 'الصنف 1', 'الصنف الاستثنائي (S)'];
   const WORK_TYPES = {
@@ -7004,6 +7006,10 @@
     f_quote: wkQuote(KINDS.finishing.sv, ['finishing']),
     f_lead: wkLead(KINDS.finishing.sv, ['finishing']),
     // 🖋️ الموثقون
+    // v280: «خدمة توثيق» (الأتعاب: ثابتة / نسبة / من… إلى… / عند الاتصال + الوثائق المطلوبة) ← «المنتجات والخدمات» ديال الموثقين
+    n_prod: svcType(['notary'], '🖋️', 'خدمة توثيق', 'خدمات التوثيق', KINDS.notary.sv, 'مثلا: عقد بيع شقة محفّظة', 'شنو كيدخل: تحرير العقد، التسجيل، التقييد فالمحافظة، المدة…', false,
+      { pmodes: NOT_PMODES, pdef: NOT_PMODES[0], pmodeLbl: 'طريقة الأتعاب', priceType: 'num', priceLbl: 'الأتعاب (درهم) — ولا النسبة %', calcLbl: '💰 الأتعاب', noWarranty: 1, delayLbl: 'المدة التقريبية (يوم)',
+        extra: [WF('docs', 'الوثائق المطلوبة من الزبون', 'area', { ph: 'مثلا: البطاقة الوطنية، شهادة الملكية، رخصة السكن، شهادة إدارية…' })] }),
     n_deed: { ic: '📝', t: 'ملف توثيق', tp: 'ملفات التوثيق', kinds: ['notary'], head: x => (x.dtype || 'عقد') + (x.seller || x.buyer ? ' — ' + [x.seller, x.buyer].filter(Boolean).join(' / ') : ''),
       st: ['فتح الملف', 'جمع الوثائق', 'تحرير العقد', 'التوقيع', 'التسجيل', 'المحافظة العقارية', 'مكتمل'],
       calc: x => { const p = wkN(x.price), f = wkN(x.fees), r = wkN(x.taxes); return [...(p ? [['الثمن', wkM(p)]] : []), ...(f || r ? [['💰 الأتعاب + الرسوم', wkM(f + r)]] : []), ...(x.docs ? [['📎 الوثائق', (x.docs || []).length + ' / 8']] : [])]; },
@@ -7289,7 +7295,7 @@
     if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
     if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
     else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
-    const tab = pickTab(tabs, parts[1] || '', SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : kind === 'notary' && S.kind === 'notary' ? 'inbox' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
+    const tab = pickTab(tabs, parts[1] || '', kind === 'notary' && S.kind === 'notary' ? 'inbox' : SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
     const sub = kind === 'investor' ? 'المستثمرون كيحطّو الميزانية ديالهم (تمويل، شراكة، شراء ولا كراء طويل) وكيزيدو العقارات ديالهم فـ «العقارات».'
       : kind === 'notary' ? 'كل موثق كيتقترح أوتوماتيكيا مع العقارات القريبة ليه، وكيوصلو الاستشارات وطلبات توثيق العقود مباشرة.'
         : kind === 'association' ? 'الجمعيات والوداديات والتعاونيات السكنية: كتلقاو هنا الأراضي، المقاولين، الموثقين والتمويل لمشاريع السكن ديال أعضائكم.'
@@ -7367,8 +7373,10 @@
     const certOk = o => certs[o] && certs[o].cls && certs[o].cls !== BTP_CLASS[0];
     const cats = [...new Set(rows.map(x => (x.data || {}).cat).filter(Boolean))];
     const cities = [...new Set(rows.map(x => x.city).filter(Boolean))].sort();
-    main().innerHTML = head + `${mine ? `<div class="btn-row" style="margin-bottom:10px"><a class="btn gold" href="#/work/${wkMine().find(t => t.pub).id}/new">${ic('plus', 16)} زيد منتج / خدمة</a><a class="btn" href="#/works?t=${wkMine().find(t => t.pub).id}">📋 المنتجات ديالي</a></div>` : ''}
-      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
+    const MT = mine ? wkMine().find(t => t.pub === true) : null;
+    main().innerHTML = head + `${MT ? `<div class="btn-row" style="margin-bottom:10px"><a class="btn gold" href="#/work/${MT.id}/new">${ic('plus', 16)} زيد ${esc(MT.t)}</a><a class="btn" href="#/works?t=${MT.id}">📋 ${esc(MT.tp)} ديالي</a></div>` : ''}
+      ${kind === 'notary' ? `<div class="card card-pad svc-calc" style="margin-bottom:12px"><div><b>🧮 حاسبة مصاريف الشراء</b><small class="muted">التسجيل، المحافظة العقارية، أتعاب الموثق — تقريبياً قبل ما تمشي للموثق</small></div><button class="btn sm gold" id="svc-calc">احسب</button></div>` : ''}
+      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: kind === 'notary' ? 'عقد بيع، هبة، كراء، مدينة، موثق…' : 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
         ${cities.length > 1 ? fSelect('sc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], '', { noEmpty: true }) : ''}</div>
         ${cats.length ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-sct="">الكل</a>${cats.map(x => `<a class="chip" href="#" data-sct="${esc(x)}">${esc(x)}</a>`).join('')}</div>` : ''}</div>
       <div class="svc-grid" id="svc-grid"></div>`;
@@ -7385,7 +7393,19 @@
     $('[name=sq]').addEventListener('input', draw); const sc = $('[name=sc]'); if (sc) sc.addEventListener('change', draw);
     $$('[data-sct]').forEach(a => a.onclick = e => { e.preventDefault(); cat = a.dataset.sct; $$('[data-sct]').forEach(b => b.classList.toggle('on', b === a)); draw(); });
     $('#svc-grid').addEventListener('click', e => { const a = e.target.closest('[data-svc]'); if (!a) return; e.preventDefault(); svcModal(rows[+a.dataset.svc], K, certs[rows[+a.dataset.svc].owner]); });
+    const cb = $('#svc-calc'); if (cb) cb.onclick = feesModal;
     draw();
+  }
+  // 🧮 v280: حاسبة مصاريف الشراء فصفحة الموثقين (ownCalc ديال «مراحل تملك العقار»)
+  function feesModal() {
+    modal(`<h3>🧮 حاسبة مصاريف الشراء</h3><form id="fm-c" class="form-grid">
+        ${fInput('price', 'ثمن الشراء (درهم)', '', { money: true })}
+        ${fSelect('kind', 'نوع العقار', [{ v: 'built', l: 'عقار مبني (شقة، دار، فيلا)' }, { v: 'pro', l: 'محل تجاري / مهني' }, { v: 'land', l: 'أرض عارية' }], 'built', { noEmpty: true })}
+        ${fSelect('cash', 'طريقة الأداء', [{ v: '0', l: 'شيك / تحويل بنكي (قابل للتتبع)' }, { v: '1', l: 'كاش / بلا مراجع (+2%)' }], '0', { noEmpty: true })}
+      </form><div id="fm-r" style="margin-top:12px"></div><p style="margin:10px 0 0"><a href="#/ownership" data-close>🏛️ مراحل تملك العقار والضرائب كاملة ←</a></p>`);
+    const f = $('#fm-c'); if (!f) return; bindMoney(f);
+    const draw = () => { const r = $('#fm-r'); if (r) r.innerHTML = ownCalc(collect(f)); };
+    $$('input, select', f).forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', draw)); draw();
   }
   function svcModal(x, K, cert) {
     const d = x.data || {}, ph = x.photos || [];
@@ -7397,6 +7417,7 @@
       <div class="prop-price" style="margin:10px 0 4px">${esc(svcPrice(d))}</div>
       <div class="muted" style="font-size:13.5px">${[d.ptype, d.cat, d.delay ? '⏱️ ' + d.delay + ' يوم' : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
       ${d.desc ? `<p style="white-space:pre-wrap;margin:10px 0">${esc(d.desc)}</p>` : ''}
+      ${d.docs ? `<div class="svc-docs"><b>📄 الوثائق المطلوبة</b><p>${esc(d.docs)}</p></div>` : ''}
       <div class="card card-pad" style="margin-top:10px"><b>${esc(x.agency || K.one)}</b>${x.city ? ` <small class="muted">· ${esc(x.city)}</small>` : ''}
         ${cc.length ? `<div class="svc-cert">✅ <b>التصنيف والشهادات</b><div>${cc.map(c => `<span>${esc(c)}</span>`).join('')}</div></div>` : ''}
         <div class="btn-row" style="margin-top:8px">${x.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(x.phone)}?text=${encodeURIComponent(msg)}">${ic('wa', 16)} واتساب</a><a class="btn" href="${telLink(x.phone)}">${ic('phone', 16)} <span dir="ltr">${esc(x.phone)}</span></a>` : '<span class="muted">التواصل عبر مكتب الوسيط</span>'}</div></div>`);
@@ -12422,6 +12443,7 @@
     v277: ['🔒 زر «خاص بيا» تحت كل عقار فاللائحة: مشعول = العقار ما كيبانش للآخرين (لا المشتركين لا الزوار)'],
     v278: ['🛍️ شركات التشطيب: «منتج / خدمة» فـ«➕ إضافة» (الثمن، الصور، خاص ولا منشور) + صفحة «المنتجات والخدمات» للمشتركين والزوار'],
     v279: ['🏗️ شركات المقاولات: «خدمة بناء» + «✅ التصنيف والشهادات» (شارة «مصنفة» للزبناء والزوار)'],
+    v280: ['🖋️ الموثقون: «خدمة توثيق» بالأتعاب والوثائق المطلوبة + 🧮 حاسبة مصاريف الشراء للزبناء والزوار'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],

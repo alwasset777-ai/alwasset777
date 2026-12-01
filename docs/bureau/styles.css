@@ -2709,3 +2709,9 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .svc-ok { font-size: 11px; padding: 1px 6px; vertical-align: middle; }
 .svc-cert { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(32, 201, 151, .08); border: 1px solid rgba(32, 201, 151, .35); font-size: 13.5px; }
 .svc-cert div { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+
+/* v280: الموثقون — الحاسبة + الوثائق المطلوبة */
+.svc-calc { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.svc-calc > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.svc-docs { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2, #f6f4f1); border-inline-start: 3px solid #c9a227; }
+.svc-docs p { margin: 4px 0 0; white-space: pre-wrap; font-size: 13.5px; }
