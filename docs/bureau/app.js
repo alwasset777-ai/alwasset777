@@ -882,7 +882,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v280'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v281'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -6955,10 +6955,13 @@
       WF('area', 'المساحة (م²)', 'num'), WF('budget', 'الميزانية ديال الزبون (درهم)', 'money'), WF('wanted', 'متى بغا يبدا', 'date', { more: 1 }),
       WF('source', 'منين جا', 'select', { opts: WK_SRC, more: 1 }), WF('status', 'الحالة', 'status'), WF('notes', 'ملاحظات', 'area', { more: 1 })] });
   const SVC_PMODES = ['ثمن ثابت', 'للمتر المربع (م²)', 'للمتر الخطي', 'للوحدة', 'من… إلى…', 'عند الاتصال'];
-  const SVC_KINDS = ['finishing', 'contractor', 'notary']; // v278 التشطيب، v279 المقاولات، v280 الموثقون: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
+  const SVC_KINDS = ['finishing', 'contractor', 'notary', 'investor']; // v278 التشطيب، v279 المقاولات، v280 الموثقون: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
   const NOT_PMODES = ['ثمن ثابت', 'نسبة من ثمن العقد (%)', 'من… إلى…', 'عند الاتصال']; // v280: أتعاب الموثق
+  const INV_WHO = ['يبان اسمي ورقمي', 'مجهول — التواصل عبر مكتب الوسيط']; // v281: المستثمر كيختار
   const svcPrice = d => {
     const m = d.pmode || '', a = wkN(d.price), b = wkN(d.priceMax);
+    if (d.wt === 'i_want') return a && b ? `الميزانية: من ${fmtRaw(a)} إلى ${fmtRaw(b)} درهم` : a ? `الميزانية: ابتداءً من ${fmtRaw(a)} درهم` : b ? `الميزانية: حتى ${fmtRaw(b)} درهم` : 'الميزانية عند الاتصال';
+    if (d.wt === 'i_opp') return a ? `المبلغ المطلوب: ${fmtRaw(a)} درهم` : 'المبلغ عند الاتصال';
     if (m === 'عند الاتصال' || (!a && !b)) return 'الثمن عند الاتصال';
     if (m === 'من… إلى…') return b && a ? `من ${fmtRaw(a)} إلى ${fmtRaw(b)} درهم` : `ابتداءً من ${fmtRaw(a || b)} درهم`;
     if (m === 'نسبة من ثمن العقد (%)') return `${String(d.price || d.priceMax).replace('.', ',')}% من ثمن العقد`;
@@ -7024,6 +7027,19 @@
       fields: [...WK_CLIENT, WF('subject', 'الموضوع', 'select', { opts: ['بيع', 'شراء', 'إرث', 'هبة', 'كراء', 'شركة', 'رهن / قرض', 'تحفيظ', 'أخرى'] }), WF('date', 'التاريخ', 'date', { def: 'today' }),
         WF('question', 'السؤال', 'area'), WF('answer', 'الجواب / التوجيه', 'area'), WF('fee', 'الأتعاب (درهم)', 'money', { more: 1 }), WF('status', 'الحالة', 'status')] },
     // 💼 المستثمرون
+    // 💼 v281: «🎯 طلب استثمار» (شنو كيقلب) + «💡 فرصة استثمارية» (مشروع كيقلب فيه شريك ولا تمويل) — منشورين للمشتركين والزوار، والتواصل باسمو ولا عبر المكتب
+    i_want: { ic: '🎯', t: 'طلب استثمار', tp: 'طلبات الاستثمار', kinds: ['investor'], pub: true, noPh: true, ptag: '🎯 كيقلب على', st: ['نشيط', 'موقوف مؤقتاً'], head: x => x.title,
+      calc: x => [['💰 الميزانية', svcPrice(Object.assign({}, x, { wt: 'i_want' }))], ...(x.yield ? [['📈 المردودية المطلوبة', x.yield + '%']] : [])],
+      fields: [WF('title', 'العنوان', 'text', { req: 1, ph: 'مثلا: كنقلب على عمارة مكرية فمكناس' }), WF('cat', 'الصنف', 'select', { opts: KINDS.investor.sv }),
+        WF('mode', 'نوع الاستثمار', 'select', { opts: ['شراء', 'شراكة', 'تمويل', 'كراء طويل'] }), WF('price', 'الميزانية من (درهم)', 'money'), WF('priceMax', 'حتى (درهم)', 'money'),
+        WF('zone', 'المدن', 'text', { ph: 'مثلا: مكناس، فاس، إفران' }), WF('yield', 'المردودية المطلوبة %', 'pct'), WF('desc', 'التفاصيل', 'area', { ph: 'المساحة، الحالة، المدة، الشروط…' }),
+        WF('who', 'التواصل', 'select', { opts: INV_WHO, def: INV_WHO[0] }), WF('status', 'الحالة', 'status')] },
+    i_opp: { ic: '💡', t: 'فرصة استثمارية', tp: 'الفرص الاستثمارية', kinds: ['investor'], pub: true, ptag: '💡 فرصة', st: ['متاحة', 'موقوفة مؤقتاً'], head: x => x.title,
+      calc: x => [['💰 المبلغ المطلوب', svcPrice(Object.assign({}, x, { wt: 'i_opp' }))], ...(x.yield ? [['📈 المردودية المتوقعة', x.yield + '%']] : [])],
+      fields: [WF('title', 'العنوان', 'text', { req: 1, ph: 'مثلا: مشروع فندق صغير فإفران — كنقلب على شريك' }), WF('cat', 'الصنف', 'select', { opts: KINDS.investor.sv }),
+        WF('need', 'شنو كتقلب', 'select', { opts: ['شريك', 'تمويل', 'شريك وتمويل', 'مشتري للمشروع'] }), WF('price', 'المبلغ المطلوب (درهم)', 'money'), WF('yield', 'المردودية المتوقعة %', 'pct'),
+        WF('zone', 'المدينة', 'text'), WF('desc', 'التفاصيل', 'area', { ph: 'المشروع، المرحلة، الرخص، المدة، الضمانات…' }),
+        WF('who', 'التواصل', 'select', { opts: INV_WHO, def: INV_WHO[0] }), WF('status', 'الحالة', 'status'), WF('delay', 'المدة (شهر)', 'num', { more: 1 })] },
     i_crit: { ic: '🎯', t: 'معايير الاستثمار', tp: 'معايير الاستثمار', kinds: ['investor'], st: ['نشيطة', 'موقوفة'], head: x => (x.mode || 'استثمار') + (x.cities ? ' — ' + x.cities : ''),
       fields: [WF('sectors', 'القطاعات', 'multi', { opts: KINDS.investor.sv }), WF('mode', 'طريقة الاستثمار', 'select', { opts: ['شراء', 'شراكة', 'تمويل مشروع', 'كراء طويل', 'ترميم وإعادة البيع'] }),
         WF('cities', 'المدن', 'text', { ph: 'مكناس، فاس، الدار البيضاء…' }), WF('budgetMin', 'الميزانية من (درهم)', 'money'), WF('budgetMax', 'إلى (درهم)', 'money'),
@@ -7133,10 +7149,12 @@
     const Sy = window.W777_SYNC, me = Sy.uid(), photos = it.gone ? [] : (it.photos || []);
     const hide = !!(it.gone || it.private || it.status === 'موقوف مؤقتاً');
     const T = WORK_TYPES[it.type] || {}, data = T.pub === 'cert' ? { isCert: true } : {};
-    (T.fields || []).forEach(f => { const v = it[f.k]; if (f.k !== 'notes' && v != null && v !== '' && !(Array.isArray(v) && !v.length)) data[f.k] = v; });
+    (T.fields || []).forEach(f => { const v = it[f.k]; if (f.k !== 'notes' && f.k !== 'who' && v != null && v !== '' && !(Array.isArray(v) && !v.length)) data[f.k] = v; });
+    if (T.pub === true) data.wt = it.type; // v281
+    const anon = it.who === INV_WHO[1]; if (anon) data.anon = true;
     try {
       await rqJson('/rest/v1/w777_services?on_conflict=owner,id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ owner: me, id: it.id, kind: T.kinds ? (T.kinds.includes(S.kind) ? S.kind : T.kinds[0]) : 'finishing', agency: myAgencyName().slice(0, 120), phone: (myAgencyPhone() || '').slice(0, 30) || null,
+        body: JSON.stringify({ owner: me, id: it.id, kind: T.kinds ? (T.kinds.includes(S.kind) ? S.kind : T.kinds[0]) : 'finishing', agency: anon ? 'مستثمر — عبر مكتب الوسيط' : myAgencyName().slice(0, 120), phone: anon ? null : (myAgencyPhone() || '').slice(0, 30) || null,
           city: ((S.agency && S.agency.city) || S.settings.officeCity || '').slice(0, 60) || null, data, photos: hide ? [] : photos.slice(0, SVC_MAX), deleted: hide, updated_at: new Date().toISOString() }) });
       const old = (oldPhotos || []).filter(f => !photos.includes(f));
       if (old.length) Sy.request('/storage/v1/object/w777-catalog', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: old }) }).catch(() => {});
@@ -7173,7 +7191,7 @@
     const x = ex || {}, main1 = T.fields.filter(f => !f.more), more = T.fields.filter(f => f.more);
     main().innerHTML = `<div class="page-head"><h1>${T.ic} ${ex ? esc(T.head(ex) || T.t) : esc(T.t) + ' — جديد'}</h1><a class="btn" href="#/works?t=${type}">${ic('back', 18)} ${esc(T.tp)}</a></div>
       <form class="card card-pad form" id="wkf" onsubmit="return false">${placeLists()}<div class="form-grid">${main1.map(f => wkField(T, f, x)).join('')}${more.length ? moreF('wk-' + type, more.map(f => wkField(T, f, x)).join('')) : ''}</div>
-        <div id="wk-calc">${wkCalcHtml(T, x)}</div>${T.pub ? svcExtras(x, T.pub === 'cert') : ''}
+        <div id="wk-calc">${wkCalcHtml(T, x)}</div>${T.pub ? svcExtras(x, T.pub === 'cert' || T.noPh) : ''}
         <div class="btn-row" style="margin-top:14px"><button class="btn gold" id="wk-save" type="button">${ic('check', 18)} حفظ</button>
           ${ex ? `<button class="btn" id="wk-print" type="button">🖨️ طباعة / PDF</button>${x.phone ? `<a class="btn wa" id="wk-wa" target="_blank" rel="noopener" href="#">${ic('wa', 16)} واتساب</a>` : ''}${T.office ? '<button class="btn" id="wk-office" type="button">📤 صيفطو لمكتب الوسيط</button>' : ''}<button class="btn danger" id="wk-del" type="button">${ic('trash', 16)} مسح</button>` : ''}</div></form>`;
     const form = $('#wkf'); bindMoney(form); bindMore(form);
@@ -7291,11 +7309,11 @@
     if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
     if (kind === 'investor') tabs.push(['', '💼 فرص الاستثمار']);
     if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
-    if (SV) tabs.unshift(['svc', '🛍️ المنتجات والخدمات']);
+    if (SV) tabs.unshift(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : '🛍️ المنتجات والخدمات']);
     if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
     if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
     else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
-    const tab = pickTab(tabs, parts[1] || '', kind === 'notary' && S.kind === 'notary' ? 'inbox' : SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
+    const tab = pickTab(tabs, parts[1] || (SV && kind === 'investor' ? 'svc' : ''), kind === 'notary' && S.kind === 'notary' ? 'inbox' : SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
     const sub = kind === 'investor' ? 'المستثمرون كيحطّو الميزانية ديالهم (تمويل، شراكة، شراء ولا كراء طويل) وكيزيدو العقارات ديالهم فـ «العقارات».'
       : kind === 'notary' ? 'كل موثق كيتقترح أوتوماتيكيا مع العقارات القريبة ليه، وكيوصلو الاستشارات وطلبات توثيق العقود مباشرة.'
         : kind === 'association' ? 'الجمعيات والوداديات والتعاونيات السكنية: كتلقاو هنا الأراضي، المقاولين، الموثقين والتمويل لمشاريع السكن ديال أعضائكم.'
@@ -7373,24 +7391,27 @@
     const certOk = o => certs[o] && certs[o].cls && certs[o].cls !== BTP_CLASS[0];
     const cats = [...new Set(rows.map(x => (x.data || {}).cat).filter(Boolean))];
     const cities = [...new Set(rows.map(x => x.city).filter(Boolean))].sort();
-    const MT = mine ? wkMine().find(t => t.pub === true) : null;
-    main().innerHTML = head + `${MT ? `<div class="btn-row" style="margin-bottom:10px"><a class="btn gold" href="#/work/${MT.id}/new">${ic('plus', 16)} زيد ${esc(MT.t)}</a><a class="btn" href="#/works?t=${MT.id}">📋 ${esc(MT.tp)} ديالي</a></div>` : ''}
+    const MTS = mine ? wkMine().filter(t => t.pub === true) : [], MT = MTS[0];
+    const wts = [...new Set(rows.map(x => (x.data || {}).wt).filter(w => WORK_TYPES[w] && WORK_TYPES[w].ptag))];
+    main().innerHTML = head + `${MT ? `<div class="btn-row" style="margin-bottom:10px">${MTS.map((t, i) => `<a class="btn ${i ? '' : 'gold'}" href="#/work/${t.id}/new">${ic('plus', 16)} زيد ${esc(t.t)}</a>`).join('')}<a class="btn" href="#/works?t=${MT.id}">📋 ${esc(MT.tp)} ديالي</a></div>` : ''}
       ${kind === 'notary' ? `<div class="card card-pad svc-calc" style="margin-bottom:12px"><div><b>🧮 حاسبة مصاريف الشراء</b><small class="muted">التسجيل، المحافظة العقارية، أتعاب الموثق — تقريبياً قبل ما تمشي للموثق</small></div><button class="btn sm gold" id="svc-calc">احسب</button></div>` : ''}
-      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: kind === 'notary' ? 'عقد بيع، هبة، كراء، مدينة، موثق…' : 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
+      <div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('sq', 'بحث', query.q || '', { ph: kind === 'notary' ? 'عقد بيع، هبة، كراء، مدينة، موثق…' : kind === 'investor' ? 'عمارة، أرض، فندق، شراكة، مدينة…' : 'صباغة، زليج، مدينة، شركة…', cls: 'full' })}
         ${cities.length > 1 ? fSelect('sc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], '', { noEmpty: true }) : ''}</div>
+        ${wts.length > 1 ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-swt="">الكل</a>${wts.map(w => `<a class="chip" href="#" data-swt="${w}">${esc(WORK_TYPES[w].ptag)}</a>`).join('')}</div>` : ''}
         ${cats.length ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-sct="">الكل</a>${cats.map(x => `<a class="chip" href="#" data-sct="${esc(x)}">${esc(x)}</a>`).join('')}</div>` : ''}</div>
       <div class="svc-grid" id="svc-grid"></div>`;
-    let cat = '';
+    let cat = '', wt = '';
     const card = (x, i) => { const d = x.data || {}, ph = (x.photos || [])[0];
-      return `<a class="card svc-card" href="#" data-svc="${i}"><div class="svc-cv">${ph ? `<img src="${esc(svcImg(ph))}" alt="" loading="lazy">` : `<div class="ph">${K.ic}</div>`}${d.cat ? `<span class="badge">${esc(d.cat)}</span>` : ''}${d.ptype === 'منتج' ? '<span class="badge gold svc-pt">منتج</span>' : ''}</div>
+      return `<a class="card svc-card" href="#" data-svc="${i}"><div class="svc-cv">${ph ? `<img src="${esc(svcImg(ph))}" alt="" loading="lazy">` : `<div class="ph">${(WORK_TYPES[d.wt] || {}).ic || K.ic}</div>`}${d.cat ? `<span class="badge">${esc(d.cat)}</span>` : ''}${d.ptype === 'منتج' ? '<span class="badge gold svc-pt">منتج</span>' : ''}${d.wt && WORK_TYPES[d.wt] && WORK_TYPES[d.wt].ptag ? `<span class="badge gold svc-pt">${esc(WORK_TYPES[d.wt].ptag)}</span>` : ''}</div>
         <div class="svc-b"><div class="prop-price">${esc(svcPrice(d))}</div><b>${esc(d.title || '')}</b><small class="muted">${K.ic} ${esc(x.agency || K.one)}${certOk(x.owner) ? ' <span class="badge green svc-ok">✅ مصنفة</span>' : ''}${x.city ? ' · 📍 ' + esc(x.city) : ''}</small></div></a>`; };
     const draw = () => {
       const t = tokens(($('[name=sq]') || {}).value || ''), city = ($('[name=sc]') || {}).value || '';
-      const res = rows.map((x, i) => [x, i]).filter(([x]) => (!cat || (x.data || {}).cat === cat) && (!city || x.city === city)
+      const res = rows.map((x, i) => [x, i]).filter(([x]) => (!cat || (x.data || {}).cat === cat) && (!wt || (x.data || {}).wt === wt) && (!city || x.city === city)
         && (!t.length || hit(norm([x.agency, x.city, ...Object.values(x.data || {})].join(' ')), t)));
       $('#svc-grid').innerHTML = res.map(([x, i]) => card(x, i)).join('') || `<div class="card empty" style="grid-column:1/-1"><div class="big">${K.ic}</div><h3>${rows.length ? 'ما كاين والو بهاد البحث' : 'ما كاين حتى منتج ولا خدمة دابا'}</h3>${mine ? '<p>زيد الخدمات ديالك باش يبانو للوكالات والزبناء.</p>' : ''}</div>`;
     };
     $('[name=sq]').addEventListener('input', draw); const sc = $('[name=sc]'); if (sc) sc.addEventListener('change', draw);
+    $$('[data-swt]').forEach(a => a.onclick = e => { e.preventDefault(); wt = a.dataset.swt; $$('[data-swt]').forEach(b => b.classList.toggle('on', b === a)); draw(); });
     $$('[data-sct]').forEach(a => a.onclick = e => { e.preventDefault(); cat = a.dataset.sct; $$('[data-sct]').forEach(b => b.classList.toggle('on', b === a)); draw(); });
     $('#svc-grid').addEventListener('click', e => { const a = e.target.closest('[data-svc]'); if (!a) return; e.preventDefault(); svcModal(rows[+a.dataset.svc], K, certs[rows[+a.dataset.svc].owner]); });
     const cb = $('#svc-calc'); if (cb) cb.onclick = feesModal;
@@ -7415,12 +7436,13 @@
     modal(`<h3>${K.ic} ${esc(d.title || '')}</h3>
       ${ph.length ? `<div class="svc-gal">${ph.map(f => `<img src="${esc(svcImg(f))}" alt="" loading="lazy">`).join('')}</div>` : ''}
       <div class="prop-price" style="margin:10px 0 4px">${esc(svcPrice(d))}</div>
-      <div class="muted" style="font-size:13.5px">${[d.ptype, d.cat, d.delay ? '⏱️ ' + d.delay + ' يوم' : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="muted" style="font-size:13.5px">${[d.wt && WORK_TYPES[d.wt] ? WORK_TYPES[d.wt].ptag : '', d.ptype, d.cat, d.mode, d.need, d.yield ? '📈 ' + d.yield + '%' : '', d.delay ? '⏱️ ' + d.delay + (d.wt === 'i_opp' ? ' شهر' : ' يوم') : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
       ${d.desc ? `<p style="white-space:pre-wrap;margin:10px 0">${esc(d.desc)}</p>` : ''}
       ${d.docs ? `<div class="svc-docs"><b>📄 الوثائق المطلوبة</b><p>${esc(d.docs)}</p></div>` : ''}
       <div class="card card-pad" style="margin-top:10px"><b>${esc(x.agency || K.one)}</b>${x.city ? ` <small class="muted">· ${esc(x.city)}</small>` : ''}
         ${cc.length ? `<div class="svc-cert">✅ <b>التصنيف والشهادات</b><div>${cc.map(c => `<span>${esc(c)}</span>`).join('')}</div></div>` : ''}
-        <div class="btn-row" style="margin-top:8px">${x.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(x.phone)}?text=${encodeURIComponent(msg)}">${ic('wa', 16)} واتساب</a><a class="btn" href="${telLink(x.phone)}">${ic('phone', 16)} <span dir="ltr">${esc(x.phone)}</span></a>` : '<span class="muted">التواصل عبر مكتب الوسيط</span>'}</div></div>`);
+        <div class="btn-row" style="margin-top:8px">${x.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(x.phone)}?text=${encodeURIComponent(msg)}">${ic('wa', 16)} واتساب</a><a class="btn" href="${telLink(x.phone)}">${ic('phone', 16)} <span dir="ltr">${esc(x.phone)}</span></a>` : `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(W777_OFFICE)}?text=${encodeURIComponent(msg)}">${ic('wa', 16)} تواصل عبر مكتب الوسيط</a>`}</div>
+        ${d.anon ? '<p class="muted" style="font-size:12.5px;margin:8px 0 0">🔒 صاحب العرض فضّل ما يبانش اسمو — مكتب الوسيط كيوصلكم.</p>' : ''}</div>`);
   }
   async function viewDir(kind, head, query) {
     const K = KINDS[kind];
@@ -12444,6 +12466,7 @@
     v278: ['🛍️ شركات التشطيب: «منتج / خدمة» فـ«➕ إضافة» (الثمن، الصور، خاص ولا منشور) + صفحة «المنتجات والخدمات» للمشتركين والزوار'],
     v279: ['🏗️ شركات المقاولات: «خدمة بناء» + «✅ التصنيف والشهادات» (شارة «مصنفة» للزبناء والزوار)'],
     v280: ['🖋️ الموثقون: «خدمة توثيق» بالأتعاب والوثائق المطلوبة + 🧮 حاسبة مصاريف الشراء للزبناء والزوار'],
+    v281: ['💼 المستثمرون: «🎯 طلب استثمار» و«💡 فرصة استثمارية» للمشتركين والزوار — تقدر تبقى مجهول والتواصل عبر مكتب الوسيط'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
