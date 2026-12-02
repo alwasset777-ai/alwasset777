@@ -4341,7 +4341,7 @@
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ag-form').requestSubmit(); } };
     $('#ag-form').onsubmit = e => {
       e.preventDefault(); agUnlockTTS(); const v = ta.value.trim(), att = AG.att;
-      const picsTxt = !v && AG.pics.length && agLang() === 'ar' ? `هذه ${AG.pics.length} صور لعقار. صِف العقار من الصور، ثم اسألني عن المعلومات الناقصة (بيع أم إيجار، النوع، المدينة، الحي، الثمن، المساحة، الغرف، اسم المالك وهاتفه) لكي تسجِّله في التطبيق مع الصور.`
+      const picsTxt = !v && AG.pics.length && agLang() === 'ar' ? `هذه ${arN(AG.pics.length, ['صورة واحدة', 'صورتان', 'صور', 'صورةً', 'صورة'])} لعقار. صِف العقار من الصور، ثم اسألني عن المعلومات الناقصة (بيع أم إيجار، النوع، المدينة، الحي، الثمن، المساحة، الغرف، اسم المالك وهاتفه) لكي تسجِّله في التطبيق مع الصور.`
         : !v && AG.pics.length ? `هادي ${AG.pics.length} صورة ديال عقار. شوف الصور ووصف العقار، ومن بعد سولني على المعلومات الناقصة (بيع ولا كراء، النوع، المدينة، الحي، الثمن، المساحة، الغرف، اسم وهاتف المالك) باش تسجلو فالتطبيق بالصور.` : '';
       if ((v || att) && !AG.busy) { ta.value = ''; AG.att = null; agAttShow(); agSend(v || picsTxt || (agLang() === 'fr' ? 'Lis ce document et corrige-le si nécessaire.' : agLang() === 'en' ? 'Read this document and fix it if needed.' : agLang() === 'ar' ? 'اقرأ هذا العقد، وبيِّن لي ما فيه من مشكلات، ثم صحِّحه.' : 'قرا هاد العقد وقول ليا شنو فيه من مشاكل، وصلحو.'), att); }
     };
