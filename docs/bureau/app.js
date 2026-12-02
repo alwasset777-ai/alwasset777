@@ -884,7 +884,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v283'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v284'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3911,6 +3911,10 @@
   const agTTS = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   // 🎚️ v250: حركة الفم: هادئة / عادية / حيوية (فالجهاز)
   const AG_MOUTH = { calm: 0.6, normal: 1, lively: 1.35 };
+  // 👨‍🏫 v284: «الفصحى المشكولة» — منير كيكتب بالتشكيل الكامل (الأكاديمية فقط افتراضياً، ولا فكل بلاصة، ولا بلا)
+  const AG_TASH = [['learn', 'في الأكاديمية'], ['all', 'في كل مكان'], ['off', 'بدون تشكيل']];
+  const agTashK = () => { let v = 'learn'; try { v = localStorage.getItem('w777_tashkeel') || 'learn'; } catch (e) { /* */ } return AG_TASH.some(x => x[0] === v) ? v : 'learn'; };
+  const agTash = () => { const k = agTashK(); return agLang() === 'ar' && (k === 'all' || (k === 'learn' && /^#\/learn/.test(location.hash || ''))); };
   const agMouthK = () => { let v = 'normal'; try { v = localStorage.getItem('w777_mouth') || 'normal'; } catch (e) { /* */ } return AG_MOUTH[v] ? v : 'normal'; };
   const agVoiceOn = () => { try { return localStorage.getItem('w777_agent_voice') !== '0'; } catch (e) { return true; } };
   const AGV = { ctx: null, an: null, buf: null, src: null, q: [], playing: false, gen: 0, cloudOff: 0, synth: false, said: 0, pend: '', pulse: 0, t0: 0, first: true, synthGen: -1, ext: false };
@@ -4642,7 +4646,7 @@
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: agTrim(AG.history), lang: agLang(), ctx, stream: true }),
+      body: JSON.stringify({ messages: agTrim(AG.history), lang: agLang(), ctx, stream: true, tashkeel: agTash() }),
     });
     if (!/event-stream/.test(res.headers.get('content-type') || '') || !res.body) return res.json();
     // البث المباشر: الكلمات كيبانو وهوما كيتكتبو
@@ -5241,6 +5245,9 @@
         <p class="muted" style="font-size:12.5px;margin-bottom:0">الصورة والاسم اللي ختاريتي كيبانو غير عندك (فكل الأجهزة ديالك)، وما كيبدلو والو عند باقي المشتركين.</p></div>` : ''}
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>🎚️ حركة الفم ملي كيتكلم</b>
         <span class="chips" id="ag-mouth-set">${[['calm', 'هادئة'], ['normal', 'عادية'], ['lively', 'حيوية']].map(([k, l]) => `<button type="button" class="chip${agMouthK() === k ? ' on' : ''}" data-mouth="${k}">${l}</button>`).join('')}</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>👨‍🏫 الفصحى المشكولة</b>
+        <span class="chips" id="ag-tash-set">${AG_TASH.map(([k, l]) => `<button type="button" class="chip${agTashK() === k ? ' on' : ''}" data-tash="${k}">${l}</button>`).join('')}</span>
+        <small class="muted" style="flex-basis:100%">منير كيكتب بالحركات (الفتحة، الضمة، الكسرة…) باش القراءة والصوت يكونو صحاح — غير ملي اللغة هي العربية الفصحى.</small></div>
       <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><b>🌐 لغة المساعد</b>
         <select id="ag-lang-set" style="flex:1;max-width:220px">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLang() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
       ${isAdmin ? `<div class="btn-row" style="margin-top:12px">
@@ -5336,6 +5343,10 @@
       if (!agAI() && !(await confirmBox('الوكيل الذكي كيحتاج مفتاح محفوظ: Gemini (فابور) ولا Claude (مدفوع). نشعلو؟', 'شعل', false))) return;
       await save({ ai_enabled: !agAI() });
     };
+    $$('#ag-tash-set [data-tash]').forEach(b => b.onclick = () => {
+      try { localStorage.setItem('w777_tashkeel', b.dataset.tash); } catch (er) { /* */ }
+      $$('#ag-tash-set [data-tash]').forEach(x => x.classList.toggle('on', x === b)); toast('تم ✓ — الفصحى المشكولة: ' + b.textContent);
+    });
     $$('#ag-mouth-set [data-mouth]').forEach(b => b.onclick = () => {
       try { localStorage.setItem('w777_mouth', b.dataset.mouth); } catch (er) { /* */ }
       $$('#ag-mouth-set [data-mouth]').forEach(x => x.classList.toggle('on', x === b)); toast('تم ✓ — حركة الفم: ' + b.textContent);
@@ -12503,6 +12514,7 @@
     v281: ['💼 المستثمرون: «🎯 طلب استثمار» و«💡 فرصة استثمارية» للمشتركين والزوار — تقدر تبقى مجهول والتواصل عبر مكتب الوسيط'],
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
+    v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],

@@ -745,7 +745,8 @@
     const V = () => host.voice || local;
     // كيرجع النص كامل؛ onText كيتعيط مع كل جزء (البث المباشر: الكلمات كيبانو فثانية)
     async function aiCall(game, messages, onText) {
-      const body = { game, messages, lang: S.lang, stream: true };
+      let tk = ''; try { tk = localStorage.getItem('w777_tashkeel') || ''; } catch (e) { /* */ }
+      const body = { game, messages, lang: S.lang, stream: true, tashkeel: S.lang === 'ar' && tk === 'all' }; // v284
       let res;
       if (host.askAI) res = await host.askAI(body);
       else {
