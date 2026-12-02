@@ -437,7 +437,7 @@ Deno.serve(async (req) => {
       .slice(-12).map((m: Blk) => ({ role: m.role, content: clip(m.content, m.role === "user" ? 500 : 1500) }));
     while (gm.length && gm[0].role !== "user") gm.shift(); // المحادثة ديما كتبدا بسؤال
     if (!gm.length || gm[gm.length - 1].role !== "user") return json({ error: "empty" }, 400);
-    const sys = gameSystem(LANGS[body.lang ?? "ar"] ?? LANGS.ar, body.game);
+    const sys = gameSystem(LANGS[body.lang ?? "ar"] ?? LANGS.ar, body.game) + ((body.lang ?? "ar") === "ar" && body.tashkeel === true ? "\nTASHKEEL (the user turned on «الفصحى المشكولة»): write FULL, grammatically correct diacritics (تشكيل كامل مع علامات الإعراب) on every Arabic word of your answer, so a learner can read it correctly and the voice pronounces it well (e.g. «يُوجَدُ فِي مَكْتَبِكُمْ عَقَارَانِ مُتَاحَانِ»). Double-check each case ending; keep numbers as digits and refs (W777-…) unchanged; keep the same short length." : "");
     try {
       // البث المباشر: أول الكلمات كيبانو فثانية
       if (geminiKey && body.stream) return geminiSSE(geminiKey, sys, gm, {}, CORS, false, true);
@@ -504,6 +504,7 @@ Deno.serve(async (req) => {
   const lang = LANGS[body.lang ?? "ar"] ?? LANGS.ar;
   const ctx = body.ctx ?? {};
   const isAr = (body.lang ?? "ar") === "ar";
+  const tash = isAr && body.tashkeel === true; // v284: «الفصحى المشكولة» (اختيار المستعمل)
   const turnInfo = [
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
@@ -512,6 +513,7 @@ Deno.serve(async (req) => {
     /^#\/(learn|guide)/.test(String(ctx.page ?? "")) ? "The user is on a learning page: use Teacher mode." : "",
     /^#\/contracts/.test(String(ctx.page ?? "")) ? "The user is on the contracts page: be ready to read, check, fill or correct contracts (Contracts rules)." : "",
     ctx.help ? `Relevant lessons from the app's user guide (use them to explain how to use the app): ${JSON.stringify(ctx.help).slice(0, 5000)}` : "",
+    tash ? "TASHKEEL (the user turned on «الفصحى المشكولة»): write FULL, grammatically correct diacritics (تشكيل كامل مع علامات الإعراب) on every Arabic word of your answer, so a learner can read it correctly and the voice pronounces it well (e.g. «يُوجَدُ فِي مَكْتَبِكُمْ عَقَارَانِ مُتَاحَانِ»). Double-check each case ending; keep numbers as digits and refs (W777-…) unchanged; keep the same short length." : "",
     isAr ? "Final reminder: Fusha only — e.g. «الزبائن» not «الزبناء», «الهاتف» not «التيليفون», «هل» not «واش», «الآن» not «دابا»; correct number–noun agreement." : "",
   ].filter(Boolean).join("\n");
 
