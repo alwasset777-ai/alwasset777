@@ -885,7 +885,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v289'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v290'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -2810,6 +2810,13 @@
   async function shareProperty(p) {
     const text = p.description || buildDescription(p);
     const photos = (p.media || []).filter(m => m.kind === 'photo').slice(0, 6);
+    // 💻 v290: فالحاسوب (الفأرة) ← لوحة «شارك» بالصورة الأولى (قائمة الماك ما فيهاش واتساب)؛ التيليفون كيبقى بالصور كاملين
+    if (window.W777Share && photos.length && matchMedia('(pointer: fine)').matches) {
+      try {
+        const blob = await getBlob(photos[0].id, false);
+        if (blob) { const wm = photos[0].wm ? blob : await watermark(blob); window.W777Share.open({ blob: wm, name: (p.ref || 'photo') + '.jpg', text: grpShareText(p), title: p.title || '' }); return; }
+      } catch (e) { /* الطريقة القديمة تحت */ }
+    }
     try {
       if (navigator.canShare && photos.length) {
         const files = [];
@@ -10763,6 +10770,12 @@
     // «إعدادات الوكالة» ديال الاستوديو كتتحفظ هنا (فالتطبيق + السحابة) حيت المتصفح (Safari) كيمسح التخزين ديال الصفحات المدمجة
     if (e.data.type === 'w777-agency-save') return studioAgencySave(e.data.agency);
     if (e.data.type === 'w777-studio-made') return adMark(studioProp, 'post');
+    // 📤 v290: «مشاركة» فالاستوديو ← اللوحة ديال التطبيق (الرفع للتيليفون خاصو الحساب، والاستوديو موقع آخر)
+    if (e.data.type === 'w777-share') {
+      const d = e.data;
+      if (window.W777Share && d.blob instanceof Blob && d.blob.size) window.W777Share.open({ blob: d.blob, name: String(d.name || 'annonce.jpg').slice(0, 100), text: String(d.text || '').slice(0, 6000), title: String(d.title || '').slice(0, 200) }, { qr: !!d.qr });
+      return;
+    }
     if (e.data.type !== 'w777-studio-ready') return;
     studioAgency().then(a => fr.contentWindow.postMessage({ type: 'w777-agency', v: 1, agency: a }, STUDIO_ORIGIN)).catch(() => {});
     if (!studioProp || studioSent) return;
@@ -12128,6 +12141,37 @@
       clearTimeout(tm); tm = setTimeout(async () => { toast('🌐 جاري التحديث…'); const n = await publishCatalog(); toast(`🌐 ✓ ${n} عقار فالكتالوج`); const b = $('#cat-card .kv b'); if (b) b.textContent = n; }, 900);
     });
   }
+  // 📱 v290: «نشر مباشر من التيليفون» (لوحة «شارك» فالحاسوب): الملف + النص كيترفعو مؤقتاً لـ w777-share/{uid}/{id}
+  //   ← QR ← share.html فالتيليفون ← «شارك» ديال التيليفون (واتساب والحالة، فيسبوك، إنستغرام، تيك توك…) مباشرة.
+  //   الرقم عشوائي، والملفات اللي فاتت 3 أيام كتتمسح مع كل رفع جديد. reels/ و project/ كيستعملو نفس الدالة (parent).
+  const SHR = 'w777-share', SHR_DAYS = 3;
+  const SHR_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'application/pdf': 'pdf' };
+  async function shareUpload(blob, name, text) {
+    const Sy = window.W777_SYNC, uid = Sy && Sy.isOn() && !DB.isDemo && Sy.uid();
+    if (!uid) throw new Error('nologin');
+    let b = blob, type = String(blob.type || '').split(';')[0];
+    if (/^image\//.test(type) && (!SHR_EXT[type] || b.size > 8e6)) { b = await fitBlob(blob, 2048); type = b.type || 'image/jpeg'; }
+    if (/^video\//.test(type) && !SHR_EXT[type]) type = 'video/mp4';
+    if (!SHR_EXT[type]) throw new Error('type');
+    if (b.size > 50 * 1024 * 1024) throw new Error('too large');
+    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, '0')).join('');
+    const id = Date.now().toString(36) + '-' + rnd, base = `/storage/v1/object/${SHR}/${uid}/${id}`;
+    const put = (path, body, ct) => Sy.request(path, { method: 'POST', headers: { 'Content-Type': ct, 'x-upsert': 'true', 'cache-control': '3600' }, body });
+    await put(base + '.' + SHR_EXT[type], b, type);
+    await put(base + '.json', JSON.stringify({ t: String(text || '').slice(0, 6000), n: String(name || '').slice(0, 100), ty: type, x: SHR_EXT[type], at: new Date().toISOString() }), 'application/json');
+    shareClean(uid, id);
+    return uid + '/' + id;
+  }
+  // مسح القدام (من الخلف، بلا ما نوقفو المستعمل)
+  function shareClean(uid, keep) {
+    const Sy = window.W777_SYNC;
+    Sy.request(`/storage/v1/object/list/${SHR}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: uid + '/', limit: 200, offset: 0, sortBy: { column: 'created_at', order: 'asc' } }) })
+      .then(r => r.json()).then(list => {
+        const old = (Array.isArray(list) ? list : []).filter(o => o && o.name && !o.name.startsWith(keep) && Date.now() - Date.parse(o.created_at || 0) > SHR_DAYS * 864e5).map(o => uid + '/' + o.name);
+        if (old.length) return Sy.request(`/storage/v1/object/${SHR}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: old }) });
+      }).catch(() => {});
+  }
+  if (window.W777Share) window.W777Share.uploader = shareUpload;
   // 📣 v286: شارك العقار فمجموعات الوسيط (واتساب، تيليغرام، فيسبوك): الإعلان كيتنسخ والمجموعة كتتحل ← «لصق»
   function grpShareText(p) {
     const t = p.description || buildDescription(p);
@@ -12642,6 +12686,7 @@
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
+    v290: ['📱 «نشر مباشر من التيليفون» فلوحة «شارك» (الحاسوب): سكاني الرمز ← «شارك» فالتيليفون ← واتساب (حتى الحالة)، فيسبوك، إنستغرام، تيك توك… الصورة/الفيديو/PDF والنص مباشرة', '💬 واتساب فالحاسوب: بلا قائمة الماك — الصورة كتتنسخ و3 اختيارات (التيليفون، التطبيق، الويب)', '✨ «الإعلانات الفورية» و«مشاركة» فصفحة العقار: نفس اللوحة'],
     v289: ['🌐 «الكتالوج» ولّا فآخر القائمة اللي على اليمين'],
     v288: ['📤 «شارك» فالـPDF والفيديو والملصق: «👁️ فتح» للملف، «📱 صيفطو للتيليفون» (AirDrop ← من التيليفون كلشي مباشر حتى الستوري)، وواتساب «💬 بلا الإضافة»', '📄 الـPDF ما بقاش كيضيع: كيبقى تحت بأزرار «فتح / شارك / تحميل»', '🧭 «اكتشف التطبيق» فالقائمة: 34 خدمة كانت مخبّية بزر لكل وحدة'],
     v287: ['🔄 التحديث ولا مضمون: التطبيق كيجيب الملفات الجديدة ديما، وإلا بقا شي ملف قديم كيتصلح بوحدو', '📤 لوحة «شارك» فالحاسوب: واتساب وتيليغرام كياخدو الصورة الحقيقية + النص (مشاركة الماك)، والمواقع (فيسبوك، إنستغرام…) الخطوات كيبقاو ظاهرين فاللوحة'],

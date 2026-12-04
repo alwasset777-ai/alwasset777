@@ -68,10 +68,13 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
   if (nets.length !== 12 || !['whatsapp', 'facebook', 'instagram', 'tiktok', 'telegram', 'messenger'].every(n => nets.includes(n))) bad.push('poster nets ' + nets.join());
   if (SHOT) await p.screenshot({ path: SHOT + '/poster-sheet.png' });
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(1200);
+  // v290: واتساب فالحاسوب ← الصورة كتتنسخ والاختيارات كتبان (الويب بزر، ماشي بوحدو)
+  await p.click('#w7s-guide [data-g=waweb]'); await p.waitForTimeout(300);
   let st2 = await p.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice(), d: window.__dl }));
   if (!/web\.whatsapp\.com\/send\?text=/.test(st2.o[0] || '')) bad.push('poster wa url ' + st2.o[0]);
   if (!st2.c.some(x => /image\/png/.test(x))) bad.push('poster: image not copied ' + JSON.stringify(st2.c));
   await p.click('.w7s [data-net=instagram]'); await p.waitForTimeout(800);
+  await p.click('#w7s-guide [data-g=page]'); await p.waitForTimeout(300); // v290: الصفحة بزر من بعد الدليل
   st2 = await p.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice(), d: window.__dl }));
   if (!/instagram\.com/.test(st2.o[1] || '') || st2.d < 1 || !st2.c.some(x => /شقة|مكناس|GS-1/.test(x))) bad.push('poster ig ' + JSON.stringify({ o: st2.o, d: st2.d }));
   const gtxt = await p.textContent('#w7s-guide').catch(() => '');
@@ -83,9 +86,10 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
   await p.click('#pp-share'); await p.waitForTimeout(400);
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(600);
   const sh = await p.evaluate(() => ({ s: window.__shared.slice(), o: window.__opened.slice() }));
-  if (sh.s.length !== 1 || sh.s[0].f !== 1 || !/شقة|مكناس/.test(sh.s[0].t) || sh.o.length) bad.push('mac wa system share ' + JSON.stringify(sh));
+  // v290: قائمة الماك ما فيهاش واتساب ← ما كنحلّوهاش؛ الصورة كتتنسخ + «📱 مباشر من التيليفون» للحالة
+  if (sh.s.length || sh.o.length) bad.push('mac wa should not use the system menu ' + JSON.stringify(sh));
   const g2 = await p.textContent('#w7s-guide').catch(() => '');
-  if (!/Modifier les extensions/.test(g2 || '') || !/Statut/.test(g2 || '')) bad.push('wa guide ' + g2);
+  if (!(await p.$('#w7s-guide [data-g=qr]')) || !/Statut/.test(g2 || '')) bad.push('wa guide ' + g2);
   if (SHOT) await p.screenshot({ path: SHOT + '/poster-sheet-mac.png' });
   await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(800);
   const g3 = await p.textContent('#w7s-guide').catch(() => '');
@@ -105,6 +109,7 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
     if (!/الفيديو/.test(h || '')) bad.push('reels sheet title ' + h);
     if ((await r.$$('.w7s [data-net]')).length !== 12) bad.push('reels nets');
     await r.click('.w7s [data-net=tiktok]'); await r.waitForTimeout(800);
+    await r.click('#w7s-guide [data-g=page]'); await r.waitForTimeout(300);
     const s3 = await r.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice(), d: window.__dl }));
     if (!/tiktok\.com\/tiktokstudio\/upload/.test(s3.o[0] || '') || s3.d < 1 || !s3.c.includes('محل للبيع فمكناس #عقار')) bad.push('reels tiktok ' + JSON.stringify(s3));
     await r.click('.w7s [data-net=whatsapp]'); await r.waitForTimeout(600);

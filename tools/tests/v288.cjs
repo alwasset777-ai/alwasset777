@@ -24,23 +24,28 @@ const SHOT = process.env.SHOT;
   await p.click('.w7s [data-act=open]'); await p.waitForTimeout(200);
   let st = await p.evaluate(() => ({ o: window.__opened.slice() }));
   if (!/^blob:/.test(st.o[0] || '')) bad.push('pdf open ' + JSON.stringify(st));
-  await p.click('.w7s [data-act=phone]'); await p.waitForTimeout(300);
+  // v290: AirDrop ولا داخل «📱 نشر مباشر من التيليفون» (بلا حساب ← الدليل + AirDrop)
+  await p.evaluate(() => { window.__up = window.W777Share.uploader; window.W777Share.uploader = null; });
+  await p.click('.w7s [data-act=qr]'); await p.waitForTimeout(300);
+  await p.click('#w7s-guide [data-g=air]'); await p.waitForTimeout(300);
+  await p.evaluate(() => { window.W777Share.uploader = window.__up; });
   st = await p.evaluate(() => ({ s: window.__shared.slice() }));
   if (st.s.length !== 1 || st.s[0].f !== 'application/pdf') bad.push('phone share ' + JSON.stringify(st));
   if (!/AirDrop/.test(await p.textContent('#w7s-guide'))) bad.push('phone guide');
   // فيسبوك مع PDF: كيتحمّل (ماشي نسخ صورة)
   await p.evaluate(() => { window.__clip.length = 0; window.__dl = 0; window.__opened.length = 0; });
   await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(400);
+  await p.click('#w7s-guide [data-g=page]'); await p.waitForTimeout(200);
   st = await p.evaluate(() => ({ c: window.__clip.slice(), d: window.__dl, o: window.__opened.slice() }));
   if (st.d !== 1 || st.c.some(x => /^img:/.test(x)) || !/facebook/.test(st.o[0] || '')) bad.push('pdf fb ' + JSON.stringify(st));
   if (SHOT) await p.screenshot({ path: SHOT + '/pdf-sheet.png' });
   await p.keyboard.press('Escape');
 
-  // 2) واتساب: مشاركة النظام + زر «💬 بلا الإضافة» ← الصورة كتتنسخ + واتساب كيتحل
+  // 2) واتساب (v290): بلا قائمة الماك ← زر «💬 تطبيق WhatsApp» ← الصورة كتتنسخ + واتساب كيتحل
   await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 40; c.height = 40; c.getContext('2d').fillRect(0, 0, 40, 40); const blob = await new Promise(r => c.toBlob(r, 'image/jpeg')); window.__shared.length = 0; window.W777Share.open({ blob, name: 'a.jpg', text: 'شقة للبيع' }); });
   await p.waitForTimeout(300);
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(400);
-  if ((await p.evaluate(() => window.__shared.length)) !== 1) bad.push('wa system share');
+  if ((await p.evaluate(() => window.__shared.length)) !== 0) bad.push('wa should not open the system menu');
   const wa = await p.$('#w7s-guide [data-g=wa]'); if (!wa) bad.push('no «بلا الإضافة»');
   else {
     await p.evaluate(() => { window.__clip.length = 0; window.__opened.length = 0; });
