@@ -8,7 +8,7 @@ const OUT = process.env.SHOT || '/tmp/v216';
     const c = await b.newContext({ viewport: vp, serviceWorkers: 'block' }); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; });
     await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p);
-    if (mode !== 'ok') await p.route(/icons\/logo\.png\?v=10/, r => r.fulfill({ status: 404, body: '' }));
+    if (mode !== 'ok') await p.route(/icons\/logo\.png(\?|$)/, r => r.fulfill({ status: 404, body: '' }));
     if (mode === 'none') await p.route(/icons\/icon-192\.png/, r => r.fulfill({ status: 404, body: '' }));
     await p.goto(BASE); await p.waitForTimeout(1200); await F.login(p, BASE); await p.waitForTimeout(2000);
     const r = await p.evaluate(() => {
