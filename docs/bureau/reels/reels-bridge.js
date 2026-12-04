@@ -25,6 +25,8 @@
   var downloads = {
     save: function (o) {
       if (embedded) try { window.parent.postMessage({ type: 'w777-made', kind: 'reels' }, ORIGIN); } catch (e) { /* */ }
+      // v288: لوحة «شارك» (كل الشبكات + فتح + تحميل + للتيليفون) بلاصة قائمة النظام بوحدها
+      if (window.W777Share && o.data) { window.W777Share.open({ blob: o.data, name: o.filename, text: o.text || '' }); return Promise.resolve({ status: 'saved' }); }
       var file;
       try { file = new File([o.data], o.filename, { type: (o.data && o.data.type) || 'video/mp4' }); } catch (e) { file = null; }
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {

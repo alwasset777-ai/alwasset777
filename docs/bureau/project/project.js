@@ -35,7 +35,8 @@
   };
   const AG_FIELDS = [['name', 'اسم الوكالة'], ['slogan', 'الشعار النصي'], ['phones', 'الهواتف'], ['whatsapp', 'واتساب (للرمز QR)'], ['email', 'البريد الإلكتروني'], ['website', 'الموقع / الرابط'], ['address', 'العنوان', 'full'], ['color', 'لون العرض']];
   const DEF_AG = { name: 'مكتب الوسيط 777', slogan: 'مع الوسيط… حلك بسيط', phones: '0777 777 959 · 0777 777 848', whatsapp: '212777777959', email: '', website: '', address: 'مكناس', color: '#c8102e', logo: '' };
-  const ag = () => Object.assign({}, DEF_AG, S.base || {}, S.agency || {});
+  // الشعار فيه 777 أصلاً ← ما كيتكتبش حدا الشعار فالصفحات (v288)
+  const ag = () => { const a = Object.assign({}, DEF_AG, S.base || {}, S.agency || {}); a.name = String(a.name || '').replace(/(^|\s)777(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim(); return a; };
 
   /* ---------- الخانات حسب النوع ---------- */
   const FORMS = {
@@ -343,13 +344,23 @@
       const F = S.f[S.kind] || {}, title = F.title || T[S.lang][S.kind];
       const pdf = buildPdf(pages, title + ' — ' + ag().name);
       const name = ('PROJECT-' + (F.ref || S.kind) + '-' + new Date().toISOString().slice(0, 10)).replace(/[^\w.-]+/g, '-') + '.pdf';
-      await savePdf(pdf, name);
       try { if (window.parent !== window) window.parent.postMessage({ type: 'w777-made', kind: 'project' }, ORIGIN); } catch (e) { /* */ }
-      msg.textContent = `✓ PDF جاهز: ${sl.length} صفحات · ${(pdf.size / 1048576).toFixed(1)} ميغا`;
+      // v288: الـ PDF كيبقى هنا بأزرار ثابتين (قبل كان كيمشي غير لقائمة المشاركة، وإلا تسدّات ما كيبقى والو)
+      LAST = { blob: pdf, name, text: [title, ag().name, ag().phones].filter(Boolean).join('\n') };
+      msg.innerHTML = '';
+      msg.append(`✓ PDF جاهز: ${sl.length} صفحات · ${(pdf.size / 1048576).toFixed(1)} ميغا `);
+      const mk = (t, f, id) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pj-act'; b.id = id; b.textContent = t; b.onclick = f; msg.append(b); };
+      mk('👁️ فتح', () => openPdf(LAST), 'pdf-open'); mk('📤 شارك', () => savePdf(LAST.blob, LAST.name), 'pdf-share'); mk('⬇️ تحميل', () => dlPdf(LAST.blob, LAST.name), 'pdf-dl');
+      await savePdf(pdf, name);
     } catch (e) { msg.textContent = '⚠️ ما تصاوبش الـ PDF — عاود (ولا نقص الصور).'; }
     finally { btn.disabled = false; }
   }
+  let LAST = null;
+  const dlPdf = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 6000); };
+  function openPdf(o) { const u = URL.createObjectURL(o.blob); const w = window.open(u, '_blank'); if (!w) dlPdf(o.blob, o.name); setTimeout(() => URL.revokeObjectURL(u), 120000); }
   async function savePdf(blob, name) {
+    // 📤 لوحة «شارك» (واتساب، تيليغرام، البريد، فيسبوك… + فتح + تحميل + للتيليفون)
+    if (window.W777Share) { window.W777Share.open({ blob, name, text: (LAST && LAST.text) || name }); return; }
     let file = null; try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { /* */ }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
