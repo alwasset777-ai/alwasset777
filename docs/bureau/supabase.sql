@@ -2191,3 +2191,24 @@ drop policy if exists w777_mfa on public.w777_services;
 create policy w777_mfa on public.w777_services as restrictive for all to authenticated using ((select public.w777_aal_ok())) with check ((select public.w777_aal_ok()));
 grant select on public.w777_services to anon;
 grant select, insert, update, delete on public.w777_services to authenticated;
+
+-- ============================================================
+-- v290: 📱 «كمّل من التيليفون» — الإعلان (صورة/فيديو/PDF + النص) كيترفع مؤقتاً لخانة عمومية برقم عشوائي،
+--   والحاسوب كيبيّن QR ← صفحة share.html فالتيليفون ← «مشاركة» ديال التيليفون (واتساب والحالة، إنستغرام، تيك توك…) مباشرة.
+--   كل مشترك كيكتب غير فـ{uid}/ ديالو، والملفات القديمة (أكثر من 3 أيام) كيمسحها التطبيق ملي يرفع جديد.
+-- ============================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('w777-share', 'w777-share', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime', 'application/pdf', 'application/json'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists w777_shr_ins on storage.objects;
+create policy w777_shr_ins on storage.objects for insert to authenticated
+  with check (bucket_id = 'w777-share' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists w777_shr_upd on storage.objects;
+create policy w777_shr_upd on storage.objects for update to authenticated
+  using (bucket_id = 'w777-share' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists w777_shr_sel on storage.objects;
+create policy w777_shr_sel on storage.objects for select to authenticated
+  using (bucket_id = 'w777-share' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists w777_shr_del on storage.objects;
+create policy w777_shr_del on storage.objects for delete to authenticated
+  using (bucket_id = 'w777-share' and ((storage.foldername(name))[1] = auth.uid()::text or public.w777_is_admin()));
