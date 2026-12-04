@@ -679,6 +679,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.4}
 <div class="capture-host" id="captureHost"></div>
 
 <script src="reels-bridge.js"></script>
+<script src="../share-sheet.js"></script>
 <script>
 "use strict";
 /* ============ Outils ============ */
@@ -1766,7 +1767,8 @@ class Renderer {
     const TF = 'Unbounded, Cairo, "Arial Black", sans-serif', BF = 'Figtree, Cairo, Arial, sans-serif';
     ctx.save(); ctx.textBaseline='alphabetic';
     if (sc.card==='outro'){
-      const ag = P.agency || {}; ctx.globalAlpha=a; ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(0,0,W,H);
+      // الشعار فيه 777 أصلاً ← ما كنكتبوهش حدا الشعار (v286)
+      const ag = Object.assign({}, P.agency || {}); if (ag.name) ag.name = String(ag.name).replace(/(^|\s)777(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim(); ctx.globalAlpha=a; ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(0,0,W,H);
       const parts=[];
       if (P.logo){ const Lg=P.logo, mx=m*0.22, k=Math.min(mx/Lg.width, mx/Lg.height); parts.push({ kind:'logo', h:Lg.height*k, w:Lg.width*k }); }
       if (ag.name){ const fs=this.fitFont(ctx, ag.name.toUpperCase(), TF, 700, m*0.075, maxW); parts.push({ kind:'name', h:fs*1.25, fs }); }
@@ -2473,6 +2475,8 @@ async function getDownloads(){ if (dlCap!==undefined) return dlCap; try { dlCap 
 async function saveVideo(v){
   const name = `VIDOMIDO-${(v.title||'video').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'video'}-${new Date(v.createdAt).toISOString().slice(0,10)}.${v.ext}`;
   const msg=$('#dMsg');
+  // 📤 v286: لوحة «شارك» (واتساب، فيسبوك، إنستغرام، تيك توك… فضغطة وحدة)، والتحميل وسطها — قبل «downloads» ديال reels-bridge (اللي كان كيحل المشاركة ديال النظام بلا الشبكات)
+  if (window.W777Share){ const cap=$('#dCap'); window.W777Share.open({ blob:v.video, name, text:(cap && cap.value) || v.caption || v.title || '', title:v.title||'' }); if (msg) msg.textContent=''; return; }
   if (window.claude && window.claude.use){
     const d = await getDownloads();
     if (!d){ msg.textContent = _t("L'enregistrement n'est pas disponible dans cette vue. Ouvrez VIDOMIDO dans l'app Claude ou dans votre navigateur."); return; }
