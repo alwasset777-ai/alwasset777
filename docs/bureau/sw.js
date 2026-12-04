@@ -1,5 +1,5 @@
 /* Service Worker — تشغيل التطبيق بدون إنترنت */
-const CACHE = 'w777-bureau-v286';
+const CACHE = 'w777-bureau-v287';
 // صور عقارات الشبكة (روابط موقّعة من التخزين السحابي): ذاكرة خاصة كتبقى بين التحديثات
 const IMG = 'w777-img-v1', IMG_MAX = 1500;
 // الأصوات المحفوظة ديال المساعد (w777-tts) كتبقى حتى هي بين التحديثات
@@ -20,9 +20,12 @@ const SHELL_SET = new Set(SHELL.map(u => new URL(u, self.registration.scope).hre
 self.addEventListener('install', e => {
   // cache:'reload' — النسخة الجديدة من الخادم، ماشي من ذاكرة المتصفح
   // الباقي واحد بواحد: ملف ناقص ما كيطيحش التثبيت كامل
+  // v287: «?b=vNNN» ← ذاكرة الخادم (CDN ديال GitHub/Vercel) ما تعطيش app.js القديم لنسخة جديدة (كان كيبقى عالق بلا حل)
+  const fresh = u => fetch(new Request(u + (u.includes('?') ? '&' : '?') + 'b=' + CACHE.replace('w777-bureau-', ''), { cache: 'reload' }));
   e.waitUntil(caches.open(CACHE).then(async c => {
-    await c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
-    await Promise.allSettled(SHELL.filter(u => !CORE.includes(u)).map(u => fetch(new Request(u, { cache: 'reload' })).then(r => r.ok ? c.put(u, r) : 0)));
+    const core = await Promise.all(CORE.map(u => fresh(u).then(r => { if (!r.ok) throw new Error('sw ' + u + ' ' + r.status); return [u, r]; })));
+    await Promise.all(core.map(([u, r]) => c.put(u, r)));
+    await Promise.allSettled(SHELL.filter(u => !CORE.includes(u)).map(u => fresh(u).then(r => r.ok ? c.put(u, r) : 0)));
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
@@ -86,6 +89,8 @@ self.addEventListener('fetch', e => {
   }
   // ملفات التطبيق والصور: من الذاكرة فورا (فتح سريع)، والتحديث كيتجاب فالخلفية للمرة الجاية.
   e.respondWith(caches.match(req, { ignoreSearch: appPage }).then(hit => {
+    // v287: ملفات النسخة (SHELL) ثابتة حتى للنسخة الجاية — التحديث فالخلفية كان كيكتب فوقها app.js القديم من ذاكرة الخادم (CDN)
+    if (hit && inShell) return hit;
     const net = fetch(req, { cache: 'no-cache' }).then(res => { save(res); return res; });
     if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
     return net.catch(offline);

@@ -74,8 +74,23 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
   await p.click('.w7s [data-net=instagram]'); await p.waitForTimeout(800);
   st2 = await p.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice(), d: window.__dl }));
   if (!/instagram\.com/.test(st2.o[1] || '') || st2.d < 1 || !st2.c.some(x => /شقة|مكناس|GS-1/.test(x))) bad.push('poster ig ' + JSON.stringify({ o: st2.o, d: st2.d }));
+  const gtxt = await p.textContent('#w7s-guide').catch(() => '');
+  if (!/Sélectionner/.test(gtxt || '') || !/نسخ النص/.test(gtxt || '')) bad.push('ig guide ' + gtxt);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   if (await p.$('.w7s')) bad.push('sheet not closed by Escape');
+  // 4b) حاسوب فيه المشاركة ديال النظام بالملفات (Safari ديال الماك): واتساب ← الصورة الحقيقية + النص للتطبيق، والدليل ظاهر
+  await p.evaluate(() => { window.__shared = []; window.__opened.length = 0; navigator.canShare = () => true; navigator.share = async (d) => { window.__shared.push({ f: (d.files || []).length, t: d.text || '' }); }; });
+  await p.click('#pp-share'); await p.waitForTimeout(400);
+  await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(600);
+  const sh = await p.evaluate(() => ({ s: window.__shared.slice(), o: window.__opened.slice() }));
+  if (sh.s.length !== 1 || sh.s[0].f !== 1 || !/شقة|مكناس/.test(sh.s[0].t) || sh.o.length) bad.push('mac wa system share ' + JSON.stringify(sh));
+  const g2 = await p.textContent('#w7s-guide').catch(() => '');
+  if (!/Modifier les extensions/.test(g2 || '') || !/Statut/.test(g2 || '')) bad.push('wa guide ' + g2);
+  if (SHOT) await p.screenshot({ path: SHOT + '/poster-sheet-mac.png' });
+  await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(800);
+  const g3 = await p.textContent('#w7s-guide').catch(() => '');
+  if (!/Quoi de neuf/.test(g3 || '') || !/لصق/.test(g3 || '')) bad.push('fb guide ' + g3);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 
   // 5) REELS: «حفظ / مشاركة» ← نفس اللوحة بالفيديو
   const r = await c.newPage(); r.on('pageerror', e => errs.push('reels: ' + e.message));
@@ -91,7 +106,7 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
     if ((await r.$$('.w7s [data-net]')).length !== 12) bad.push('reels nets');
     await r.click('.w7s [data-net=tiktok]'); await r.waitForTimeout(800);
     const s3 = await r.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice(), d: window.__dl }));
-    if (!/tiktok\.com\/upload/.test(s3.o[0] || '') || s3.d < 1 || !s3.c.includes('محل للبيع فمكناس #عقار')) bad.push('reels tiktok ' + JSON.stringify(s3));
+    if (!/tiktok\.com\/tiktokstudio\/upload/.test(s3.o[0] || '') || s3.d < 1 || !s3.c.includes('محل للبيع فمكناس #عقار')) bad.push('reels tiktok ' + JSON.stringify(s3));
     await r.click('.w7s [data-net=whatsapp]'); await r.waitForTimeout(600);
     const s4 = await r.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice() }));
     if (s4.c.some(x => /^img:/.test(x))) bad.push('reels: video should not be copied as image');
