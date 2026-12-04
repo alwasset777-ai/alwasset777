@@ -616,6 +616,7 @@
   // اختبار محلي فقط (localhost): مفروش ↔ غير مفروش
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
+    fitBlob: (b, m) => fitBlob(b, m), // v285: تصغير صور REELS
     fushaFix: s => fushaFix(s), // v283: صمّام الفصحى
     saveWork: it => saveListItem('works', it), // v282: عنصر قديم (قبل النشر) فالاختبار
     isoOf: n => isoOf(n), ctyAr: c => ctyAr(c), // v257: التعرف على الدولة
@@ -884,7 +885,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v284'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v285'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -10931,8 +10932,28 @@
     };
     const ph = (p.media || []).filter(m => m.kind === 'photo'), cv = coverOf(p);
     if (cv) { ph.splice(ph.indexOf(cv), 1); ph.unshift(cv); }
-    msg.photos = (await Promise.all(ph.slice(0, 20).map(m => getBlob(m.id, false).then(b => b || getBlob(m.id, true)).catch(() => null)))).filter(Boolean);
+    // v285: Safari (الماك والآيفون) كان كيسدّ الصفحة ملي كيوصلو 20 صورة بالحجم الكامل ← 12 صورة، وحدة بوحدة، مصغّرة لـ2048px (كافية لفيديو 1080×1920)
+    msg.photos = [];
+    for (const m of ph.slice(0, 12)) {
+      const b = await getBlob(m.id, false).then(x => x || getBlob(m.id, true)).catch(() => null);
+      if (b) msg.photos.push(await fitBlob(b, 2048));
+    }
     return msg;
+  }
+  // تصغير صورة (الجهة الطويلة ≤ max) بلا ما نخسرو الجودة؛ إلا ما قدرناش كنرجعو الأصلية
+  async function fitBlob(b, max) {
+    let bmp = null;
+    try {
+      bmp = await createImageBitmap(b);
+      const k = max / Math.max(bmp.width, bmp.height);
+      if (k >= 1 && b.size < 1.6e6) return b;
+      const w = Math.round(bmp.width * Math.min(1, k)), h = Math.round(bmp.height * Math.min(1, k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+      const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+      c.width = c.height = 0;
+      return out || b;
+    } catch (e) { return b; } finally { try { bmp && bmp.close(); } catch (e) { /* */ } }
   }
   function viewReels(query) {
     const p = query.p ? S.props.find(x => x.id === query.p) : null;
@@ -12515,6 +12536,7 @@
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
+    v285: ['🎬 «فيديو Reels» ما بقاش كيتسد فـSafari (الماك والآيفون): الصور كتوصل للاستوديو مصغّرة'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
     v267: ['🖤 كلمات دوائر «خدمات المجموعة» ولّات بالأسود فوق خلفية أخف — أوضح للقراءة', '📰 «NEWS» ولّات «الأخبار»'],
