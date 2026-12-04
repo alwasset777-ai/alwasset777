@@ -41,6 +41,8 @@
     '.w7s-gd{border:2px solid #25d366;background:#f0fbf4;border-radius:16px;padding:12px;margin-bottom:14px}.w7s-gd b{display:block;font-size:14px;font-weight:900;margin-bottom:6px}' +
     '.w7s-gd ol{margin:0 0 8px;padding:0 20px 0 0;font-size:13px;font-weight:700;color:#333;line-height:1.7}.w7s-gd .w7s-gb{display:flex;gap:8px;flex-wrap:wrap}' +
     '.w7s-gd .w7s-gb button{padding:7px 12px;border-radius:12px;border:1px solid #ddd;background:#fff;font:inherit;font-weight:900;font-size:12px;cursor:pointer;color:#121212}' +
+    '.w7s-phone{display:block;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px dashed #25d366;background:#f6fffa;font:inherit;font-weight:800;font-size:13px;color:#0f5132;cursor:pointer;text-align:center}' +
+    '.w7s-pdf{display:flex;align-items:center;justify-content:center;color:#fff;background:#c8102e;font-style:normal;font-weight:900;font-size:15px}' +
     '.w7s-a{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.w7s-a button{padding:10px 4px;border-radius:16px;border:0;background:#f4f4f4;font:inherit;font-weight:900;font-size:14px;cursor:pointer;color:#121212}' +
     '.w7s-a button.dk{background:#121212;color:#fff}.w7s-tip{font-size:11px;color:#888;line-height:1.6;margin:12px 0 0}.w7s-tip bdi{direction:ltr}' +
     '.w7s-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483001;background:#121212;color:#fff;padding:10px 16px;border-radius:14px;font:700 13px/1.5 Tajawal,Cairo,system-ui,sans-serif;direction:rtl;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}';
@@ -87,33 +89,52 @@
     if (!o || !o.blob) return;
     css();
     o.name = o.name || 'wasset'; o.text = o.text || '';
-    var video = /^video\//.test(o.blob.type), can = canFiles(o);
+    var type = o.blob.type || '', video = /^video\//.test(type), pdf = /pdf$/.test(type) || /\.pdf$/i.test(o.name), image = !video && !pdf;
+    var can = canFiles(o);
     var touch = typeof matchMedia === 'function' && !matchMedia('(pointer: fine)').matches, mob = touch && can;
     var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), paste = isMac ? '⌘V' : 'Ctrl+V';
-    var what = video ? 'الفيديو' : 'الصورة';
+    var what = video ? 'الفيديو' : pdf ? 'الملف' : 'الصورة';
     var url = URL.createObjectURL(o.blob);
     var bg = document.createElement('div'); bg.className = 'w7s-bg'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-label', 'شارك');
-    bg.innerHTML = '<div class="w7s"><div class="w7s-hd">' + (video ? '<video class="w7s-th" muted playsinline preload="metadata"></video>' : '<img class="w7s-th" alt="">') +
-      '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : what + ' والنص كاملين — تبع الخطوات اللي كتبان') + '</p></div>' +
+    bg.innerHTML = '<div class="w7s"><div class="w7s-hd">' + (video ? '<video class="w7s-th" muted playsinline preload="metadata"></video>' : pdf ? '<i class="w7s-th w7s-pdf">PDF</i>' : '<img class="w7s-th" alt="">') +
+      '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : pdf ? 'شارك الـ PDF' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : what + ' والنص كاملين — تبع الخطوات اللي كتبان') + '</p></div>' +
       '<button class="w7s-x" type="button" aria-label="إغلاق">✕</button></div>' +
       '<div class="w7s-g" id="w7s-nets">' + NETS.map(function (n) { return '<button type="button" class="w7s-n" data-net="' + n.id + '"><i style="background:' + n.bg + (n.fg ? ';color:' + n.fg : '') + '">' + (n.ic || svg(n.id)) + '</i><span>' + n.n + '</span></button>'; }).join('') + '</div>' +
       '<div class="w7s-gd" id="w7s-guide" hidden></div>' +
-      '<div class="w7s-a"><button type="button" data-act="copy-text">📋 نسخ النص</button><button type="button" class="dk" data-act="download">⬇️ تحميل</button><button type="button" data-act="system">↗️ أخرى</button></div>' +
-      (mob ? '' : '<div class="w7s-tip" id="w7s-tip">💡 <bdi>WhatsApp · Telegram</bdi> ← ' + what + ' كيمشي نيشان للتطبيق ديال الحاسوب. المواقع (<bdi>Facebook · Instagram…</bdi>) ← ' + what + ' ' + (video ? 'كيتحمّل' : 'كتتنسخ/كتتحمّل') + ' والخطوات كتبان هنا.</div>') +
+      (!mob && can ? '<button type="button" class="w7s-phone" data-act="phone">📱 صيفطو للتيليفون (AirDrop) — من تمّ كيمشي مباشرة لأي تطبيق، حتى الستوري</button>' : '') +
+      '<div class="w7s-a"><button type="button" data-act="copy-text">📋 نسخ النص</button><button type="button" class="dk" data-act="download">⬇️ تحميل</button>' +
+      (image ? '<button type="button" data-act="system">↗️ أخرى</button>' : '<button type="button" data-act="open">👁️ فتح</button>') + '</div>' +
+      (mob ? '' : '<div class="w7s-tip" id="w7s-tip">💡 <bdi>WhatsApp · Telegram · Mail</bdi> ← ' + what + ' كيمشي نيشان للتطبيق ديال الحاسوب. المواقع (<bdi>Facebook · Instagram · TikTok…</bdi>) ← ' + what + ' ' + (image ? 'كتتنسخ/كتتحمّل' : 'كيتحمّل') + ' والخطوات كتبان هنا.</div>') +
       '</div>';
-    var th = bg.querySelector('.w7s-th'); th.src = url;
+    var th = bg.querySelector('.w7s-th'); if (!pdf) th.src = url;
     var gd = bg.querySelector('#w7s-guide');
-    function close() { bg.remove(); document.removeEventListener('keydown', onKey); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
+    function close() { bg.remove(); document.removeEventListener('keydown', onKey); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); }
     function onKey(ev) { if (ev.key === 'Escape') close(); }
-    // الدليل: الخطوات كيبقاو ظاهرين + أزرار «نسخ النص» و«حل الشبكة»/«عاود»
-    function guide(n, ok, steps) {
+    // الدليل: الخطوات كيبقاو ظاهرين + أزرار «نسخ النص»، «حل الشبكة»/«عاود»، واتساب بلا الإضافة
+    function guide(n, ok, steps, extra) {
       var again = n.m === 'system' && can ? '<button type="button" data-g="again">↗️ عاود</button>' : (n.id === 'snapchat' ? '' : '<button type="button" data-g="page">↗️ حل ' + esc(n.n) + '</button>');
       gd.innerHTML = '<b>' + (ok ? '✓' : '⬇️') + ' ' + esc(n.n) + ' — شنو دير دابا:</b><ol>' + steps.filter(Boolean).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-        '<div class="w7s-gb"><button type="button" data-g="text">📋 نسخ النص</button>' + again + '</div>';
+        '<div class="w7s-gb"><button type="button" data-g="text">📋 نسخ النص</button>' + again + (extra || '') + '</div>';
       gd.hidden = false; var tip = bg.querySelector('#w7s-tip'); if (tip) tip.hidden = true;
       gd.querySelector('[data-g=text]').onclick = function () { copyText(o.text).then(function (k) { toast(k ? '✓ تنسخ النص' : 'ما قدرتش ننسخ النص'); }); };
       var a = gd.querySelector('[data-g=again]'); if (a) a.onclick = function () { sysShare(o); };
       var pg = gd.querySelector('[data-g=page]'); if (pg) pg.onclick = function () { window.open(n.url(o.text), '_blank', 'noopener'); };
+      var wa = gd.querySelector('[data-g=wa]'); if (wa) wa.onclick = function () { waDirect(n); };
+    }
+    // واتساب بلا «الإضافة» ديال الماك: الصورة كتتنسخ (ولا الملف كيتحمّل) + تطبيق واتساب كيتحل ← «لصق» فالمحادثة
+    function waDirect(n) {
+      var go = function () { if (isMac && !touch) location.href = 'whatsapp://send?text=' + e(o.text); else window.open(n.url(o.text), '_blank', 'noopener'); };
+      if (image) {
+        copyImage(o.blob).then(function (ok) {
+          if (!ok) download(o.blob, o.name);
+          guide(n, ok, ok ? ['تطبيق واتساب تحلّ والنص معمّر — اختار المحادثة ولا المجموعة', 'ضغط فخانة الكتابة ودير «لصق» (' + paste + ') ← الصورة كتبان مع النص', 'ضغط «إرسال» ✓']
+            : ['الصورة تحمّلات (Téléchargements)', 'فواتساب اختار المحادثة وجرّ الصورة ليها (ولا 📎)', 'ضغط «إرسال» ✓']);
+        });
+      } else {
+        download(o.blob, o.name);
+        guide(n, true, [what + ' تحمّل (Téléchargements)', 'فواتساب اختار المحادثة وجرّ ' + what + ' من «Téléchargements» للمحادثة (ولا 📎)', 'النص معمّر ← «إرسال» ✓']);
+      }
+      go();
     }
     document.addEventListener('keydown', onKey);
     bg.addEventListener('click', function (ev) { if (ev.target === bg) close(); });
@@ -126,13 +147,16 @@
         if (n.m === 'system' && can) {
           sysShare(o);
           var app = n.id === 'email' ? 'Mail' : n.n;
-          guide(n, true, ['فالقائمة اللي بانت اختار «' + app + '» — ' + what + ' والنص كيمشيو معاه',
-            'إلا ما كانش «' + app + '» فالقائمة: ضغط «Modifier les extensions…» (ولا «Plus») وشعّل ' + app + ' — مرة وحدة',
-            n.id === 'whatsapp' ? 'الحالة (Statut) ديال واتساب كتتزاد غير من التيليفون' : '']);
+          guide(n, true, ['فالقائمة اللي بانت اختار «' + app + '» — ' + what + ' والنص كيمشيو معاه نيشان',
+            'ما كاينش «' + app + '» فالقائمة؟ ضغط «Modifier les extensions…» وشعّل ' + app + ' (مرة وحدة فقط)',
+            n.id === 'whatsapp' ? 'ولا ضغط «💬 بلا الإضافة» تحت: ' + (image ? 'الصورة كتتنسخ' : what + ' كيتحمّل') + ' وواتساب كيتحل' : '',
+            n.id === 'whatsapp' ? 'الحالة (Statut) كتتزاد من التيليفون ← «📱 صيفطو للتيليفون»' : ''],
+            n.id === 'whatsapp' ? '<button type="button" data-g="wa">💬 بلا الإضافة</button>' : '');
           return;
         }
+        if (n.id === 'whatsapp') { waDirect(n); return; }
         var page = function () { window.open(n.url(o.text), '_blank', 'noopener'); };
-        if ((n.m === 'paste' || n.m === 'system') && !video) {
+        if ((n.m === 'paste' || n.m === 'system') && image) {
           copyImage(o.blob).then(function (ok) {
             if (!ok) download(o.blob, o.name);
             guide(n, ok, ok
@@ -142,21 +166,27 @@
           page();
           return;
         }
-        // upload (ولا فيديو): الملف كيتحمّل والنص كيتنسخ
+        // upload (ولا فيديو / PDF): الملف كيتحمّل والنص كيتنسخ
         download(o.blob, o.name);
         copyText(o.text).then(function (ok) {
-          guide(n, true, [what + ' تحمّل' + (video ? '' : 'ات') + ' (Téléchargements)' + (ok && o.text ? ' والنص تنسخ' : ''), 'فـ' + n.n + ': ' + n.w,
-            n.id === 'snapchat' ? '' : 'اختار ' + what + ' من «Téléchargements»', n.id === 'snapchat' ? '' : 'فالوصف دير «لصق» (' + paste + ') ← النص']);
+          guide(n, true, [what + (image ? ' تحمّلات' : ' تحمّل') + ' (Téléchargements)' + (ok && o.text ? ' والنص تنسخ' : ''), 'فـ' + n.n + ': ' + (image || n.m === 'upload' ? n.w : 'ضغط «Photo/vidéo» ولا 📎'),
+            n.id === 'snapchat' ? '' : 'اختار ' + what + ' من «Téléchargements» (ولا جرّو للصفحة)', n.id === 'snapchat' ? '' : 'فالوصف دير «لصق» (' + paste + ') ← النص، ومن بعد «نشر»']);
         });
         if (n.id !== 'snapchat') page();
       };
     });
     bg.querySelector('[data-act=copy-text]').onclick = function () { copyText(o.text).then(function (ok) { toast(ok ? '✓ تنسخ النص' : 'ما قدرتش ننسخ النص'); }); };
-    bg.querySelector('[data-act=download]').onclick = function () { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل'); };
-    bg.querySelector('[data-act=system]').onclick = function () { if (can) sysShare(o); else { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل'); } };
+    bg.querySelector('[data-act=download]').onclick = function () { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل ← «Téléchargements»'); };
+    var sy = bg.querySelector('[data-act=system]'); if (sy) sy.onclick = function () { if (can) sysShare(o); else { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل'); } };
+    var op = bg.querySelector('[data-act=open]'); if (op) op.onclick = function () { var w = window.open(url, '_blank'); if (!w) { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل ← «Téléchargements»'); } };
+    var ph = bg.querySelector('[data-act=phone]'); if (ph) ph.onclick = function () {
+      sysShare(o);
+      gd.innerHTML = '<b>📱 للتيليفون — شنو دير دابا:</b><ol><li>فالقائمة اللي بانت اختار «AirDrop» ← التيليفون ديالك</li><li>فالتيليفون ' + what + ' كيتحفظ (الصور ولا Fichiers)</li><li>من التيليفون: «مشاركة» ← واتساب (حتى «الحالة»)، فيسبوك، إنستغرام، تيك توك… كلشي مباشر</li></ol>';
+      gd.hidden = false; var tip = bg.querySelector('#w7s-tip'); if (tip) tip.hidden = true;
+    };
     document.body.appendChild(bg);
     var first = bg.querySelector('[data-net]'); if (first && !mob) first.focus({ preventScroll: true });
-    return { close: close };
+    return { close: close, url: url };
   }
   window.W777Share = { open: open, nets: NETS.map(function (n) { return n.id; }) };
 })();
