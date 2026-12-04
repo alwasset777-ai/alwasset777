@@ -1,28 +1,30 @@
-/* 📤 v286: لوحة «شارك» — كل مواقع التواصل فضغطة وحدة (نفس شكل استوديو النشر)
-   الحاسوب (Mac/PC): المشاركة ديال النظام ما فيهاش فيسبوك/واتساب… ← الصورة كتتنسخ (PNG) ولا كتتحمّل،
-   النص كيتنسخ/كيتعمّر، وصفحة الشبكة كتتحل. الفيديو: كيتحمّل + النص كيتنسخ.
-   التيليفون (لمس + مشاركة الملفات): أي زر ← المشاركة ديال النظام بالملف (التطبيقات المثبّتة كتبان).
-   الاستعمال: W777Share.open({ blob, name, text, title }) — كتستعملها صفحة العقار (الملصق) و REELS. */
+/* 📤 لوحة «شارك» — كل مواقع التواصل، الصورة/الفيديو والنص (نفس استوديو النشر)
+   - التيليفون (بالصبع): المشاركة ديال النظام بالملف (واتساب والحالة، إنستغرام… بالصورة).
+   - الحاسوب، واتساب / تيليغرام / البريد: المشاركة ديال النظام بالملف ← التطبيق المثبّت كياخد الصورة الحقيقية + النص
+     (واتساب فالماك: «Modifier les extensions…» مرة وحدة).
+   - الحاسوب، باقي المواقع: المتصفح ما يقدرش يلصق صورة فموقع آخر بوحدو ← الصورة كتتنسخ (ولا كتتحمّل)، الصفحة كتتحل،
+     ودليل الخطوات كيبقى ظاهر فاللوحة (ماشي رسالة كتختفي).
+   الاستعمال: W777Share.open({ blob, name, text, title }) — صفحة العقار (الملصق) و REELS. */
 (function () {
   'use strict';
   if (window.W777Share) return;
   var P = {"whatsapp":"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z","facebook":"M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z","instagram":"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077","tiktok":"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z","messenger":"M12 0C5.24 0 0 4.952 0 11.64c0 3.499 1.434 6.521 3.769 8.61a.96.96 0 0 1 .323.683l.065 2.135a.96.96 0 0 0 1.347.85l2.381-1.053a.96.96 0 0 1 .641-.046A13 13 0 0 0 12 23.28c6.76 0 12-4.952 12-11.64S18.76 0 12 0m6.806 7.44c.522-.03.971.567.63 1.094l-4.178 6.457a.707.707 0 0 1-.977.208l-3.87-2.504a.44.44 0 0 0-.49.007l-4.363 3.01c-.637.438-1.415-.317-.995-.966l4.179-6.457a.706.706 0 0 1 .977-.21l3.87 2.505c.15.097.344.094.491-.007l4.362-3.008a.7.7 0 0 1 .364-.13","telegram":"M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z","x":"M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z","threads":"M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z","pinterest":"M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z","snapchat":"M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z","email":"M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"};
   var e = encodeURIComponent;
   var svg = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + P[k] + '"/></svg>'; };
-  // mode: paste = الصورة كتتلصق (⌘V) فالمنشور ؛ upload = الملف كيتحمّل ومن بعد كيتختار
+  // m: paste = الصورة كتتلصق (⌘V) ؛ upload = الملف كيتختار ؛ system = المشاركة ديال النظام بالملف
   var NETS = [
-    { id: 'whatsapp', n: 'WhatsApp', bg: '#25d366', m: 'paste', inUrl: 1, url: function (t) { return 'https://web.whatsapp.com/send?text=' + e(t); } },
-    { id: 'facebook', n: 'Facebook', bg: '#0866ff', m: 'paste', url: function () { return 'https://www.facebook.com/'; } },
-    { id: 'instagram', n: 'Instagram', bg: 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)', m: 'upload', url: function () { return 'https://www.instagram.com/'; } },
-    { id: 'tiktok', n: 'TikTok', bg: '#111111', m: 'upload', url: function () { return 'https://www.tiktok.com/upload'; } },
-    { id: 'messenger', n: 'Messenger', bg: 'linear-gradient(45deg,#0695ff,#a334fa,#ff6968)', m: 'paste', url: function () { return 'https://www.messenger.com/'; } },
-    { id: 'telegram', n: 'Telegram', bg: '#26a5e4', m: 'paste', url: function () { return 'https://web.telegram.org/a/'; } },
-    { id: 'x', n: 'X', bg: '#000000', m: 'paste', inUrl: 1, url: function (t) { return 'https://x.com/intent/post?text=' + e(t.slice(0, 270)); } },
-    { id: 'threads', n: 'Threads', bg: '#111111', m: 'paste', inUrl: 1, url: function (t) { return 'https://www.threads.net/intent/post?text=' + e(t.slice(0, 490)); } },
-    { id: 'linkedin', n: 'LinkedIn', bg: '#0a66c2', m: 'paste', inUrl: 1, ic: '<b class="w7s-in">in</b>', url: function (t) { return 'https://www.linkedin.com/feed/?shareActive=true&text=' + e(t); } },
-    { id: 'pinterest', n: 'Pinterest', bg: '#e60023', m: 'upload', url: function () { return 'https://www.pinterest.com/pin-builder/'; } },
-    { id: 'snapchat', n: 'Snapchat', bg: '#fffc00', fg: '#111', m: 'upload', url: function () { return 'https://web.snapchat.com/'; } },
-    { id: 'email', n: 'البريد', bg: '#ea4335', m: 'upload', inUrl: 1, url: function (t) { return 'mailto:?subject=' + e(t.split('\n')[0].slice(0, 120)) + '&body=' + e(t); } },
+    { id: 'whatsapp', n: 'WhatsApp', bg: '#25d366', m: 'system', inUrl: 1, w: 'اختار المحادثة', url: function (t) { return 'https://web.whatsapp.com/send?text=' + e(t); } },
+    { id: 'facebook', n: 'Facebook', bg: '#0866ff', m: 'paste', w: 'ضغط «Quoi de neuf ?» (ولا «Créer une publication» فالصفحة/المجموعة)', url: function () { return 'https://www.facebook.com/'; } },
+    { id: 'instagram', n: 'Instagram', bg: 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)', m: 'upload', w: 'ضغط «➕ Créer» ← «Sélectionner sur l’ordinateur»', url: function () { return 'https://www.instagram.com/'; } },
+    { id: 'tiktok', n: 'TikTok', bg: '#111111', m: 'upload', w: 'ضغط «Sélectionner» ولا جرّ الملف للصفحة', url: function () { return 'https://www.tiktok.com/tiktokstudio/upload'; } },
+    { id: 'messenger', n: 'Messenger', bg: 'linear-gradient(45deg,#0695ff,#a334fa,#ff6968)', m: 'paste', w: 'اختار المحادثة وضغط فخانة الكتابة', url: function () { return 'https://www.messenger.com/'; } },
+    { id: 'telegram', n: 'Telegram', bg: '#26a5e4', m: 'system', w: 'اختار المحادثة وضغط فخانة الكتابة', url: function () { return 'https://web.telegram.org/a/'; } },
+    { id: 'x', n: 'X', bg: '#000000', m: 'paste', inUrl: 1, w: 'ضغط فخانة المنشور (النص معمّر)', url: function (t) { return 'https://x.com/intent/post?text=' + e(t.slice(0, 270)); } },
+    { id: 'threads', n: 'Threads', bg: '#111111', m: 'paste', inUrl: 1, w: 'ضغط فخانة المنشور (النص معمّر)', url: function (t) { return 'https://www.threads.net/intent/post?text=' + e(t.slice(0, 490)); } },
+    { id: 'linkedin', n: 'LinkedIn', bg: '#0a66c2', m: 'paste', inUrl: 1, w: 'ضغط فخانة المنشور (النص معمّر)', ic: '<b class="w7s-in">in</b>', url: function (t) { return 'https://www.linkedin.com/feed/?shareActive=true&text=' + e(t); } },
+    { id: 'pinterest', n: 'Pinterest', bg: '#e60023', m: 'upload', w: 'ضغط على الخانة ديال الصورة', url: function () { return 'https://www.pinterest.com/pin-builder/'; } },
+    { id: 'snapchat', n: 'Snapchat', bg: '#fffc00', fg: '#111', m: 'upload', w: 'Snapchat ما كيقبلش القصص من الحاسوب: صيفط الملف لتيليفونك (AirDrop) ونشرو من التطبيق', url: function () { return 'https://www.snapchat.com/'; } },
+    { id: 'email', n: 'البريد', bg: '#ea4335', m: 'system', inUrl: 1, w: 'اختار «Mail»', url: function (t) { return 'mailto:?subject=' + e(t.split('\n')[0].slice(0, 120)) + '&body=' + e(t); } },
   ];
   var CSS = '.w7s-bg{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;font-family:Tajawal,Cairo,system-ui,sans-serif}' +
     '@media(min-width:640px){.w7s-bg{align-items:center}}' +
@@ -36,6 +38,9 @@
     '.w7s-n i{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .12s}' +
     '.w7s-n:active i{transform:scale(.94)}.w7s-n.done i{box-shadow:0 0 0 4px rgba(37,211,102,.4)}.w7s-n svg{width:26px;height:26px}' +
     '.w7s-n span{font-size:11px;font-weight:700;color:#333}.w7s-in{font-weight:900;font-size:19px;font-style:normal}' +
+    '.w7s-gd{border:2px solid #25d366;background:#f0fbf4;border-radius:16px;padding:12px;margin-bottom:14px}.w7s-gd b{display:block;font-size:14px;font-weight:900;margin-bottom:6px}' +
+    '.w7s-gd ol{margin:0 0 8px;padding:0 20px 0 0;font-size:13px;font-weight:700;color:#333;line-height:1.7}.w7s-gd .w7s-gb{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.w7s-gd .w7s-gb button{padding:7px 12px;border-radius:12px;border:1px solid #ddd;background:#fff;font:inherit;font-weight:900;font-size:12px;cursor:pointer;color:#121212}' +
     '.w7s-a{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.w7s-a button{padding:10px 4px;border-radius:16px;border:0;background:#f4f4f4;font:inherit;font-weight:900;font-size:14px;cursor:pointer;color:#121212}' +
     '.w7s-a button.dk{background:#121212;color:#fff}.w7s-tip{font-size:11px;color:#888;line-height:1.6;margin:12px 0 0}.w7s-tip bdi{direction:ltr}' +
     '.w7s-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483001;background:#121212;color:#fff;padding:10px 16px;border-radius:14px;font:700 13px/1.5 Tajawal,Cairo,system-ui,sans-serif;direction:rtl;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}';
@@ -44,8 +49,9 @@
   var tmT = 0;
   function toast(m) {
     var t = document.querySelector('.w7s-toast'); if (!t) { t = document.createElement('div'); t.className = 'w7s-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-    t.textContent = m; t.hidden = false; clearTimeout(tmT); tmT = setTimeout(function () { t.hidden = true; }, 5500);
+    t.textContent = m; t.hidden = false; clearTimeout(tmT); tmT = setTimeout(function () { t.hidden = true; }, 4000);
   }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function download(blob, name) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -69,60 +75,85 @@
     try { return navigator.clipboard ? navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }) : Promise.resolve(false); } catch (x) { return Promise.resolve(false); }
   }
   function fileOf(o) { return new File([o.blob], o.name, { type: o.blob.type || 'application/octet-stream' }); }
-  // التيليفون/التابليت (بالصبع) مع مشاركة الملفات ← المشاركة ديال النظام
-  function mobile(o) {
-    try { var touch = typeof matchMedia === 'function' && !matchMedia('(pointer: fine)').matches; return touch && !!(navigator.canShare && navigator.canShare({ files: [fileOf(o)] })); } catch (x) { return false; }
-  }
+  function canFiles(o) { try { return !!(navigator.canShare && navigator.canShare({ files: [fileOf(o)] })); } catch (x) { return false; } }
+  // المشاركة ديال النظام بالملف (وسط الضغطة). ملغية ← والو ؛ ما خدماتش ← تحميل
   function sysShare(o) {
-    var f = fileOf(o);
     try {
-      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: o.text || '', title: o.title || '' }).then(function () { return 'shared'; }, function (x) { return x && x.name === 'AbortError' ? 'cancel' : (download(o.blob, o.name), 'downloaded'); });
-    } catch (x) { /* */ }
-    download(o.blob, o.name); return Promise.resolve('downloaded');
+      return navigator.share({ files: [fileOf(o)], text: o.text || '' }).then(function () { return 'shared'; }, function (x) { if (x && x.name === 'AbortError') return 'cancel'; download(o.blob, o.name); return 'downloaded'; });
+    } catch (x) { download(o.blob, o.name); return Promise.resolve('downloaded'); }
   }
 
   function open(o) {
     if (!o || !o.blob) return;
     css();
     o.name = o.name || 'wasset'; o.text = o.text || '';
-    var video = /^video\//.test(o.blob.type), mob = mobile(o);
+    var video = /^video\//.test(o.blob.type), can = canFiles(o);
+    var touch = typeof matchMedia === 'function' && !matchMedia('(pointer: fine)').matches, mob = touch && can;
     var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), paste = isMac ? '⌘V' : 'Ctrl+V';
+    var what = video ? 'الفيديو' : 'الصورة';
     var url = URL.createObjectURL(o.blob);
     var bg = document.createElement('div'); bg.className = 'w7s-bg'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-label', 'شارك');
     bg.innerHTML = '<div class="w7s"><div class="w7s-hd">' + (video ? '<video class="w7s-th" muted playsinline preload="metadata"></video>' : '<img class="w7s-th" alt="">') +
-      '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + (video ? 'الفيديو' : 'الصورة') + ' والنص كيمشيو معاه' : (video ? 'ضغطة وحدة: الفيديو كيتحمّل والصفحة كتتحل' : 'ضغطة وحدة: الصفحة كتتحل والصورة واجدة')) + '</p></div>' +
+      '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : what + ' والنص كاملين — تبع الخطوات اللي كتبان') + '</p></div>' +
       '<button class="w7s-x" type="button" aria-label="إغلاق">✕</button></div>' +
-      '<div class="w7s-g" id="w7s-nets">' + NETS.map(function (n) { return '<button type="button" class="w7s-n" data-net="' + n.id + '"><i style="background:' + n.bg + (n.fg ? ';color:' + n.fg : '') + '">' + (n.ic || svg(n.id === 'email' ? 'email' : n.id)) + '</i><span>' + n.n + '</span></button>'; }).join('') + '</div>' +
+      '<div class="w7s-g" id="w7s-nets">' + NETS.map(function (n) { return '<button type="button" class="w7s-n" data-net="' + n.id + '"><i style="background:' + n.bg + (n.fg ? ';color:' + n.fg : '') + '">' + (n.ic || svg(n.id)) + '</i><span>' + n.n + '</span></button>'; }).join('') + '</div>' +
+      '<div class="w7s-gd" id="w7s-guide" hidden></div>' +
       '<div class="w7s-a"><button type="button" data-act="copy-text">📋 نسخ النص</button><button type="button" class="dk" data-act="download">⬇️ تحميل</button><button type="button" data-act="system">↗️ أخرى</button></div>' +
-      (mob ? '' : '<div class="w7s-tip">' + (video ? '💡 الفيديو كيتحمّل والنص كيتنسخ ← فالشبكة اختار الفيديو من «التحميلات» ولصق النص.' :
-        '💡 <bdi>WhatsApp · Facebook · Messenger · Telegram · X</bdi> ← الصورة كتتنسخ: دير «لصق» (<bdi>' + paste + '</bdi>) فالمنشور.<br>💡 <bdi>Instagram · TikTok · Pinterest · Snapchat</bdi> ← الصورة كتتحمّل والنص كيتنسخ: اختار الصورة من «التحميلات».') + '</div>') +
+      (mob ? '' : '<div class="w7s-tip" id="w7s-tip">💡 <bdi>WhatsApp · Telegram</bdi> ← ' + what + ' كيمشي نيشان للتطبيق ديال الحاسوب. المواقع (<bdi>Facebook · Instagram…</bdi>) ← ' + what + ' ' + (video ? 'كيتحمّل' : 'كتتنسخ/كتتحمّل') + ' والخطوات كتبان هنا.</div>') +
       '</div>';
     var th = bg.querySelector('.w7s-th'); th.src = url;
-    function close() { bg.remove(); document.removeEventListener('keydown', esc); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
-    function esc(ev) { if (ev.key === 'Escape') close(); }
-    document.addEventListener('keydown', esc);
+    var gd = bg.querySelector('#w7s-guide');
+    function close() { bg.remove(); document.removeEventListener('keydown', onKey); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    // الدليل: الخطوات كيبقاو ظاهرين + أزرار «نسخ النص» و«حل الشبكة»/«عاود»
+    function guide(n, ok, steps) {
+      var again = n.m === 'system' && can ? '<button type="button" data-g="again">↗️ عاود</button>' : (n.id === 'snapchat' ? '' : '<button type="button" data-g="page">↗️ حل ' + esc(n.n) + '</button>');
+      gd.innerHTML = '<b>' + (ok ? '✓' : '⬇️') + ' ' + esc(n.n) + ' — شنو دير دابا:</b><ol>' + steps.filter(Boolean).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+        '<div class="w7s-gb"><button type="button" data-g="text">📋 نسخ النص</button>' + again + '</div>';
+      gd.hidden = false; var tip = bg.querySelector('#w7s-tip'); if (tip) tip.hidden = true;
+      gd.querySelector('[data-g=text]').onclick = function () { copyText(o.text).then(function (k) { toast(k ? '✓ تنسخ النص' : 'ما قدرتش ننسخ النص'); }); };
+      var a = gd.querySelector('[data-g=again]'); if (a) a.onclick = function () { sysShare(o); };
+      var pg = gd.querySelector('[data-g=page]'); if (pg) pg.onclick = function () { window.open(n.url(o.text), '_blank', 'noopener'); };
+    }
+    document.addEventListener('keydown', onKey);
     bg.addEventListener('click', function (ev) { if (ev.target === bg) close(); });
     bg.querySelector('.w7s-x').onclick = close;
     bg.querySelectorAll('[data-net]').forEach(function (b) {
       b.onclick = function () {
         var n = NETS.filter(function (x) { return x.id === b.dataset.net; })[0]; if (!n) return;
+        bg.querySelectorAll('.w7s-n.done').forEach(function (x) { x.classList.remove('done'); }); b.classList.add('done');
         if (mob) { sysShare(o); return; }
-        if (n.m === 'paste' && !video) {
+        if (n.m === 'system' && can) {
+          sysShare(o);
+          var app = n.id === 'email' ? 'Mail' : n.n;
+          guide(n, true, ['فالقائمة اللي بانت اختار «' + app + '» — ' + what + ' والنص كيمشيو معاه',
+            'إلا ما كانش «' + app + '» فالقائمة: ضغط «Modifier les extensions…» (ولا «Plus») وشعّل ' + app + ' — مرة وحدة',
+            n.id === 'whatsapp' ? 'الحالة (Statut) ديال واتساب كتتزاد غير من التيليفون' : '']);
+          return;
+        }
+        var page = function () { window.open(n.url(o.text), '_blank', 'noopener'); };
+        if ((n.m === 'paste' || n.m === 'system') && !video) {
           copyImage(o.blob).then(function (ok) {
             if (!ok) download(o.blob, o.name);
-            toast(ok ? '✓ الصورة منسوخة — فـ' + n.n + ' دير «لصق» (' + paste + ') فالمنشور' + (n.inUrl ? '' : '، ومن بعد «📋 نسخ النص»') : '✓ الصورة تحمّلات — زيدها فـ' + n.n);
+            guide(n, ok, ok
+              ? ['فـ' + n.n + ': ' + n.w, 'دير «لصق» (' + paste + ') ← الصورة كتبان', n.inUrl ? 'النص معمّر ← ضغط «نشر»' : 'رجع هنا ضغط «📋 نسخ النص» ولصقو تحت الصورة، ومن بعد «نشر»']
+              : ['الصورة تحمّلات (Téléchargements)', 'فـ' + n.n + ': ' + n.w + ' وزيد الصورة (📷)', 'ضغط «📋 نسخ النص» ولصقو، ومن بعد «نشر»']);
           });
-        } else {
-          download(o.blob, o.name);
-          copyText(o.text).then(function (ok) { toast('✓ ' + (video ? 'الفيديو' : 'الصورة') + ' تحمّل' + (video ? '' : 'ات') + (ok && o.text ? ' والنص تنسخ' : '') + ' — فـ' + n.n + ' اختار ' + (video ? 'الفيديو' : 'الصورة') + ' من «التحميلات»'); });
+          page();
+          return;
         }
-        window.open(n.url(o.text), '_blank', 'noopener');
-        bg.querySelectorAll('.w7s-n.done').forEach(function (x) { x.classList.remove('done'); }); b.classList.add('done');
+        // upload (ولا فيديو): الملف كيتحمّل والنص كيتنسخ
+        download(o.blob, o.name);
+        copyText(o.text).then(function (ok) {
+          guide(n, true, [what + ' تحمّل' + (video ? '' : 'ات') + ' (Téléchargements)' + (ok && o.text ? ' والنص تنسخ' : ''), 'فـ' + n.n + ': ' + n.w,
+            n.id === 'snapchat' ? '' : 'اختار ' + what + ' من «Téléchargements»', n.id === 'snapchat' ? '' : 'فالوصف دير «لصق» (' + paste + ') ← النص']);
+        });
+        if (n.id !== 'snapchat') page();
       };
     });
     bg.querySelector('[data-act=copy-text]').onclick = function () { copyText(o.text).then(function (ok) { toast(ok ? '✓ تنسخ النص' : 'ما قدرتش ننسخ النص'); }); };
-    bg.querySelector('[data-act=download]').onclick = function () { download(o.blob, o.name); toast('✓ ' + (video ? 'الفيديو' : 'الصورة') + ' كيتحمّل'); };
-    bg.querySelector('[data-act=system]').onclick = function () { sysShare(o).then(function (r) { if (r === 'downloaded') toast('✓ تحمّل'); }); };
+    bg.querySelector('[data-act=download]').onclick = function () { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل'); };
+    bg.querySelector('[data-act=system]').onclick = function () { if (can) sysShare(o); else { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل'); } };
     document.body.appendChild(bg);
     var first = bg.querySelector('[data-net]'); if (first && !mob) first.focus({ preventScroll: true });
     return { close: close };
