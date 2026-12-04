@@ -885,7 +885,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v285'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v286'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1601,6 +1601,7 @@
     else if (a === 'estimate') { nav = 'properties'; viewEstimate(query); }
     else if (a === 'loan') { nav = 'loan'; viewLoan(query); }
     else if (a === 'tamwil') { nav = 'tamwil'; await viewTamwil(parts, query); }
+    else if (a === 'catalog') { nav = 'catalog'; viewCatalog(); }
     else if (a === 'game') { nav = 'game'; await viewGame(b); }
     else if (a === 'ad-maker') { nav = 'ad-maker'; viewAdMaker(query); }
     else if (a === 'map') { nav = 'map'; await viewMap(query); }
@@ -2668,7 +2669,9 @@
             <a class="btn sm" href="#/ad-maker?p=${encodeURIComponent(p.id)}">✨ إعلانات فورية</a>
             <a class="btn sm" href="#/ad-maker?m=reels&p=${encodeURIComponent(p.id)}">🎬 فيديو Reels</a>
             ${p.status === 'available' && !p.partner ? `<button class="btn sm${p.catalog ? ' gold' : ''}" id="p-cat">🌐 ${p.catalog ? 'فالكتالوج ✓' : 'نشر فالكتالوج'}</button>` : ''}
+            ${p.catalog && syOn() ? '<a class="btn sm" href="#/catalog" id="p-cat-go">👁️ الكتالوج</a>' : ''}
           </div></div>
+          <div class="pd-g" id="p-grp" hidden></div>
           <div class="pd-g"><div class="pd-gt">📄 الوثائق والحسابات</div><div class="btn-row">
             <a class="btn sm" href="#/ad-maker?m=project&p=${encodeURIComponent(p.id)}">📄 عرض PDF</a>
             ${EMBED ? '' : `<button class="btn sm" data-act="print">${ic('print', 16)} طباعة</button>`}
@@ -2772,6 +2775,7 @@
     bindPropOffice(p, () => { const y = window.scrollY; viewProp(p.id).then(() => window.scrollTo(0, y)); });
     $('#p-poster').onclick = () => posterModal(p);
     const pc = $('#p-cat'); if (pc) pc.onclick = () => toggleCatalog(p, () => viewProp(p.id));
+    bindGrpShare(p);
     bindVisCard(p);
     $('#p-del').onclick = async () => {
       if (!(await confirmBox('حذف العقار ' + p.ref + ' وكل صوره وملفاته نهائيا؟', 'حذف نهائي'))) return;
@@ -12043,6 +12047,41 @@
     const bulk = async on => { for (const p of S.props.filter(x => x.status === 'available' && !!x.catalog !== on)) { p.catalog = on; await DB.saveRec('properties', p); } toast('جاري التحديث…'); const n = await publishCatalog(); toast(`✓ ${n} عقار فالكتالوج`); viewSettings(); };
     $('#cat-all').onclick = () => bulk(true); $('#cat-none').onclick = () => bulk(false);
   }
+  // 🌐 v286: صفحة «الكتالوج» (من القائمة الجانبية ولا من صفحة العقار): الرابط العمومي + زر لكل عقار متاح
+  function viewCatalog() {
+    const list = S.props.filter(p => p.status === 'available' && !p.partner && !p.pub).sort((a, b) => (!!b.catalog - !!a.catalog) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    main().innerHTML = `<div class="page-head"><div><h1>🌐 الكتالوج</h1><div class="sub">العقارات اللي كيشوفوها الزبناء والزوار (بلا معلومات المالك)</div></div></div>
+      ${syOn() ? catalogCard() : `<div class="card card-pad"><b>🌐 الكتالوج كيحتاج الحساب والمزامنة السحابية</b><p class="muted" style="margin:6px 0 0">دخل لحسابك باش تنشر العقارات ديالك فصفحة عمومية للزبناء.</p></div>`}
+      ${syOn() && list.length ? `<div class="card card-pad" style="margin-top:14px"><h3 class="section-title">🏠 اختار شنو يبان فالكتالوج</h3><div class="cat-list">${list.map(p => `<label class="vis-row cat-row"><span class="vis-t"><b>${esc(p.title || typeAr(p.type))}</b><small class="muted">${esc([p.ref, p.district || p.city, p.priceMin ? fmt(p.priceMin) + ' د' : ''].filter(Boolean).join(' · '))}</small></span><input type="checkbox" role="switch" class="ios-sw" data-catp="${esc(p.id)}"${p.catalog ? ' checked' : ''}></label>`).join('')}</div></div>` : ''}`;
+    bindCatalogCard();
+    let tm = null;
+    $$('[data-catp]').forEach(el => el.onchange = async () => {
+      const p = S.props.find(x => x.id === el.dataset.catp); if (!p) return;
+      p.catalog = el.checked; await DB.saveRec('properties', p);
+      clearTimeout(tm); tm = setTimeout(async () => { toast('🌐 جاري التحديث…'); const n = await publishCatalog(); toast(`🌐 ✓ ${n} عقار فالكتالوج`); const b = $('#cat-card .kv b'); if (b) b.textContent = n; }, 900);
+    });
+  }
+  // 📣 v286: شارك العقار فمجموعات الوسيط (واتساب، تيليغرام، فيسبوك): الإعلان كيتنسخ والمجموعة كتتحل ← «لصق»
+  function grpShareText(p) {
+    const t = p.description || buildDescription(p);
+    return p.catalog && syOn() ? t + '\n\n📸 الصور: ' + catalogUrl(p.id) : t;
+  }
+  async function bindGrpShare(p) {
+    const box = $('#p-grp'); if (!box || p.pub) return;
+    await agLoadCfg().catch(() => null);
+    if (!box.isConnected) return;
+    const g = groupLinks(), keys = ['wa', 'tg', 'fb'].filter(k => g[k]);
+    if (!keys.length) return;
+    const SH = { wa: 'واتساب', tg: 'تيليغرام', fb: 'فيسبوك' };
+    box.innerHTML = `<div class="pd-gt">📣 شارك فمجموعات الوسيط</div><div class="btn-row">${keys.map(k => `<button class="btn sm grp-sh" data-gs="${k}"><i class="grp-ic">${GRP_LOGO[k]}</i> ${SH[k]}</button>`).join('')}</div>`;
+    box.hidden = false;
+    $$('[data-gs]', box).forEach(b => b.onclick = () => {
+      const k = b.dataset.gs, text = grpShareText(p);
+      const done = ok => toast(ok ? `✓ الإعلان تنسخ — فـ${GRP_NAME[k]} دير «لصق»${p.catalog ? '' : ' (نصيحة: «نشر فالكتالوج» باش يمشي رابط الصور معاه)'}` : `حل ${GRP_NAME[k]} وصيفط الإعلان`, 6000);
+      try { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('clip'))).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+      window.open(safeUrl(g[k]), '_blank', 'noopener');
+    });
+  }
 
   /* ---------- 💬 المحادثة ---------- */
   let ADMIN_UID = null;
@@ -12536,6 +12575,7 @@
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
+    v286: ['📣 فصفحة كل عقار: «شارك فمجموعات الوسيط» (واتساب، تيليغرام، فيسبوك) — الإعلان كيتنسخ والمجموعة كتتحل', '🌐 «الكتالوج» فالقائمة الجانبية: الرابط العمومي + زر لكل عقار'],
     v285: ['🎬 «فيديو Reels» ما بقاش كيتسد فـSafari (الماك والآيفون): الصور كتوصل للاستوديو مصغّرة'],
     v269: ['👤➕ نفس الصورة الجديدة ديال «مشترك جديد» ولات حتى فقائمة «➕ إضافة»'],
     v268: ['✦ صور جديدة لكل دوائر «مجموعة الوسيط» (الوكالات، الوسطاء، الموثقون، المقاولات، التشطيب، المستثمرون، الجمعيات، مشترك جديد)'],
