@@ -157,6 +157,7 @@ const TOOLS = [
   { name: "calculate", description: "Exact arithmetic. Give a math expression with numbers and + - * / % ( ) ^ (e.g. '900000*2.5/100', '(3500*12)/650000*100'). Returns the exact result. Use for every calculation.", input_schema: S({ expression: str("math expression"), label: str("what is being computed, optional") }, ["expression"]) },
   { name: "loan_calc", description: "Mortgage simulation (same formula as the app's «حساب القرض»): monthly installment, interest, insurance, required monthly income (installment ≤ 40% of income). Defaults: down 20%, 20 years, 4.5%, insurance 0.3%/year.", input_schema: S({ price: num("property price in DH"), down_pct: num("down payment %"), years: num("duration in years"), rate: num("annual interest rate %"), insurance: num("annual insurance % of loan") }, ["price"]) },
   { name: "buying_fees", description: "Estimated purchase costs for the buyer in Morocco (registration, land registry, notary, stamps), same as the app's «مراحل تملك العقار» calculator.", input_schema: S({ price: num("price in DH"), kind: str("home (built residential, default) | pro (professional/commercial) | land"), cash: { type: "boolean", description: "true if paid in cash (non-traceable, +2%)" } }, ["price"]) },
+  { name: "publish_social", description: "MANAGER ONLY. Publish a property ad (its poster image + full description) DIRECTLY to the agency's linked accounts: telegram (channel via bot), facebook (page), instagram (business account). The app shows a confirmation with a preview first; the result says per platform published (with link), not_linked, or cancelled. Other networks (WhatsApp, TikTok, Snapchat, LinkedIn, X) have no free auto-publish: for them, tell the user to use the «مشاركة» button (share sheet, «📱 نشر مباشر من التيليفون»).", input_schema: S({ ref: str("property ref, e.g. W777-0012"), platforms: { type: "array", items: { type: "string" }, description: "any of: telegram, facebook, instagram (default: all linked)" }, text: str("optional custom caption; default = the property description") }, ["ref"]) },
   { name: "open_page", description: "Open a page of the app for the user.", input_schema: S({ page: str("home | properties | property | requests | request | appointments | matching | agencies | brokers | contractors | finishing | investors | notaries | associations | projects | events | news | stays | search | guide | terms | donations | disputes | contracts | learn | ownership | estimate | settings | new_property | new_request | new_appointment | rentals | finance | report | loan | map | ad_maker | post | reels | project | messages | tamwil | game | stories"), ref: str("ref when page is property or request; optional property ref for post (ad image studio prefilled with the property), reels (video maker prefilled with that property's photos and details), project (PDF presentation prefilled with the property) or ad_maker") }, ["page"]) },
 ];
 
@@ -386,6 +387,89 @@ async function sha(s: string) {
 // deno-lint-ignore no-explicit-any
 let SEC: { at: number; rows: any[] } | null = null;
 
+// ---------- v291: 🔗 الربط والنشر المباشر (المدير فقط) ----------
+// تيليغرام: بوت (فابور) كينشر الصورة والنص فالقناة/المجموعة. فيسبوك وإنستغرام: مفتاح Meta وحد (صفحة + حساب إنستغرام المهني).
+// المفاتيح فـ w777_secrets (ما كيتقراو أبداً من التطبيق)، والجواب ما فيه حتى مفتاح.
+const GRAPH = "https://graph.facebook.com/v21.0";
+const b64bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+async function tgApi(token: string, method: string, body: FormData | Record<string, unknown>) {
+  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, body instanceof FormData ? { method: "POST", body } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) throw new Error(String(j.description ?? ("telegram " + r.status)).slice(0, 160));
+  return j.result;
+}
+async function tgStatus(token?: string, chat?: string) {
+  if (!token) return { ok: false, why: "no_token" };
+  try {
+    const me = await tgApi(token, "getMe", {});
+    if (!chat) return { ok: false, bot: me.username, why: "no_chat" };
+    const c = await tgApi(token, "getChat", { chat_id: chat });
+    return { ok: true, bot: me.username, chat: c.title ?? c.username ?? "", username: c.username ?? "" };
+  } catch (e) { return { ok: false, why: String((e as Error).message) }; }
+}
+async function tgPublish(token: string, chat: string, img: Uint8Array | null, text: string) {
+  const c = await tgApi(token, "getChat", { chat_id: chat }).catch(() => ({}));
+  let msg;
+  if (img) {
+    const fd = new FormData();
+    fd.append("chat_id", chat);
+    fd.append("photo", new Blob([img], { type: "image/jpeg" }), "annonce.jpg");
+    if (text.length <= 1024) fd.append("caption", text);
+    msg = await tgApi(token, "sendPhoto", fd);
+    if (text.length > 1024) await tgApi(token, "sendMessage", { chat_id: chat, text: text.slice(0, 4000) });
+  } else msg = await tgApi(token, "sendMessage", { chat_id: chat, text: text.slice(0, 4000) });
+  const u = (c as { username?: string }).username;
+  return { ok: true, url: u ? `https://t.me/${u}/${msg.message_id}` : "" };
+}
+type MetaCtx = { page?: { id: string; name: string; token: string }; ig?: { id: string; username: string }; why?: string };
+async function metaCtx(token?: string): Promise<MetaCtx> {
+  if (!token) return { why: "no_token" };
+  const get = async (p: string) => { const r = await fetch(`${GRAPH}/${p}${p.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(token)}`); const j = await r.json().catch(() => ({})); if (j.error) throw new Error(String(j.error.message ?? "meta").slice(0, 160)); return j; };
+  try {
+    // مفتاح ديال الصفحة ← me هي الصفحة؛ مفتاح ديال الحساب ← أول صفحة من me/accounts
+    // الحقل instagram_business_account كاين غير فالصفحة (مفتاح ديال الحساب الشخصي ← خطأ ← me/accounts)
+    const me = await get("me?fields=id,name,instagram_business_account{id,username}").catch(() => null);
+    if (me && me.id) {
+      const ig = me.instagram_business_account;
+      return { page: { id: me.id, name: me.name, token }, ig: ig ? { id: ig.id, username: ig.username } : undefined };
+    }
+    const acc = await get("me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=25");
+    const p = (acc.data ?? [])[0];
+    if (!p) return { why: "no_page" };
+    const ig = p.instagram_business_account;
+    return { page: { id: p.id, name: p.name, token: p.access_token }, ig: ig ? { id: ig.id, username: ig.username } : undefined };
+  } catch (e) { return { why: String((e as Error).message) }; }
+}
+async function fbPublish(m: MetaCtx, img: Uint8Array | null, text: string) {
+  const pg = m.page!;
+  const fd = new FormData();
+  fd.append("access_token", pg.token);
+  let r;
+  if (img) { fd.append("source", new Blob([img], { type: "image/jpeg" }), "annonce.jpg"); fd.append("message", text); r = await fetch(`${GRAPH}/${pg.id}/photos`, { method: "POST", body: fd }); }
+  else { fd.append("message", text); r = await fetch(`${GRAPH}/${pg.id}/feed`, { method: "POST", body: fd }); }
+  const j = await r.json().catch(() => ({}));
+  if (j.error) throw new Error(String(j.error.message ?? "facebook").slice(0, 160));
+  const pid = j.post_id ?? j.id;
+  return { ok: true, url: pid ? `https://www.facebook.com/${pid}` : "" };
+}
+async function igPublish(m: MetaCtx, imgUrl: string, text: string) {
+  const ig = m.ig!, tok = m.page!.token;
+  const post = async (p: string, params: Record<string, string>) => {
+    const r = await fetch(`${GRAPH}/${p}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ ...params, access_token: tok }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.error) { const er = new Error(String(j.error.message ?? "instagram").slice(0, 160)) as Error & { code?: number }; er.code = j.error.code; throw er; }
+    return j;
+  };
+  const c = await post(`${ig.id}/media`, { image_url: imgUrl, caption: text.slice(0, 2200) });
+  let pub;
+  for (let i = 0; i < 4; i++) {
+    try { pub = await post(`${ig.id}/media_publish`, { creation_id: c.id }); break; }
+    catch (e) { if (i === 3) throw e; await new Promise((ok) => setTimeout(ok, 2500)); } // الصورة باقا كتتحضر عند إنستغرام
+  }
+  const pl = await fetch(`${GRAPH}/${pub.id}?fields=permalink&access_token=${encodeURIComponent(tok)}`).then((r) => r.json()).catch(() => ({}));
+  return { ok: true, url: pl.permalink ?? "" };
+}
+
 Deno.serve(async (req) => {
   // 🛡️ v210: CORS غير لموقع التطبيق (ماشي لأي موقع) + حد لحجم الطلب
   const CORS = corsFor(req);
@@ -394,7 +478,7 @@ Deno.serve(async (req) => {
   const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
-  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; game?: GameCtx; ping?: boolean; sample?: { prompt?: string; images?: string[] } };
+  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; game?: GameCtx; ping?: boolean; sample?: { prompt?: string; images?: string[] }; social?: { op?: string; image?: string; text?: string; targets?: string[] } };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   // تسخين: التطبيق كيصيفطها ملي كيتحل المساعد باش أول جواب يجي بسرعة
   if (body.ping) return json({ ok: true });
@@ -456,6 +540,51 @@ Deno.serve(async (req) => {
   if (!user) return json({ error: "auth" }, 401);
   if (!allowed) return json({ error: "forbidden" }, 403);
 
+  // 🔗 v291: حالة الربط + النشر المباشر (تيليغرام، فيسبوك، إنستغرام) — المدير فقط، ما كيتحسبش فالحصة
+  if (body.social && typeof body.social === "object") {
+    const { data: adm } = await userDb.rpc("w777_is_admin");
+    if (adm !== true) return json({ error: "forbidden" }, 403);
+    // المفاتيح جداد ديما (بلا ذاكرة الدقيقة) باش المفتاح اللي تسجل دابا يخدم دغيا
+    const { data: rows } = await service.from("w777_secrets").select("name,value").in("name", ["telegram_bot_token", "telegram_chat_id", "meta_page_token"]);
+    const k = (n: string) => (rows ?? []).find((r: { name: string }) => r.name === n)?.value as string | undefined;
+    const op = String(body.social.op ?? "status");
+    if (op === "status") {
+      const [tg, m] = await Promise.all([tgStatus(k("telegram_bot_token"), k("telegram_chat_id")), metaCtx(k("meta_page_token"))]);
+      return json({ telegram: tg, meta: { ok: !!m.page, page: m.page?.name ?? "", ig: m.ig?.username ?? "", why: m.why ?? "" } });
+    }
+    if (op !== "publish") return json({ error: "bad_op" }, 400);
+    const text = String(body.social.text ?? "").slice(0, 5000);
+    const img = typeof body.social.image === "string" && body.social.image.length > 100 ? b64bytes(body.social.image.replace(/^data:[^,]*,/, "")) : null;
+    if (!text && !img) return json({ error: "empty" }, 400);
+    const want = new Set((Array.isArray(body.social.targets) ? body.social.targets : []).map(String));
+    const out: Record<string, { ok: boolean; url?: string; error?: string }> = {};
+    const run = async (n: string, f: () => Promise<{ ok: boolean; url?: string }>) => { try { out[n] = await f(); } catch (e) { out[n] = { ok: false, error: String((e as Error).message).slice(0, 200) }; } };
+    if (want.has("telegram")) {
+      const t = k("telegram_bot_token"), c = k("telegram_chat_id");
+      if (!t || !c) out.telegram = { ok: false, error: "not_linked" }; else await run("telegram", () => tgPublish(t, c, img, text));
+    }
+    if (want.has("facebook") || want.has("instagram")) {
+      const m = await metaCtx(k("meta_page_token"));
+      if (want.has("facebook")) { if (!m.page) out.facebook = { ok: false, error: m.why || "not_linked" }; else await run("facebook", () => fbPublish(m, img, text)); }
+      if (want.has("instagram")) {
+        if (!m.ig) out.instagram = { ok: false, error: m.page ? "no_instagram" : (m.why || "not_linked") };
+        else if (!img) out.instagram = { ok: false, error: "needs_image" };
+        else {
+          // إنستغرام كيحتاج رابط عمومي للصورة ← نسخة مؤقتة فـ w777-share (كتتمسح من بعد النشر)
+          const path = `office/${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.jpg`;
+          const up = await service.storage.from("w777-share").upload(path, img, { contentType: "image/jpeg", upsert: true });
+          if (up.error) out.instagram = { ok: false, error: "upload" };
+          else {
+            const pub = service.storage.from("w777-share").getPublicUrl(path).data.publicUrl;
+            await run("instagram", () => igPublish(m, pub, text));
+            await service.storage.from("w777-share").remove([path]).catch(() => {});
+          }
+        }
+      }
+    }
+    return json({ results: out });
+  }
+
   // الصوت: ما كيتحسبش فالحصة ديال الرسائل
   if (typeof body.tts === "string") {
     if (!geminiKey) return json({ error: "no_key" }, 503);
@@ -509,6 +638,7 @@ Deno.serve(async (req) => {
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
     `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
+    ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
     ctx.snap ? `Live snapshot of the office right now (use it directly, no tool call needed for these numbers): ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",
     /^#\/(learn|guide)/.test(String(ctx.page ?? "")) ? "The user is on a learning page: use Teacher mode." : "",
     /^#\/contracts/.test(String(ctx.page ?? "")) ? "The user is on the contracts page: be ready to read, check, fill or correct contracts (Contracts rules)." : "",

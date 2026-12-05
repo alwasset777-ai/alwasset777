@@ -2212,3 +2212,20 @@ create policy w777_shr_sel on storage.objects for select to authenticated
 drop policy if exists w777_shr_del on storage.objects;
 create policy w777_shr_del on storage.objects for delete to authenticated
   using (bucket_id = 'w777-share' and ((storage.foldername(name))[1] = auth.uid()::text or public.w777_is_admin()));
+
+-- ============================================================
+-- v291: 🔗 «الربط» — حسابات المكتب (روابط عمومية) + مفاتيح النشر المباشر (مخبيين)
+--   socials: {wa, wa_channel, fb, ig, tiktok, snap, linkedin, x} ← منير كيعرفهم. المفاتيح فـ w777_secrets (المدير بوحدو كيكتب).
+-- ============================================================
+alter table public.w777_agent_config add column if not exists socials jsonb not null default '{}'::jsonb;
+create or replace function public.w777_set_secret(n text, v text) returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not w777_is_admin() then raise exception 'forbidden'; end if;
+  if n not in ('anthropic_api_key', 'gemini_api_key', 'telegram_bot_token', 'telegram_chat_id', 'meta_page_token') then raise exception 'bad name'; end if;
+  if v is null or length(trim(v)) = 0 then delete from w777_secrets where name = n; return false; end if;
+  if length(v) > 600 then raise exception 'too long'; end if;
+  insert into w777_secrets(name, value, updated_at) values (n, trim(v), now()) on conflict (name) do update set value = excluded.value, updated_at = now();
+  return true;
+end $$;
+revoke execute on function public.w777_set_secret(text, text) from public, anon;
+grant execute on function public.w777_set_secret(text, text) to authenticated;
