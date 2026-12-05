@@ -257,5 +257,6 @@
     return { close: close, url: url, qr: qr };
   }
   api.open = open; api.nets = NETS.map(function (n) { return n.id; }); api.base = BASE;
+  api.icon = function (id) { return P[id] ? svg(id) : ''; }; // v291: الأيقونات فـ«🔗 الربط»
   window.W777Share = api;
 })();
