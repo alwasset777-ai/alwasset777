@@ -616,6 +616,7 @@
   // اختبار محلي فقط (localhost): مفروش ↔ غير مفروش
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
+    agTool: (n, a) => agRunTool(n, a), agSocials: () => agSocials(), pubRes: () => AG_PUBRES, // v291: الربط
     fitBlob: (b, m) => fitBlob(b, m), // v285: تصغير صور REELS
     fushaFix: s => fushaFix(s), // v283: صمّام الفصحى
     saveWork: it => saveListItem('works', it), // v282: عنصر قديم (قبل النشر) فالاختبار
@@ -885,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v290'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v291'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3431,6 +3432,7 @@
         </div>
 
         ${agentSettingsCard()}
+        ${linksCard()}
 
         ${EMBED || S.role === 'agency' ? '' : `<div class="card card-pad" id="partners-card">
           <h3 class="section-title">🤝 الوكالات الشريكة</h3>
@@ -3492,7 +3494,7 @@
         <p class="muted" style="text-align:center;font-size:12.5px">مكتب الوسيط 777 — الإصدار 1.0 · يعمل بدون إنترنت</p>
       </div>`;
 
-    if (!EMBED) { bindCloudCard(); bindAgentCard(); bindMfaCard(); if (S.role !== 'agency') renderPartners(); }
+    if (!EMBED) { bindCloudCard(); bindAgentCard(); bindLinksCard(); bindMfaCard(); if (S.role !== 'agency') renderPartners(); }
     $('#sform').onsubmit = async e => {
       e.preventDefault();
       Object.assign(S.settings, collect(e.target), { updatedAt: new Date().toISOString() });
@@ -3845,7 +3847,7 @@
     if (!Sy || !Sy.isOn()) return AG.cfg;
     try {
       const [rc, rm] = await Promise.all([
-        Sy.request('/rest/v1/w777_agent_config?id=eq.1&select=name,photo,face,ai_enabled,wa_group,tg_group,fb_group,updated_at').then(x => x.json()),
+        Sy.request('/rest/v1/w777_agent_config?id=eq.1&select=name,photo,face,ai_enabled,wa_group,tg_group,fb_group,socials,updated_at').then(x => x.json()),
         Sy.request('/rest/v1/w777_agent_prefs?select=name,photo,face').then(x => (x.ok ? x.json() : null)).catch(() => null),
       ]);
       let r = Array.isArray(rc) ? rc[0] : null;
@@ -4654,7 +4656,7 @@
   async function agCall(onText) {
     const Sy = window.W777_SYNC;
     const lastQ = [...AG.history].reverse().find(agIsQ);
-    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName() };
+    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials() };
     if (lastQ && AG_HOWTO.test(agQText(lastQ))) { const h = agGuide(agQText(lastQ), 2); if (h.length) ctx.help = h; }
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
@@ -4979,6 +4981,7 @@
   const agReq = r => ({ ref: r.ref, client: (r.client || {}).name, phone: (r.client || {}).phone, transaction: trxAr(r.transaction), types: (r.types || []).map(typeAr), city: r.city, districts: r.districts || [], budget_max: r.budgetMax || null, status: (RSTATUS[r.status] || {}).ar || r.status, follow_up: r.followUp || null });
   const byRef = (list, ref) => list.find(x => String(x.ref || '').toLowerCase() === String(ref || '').trim().toLowerCase());
   const agAsk = async msg => confirmBox(msg, '✓', false);
+  let AG_PUBRES = null; // v291: آخر نتيجة ديال «publish_social» (للاختبار)
   const AG_TOOL_AR = { // v265: بالفصحى
     calculate: '🧮 أحسب…',
     loan_calc: '🏦 أحسب القرض…',
@@ -5191,6 +5194,20 @@
           collected_this_month_dh: act.reduce((q, l) => q + ((l.payments || {})[ym()] ? l.payments[ym()].paid || 0 : 0), 0),
           late: act.map(l => ({ tenant: (l.tenant || {}).name, property: l.propLabel, rent_dh: num(l.rent) || 0, months_late: leaseArrears(l).length })).filter(x => x.months_late) };
       }
+      // 🚀 v291: النشر المباشر (المدير): الملصق + النص ← تيليغرام / فيسبوك / إنستغرام المربوطين
+      case 'publish_social': {
+        if (S.role !== 'admin') return { error: 'manager only' };
+        const p = byRef(S.props, a.ref); if (!p) return { error: 'not found' };
+        let st = null; try { st = await socialStatus(); } catch (e) { return { error: 'offline' }; }
+        const linked = socLinked(st), ask = (Array.isArray(a.platforms) && a.platforms.length ? a.platforms : linked).map(x => String(x).toLowerCase().trim());
+        const want = ask.filter(x => linked.includes(x)), miss = ask.filter(x => !linked.includes(x));
+        if (!want.length) return { not_linked: miss.length ? miss : ['telegram', 'facebook', 'instagram'], hint: 'الإعدادات ← 🔗 الربط' };
+        if (!(await agAsk(`🚀 ننشر ${p.ref} (الملصق + الوصف) فـ${want.map(k => SOC_N[k]).join('، ')} دابا؟`))) return { cancelled: true };
+        const cv = await posterCanvas(p, 'post'); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+        const res = await socialPublish(blob, (a.text && String(a.text).trim()) || grpShareText(p), want);
+        AG_PUBRES = res;
+        return { results: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.ok ? { published: true, url: v.url || '' } : { published: false, error: v.error }])), not_linked: miss };
+      }
       case 'open_page': {
         const pg = a.page, ref = a.ref;
         const map = { home: '#/', properties: '#/properties', requests: '#/requests', appointments: '#/appointments', matching: '#/matching', agencies: '#/agencies', brokers: '#/brokers', contractors: '#/contractors', finishing: '#/finishing', projects: '#/projects', events: '#/events', news: '#/news', donations: '#/donations', disputes: '#/disputes', contracts: '#/contracts', learn: '#/learn', guide: '#/guide', search: '#/search', stays: '#/stays', investors: '#/investors', notaries: '#/notaries', associations: '#/associations', terms: '#/terms', ownership: '#/ownership', estimate: '#/estimate', settings: '#/settings', new_property: '#/property/new', new_request: '#/request/new', new_appointment: '#/appointment/new', rentals: '#/rentals', finance: '#/finance', report: '#/report', loan: '#/loan', map: '#/map', ad_maker: '#/ad-maker', messages: '#/inbox', tamwil: '#/tamwil', game: '#/game', stories: '#/' };
@@ -5273,6 +5290,190 @@
         ${agKeyRow('anthropic', '🔑 مفتاح Claude (مدفوع — اختياري)', 'sk-ant-…', 'https://console.anthropic.com/settings/keys', 'console.anthropic.com', 'API Keys → Create Key')}
         <p class="muted" style="font-size:12.5px;margin-bottom:0">إلا كانو بجوج، كيخدم Claude. المفاتيح كيتسجلو مخبيين فـ Supabase، حتى واحد ما يقدر يقراهم من التطبيق.</p></div>` : ''}
     </div>`;
+  }
+  /* ============================================================
+     🔗 v291: «الربط» — الحسابات والشبكات (المدير): كلود، واتساب، فيسبوك، إنستغرام، تيليغرام، تيك توك، سناب، لينكدإن، X
+     - الروابط/الأسماء فـ w777_agent_config.socials (+ wa_group/tg_group/fb_group القدام) ← منير كيعرفهم (ctx.socials).
+     - النشر المباشر فابور: تيليغرام (بوت) + فيسبوك/إنستغرام (مفتاح Meta) ← المفاتيح فـ w777_secrets (w777_set_secret)،
+       والنشر من الخادم (w777-agent ← body.social). الباقين بلا API فابور ← «مشاركة» (📱 نشر مباشر من التيليفون).
+     ============================================================ */
+  const LK = [
+    { id: 'claude', n: 'Claude (كلود)', bg: '#d97757', ico: '<b class="lk-t">C</b>', auto: 'claude',
+      note: 'الوكيل منير خدام فابور بـGemini. Claude ذكاء أقوى ولكن **مخلص** (اختياري): إلا زدتي المفتاح، منير كيخدم بيه.' },
+    { id: 'whatsapp', n: 'WhatsApp', bg: '#25d366', f: [['wa', 'رقم واتساب ديال المكتب', '0600000000', 'tel'], ['@wa_group', 'رابط مجموعة واتساب', 'https://chat.whatsapp.com/…'], ['wa_channel', 'رابط قناة واتساب', 'https://whatsapp.com/channel/…']],
+      note: 'واتساب ما عندوش نشر أوتوماتيكي فابور ← «مشاركة» ← «📱 نشر مباشر من التيليفون» (حتى «حالتي»).' },
+    { id: 'facebook', n: 'Facebook', bg: '#0866ff', f: [['fb', 'رابط صفحة فيسبوك', 'https://www.facebook.com/…'], ['@fb_group', 'رابط مجموعة فيسبوك', 'https://www.facebook.com/groups/…']], auto: 'meta',
+      sec: [['meta_page_token', 'مفتاح Meta (Page Access Token)', 'EAAG…']],
+      help: ['developers.facebook.com ← «Mes apps» ← «Créer une app» (نوع Business)', '«Graph API Explorer» ← زيد الصلاحيات: pages_manage_posts · pages_read_engagement · instagram_basic · instagram_content_publish ← «Generate Access Token»', '«Access Token Debugger» ← «Extend Access Token» ← رجع لـExplorer بالمفتاح الطويل وختار الصفحة فـ«User or Page» ← نسخ المفتاح ولصقو هنا', 'إنستغرام خاصو يكون «حساب مهني» ومربوط بنفس الصفحة ← نفس المفتاح كينشر فيه حتى هو'],
+      note: 'بمفتاح Meta وحد: النشر المباشر فالصفحة + إنستغرام (فابور).' },
+    { id: 'instagram', n: 'Instagram', bg: 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)', f: [['ig', 'حساب إنستغرام', '@wasset777']], auto: 'meta-ig',
+      note: 'النشر المباشر كيخدم بنفس مفتاح Meta ديال فيسبوك (الحساب المهني المربوط بالصفحة).' },
+    { id: 'telegram', n: 'Telegram', bg: '#26a5e4', f: [['@tg_group', 'رابط القناة ولا المجموعة', 'https://t.me/…']], auto: 'telegram',
+      sec: [['telegram_bot_token', 'مفتاح البوت (من @BotFather)', '123456:ABC…'], ['telegram_chat_id', 'القناة اللي كينشر فيها البوت', '@اسم_القناة']],
+      help: ['فتيليغرام قلب على @BotFather ← /newbot ← عطيه سمية ← كيعطيك «token» ← لصقو هنا', 'زيد البوت للقناة ديالك كـ«Administrateur» بصلاحية «Publier des messages»', 'فخانة «القناة» كتب @اسم_القناة (ولا رقم المجموعة اللي كيبدا بـ-100)', '«🧪 جرّب» ← رسالة تجربة كتوصل للقناة'],
+      note: 'تيليغرام: نشر مباشر بالصورة والنص فالقناة — فابور 100%.' },
+    { id: 'tiktok', n: 'TikTok', bg: '#111111', f: [['tiktok', 'حساب تيك توك', '@wasset777']], note: 'تيك توك ما كيعطيش النشر الأوتوماتيكي فابور ← «مشاركة» ← «📱 نشر مباشر من التيليفون».' },
+    { id: 'snapchat', n: 'Snapchat', bg: '#fffc00', fg: '#111', f: [['snap', 'حساب سناب', 'wasset777']], note: 'سناب ما عندوش نشر من الحاسوب ← من التيليفون («📱 نشر مباشر من التيليفون»).' },
+    { id: 'linkedin', n: 'LinkedIn', bg: '#0a66c2', ico: '<b class="lk-t">in</b>', f: [['linkedin', 'رابط صفحة لينكدإن', 'https://www.linkedin.com/company/…']], note: 'لينكدإن: النص كيتعمّر بوحدو من «مشاركة»، والصورة بلصق.' },
+    { id: 'x', n: 'X (تويتر)', bg: '#000000', f: [['x', 'حساب X', '@wasset777']], note: 'X: النص كيتعمّر بوحدو من «مشاركة»، والصورة بلصق.' },
+  ];
+  const lkH = v => String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\/@?/, '').replace(/\/+$/, '');
+  // الرابط الكامل من اللي كتبو المدير (اسم ولا رابط)
+  function lkUrl(k, v) {
+    v = String(v || '').trim(); if (!v) return '';
+    if (k === 'wa') { const d = waPhone(v); return d.length >= 9 ? 'https://wa.me/' + d : ''; }
+    if (/^https?:\/\//i.test(v)) return v;
+    const h = lkH(v); if (!/^[\w.\-]{2,60}$/.test(h)) return '';
+    return { ig: 'https://www.instagram.com/' + h, tiktok: 'https://www.tiktok.com/@' + h, snap: 'https://www.snapchat.com/add/' + h, x: 'https://x.com/' + h, fb: 'https://www.facebook.com/' + h, linkedin: 'https://www.linkedin.com/company/' + h }[k] || '';
+  }
+  // للمنير والتطبيق: غير الروابط المعمّرة (بلا مفاتيح)
+  function agSocials() {
+    const c = AG.cfg || {}, s = c.socials || {}, out = {};
+    [['whatsapp', 'wa'], ['whatsapp_channel', 'wa_channel'], ['facebook', 'fb'], ['instagram', 'ig'], ['tiktok', 'tiktok'], ['snapchat', 'snap'], ['linkedin', 'linkedin'], ['x', 'x']].forEach(([n, k]) => { const u = lkUrl(k, s[k]); if (u) out[n] = u; });
+    if (c.wa_group) out.whatsapp_group = c.wa_group; if (c.fb_group) out.facebook_group = c.fb_group; if (c.tg_group) out.telegram = c.tg_group;
+    return Object.keys(out).length ? out : null;
+  }
+  let SOC_ST = null;
+  // حالة النشر المباشر (من الخادم، بلا مفاتيح) — دقيقتين فالذاكرة
+  async function socialStatus(force) {
+    if (!force && SOC_ST && Date.now() - SOC_ST.at < 120000) return SOC_ST.v;
+    const r = await window.W777_SYNC.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ social: { op: 'status' } }) });
+    const v = await r.json(); SOC_ST = { at: Date.now(), v }; return v;
+  }
+  const socLinked = st => ['telegram', 'facebook', 'instagram'].filter(k => k === 'telegram' ? st && st.telegram && st.telegram.ok : k === 'facebook' ? st && st.meta && st.meta.ok : st && st.meta && st.meta.ok && st.meta.ig);
+  const SOC_N = { telegram: 'تيليغرام', facebook: 'فيسبوك', instagram: 'إنستغرام' };
+  const SOC_ERR = { not_linked: 'ما مربوطش', no_instagram: 'ما كاينش حساب إنستغرام مهني مربوط بالصفحة', needs_image: 'إنستغرام كيحتاج صورة', upload: 'ما قدرتش نرفع الصورة' };
+  async function socialPublish(blob, text, targets) {
+    const image = blob ? await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = ko; fr.readAsDataURL(blob); }) : '';
+    const r = await window.W777_SYNC.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ social: { op: 'publish', image, text, targets } }) });
+    return (await r.json()).results || {};
+  }
+  const socResHtml = res => Object.entries(res).map(([k, v]) => `<div class="lk-res ${v.ok ? 'ok' : 'ko'}">${v.ok ? '✅' : '⚠️'} ${SOC_N[k] || k}: ${v.ok ? (v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">تنشر ✓ — شوف المنشور</a>` : 'تنشر ✓') : esc(SOC_ERR[v.error] || v.error || 'ما تنشرش')}</div>`).join('');
+  // 🚀 النشر المباشر (من الملصق): كيختار المدير الشبكات المربوطة ← النتيجة بالروابط
+  async function publishModal(blob, text, title) {
+    let st = null;
+    try { st = await socialStatus(); } catch (e) { return toast('ما قدرتش نوصل للخادم — عاود', 4000); }
+    const linked = socLinked(st);
+    if (!linked.length) {
+      if (await confirmBox('ما كاين حتى حساب مربوط للنشر المباشر. نمشيو لـ«🔗 الربط» فالإعدادات؟', 'الإعدادات', false)) { location.hash = '#/settings?s=office&lk=1'; }
+      return;
+    }
+    modal(`<h3>🚀 انشر مباشرة</h3><p class="muted" style="margin-top:0">${esc(title || '')}</p>
+      <div class="lk-pick">${linked.map(k => `<label class="chk"><input type="checkbox" name="soc" value="${k}" checked> ${SOC_N[k]}${k === 'facebook' && st.meta.page ? ` <small class="muted">(${esc(st.meta.page)})</small>` : ''}${k === 'instagram' && st.meta.ig ? ` <small class="muted">(@${esc(st.meta.ig)})</small>` : ''}${k === 'telegram' && st.telegram.chat ? ` <small class="muted">(${esc(st.telegram.chat)})</small>` : ''}</label>`).join('')}</div>
+      <div id="pub-res" style="margin-top:10px"></div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pub-go">🚀 انشر دابا</button><button class="btn" data-close>إغلاق</button></div>
+      <p class="muted" style="font-size:12px;margin-bottom:0">واتساب، تيك توك، سناب، لينكدإن وX ← زر «مشاركة» («📱 نشر مباشر من التيليفون»).</p>`, box => {
+      $('#pub-go', box).onclick = async () => {
+        const t = $$('[name=soc]:checked', box).map(x => x.value); if (!t.length) return toast('ختار شي شبكة');
+        const b = $('#pub-go', box); b.disabled = true; b.textContent = '⏳ كننشر…';
+        try { $('#pub-res', box).innerHTML = socResHtml(await socialPublish(blob, text, t)); b.textContent = '✓ تنشر'; }
+        catch (e) { $('#pub-res', box).innerHTML = `<div class="lk-res ko">⚠️ ${esc(String(e.message || e).slice(0, 120))}</div>`; b.disabled = false; b.textContent = '🚀 عاود'; }
+      };
+    });
+  }
+  function linksCard() {
+    if (EMBED || S.role !== 'admin' || !syOn()) return '';
+    const c = AG.cfg || {}, s = c.socials || {};
+    const val = k => k[0] === '@' ? (c[k.slice(1)] || '') : (s[k] || '');
+    const icon = p => p.ico || (window.W777Share && window.W777Share.icon ? window.W777Share.icon(p.id) : '') || p.n[0];
+    return `<div class="card card-pad" id="links-card">
+      <h3 class="section-title">🔗 الربط: الحسابات والشبكات</h3>
+      <p class="muted" style="margin-top:0;font-size:13px">ربط الحسابات ديال المكتب بالتطبيق وبالوكيل منير: الروابط كيعرفهم منير وكيعطيهم للزبناء، و<b>تيليغرام + فيسبوك + إنستغرام</b> فيهم <b>نشر مباشر</b> (من الملصق ولا قول لمنير «انشر العقار W777-…»). المفاتيح كيتسجلو مخبيين فالسحابة.</p>
+      <div class="lk-list">${LK.map(p => `<details class="lk" data-lk="${p.id}"><summary><i class="lk-ic" style="background:${p.bg};color:${p.fg || '#fff'}">${icon(p)}</i><b>${esc(p.n)}</b><span class="lk-st" id="lk-st-${p.id}">${(p.f || []).some(f => val(f[0])) ? '🟢 مربوط' : '⚪ ما مربوطش'}</span></summary>
+        <div class="lk-body">
+          ${p.auto === 'claude' ? `<div class="lk-auto" id="lk-auto-claude">⏳</div>
+            <div class="btn-row"><input type="password" id="lk-claude-key" placeholder="sk-ant-…" autocomplete="off" dir="ltr" style="flex:1;min-width:180px"><button class="btn gold sm" data-lk-claude>💾 حفظ المفتاح</button><button class="btn sm" data-lk-claude-del>مسح</button></div>
+            <div class="muted" style="font-size:12.5px;margin-top:6px">المفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (API Keys → Create Key).</div>` : ''}
+          ${(p.f || []).map(([k, l, ph, t]) => `<label class="lk-f"><span>${l}</span><input data-lkf="${k}" value="${esc(val(k))}" placeholder="${esc(ph)}" dir="ltr" ${t === 'tel' ? 'type="tel" inputmode="tel"' : ''} autocomplete="off"></label>`).join('')}
+          ${p.auto && p.auto !== 'claude' ? `<div class="lk-auto" id="lk-auto-${p.id}">⏳ كنشوف النشر المباشر…</div>` : ''}
+          ${(p.sec || []).map(([k, l, ph]) => `<label class="lk-f"><span>🔑 ${l}</span><input type="password" data-lks="${k}" placeholder="${esc(ph)}" dir="ltr" autocomplete="off"></label>`).join('')}
+          ${p.help ? `<details class="lk-help"><summary>📖 كيفاش نجيب المفتاح؟ (فابور)</summary><ol>${p.help.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` : ''}
+          <p class="lk-note">${esc(p.note || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>
+          ${p.f || p.sec ? `<div class="btn-row"><button class="btn gold sm" data-lk-save="${p.id}">💾 حفظ</button>${p.sec ? `<button class="btn sm" data-lk-del="${p.id}">🗑️ مسح المفاتيح</button>` : ''}${p.auto === 'telegram' || p.auto === 'meta' ? `<button class="btn sm" data-lk-test="${p.id}">🧪 جرّب</button>` : ''}</div>` : ''}
+        </div></details>`).join('')}</div></div>`;
+  }
+  function bindLinksCard() {
+    const card = $('#links-card'); if (!card) return;
+    const Sy = window.W777_SYNC;
+    const rpc = (fn, body) => Sy.request('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const setSec = async (n, v) => { const r = await rpc('w777_set_secret', { n, v }); if (!r.ok) throw new Error((await r.text()).slice(0, 120)); };
+    const paintAuto = async force => {
+      let st = null;
+      try { st = await socialStatus(force); } catch (e) { st = null; }
+      if (!card.isConnected) return;
+      const put = (id, h) => { const b = $('#lk-auto-' + id, card); if (b) b.innerHTML = h; };
+      if (!st) { ['facebook', 'instagram', 'telegram'].forEach(id => put(id, '⚠️ ما قدرتش نشوف الحالة (الإنترنت؟)')); return; }
+      const tg = st.telegram || {}, m = st.meta || {};
+      put('telegram', tg.ok ? `🟢 النشر المباشر خدام: البوت @${esc(tg.bot || '')} ← «${esc(tg.chat || '')}»` : tg.bot ? `🟡 البوت @${esc(tg.bot)} واجد — باقي القناة (${esc(tg.why === 'no_chat' ? 'كتبها لتحت' : tg.why || '')})` : '⚪ النشر المباشر ما مربوطش — زيد مفتاح البوت');
+      put('facebook', m.ok ? `🟢 النشر المباشر خدام: الصفحة «${esc(m.page)}»` : m.why && m.why !== 'no_token' ? `⚠️ المفتاح ما خدامش: ${esc(m.why)}` : '⚪ النشر المباشر ما مربوطش — زيد مفتاح Meta');
+      put('instagram', m.ok && m.ig ? `🟢 النشر المباشر خدام: @${esc(m.ig)}` : m.ok ? '🟡 الصفحة مربوطة ولكن ما كاينش حساب إنستغرام مهني مربوط بيها' : '⚪ كيخدم بمفتاح Meta (فخانة فيسبوك)');
+      const on = { telegram: tg.ok, facebook: m.ok, instagram: m.ok && m.ig };
+      Object.entries(on).forEach(([id, ok]) => { const e = $('#lk-st-' + id, card); if (ok && e) e.textContent = '🟢 مربوط + نشر مباشر'; });
+    };
+    const paintClaude = () => rpc('w777_has_secret', { n: 'anthropic_api_key' }).then(r => r.ok ? r.json() : null).then(ok => {
+      const b = $('#lk-auto-claude', card), e = $('#lk-st-claude', card); if (!b) return;
+      b.innerHTML = ok ? '🟢 مفتاح Claude محفوظ — منير كيخدم بـClaude' : '⚪ ما كاينش مفتاح Claude — منير كيخدم بـGemini (فابور)';
+      if (e) e.textContent = ok ? '🟢 مربوط' : '⚪ Gemini فابور';
+    }).catch(() => {});
+    paintAuto(); paintClaude();
+    $('[data-lk-claude]', card).onclick = async () => {
+      const v = pickKey(AG_KEYS.anthropic, $('#lk-claude-key', card).value);
+      if (!v) return toast(AG_KEYS.anthropic.bad, 4500);
+      try { await setSec('anthropic_api_key', v); $('#lk-claude-key', card).value = ''; toast('مفتاح Claude تسجل ✓'); paintClaude(); } catch (e) { toast('تعذر: ' + e.message, 5000); }
+    };
+    $('[data-lk-claude-del]', card).onclick = async () => {
+      if (!(await confirmBox('نمسحو مفتاح Claude؟ (منير كيرجع لـGemini الفابور)', 'مسح', true))) return;
+      try { await setSec('anthropic_api_key', ''); toast('تمسح ✓'); paintClaude(); } catch (e) { toast('تعذر: ' + e.message, 4000); }
+    };
+    $$('[data-lk-save]', card).forEach(b => b.onclick = async () => {
+      const p = LK.find(x => x.id === b.dataset.lkSave), box = b.closest('.lk');
+      const c = AG.cfg || {}, socials = Object.assign({}, c.socials || {}), patch = {};
+      let bad = '';
+      $$('[data-lkf]', box).forEach(i => {
+        const k = i.dataset.lkf, v = i.value.trim().slice(0, 300);
+        if (v && !/^@?(wa|wa_group)$/.test(k) && !lkUrl(k.replace('@', ''), v) && !/^https?:\/\//.test(v)) bad = i.closest('label').querySelector('span').textContent;
+        if (k === 'wa' && v && waPhone(v).length < 9) bad = 'رقم واتساب';
+        if (k[0] === '@') patch[k.slice(1)] = v || null; else if (v) socials[k] = v; else delete socials[k];
+      });
+      if (bad) return toast('⚠️ «' + bad + '» ما مفهومش — كتب الرابط كامل ولا @الاسم', 5000);
+      const secs = $$('[data-lks]', box).filter(i => i.value.trim());
+      b.disabled = true;
+      try {
+        if (p.f) {
+          const r = await Sy.request('/rest/v1/w777_agent_config?id=eq.1', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(patch, { socials, updated_at: new Date().toISOString() })) });
+          if (r && r.ok === false) throw new Error('save');
+          await agLoadCfg();
+        }
+        for (const i of secs) {
+          let v = i.value.trim().replace(/\s+/g, '');
+          if (i.dataset.lks === 'telegram_chat_id') { v = v.replace(/^https?:\/\/t\.me\//i, '@'); if (!/^(@[\w]{4,}|-?\d{5,})$/.test(v)) throw new Error('القناة: كتب @اسم_القناة ولا رقم المجموعة'); }
+          if (i.dataset.lks === 'telegram_bot_token' && !/^\d{6,}:[\w-]{30,}$/.test(v)) throw new Error('مفتاح البوت ماشي صحيح (بحال 123456:ABC…)');
+          if (i.dataset.lks === 'meta_page_token' && !/^EA[\w]{40,}$/.test(v)) throw new Error('مفتاح Meta خاصو يبدا بـ EA…');
+          await setSec(i.dataset.lks, v); i.value = '';
+        }
+        toast('تم الحفظ ✓');
+        const st = $('#lk-st-' + p.id, card); if (st && (p.f || []).some(f => (f[0][0] === '@' ? patch[f[0].slice(1)] : socials[f[0]]))) st.textContent = '🟢 مربوط';
+        if (secs.length) paintAuto(true);
+      } catch (e) { toast('تعذر: ' + e.message, 5000); }
+      finally { b.disabled = false; }
+    });
+    $$('[data-lk-del]', card).forEach(b => b.onclick = async () => {
+      const p = LK.find(x => x.id === b.dataset.lkDel);
+      if (!(await confirmBox(`نمسحو المفاتيح ديال ${p.n}؟ (النشر المباشر كيتوقف)`, 'مسح', true))) return;
+      try { for (const [n] of p.sec) await setSec(n, ''); toast('تمسحو ✓'); paintAuto(true); } catch (e) { toast('تعذر: ' + e.message, 4000); }
+    });
+    $$('[data-lk-test]', card).forEach(b => b.onclick = async () => {
+      const id = b.dataset.lkTest, t = id === 'telegram' ? ['telegram'] : ['facebook'];
+      if (!(await confirmBox(`🧪 ننشرو رسالة تجربة فـ${id === 'telegram' ? 'القناة ديال تيليغرام' : 'صفحة فيسبوك'} دابا؟ (تقدر تمسحها من بعد)`, 'جرّب', false))) return;
+      b.disabled = true;
+      try {
+        const res = await socialPublish(null, '✅ تجربة الربط مع تطبيق «مجموعة الوسيط» — ' + new Date().toLocaleString('ar-MA'), t);
+        const box = $('#lk-auto-' + id, card); if (box) box.insertAdjacentHTML('beforeend', socResHtml(res));
+      } catch (e) { toast('تعذر: ' + e.message, 5000); }
+      finally { b.disabled = false; }
+    });
+    // من «الإعدادات?lk=1» ولا زر «🚀 انشر مباشرة» بلا ربط ← الخانة مفتوحة وظاهرة
+    if (/[?&]lk=1/.test(location.hash)) setTimeout(() => { if (card.isConnected) card.scrollIntoView({ block: 'start' }); }, 300);
   }
   const agKeyRow = (id, label, ph, url, host, how) => `<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">
           <b>${label}</b> <span id="ag-key-st-${id}" class="muted" style="font-size:13px">…</span>
@@ -11449,7 +11650,7 @@
     modal(`<h3>🖼️ ملصق إعلاني جاهز</h3>
       <div class="seg" id="pf">${Object.entries(POSTER_FMT).map(([k, v]) => `<label><input type="radio" name="pf" value="${k}" ${k === kind ? 'checked' : ''}><span>${v[2]}</span></label>`).join('')}</div>
       <div class="poster-prev"><div class="poster-load">⏳ جاري التصميم…</div><img alt=""></div>
-      <div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pp-share">${ic('share', 16)} مشاركة</button><a class="btn" id="pp-dl" download="${esc((p.ref || 'w777') + '.jpg')}">${ic('download', 16)} تحميل</a><button class="btn" data-close>إغلاق</button></div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pp-share">${ic('share', 16)} مشاركة</button>${S.role === 'admin' && syOn() ? '<button class="btn primary" id="pp-pub">🚀 انشر مباشرة</button>' : ''}<a class="btn" id="pp-dl" download="${esc((p.ref || 'w777') + '.jpg')}">${ic('download', 16)} تحميل</a><button class="btn" data-close>إغلاق</button></div>
       <p class="muted" style="font-size:12px;margin:10px 0 0">جاهز لفيسبوك، إنستغرام، تيكتوك وستاتو واتساب. الرمز QR كيحل محادثة واتساب مع المكتب.</p>`, async box => {
       const img = $('.poster-prev img', box), ld = $('.poster-load', box);
       const render = async () => {
@@ -11462,6 +11663,7 @@
         ld.classList.add('hidden'); img.style.opacity = 1;
       };
       $$('[name=pf]', box).forEach(r => r.onchange = () => { kind = r.value; render(); });
+      const pb = $('#pp-pub', box); if (pb) pb.onclick = () => { if (blob) publishModal(blob, grpShareText(p), (p.ref || '') + ' — ' + (p.title || '')); };
       $('#pp-share', box).onclick = async () => {
         if (!blob) return;
         // 📤 v286: نفس لوحة «شارك» ديال استوديو النشر (كل الشبكات فضغطة وحدة)
@@ -12116,6 +12318,7 @@
     ];
     if (admin) G.splice(1, 0, ['🔑', 'المدير فقط', [
       ['👥', 'الإدارة', 'المسجلين، الدعوات، الأداءات، المكافآت، الروابط', '#/agencies/manage'],
+      ['🔗', 'الربط: الحسابات والشبكات', 'كلود، واتساب، فيسبوك، إنستغرام، تيليغرام، تيك توك، سناب، لينكدإن، X + النشر المباشر', '#/settings?s=office&lk=1'],
       ['🩺', 'صحة التطبيق والأمان', 'الأخطاء، النسخ عند المشتركين، مراقبة الأمان (فـ«الإدارة»)', '#/agencies/manage'],
       ['📊', 'تقدم الفريق فالأكاديمية', 'شكون قرا وشكون نجح', '#/learn/team'],
     ]]);
@@ -12686,6 +12889,7 @@
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
+    v291: ['🔗 «الربط» فالإعدادات (المدير): كلود، واتساب، فيسبوك، إنستغرام، تيليغرام، تيك توك، سناب، لينكدإن، X — ومنير كيعرفهم', '🚀 «انشر مباشرة» فالملصق: تيليغرام + فيسبوك + إنستغرام فضغطة (فابور)', '🤖 قول لمنير «انشر العقار W777-…» وكينشرو بعد التأكيد'],
     v290: ['📱 «نشر مباشر من التيليفون» فلوحة «شارك» (الحاسوب): سكاني الرمز ← «شارك» فالتيليفون ← واتساب (حتى الحالة)، فيسبوك، إنستغرام، تيك توك… الصورة/الفيديو/PDF والنص مباشرة', '💬 واتساب فالحاسوب: بلا قائمة الماك — الصورة كتتنسخ و3 اختيارات (التيليفون، التطبيق، الويب)', '✨ «الإعلانات الفورية» و«مشاركة» فصفحة العقار: نفس اللوحة'],
     v289: ['🌐 «الكتالوج» ولّا فآخر القائمة اللي على اليمين'],
     v288: ['📤 «شارك» فالـPDF والفيديو والملصق: «👁️ فتح» للملف، «📱 صيفطو للتيليفون» (AirDrop ← من التيليفون كلشي مباشر حتى الستوري)، وواتساب «💬 بلا الإضافة»', '📄 الـPDF ما بقاش كيضيع: كيبقى تحت بأزرار «فتح / شارك / تحميل»', '🧭 «اكتشف التطبيق» فالقائمة: 34 خدمة كانت مخبّية بزر لكل وحدة'],
