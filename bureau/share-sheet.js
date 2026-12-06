@@ -13,6 +13,10 @@
        فيسبوك / إنستغرام / تيليغرام المربوطين (المدير، «🔗 الربط»): نشر مباشر من الحاسوب (W777Share.publisher)؛
        فيسبوك / إنستغرام / تيك توك / سناب / Pinterest الغير مربوطين: الرمز (QR) كيبان مباشرة ← «شارك» من التيليفون؛
        X / Threads / LinkedIn / Messenger: الصورة كتتنسخ والصفحة كتتحل مباشرة ← «لصق».
+   - v296 (طلب المدير: «بلا رمز QR، المشاركة عادية ومباشرة»): الزر الأخضر الكبير والرمز التلقائي تحيدو.
+       فيسبوك / إنستغرام / تيليغرام المربوطين ← النشر كيبدا فنفس الضغطة (بلا زر ثاني) ← رابط المنشور؛
+       فيسبوك / إنستغرام الغير مربوطين ← بطاقة وحدة «اربط الصفحة مرة وحدة» (الحاسوب ممنوع يدخّل ملف لفيسبوك)؛
+       واتساب بلا قائمة الجهاز ← الصورة كتتنسخ + تطبيق واتساب كيتحل مباشرة؛ تيك توك/Pinterest ← التحميل + صفحة الرفع.
    الاستعمال: W777Share.open({ blob, name, text, title }[, { qr: true }]) — صفحة العقار (الملصق)، REELS، PDF، والاستوديو. */
 (function () {
   'use strict';
@@ -135,12 +139,11 @@
     bg.innerHTML = '<div class="w7s"><div class="w7s-hd">' + (video ? '<video class="w7s-th" muted playsinline preload="metadata"></video>' : pdf ? '<i class="w7s-th w7s-pdf">PDF</i>' : '<img class="w7s-th" alt="">') +
       '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : pdf ? 'شارك الـ PDF' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : 'ضغط على أي شبكة ← المشاركة كتبدا مباشرة') + '</p></div>' +
       '<button class="w7s-x" type="button" aria-label="إغلاق">✕</button></div>' +
-      (mob ? '' : '<button type="button" class="w7s-direct" data-act="qr"><b>📱 نشر مباشر من التيليفون</b><small>واتساب (حتى الحالة) · فيسبوك · إنستغرام · تيك توك — سكاني الرمز وضغط «شارك»</small></button>') +
       '<div class="w7s-g" id="w7s-nets">' + NETS.map(function (n) { return '<button type="button" class="w7s-n" data-net="' + n.id + '"><i style="background:' + n.bg + (n.fg ? ';color:' + n.fg : '') + '">' + (n.ic || svg(n.id)) + '</i><span>' + n.n + '</span></button>'; }).join('') + '</div>' +
       '<div class="w7s-gd" id="w7s-guide" hidden></div>' +
       '<div class="w7s-a"><button type="button" data-act="copy-text">📋 نسخ النص</button><button type="button" class="dk" data-act="download">⬇️ تحميل</button>' +
       (image ? '<button type="button" data-act="system">↗️ أخرى</button>' : '<button type="button" data-act="open">👁️ فتح</button>') + '</div>' +
-      (mob ? '' : '<div class="w7s-tip" id="w7s-tip">💡 <bdi>WhatsApp · Telegram · Mail</bdi> ← قائمة المشاركة ديال الجهاز مباشرة (بحال الصور). <bdi>Facebook · Instagram · TikTok</bdi> ما كيقبلوش ملف من متصفح الحاسوب ← الرمز (QR) كيبان وكتنشر من التيليفون فثانية' + (pubr() && image ? '، ولا مباشرة من هنا إلا ربطتي الصفحة («🔗 الربط»)' : '') + '.</div>') +
+      (mob ? '' : '<div class="w7s-tip" id="w7s-tip">💡 <bdi>WhatsApp · Telegram · Mail</bdi> ← كيتحلّو مباشرة ب' + what + '. <bdi>Facebook · Instagram</bdi> ← ' + (pubr() && image ? 'كينشر نيشان فالصفحة المربوطة («🔗 الربط»)' : 'من التيليفون') + '.</div>') +
       '</div>';
     var th = bg.querySelector('.w7s-th'); if (!pdf) th.src = url;
     var pngB = null; if (image) toPng(o.blob).then(function (x) { pngB = x; }, function () { /* */ });
@@ -151,7 +154,7 @@
       } catch (x) { return Promise.resolve(false); }
     }
     var PB = image ? pubr() : null, LINK = null;
-    if (PB) Promise.resolve().then(function () { return PB.linked(); }).then(function (l) { LINK = l || []; }, function () { LINK = []; });
+    var linkP = PB ? Promise.resolve().then(function () { return PB.linked(); }).then(function (l) { LINK = l || []; return LINK; }, function () { LINK = []; return LINK; }) : Promise.resolve([]);
     var gd = bg.querySelector('#w7s-guide');
     function close() { bg.remove(); document.removeEventListener('keydown', onKey); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); }
     function onKey(ev) { if (ev.key === 'Escape') close(); }
@@ -203,6 +206,11 @@
         if (mob) { sysShare(o); return; }
         // v294: ضغطة وحدة = مشاركة مباشرة
         if (API_NETS[n.id] && PB && LINK && LINK.indexOf(n.id) >= 0) { apiPub(n); return; }
+        // v296: فيسبوك / إنستغرام (الحاسوب): مربوط ← نشر فنفس الضغطة؛ ما مربوطش ← «اربط مرة وحدة»
+        if ((n.id === 'facebook' || n.id === 'instagram') && image) {
+          if (PB && LINK === null) { showGd('<b>⏳ ' + esc(n.n) + '…</b>'); linkP.then(function (l) { if (l.indexOf(n.id) >= 0) apiPub(n); else needLink(n); }); return; }
+          needLink(n); return;
+        }
         if (SHEET_NETS[n.id] && can) {
           sysShare(o);
           var app0 = n.id === 'email' ? 'Mail' : n.n;
@@ -212,7 +220,8 @@
             n.id === 'whatsapp' ? '<button type="button" data-g="wa">💬 بلا الإضافة</button><button type="button" data-g="waweb">🌐 WhatsApp Web</button>' : '');
           return;
         }
-        if (PHONE_NETS[n.id]) { qr(n); return; }
+        if (n.id === 'whatsapp') { waDirect(n); return; }
+        if (n.id === 'snapchat') { qr(n); return; }
         if (n.m === 'system' && can) {
           sysShare(o);
           var app = n.id === 'email' ? 'Mail' : n.n;
@@ -237,8 +246,9 @@
         }
         // upload (ولا فيديو / PDF): الملف كيتحمّل والنص كيتنسخ
         download(o.blob, o.name);
+        if (n.id !== 'snapchat') { window.open(n.url(o.text), '_blank', 'noopener'); n.opened = 1; } // v296: الصفحة كتتحل فنفس الضغطة
         copyText(o.text).then(function (ok) {
-          guide(n, true, [what + (image ? ' تحمّلات' : ' تحمّل') + ' (Téléchargements)' + (ok && o.text ? ' والنص تنسخ' : '') + (n.id === 'snapchat' ? '' : ' — ضغط «↗️ حل ' + n.n + '»'), 'فـ' + n.n + ': ' + (image || n.m === 'upload' ? n.w : 'ضغط «Photo/vidéo» ولا 📎'),
+          guide(n, true, [what + (image ? ' تحمّلات' : ' تحمّل') + ' (Téléchargements)' + (ok && o.text ? ' والنص تنسخ' : '') + (n.id === 'snapchat' ? '' : ' و' + n.n + ' تحلّ'), 'فـ' + n.n + ': ' + (image || n.m === 'upload' ? n.w : 'ضغط «Photo/vidéo» ولا 📎'),
             n.id === 'snapchat' ? '' : 'اختار ' + what + ' من «Téléchargements» (ولا جرّو للصفحة)', n.id === 'snapchat' ? '' : 'فالوصف دير «لصق» (' + paste + ') ← النص، ومن بعد «نشر»']);
         });
       };
@@ -290,10 +300,9 @@
     // 🚀 v294: النشر المباشر من الحاسوب (الصفحة/القناة المربوطة)
     function apiPub(n) {
       showGd('<b>🚀 ' + esc(n.n) + ' — نشر مباشر من الحاسوب</b><ol><li>' + what + ' والنص غادي يتنشرو فـ' + (n.id === 'telegram' ? 'القناة' : 'الصفحة') + ' ديالك المربوطة</li></ol>' +
-        '<div class="w7s-gb"><button type="button" class="w7s-gq" data-g="pub">🚀 انشر دابا</button><button type="button" data-g="qr">📱 من التيليفون</button></div><div id="w7s-pubres"></div>');
-      gd.querySelector('[data-g=qr]').onclick = function () { qr(n); };
+        '<div class="w7s-gb"><button type="button" class="w7s-gq" data-g="pub">🚀 انشر دابا</button></div><div id="w7s-pubres"></div>');
       var b = gd.querySelector('[data-g=pub]');
-      b.onclick = function () {
+      var go = function () {
         b.disabled = true; b.textContent = '⏳ كننشر…';
         Promise.resolve().then(function () { return PB.publish(o.blob, o.text, [n.id]); }).then(function (res) {
           var r = (res && res[n.id]) || {};
@@ -304,6 +313,17 @@
           b.disabled = false; b.textContent = '🚀 عاود';
         });
       };
+      b.onclick = go; go(); // v296: النشر كيبدا فنفس الضغطة
+    }
+    // v296: فيسبوك / إنستغرام ما مربوطينش: المتصفح ممنوع يدخّل ملف لفيسبوك ← الربط مرة وحدة (فابور) هو النشر المباشر
+    function needLink(n) {
+      var acc = PB ? '<button type="button" class="w7s-gq" data-g="acc">🔗 اربط ' + esc(n.n) + ' دابا (مرة وحدة)</button>' : '';
+      showGd('<b>' + esc(n.n) + ' — النشر المباشر من الحاسوب</b><ol>' +
+        (PB ? '<li>اربط صفحة ' + esc(n.n) + (n.id === 'instagram' ? ' (الحساب المهني)' : '') + ' مرة وحدة فـ«🔗 الربط» — فابور</li><li>من بعد: ضغطة وحدة على ' + esc(n.n) + ' هنا ← الإعلان كيتنشر نيشان ✓</li>'
+          : '<li>' + esc(n.n) + ' ما كيقبلش ' + what + ' من متصفح الحاسوب (ممنوع)</li><li>من التيليفون كيمشي نيشان: «مشاركة» ← ' + esc(n.n) + '</li>') +
+        '</ol><div class="w7s-gb">' + acc + '<button type="button" data-g="qr">📱 من التيليفون</button></div>');
+      var a = gd.querySelector('[data-g=acc]'); if (a) a.onclick = function () { close(); try { PB.settings(); } catch (x) { /* */ } };
+      gd.querySelector('[data-g=qr]').onclick = function () { qr(n); };
     }
     function airdrop() {
       sysShare(o);
