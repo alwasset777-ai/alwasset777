@@ -41,29 +41,24 @@ const SHOT = process.env.SHOT;
   const order = await p.$$eval('.w7s > *', a => a.map(x => x.className || x.id));
   if (order.indexOf('w7s-direct') < 0 || order.indexOf('w7s-direct') > order.indexOf('w7s-g')) bad.push('direct button not above nets ' + order.join());
 
-  // 2) واتساب: بلا قائمة الماك، الصورة كتتنسخ، والدليل فيه 3 اختيارات — حتى صفحة ما كتتحل بوحدها
+  // 2) v294: واتساب ← قائمة المشاركة ديال الجهاز مباشرة بالملف (بحال الصور) + الاختيارات الأخرى فالدليل
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(500);
-  let st = await p.evaluate(() => ({ s: window.__shared.length, c: window.__clip.slice(), o: window.__opened.slice() }));
-  if (st.s !== 0) bad.push('wa opened the Mac share menu');
-  if (!st.c.some(x => /image\/png/.test(x))) bad.push('wa image not copied ' + JSON.stringify(st.c));
+  let st = await p.evaluate(() => ({ s: window.__shared.slice(), c: window.__clip.slice(), o: window.__opened.slice() }));
+  if (st.s.length !== 1 || st.s[0].f !== 'image/jpeg' || st.s[0].t !== TEXT) bad.push('wa: system share with the file ' + JSON.stringify(st.s));
   if (st.o.length) bad.push('wa opened a page by itself ' + st.o);
+  if (!/Modifier les extensions/.test(await p.textContent('#w7s-guide'))) bad.push('wa guide no extensions hint');
   for (const g of ['qr', 'wa', 'waweb', 'text']) if (!(await p.$(`#w7s-guide [data-g=${g}]`))) bad.push('wa guide missing ' + g);
   if (!/الحالة/.test(await p.textContent('#w7s-guide'))) bad.push('wa guide no status hint');
   await p.click('#w7s-guide [data-g=waweb]'); await p.waitForTimeout(200);
   st = await p.evaluate(() => window.__opened.slice());
   if (!/web\.whatsapp\.com\/send\?text=/.test(st[0] || '')) bad.push('waweb ' + st);
 
-  // 3) فيسبوك: الصورة كتتنسخ، الصفحة ما كتتحلّش حتى يضغط «↗️ حل Facebook»
+  // 3) v294: فيسبوك (ما مربوطش) ← الرمز (QR) كيبان مباشرة، بلا صفحة
   await p.evaluate(() => { window.__opened.length = 0; window.__clip.length = 0; });
-  await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(500);
-  st = await p.evaluate(() => ({ c: window.__clip.slice(), o: window.__opened.slice() }));
-  if (!st.c.some(x => /image\/png/.test(x)) || st.o.length) bad.push('fb ' + JSON.stringify(st));
-  if (!(await p.$('#w7s-guide [data-g=qr]')) || !(await p.$('#w7s-guide [data-g=page]'))) bad.push('fb guide buttons');
-  await p.click('#w7s-guide [data-g=page]'); await p.waitForTimeout(200);
-  if (!/facebook\.com/.test((await p.evaluate(() => window.__opened[0])) || '')) bad.push('fb page not opened by button');
+  await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(300);
+  if (!/Facebook — من التيليفون/.test(await p.textContent('#w7s-guide'))) bad.push('fb: no direct qr ' + await p.textContent('#w7s-guide'));
 
   // 4) QR: الرفع (الصورة + النص) ← الرمز ← الرابط share.html?f=uid/id
-  await p.click('#w7s-guide [data-g=qr]');
   await p.waitForSelector('#w7s-qrbox svg', { timeout: 8000 }).catch(() => bad.push('no qr svg'));
   const link = await p.$eval('#w7s-guide', g => g.dataset.link).catch(() => '');
   if (!/\/bureau\/share\.html\?f=[0-9a-f-]{36}\/[a-z0-9-]+$/.test(link || '')) bad.push('qr link ' + link);
