@@ -2750,3 +2750,10 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .lk-res { font-size: 13px; font-weight: 800; margin-top: 4px; }
 .lk-res.ko { color: #b3261e; }
 .lk-pick { display: flex; flex-direction: column; gap: 8px; }
+
+/* 🪙 v292: الحاسوب — شعار «مجموعة الوسيط» كبير فالرئيسية كيعمّر العلو ديال الشريط (سطر البحث + سطر المدن)، بطلب المدير.
+   الهامش التحتاني السالب كيخلي السطر الأول بنفس العلو، والمدن كيبداو من بعد الشعار (--lg). */
+@media (min-width: 960px) {
+  body.on-home .topbar .logo-pill.logo-coin { height: 86px; margin: -4px 0 -36px; }
+  body.on-home .city-ticker { --lg: 104px; }
+}
