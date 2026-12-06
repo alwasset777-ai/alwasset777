@@ -128,7 +128,7 @@
   - نصوص نماذج العقود: `files/contrats/texts.json` (مولّد بـ `python3 tools/contracts_text.py`).
 - «🔑 الإدارة» (`#/agencies/manage` وكل فئة، للمدير): العرض الافتراضي «👥 المسجلين» (`self_signup` ولا `terms_at`) بخانة لكل واحد (`memberCard` فـ`viewAgManage`: الإيميل، الهاتف، المكان، تاريخ التسجيل، المقعد، الاشتراك وشحال باقي، الهوية، العقارات). رسائل واتساب: «📲 رسالة الدعوة» (`inviteMsg`: التسجيل بالإيميل والكود، **بلا رمز ولا كلمة سر**)، «رسالة الترحيب» (`welcomeMsg`) و«⏰ تذكير» (`remindMsg`). الحسابات القديمة الفارغة بالرموز فالعرض «🗝️».
 - «التمويل العقاري» (`#/tamwil`): البيانات فـ `tools/finance/institutions.json` ← `python3 tools/finance/build_app_data.py` كيولد `docs/bureau/finance-data.js` (معلومات تعريفية فقط، بلا نسب حتى يأكدها المكتب). الشعارات فـ `docs/bureau/icons/fin/*.webp`. ملفات PDF (الدليل + طلبات الاتفاقيات) كتتولد بـ `python3 tools/finance/guide.py` و `letters.py` وما كتدخلش للتطبيق.
-- الوكيل الذكي: Supabase Edge Function `supabase/functions/w777-agent/index.ts` (Gemini فابور أولاً؛ Claude غير إلا زاد المدير مفتاحو). الأدوات كتتنفذ فالمتصفح (`agRunTool` فـ `app.js`).
+- الوكيل الذكي: Supabase Edge Function `supabase/functions/w777-agent/index.ts` (Gemini فابور أولاً؛ Claude غير إلا زاد المدير مفتاحو — **مفتاح Claude تزاد 6 دجنبر 2026**). إلا Claude ما جاوبش (الرصيد سالا، المفتاح غالط، الضغط) ← `viaGemini()` كيجاوب بـGemini الفابور بلاصتو (السبب فالسجلات `claude_fallback`، بلا المفتاح) — منير ما كيتوقفش أبداً بسبب Claude. الأدوات كتتنفذ فالمتصفح (`agRunTool` فـ `app.js`).
 - قاعدة البيانات: `docs/bureau/supabase.sql` (كل تبديل كيتزاد هنا وكيتطبق live).
 
 ## أوامر

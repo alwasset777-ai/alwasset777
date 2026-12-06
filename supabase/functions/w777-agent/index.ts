@@ -653,7 +653,8 @@ Deno.serve(async (req) => {
   const qText = typeof lastMsg?.content === "string" ? lastMsg.content : ((lastMsg?.content ?? []) as Blk[]).filter((b: Blk) => b.type === "text").map((b: Blk) => b.text).join(" ");
   const hasFile = Array.isArray(lastMsg?.content) && (lastMsg.content as Blk[]).some((b: Blk) => b.type === "image" || b.type === "document");
   const needsTool = lastIsQuestion && !hasFile && qText.length < 400 && NEED_TOOL.test(qText) && !NO_TOOL.test(qText);
-  if (!apiKey) {
+  // Gemini (فابور): ملي ما كاينش مفتاح Claude، ولا Claude ما خدمش (الرصيد سالا، المفتاح غالط، ضغط…) ← منير ما كيتوقفش
+  const viaGemini = async () => {
     if (body.stream) return geminiSSE(geminiKey!, `${SYSTEM}\n\n${turnInfo}`, messages, { used, provider: "gemini" }, CORS, true, false, needsTool);
     try {
       const r = await gemini(geminiKey!, `${SYSTEM}\n\n${turnInfo}`, messages, true, needsTool);
@@ -664,7 +665,8 @@ Deno.serve(async (req) => {
       if (st === 400 || st === 401 || st === 403) return json({ error: "api", status: st, message: String((e as Error).message) }, 502);
       return json({ error: "server", message: String(e) }, 500);
     }
-  }
+  };
+  if (!apiKey) return viaGemini();
 
   const client = new Anthropic({ apiKey });
   try {
@@ -686,6 +688,8 @@ Deno.serve(async (req) => {
     });
     return json({ content: resp.content, stop_reason: resp.stop_reason, usage: resp.usage, used, provider: "claude" });
   } catch (e) {
+    // v293: Claude ما جاوبش (الرصيد، المفتاح، الضغط) ← Gemini الفابور بلاصتو، والسبب فالسجلات (بلا المفتاح)
+    if (geminiKey) { console.error("claude_fallback", (e as { status?: number }).status ?? 0, String((e as Error).message ?? e).slice(0, 160)); return viaGemini(); }
     if (e instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 429);
     if (e instanceof Anthropic.APIError) return json({ error: "api", status: e.status, message: e.message }, 502);
     return json({ error: "server", message: String(e) }, 500);
