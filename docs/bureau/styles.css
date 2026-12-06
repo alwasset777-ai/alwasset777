@@ -2764,3 +2764,34 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .hrow[data-hr="net"] .hr-ic, html body.lite .hrow[data-hr="net"] .hr-ic { animation-delay: 1.5s !important; }
 /* 👉 v298: أيقونات المجموعات (فيسبوك، تيليغرام، واتساب، الرسائل) على اليمين قدّام كلمة «المجموعات» (قبل كانت كتمشي لليسار حدا GAMES) */
 @media (min-width: 521px) { .grp-side { justify-content: flex-start; column-gap: 22px; } }
+/* 📥 v299: «التنزيلات» (#/downloads) */
+.dl-folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dl-folder { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line, #e6e6e6); text-align: center; color: inherit; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+.dl-folder b { font-size: 16px; font-weight: 900; }
+.dl-folder small { font-size: 12px; color: var(--muted, #777); }
+.dl-fic { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #fdf3dc, #f3e2b6); display: grid; place-items: center; position: relative; }
+.dl-fic > i { font-size: 46px; font-style: normal; }
+.dl-fic img, .dl-fic video, .dl-last img, .dl-last video, .dl-th img, .dl-th video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dl-nets { display: flex; flex-direction: column; gap: 10px; }
+.dl-net { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line, #e6e6e6); color: inherit; text-decoration: none; }
+.dl-net > span:not(.dl-last) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dl-net b { font-weight: 900; } .dl-net small { color: var(--muted, #777); font-size: 12px; }
+.dl-nic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: #555; font-style: normal; flex: none; font-size: 20px; }
+.dl-nic svg { width: 24px; height: 24px; }
+.dl-nic[data-n=whatsapp] { background: #25d366; } .dl-nic[data-n=facebook] { background: #0866ff; } .dl-nic[data-n=instagram] { background: linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
+.dl-nic[data-n=tiktok], .dl-nic[data-n=threads], .dl-nic[data-n=x] { background: #111; } .dl-nic[data-n=telegram] { background: #26a5e4; } .dl-nic[data-n=messenger] { background: linear-gradient(45deg,#0695ff,#a334fa,#ff6968); }
+.dl-nic[data-n=linkedin] { background: #0a66c2; } .dl-nic[data-n=pinterest] { background: #e60023; } .dl-nic[data-n=snapchat] { background: #fffc00; color: #111; } .dl-nic[data-n=email] { background: #ea4335; } .dl-nic[data-n=general] { background: #c8102e; }
+.dl-last { width: 52px; height: 52px; border-radius: 10px; overflow: hidden; flex: none; position: relative; }
+.dl-last:empty { display: none; }
+.dl-ord { margin: 0 0 12px; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.dl-item { background: var(--surface); border: 1px solid var(--line, #e6e6e6); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.dl-th { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: #111; cursor: zoom-in; position: relative; overflow: hidden; }
+.dl-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 30px; text-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; }
+.dl-file { display: grid; place-items: center; width: 100%; height: 100%; font-style: normal; font-weight: 900; font-size: 26px; color: #fff; background: #c8102e; }
+.dl-meta { padding: 8px 10px 0; display: flex; flex-direction: column; min-width: 0; }
+.dl-meta b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: right; }
+.dl-meta small { font-size: 11px; color: var(--muted, #777); }
+.dl-acts { display: flex; gap: 6px; padding: 8px 10px 10px; }
+.dl-acts .btn { flex: 1; padding-inline: 0; justify-content: center; }
+@media (max-width: 520px) { .dl-folders { grid-template-columns: 1fr; } .dl-folder { flex-direction: row; text-align: start; } .dl-fic { width: 76px; flex: none; } .dl-fic > i { font-size: 30px; } .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

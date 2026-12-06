@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v298'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v299'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1603,6 +1603,7 @@
     else if (a === 'loan') { nav = 'loan'; viewLoan(query); }
     else if (a === 'tamwil') { nav = 'tamwil'; await viewTamwil(parts, query); }
     else if (a === 'catalog') { nav = 'catalog'; viewCatalog(); }
+    else if (a === 'downloads') { nav = 'downloads'; await viewDownloads(query); }
     else if (a === 'explore') { nav = 'explore'; viewExplore(); }
     else if (a === 'game') { nav = 'game'; await viewGame(b); }
     else if (a === 'ad-maker') { nav = 'ad-maker'; viewAdMaker(query); }
@@ -12331,6 +12332,87 @@
         `<a class="xp-it" ${act === 'tour' ? 'href="#" data-tour' : `href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}`}><span class="xp-ic">${i}</span><span class="xp-t"><b>${esc(ti)}</b><small>${esc(d)}</small></span><span class="xp-go">${ext ? '↗' : '‹'}</span></a>`).join('')}</div></section>`).join('')}</div>`;
   }
   // 🌐 v286: صفحة «الكتالوج» (من القائمة الجانبية ولا من صفحة العقار): الرابط العمومي + زر لكل عقار متاح
+  /* 📥 v299: «التنزيلات» — كل صورة / فيديو / ملف تحمّل ولا تشارك (لوحة «شارك»، «تحميل» ديال الملصق…) كيتحفظ فهاد الجهاز
+     (IndexedDB منفصلة `w777_downloads`، ما كتتزامنش) ← صفحة #/downloads: الصور / الفيديو / الملفات ← الشبكة ← الأحدث أولاً */
+  const DLK = { image: ['🖼️', 'الصور'], video: ['🎬', 'الفيديو'], file: ['📄', 'الملفات'] };
+  const DLN = { whatsapp: 'WhatsApp', facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', messenger: 'Messenger', telegram: 'Telegram', x: 'X', threads: 'Threads', linkedin: 'LinkedIn', pinterest: 'Pinterest', snapchat: 'Snapchat', email: 'البريد', general: 'تحميل عادي', other: 'مشاركة أخرى' };
+  const DL_MAX = { image: 120, video: 30, file: 60 }; // باش ما تعمّرش الذاكرة ديال الجهاز
+  const dlKind = (b, name) => /^image\//.test(b.type || '') ? 'image' : /^video\//.test(b.type || '') ? 'video' : /\.(jpe?g|png|webp|gif)$/i.test(name || '') ? 'image' : /\.(mp4|webm|mov)$/i.test(name || '') ? 'video' : 'file';
+  let dlDbP = null;
+  const dlDb = () => dlDbP || (dlDbP = new Promise((ok, ko) => {
+    try {
+      const r = indexedDB.open('w777_downloads', 1);
+      r.onupgradeneeded = () => { const s = r.result.createObjectStore('items', { keyPath: 'id' }); s.createIndex('at', 'at'); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => { dlDbP = null; ko(r.error); };
+    } catch (e) { dlDbP = null; ko(e); }
+  }));
+  const dlTx = async (mode, fn) => { const db = await dlDb(); return new Promise((ok, ko) => { const t = db.transaction('items', mode), s = t.objectStore('items'); let out; Promise.resolve(fn(s)).then(v => { out = v; }); t.oncomplete = () => ok(out); t.onerror = () => ko(t.error); t.onabort = () => ko(t.error); }); };
+  const dlReq = r => new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  async function dlAll() { try { return (await dlTx('readonly', s => dlReq(s.getAll()))) || []; } catch (e) { return []; } }
+  const dlRecent = new Map(); // نفس الملف لنفس الشبكة ما كيتعاودش (20 ثانية)
+  async function dlAdd(blob, name, net, text) {
+    try {
+      if (!blob || !blob.size) return;
+      net = DLN[net] ? net : 'general';
+      const key = net + '|' + blob.size + '|' + (name || '');
+      if (Date.now() - (dlRecent.get(key) || 0) < 20000) return; dlRecent.set(key, Date.now());
+      const kind = dlKind(blob, name), at = new Date().toISOString();
+      const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), kind, net, name: String(name || 'wasset').slice(0, 120), type: blob.type || '', size: blob.size, text: String(text || '').slice(0, 2000), at, blob };
+      await dlTx('readwrite', s => { s.put(it); });
+      // كنحيدو القدام فاش كيفوتو الحد
+      const all = (await dlAll()).filter(x => x.kind === kind).sort((a, b) => b.at.localeCompare(a.at));
+      const old = all.slice(DL_MAX[kind] || 60);
+      if (old.length) await dlTx('readwrite', s => { old.forEach(x => s.delete(x.id)); });
+    } catch (e) { console.warn('dl', e); }
+  }
+  async function dlDel(id) { try { await dlTx('readwrite', s => { s.delete(id); }); } catch (e) { /* */ } }
+  if (window.W777Share) window.W777Share.recorder = dlAdd;
+  // أي رابط تحميل (blob/data) فالتطبيق ← كيتسجل «تحميل عادي» (لوحة «شارك» كتسجل بوحدها: data-w7rec)
+  document.addEventListener('click', ev => {
+    const a = ev.target && ev.target.closest && ev.target.closest('a[download]');
+    if (!a || a.dataset.w7rec || !/^(blob|data):/.test(a.href || '')) return;
+    fetch(a.href).then(r => r.blob()).then(b => dlAdd(b, a.getAttribute('download') || 'wasset', a.dataset.net || 'general')).catch(() => {});
+  }, true);
+  let dlUrls = [];
+  const dlDate = iso => { try { return new Date(iso).toLocaleString('ar-MA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(iso).slice(0, 16).replace('T', ' '); } };
+  const dlNetIc = n => (window.W777Share && window.W777Share.icon && window.W777Share.icon(n)) || (n === 'general' ? '⬇️' : n === 'linkedin' ? '<b>in</b>' : '↗️');
+  async function viewDownloads(query) {
+    dlUrls.forEach(u => URL.revokeObjectURL(u)); dlUrls = [];
+    const q = new URLSearchParams(query || ''), k = DLK[q.get('k')] ? q.get('k') : '', n = q.get('n') || '', ord = q.get('o') === 'old' ? 'old' : 'new';
+    const box = main(); box.innerHTML = '<div class="loading">⏳</div>';
+    const all = (await dlAll()).sort((a, b) => b.at.localeCompare(a.at));
+    if (!box.isConnected || location.hash.split('?')[0] !== '#/downloads') return;
+    const url = b => { const u = URL.createObjectURL(b); dlUrls.push(u); return u; };
+    const thumb = x => x.kind === 'image' ? `<img src="${url(x.blob)}" alt="" loading="lazy">` : x.kind === 'video' ? `<video src="${url(x.blob)}#t=0.5" muted playsinline preload="metadata"></video><i class="dl-play">▶</i>` : `<i class="dl-file">${/pdf/i.test(x.type + x.name) ? 'PDF' : '📄'}</i>`;
+    const head = (t, sub, back) => `<div class="page-head"><div><h1>${t}</h1><div class="sub">${sub}</div></div>${back ? `<a class="btn sm" href="${back}">← رجوع</a>` : ''}</div>`;
+    if (!k) {
+      box.innerHTML = head('📥 التنزيلات', 'الصور والفيديوهات والملفات اللي حمّلتي ولا شاركتي — محفوظين فهاد الجهاز') +
+        `<div class="dl-folders">${Object.entries(DLK).map(([kk, [ic, t]]) => { const xs = all.filter(x => x.kind === kk), last = xs[0];
+          return `<a class="dl-folder" href="#/downloads?k=${kk}"><span class="dl-fic">${last && kk !== 'file' ? thumb(last) : `<i>${ic}</i>`}</span><b>${ic} ${t}</b><small>${xs.length ? xs.length + ' · آخر واحد ' + dlDate(last.at) : 'خاوي'}</small></a>`; }).join('')}</div>` +
+        `<p class="muted" style="font-size:12.5px;margin-top:12px">💡 كيتسجلو أوتوماتيكيا ملي كتضغط «تحميل» ولا شي شبكة فـ«📤 شارك» (الملصق، Reels، الـPDF…). الحد: ${DL_MAX.image} صورة، ${DL_MAX.video} فيديو، ${DL_MAX.file} ملف — القدام كيتمسحو بوحدهم.</p>`;
+      return;
+    }
+    const [kic, kt] = DLK[k], xs = all.filter(x => x.kind === k);
+    if (!n) {
+      const nets = {}; xs.forEach(x => { (nets[x.net] = nets[x.net] || []).push(x); });
+      const order = Object.keys(nets).sort((a, b) => nets[b][0].at.localeCompare(nets[a][0].at));
+      box.innerHTML = head(`${kic} ${kt}`, xs.length ? `${xs.length} · مرتبين بآخر واحد` : 'باقي ما كاين والو', '#/downloads') +
+        (order.length ? `<div class="dl-nets">${order.map(nn => `<a class="dl-net" href="#/downloads?k=${k}&n=${nn}"><i class="dl-nic" data-n="${nn}">${dlNetIc(nn)}</i><span><b>${esc(DLN[nn] || nn)}</b><small>${nets[nn].length} · ${dlDate(nets[nn][0].at)}</small></span><span class="dl-last">${k !== 'file' ? thumb(nets[nn][0]) : ''}</span></a>`).join('')}</div>`
+          : `<div class="card card-pad empty-note">ملي تحمّل ولا تشارك ${kt === 'الملفات' ? 'شي ملف' : kt === 'الفيديو' ? 'شي فيديو' : 'شي صورة'} غادي يبان هنا.</div>`);
+      return;
+    }
+    const list = xs.filter(x => x.net === n); if (ord === 'old') list.reverse();
+    box.innerHTML = head(`${kic} ${kt} · ${esc(DLN[n] || n)}`, `${list.length} — ${ord === 'old' ? 'الأقدم أولاً' : 'الأحدث أولاً'}`, '#/downloads?k=' + k) +
+      `<div class="chips dl-ord"><a class="chip${ord === 'new' ? ' on' : ''}" href="#/downloads?k=${k}&n=${n}">🕒 الأحدث أولاً</a><a class="chip${ord === 'old' ? ' on' : ''}" href="#/downloads?k=${k}&n=${n}&o=old">⏳ الأقدم أولاً</a></div>` +
+      `<div class="dl-grid">${list.map(x => `<div class="dl-item" data-id="${x.id}"><button class="dl-th" type="button" data-dl-open>${thumb(x)}</button>
+        <div class="dl-meta"><b title="${esc(x.name)}">${esc(x.name)}</b><small>${dlDate(x.at)} · ${Math.max(1, Math.round(x.size / 1024))} KB</small></div>
+        <div class="dl-acts"><button class="btn sm" type="button" data-dl-get title="تحميل">⬇️</button><button class="btn sm gold" type="button" data-dl-share title="شارك">📤</button><button class="btn sm" type="button" data-dl-del title="مسح">🗑️</button></div></div>`).join('') || '<div class="card card-pad empty-note">خاوي.</div>'}</div>`;
+    const find = el => list.find(x => x.id === el.closest('.dl-item').dataset.id);
+    $$('[data-dl-open]', box).forEach(b => b.onclick = () => { const x = find(b); const w = window.open(url(x.blob), '_blank'); if (!w) toast('حلّ الصفحات المنبثقة'); });
+    $$('[data-dl-get]', box).forEach(b => b.onclick = () => { const x = find(b), a = document.createElement('a'); a.href = url(x.blob); a.download = x.name; a.dataset.w7rec = '1'; document.body.appendChild(a); a.click(); a.remove(); });
+    $$('[data-dl-share]', box).forEach(b => b.onclick = () => { const x = find(b); if (window.W777Share) window.W777Share.open({ blob: x.blob, name: x.name, text: x.text || '', title: x.name }); });
+    $$('[data-dl-del]', box).forEach(b => b.onclick = async () => { const x = find(b); if (!(await confirmBox('نمسح هاد ' + (k === 'image' ? 'الصورة' : k === 'video' ? 'الفيديو' : 'الملف') + ' من التنزيلات؟', 'مسح', true))) return; await dlDel(x.id); viewDownloads(query); });
+  }
   function viewCatalog() {
     const list = S.props.filter(p => p.status === 'available' && !p.partner && !p.pub).sort((a, b) => (!!b.catalog - !!a.catalog) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
     main().innerHTML = `<div class="page-head"><div><h1>🌐 الكتالوج</h1><div class="sub">العقارات اللي كيشوفوها الزبناء والزوار (بلا معلومات المالك)</div></div></div>
@@ -12896,6 +12978,7 @@
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
+    v299: ['📥 «التنزيلات» فآخر القائمة: الصور، الفيديو والملفات اللي حمّلتي ولا شاركتي — مرتبين حسب الشبكة، الأحدث أولاً'],
     v298: ['👉 أيقونات المجموعات ولاو على اليمين قدّام كلمة «المجموعات»'],
     v297: ['👤 «مشترك جديد»: علامة «+» بيضاء بحاشية كحلة باش تبان مزيان'],
     v296: ['📤 «مشاركة» بلا رمز QR: فيسبوك وإنستغرام المربوطين كينشرو نيشان فنفس الضغطة', '💬 واتساب كيتحل مباشرة بالصورة (قائمة الجهاز ولا تطبيق واتساب)'],

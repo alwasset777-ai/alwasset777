@@ -66,7 +66,7 @@ const SHOT = process.env.SHOT;
   if (!(await p.$('.sidenav a[href="#/explore"]'))) bad.push('no explore in sidenav');
   // v289: «الكتالوج» فآخر القائمة
   const last = await p.$$eval('.sidenav a[href]', a => a[a.length - 1].getAttribute('href'));
-  if (last !== '#/catalog') bad.push('catalog not last: ' + last);
+  if (last !== '#/downloads') bad.push('downloads not last: ' + last); // v299
   await p.evaluate(() => { location.hash = '#/explore'; }); await p.waitForTimeout(1000);
   const items = await p.$$eval('.xp-it', a => a.map(x => ({ h: x.getAttribute('href'), ext: x.target === '_blank', tour: x.hasAttribute('data-tour') })));
   if (items.length < 25) bad.push('explore items ' + items.length);
