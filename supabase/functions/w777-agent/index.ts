@@ -12,6 +12,7 @@ const CORS_BASE = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+let CLAUDE_OFF = 0; // v293: وقت رجوع Claude (من بعد «الرصيد سالا» ولا مفتاح مرفوض)
 const DAILY_LIMIT = Number(Deno.env.get("W777_AGENT_DAILY_LIMIT") ?? "150");
 const MODEL = "claude-opus-5-5";
 // لعبة «وصلة العقار»: مساعد اللعبة (بلا أدوات) — حد يومي للزوار بلا حساب (لكل IP وللمجموع)
@@ -328,7 +329,11 @@ function wav(pcm: Uint8Array, rate: number) {
   return out;
 }
 // بلا تعليمات قبل النص: نموذج الصوت كان أحياناً كيقرا الجملة الإنجليزية بصوت عالي قبل الدارجة
-const TTS_STYLE: Record<string, string> = {};
+// v293: تعليمات النطق للصوت (Gemini TTS كيفهم «كيفاش يقرا» قبل النص): الفصحى بنطق سليم وإعراب، بلا تقطيع
+const TTS_STYLE: Record<string, string> = {
+  ar: "Read the following Arabic text aloud in fluent, eloquent Modern Standard Arabic (الفصحى), with correct classical pronunciation, clear letters (ق، ض، ظ، ث، ذ) and proper case endings where natural, like a calm and confident professional Arab news anchor: warm, smooth, natural flowing pace, no robotic pauses, never a dialect accent. Say only the text: ",
+  darija: "Read the following text aloud in natural, warm Moroccan Darija, like a friendly real-estate agent from Meknès, smooth and fluent. Say only the text: ",
+};
 async function tts(key: string, text: string, lang = "ar") {
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: (TTS_STYLE[lang] ?? "") + text }] }],
@@ -666,7 +671,8 @@ Deno.serve(async (req) => {
       return json({ error: "server", message: String(e) }, 500);
     }
   };
-  if (!apiKey) return viaGemini();
+  // v293: Claude بلا رصيد (ولا مفتاح غالط) ← ما نعاودوش نجربوه مع كل رسالة (كيزيد التأخير)، Gemini مباشرة لمدة
+  if (!apiKey || Date.now() < CLAUDE_OFF) return viaGemini();
 
   const client = new Anthropic({ apiKey });
   try {
@@ -689,6 +695,8 @@ Deno.serve(async (req) => {
     return json({ content: resp.content, stop_reason: resp.stop_reason, usage: resp.usage, used, provider: "claude" });
   } catch (e) {
     // v293: Claude ما جاوبش (الرصيد، المفتاح، الضغط) ← Gemini الفابور بلاصتو، والسبب فالسجلات (بلا المفتاح)
+    const msg0 = String((e as Error).message ?? e), st0 = (e as { status?: number }).status ?? 0;
+    if (/credit balance|billing/i.test(msg0)) CLAUDE_OFF = Date.now() + 15 * 60000; else if (st0 === 401 || st0 === 403) CLAUDE_OFF = Date.now() + 60 * 60000;
     if (geminiKey) { console.error("claude_fallback", (e as { status?: number }).status ?? 0, String((e as Error).message ?? e).slice(0, 160)); return viaGemini(); }
     if (e instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 429);
     if (e instanceof Anthropic.APIError) return json({ error: "api", status: e.status, message: e.message }, 502);
