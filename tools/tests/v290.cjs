@@ -37,9 +37,9 @@ const SHOT = process.env.SHOT;
 
   // 1) الزر الكبير «📱 نشر مباشر من التيليفون» فوق الشبكات (الحاسوب)
   await openImg(); await p.waitForTimeout(300);
-  if (!(await p.$('.w7s .w7s-direct[data-act=qr]'))) bad.push('no direct phone button');
+  if (await p.$('.w7s .w7s-direct')) bad.push('v296: no big QR button');
   const order = await p.$$eval('.w7s > *', a => a.map(x => x.className || x.id));
-  if (order.indexOf('w7s-direct') < 0 || order.indexOf('w7s-direct') > order.indexOf('w7s-g')) bad.push('direct button not above nets ' + order.join());
+
 
   // 2) v294: واتساب ← قائمة المشاركة ديال الجهاز مباشرة بالملف (بحال الصور) + الاختيارات الأخرى فالدليل
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(500);
@@ -56,7 +56,11 @@ const SHOT = process.env.SHOT;
   // 3) v294: فيسبوك (ما مربوطش) ← الرمز (QR) كيبان مباشرة، بلا صفحة
   await p.evaluate(() => { window.__opened.length = 0; window.__clip.length = 0; });
   await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(300);
-  if (!/Facebook — من التيليفون/.test(await p.textContent('#w7s-guide'))) bad.push('fb: no direct qr ' + await p.textContent('#w7s-guide'));
+  // v296: فيسبوك ما مربوطش ← «اربط مرة وحدة» + «📱 من التيليفون» (الرمز غير ملي يضغط)
+  await p.waitForTimeout(400);
+  if (!/اربط|التيليفون/.test(await p.textContent('#w7s-guide')) || await p.$('#w7s-qrbox')) bad.push('fb need link ' + await p.textContent('#w7s-guide'));
+  if (!(await p.evaluate(() => window.__opened.length === 0))) bad.push('fb opened a page');
+  await p.click('#w7s-guide [data-g=qr]');
 
   // 4) QR: الرفع (الصورة + النص) ← الرمز ← الرابط share.html?f=uid/id
   await p.waitForSelector('#w7s-qrbox svg', { timeout: 8000 }).catch(() => bad.push('no qr svg'));
@@ -70,7 +74,7 @@ const SHOT = process.env.SHOT;
   if (!/old-1\.jpg/.test((store.get('__deleted') || { body: '' }).body.toString())) bad.push('old share files not cleaned');
   if (SHOT) await p.screenshot({ path: SHOT + '/qr-desktop.png' });
   // نفس الرمز مرة ثانية بلا رفع جديد
-  const n1 = store.size; await p.click('.w7s [data-act=qr]'); await p.waitForTimeout(600);
+  const n1 = store.size; await p.click('.w7s [data-net=snapchat]'); await p.waitForTimeout(600);
   if (store.size !== n1) bad.push('re-uploaded on second click');
   await p.click('#w7s-guide [data-g=link]'); await p.waitForTimeout(200);
   if (!(await p.evaluate(l => window.__clip.includes(l), link))) bad.push('copy link');
@@ -104,7 +108,7 @@ const SHOT = process.env.SHOT;
   // 6) بلا حساب (وضع العرض ولا خرج) ← رسالة «دخل لحسابك» بلا رفع
   await p.keyboard.press('Escape');
   await p.evaluate(() => { window.__savedUp = window.W777Share.uploader; window.W777Share.uploader = async () => { throw new Error('nologin'); }; });
-  await openImg(); await p.click('.w7s [data-act=qr]'); await p.waitForTimeout(500);
+  await openImg(); await p.click('.w7s [data-net=snapchat]'); await p.waitForTimeout(500);
   if (!/تدخل لحسابك/.test(await p.textContent('#w7s-guide'))) bad.push('nologin msg ' + (await p.textContent('#w7s-guide')));
   if (!(await p.$('#w7s-guide [data-g=retry]'))) bad.push('no retry');
   await p.keyboard.press('Escape');
