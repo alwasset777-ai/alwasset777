@@ -24,7 +24,13 @@
   // المجلد ديال هاد الملف (bureau/) ← share.html و vendor/qrcode.js (حتى من reels/ و project/)
   var SRC = (document.currentScript && document.currentScript.src) || '';
   var BASE = SRC ? SRC.replace(/[^/]*$/, '') : location.href.replace(/[^/]*$/, '');
-  var api = { uploader: null, publisher: null };
+  var api = { uploader: null, publisher: null, recorder: null };
+  // v299 «📥 التنزيلات»: كل تحميل/مشاركة كيتسجل فالتطبيق (من هاد الصفحة ولا من التطبيق الأم)
+  function recf() {
+    if (api.recorder) return api.recorder;
+    try { var p = window.parent; if (p && p !== window && p.W777Share && p.W777Share.recorder) return p.W777Share.recorder; } catch (x) { /* */ }
+    return null;
+  }
   // v294: النشر المباشر (المدير): من هاد الصفحة ولا من التطبيق الأم
   function pubr() {
     var x = api.publisher;
@@ -95,7 +101,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function download(blob, name) {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.dataset.w7rec = '1'; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   // JPEG → PNG (الحافظة ديال المتصفحات كتقبل غير PNG للصور)
@@ -129,6 +135,8 @@
     if (!o || !o.blob) return;
     css();
     o.name = o.name || 'wasset'; o.text = o.text || '';
+    var recd = {};
+    function rec(id) { if (recd[id]) return; recd[id] = 1; var r = recf(); if (r) { try { r(o.blob, o.name, id, o.text); } catch (x) { /* */ } } }
     var type = o.blob.type || '', video = /^video\//.test(type), pdf = /pdf$/.test(type) || /\.pdf$/i.test(o.name), image = !video && !pdf;
     var can = canFiles(o);
     var touch = typeof matchMedia === 'function' && !matchMedia('(pointer: fine)').matches, mob = touch && can;
@@ -203,6 +211,7 @@
       b.onclick = function () {
         var n = NETS.filter(function (x) { return x.id === b.dataset.net; })[0]; if (!n) return;
         bg.querySelectorAll('.w7s-n.done').forEach(function (x) { x.classList.remove('done'); }); b.classList.add('done');
+        rec(n.id);
         if (mob) { sysShare(o); return; }
         // v294: ضغطة وحدة = مشاركة مباشرة
         if (API_NETS[n.id] && PB && LINK && LINK.indexOf(n.id) >= 0) { apiPub(n); return; }
@@ -254,8 +263,8 @@
       };
     });
     bg.querySelector('[data-act=copy-text]').onclick = function () { copyText(o.text).then(function (ok) { toast(ok ? '✓ تنسخ النص' : 'ما قدرتش ننسخ النص'); }); };
-    bg.querySelector('[data-act=download]').onclick = function () { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل ← «Téléchargements»'); };
-    var sy = bg.querySelector('[data-act=system]'); if (sy) sy.onclick = function () { if (can) sysShare(o); else { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل'); } };
+    bg.querySelector('[data-act=download]').onclick = function () { rec('general'); download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل ← «Téléchargements»'); };
+    var sy = bg.querySelector('[data-act=system]'); if (sy) sy.onclick = function () { rec('other'); if (can) sysShare(o); else { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل'); } };
     var op = bg.querySelector('[data-act=open]'); if (op) op.onclick = function () { var w = window.open(url, '_blank'); if (!w) { download(o.blob, o.name); toast('✓ ' + what + ' كيتحمّل ← «Téléchargements»'); } };
     // 📱 نشر مباشر من التيليفون: رفع مؤقت ← QR ← share.html ← «شارك» ديال التيليفون
     var hand = null;
