@@ -31,20 +31,20 @@ const SHOT = process.env.SHOT;
   }, TEXT);
   await openImg(); await p.waitForTimeout(900); // الحالة ديال الربط كتجي من الأول
 
-  // 1) فيسبوك مربوط ← «🚀 انشر دابا» ← النشر المباشر (الصورة + النص) ← رابط المنشور
-  await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(200);
-  if (!(await p.$('#w7s-guide [data-g=pub]'))) bad.push('fb: no direct publish ' + await p.textContent('#w7s-guide'));
+  // 1) v296: فيسبوك مربوط ← النشر كيبدا فنفس الضغطة (الصورة + النص) ← رابط المنشور
+  if (await p.$('.w7s .w7s-direct')) bad.push('v296: big QR button still there');
+  await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(900);
+  if (!(await p.$('#w7s-pubres'))) bad.push('fb: no direct publish ' + await p.textContent('#w7s-guide'));
   else {
-    await p.click('#w7s-guide [data-g=pub]'); await p.waitForTimeout(800);
     const pc = calls.find(x => x.op === 'publish');
     if (!pc || pc.t.join() !== 'facebook' || !/^data:image\//.test(pc.img) || pc.text !== TEXT) bad.push('publish call ' + JSON.stringify(calls));
     if (!/تنشر فـFacebook/.test(await p.textContent('#w7s-pubres')) || !(await p.$('#w7s-pubres a[href*="facebook.com/123_456"]'))) bad.push('publish result');
     if (SHOT) await p.screenshot({ path: SHOT + '/fb-direct.png' });
   }
-  // 2) إنستغرام (ما مربوطش) ← الرمز مباشرة + زر «🔗 اربط»
+  // 2) v296: إنستغرام (ما مربوطش) ← «اربط مرة وحدة» بلا رمز QR
   await p.click('.w7s [data-net=instagram]'); await p.waitForTimeout(300);
   const gi = await p.textContent('#w7s-guide');
-  if (!/Instagram — من التيليفون/.test(gi)) bad.push('ig qr ' + gi);
+  if (!/اربط/.test(gi) || await p.$('#w7s-qrbox')) bad.push('ig need link ' + gi);
   // 3) تيليغرام (ما مربوطش) + Safari ← قائمة الجهاز بالملف
   await p.click('.w7s [data-net=telegram]'); await p.waitForTimeout(300);
   let s = await p.evaluate(() => window.__shared.slice());
@@ -54,7 +54,7 @@ const SHOT = process.env.SHOT;
   s = await p.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice() }));
   if (!/linkedin\.com/.test(s.o[0] || '') || !s.c.some(x => /image\/png/.test(x))) bad.push('linkedin ' + JSON.stringify(s));
   // 5) «🔗 اربط» من الرمز ← الإعدادات
-  await p.click('.w7s [data-net=instagram]'); await p.waitForTimeout(1500);
+  await p.click('.w7s [data-net=instagram]'); await p.waitForTimeout(300);
   const acc = await p.$('#w7s-guide [data-g=acc]');
   if (!acc) bad.push('no link-account button');
   else { await acc.click(); await p.waitForTimeout(800); if (!/settings\?s=office&lk=1/.test(await p.evaluate(() => location.hash)) || await p.$('.w7s')) bad.push('acc → settings'); }

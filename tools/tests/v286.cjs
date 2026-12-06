@@ -68,12 +68,11 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
   if (nets.length !== 12 || !['whatsapp', 'facebook', 'instagram', 'tiktok', 'telegram', 'messenger'].every(n => nets.includes(n))) bad.push('poster nets ' + nets.join());
   if (SHOT) await p.screenshot({ path: SHOT + '/poster-sheet.png' });
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(1200);
-  // v290: واتساب فالحاسوب ← الصورة كتتنسخ والاختيارات كتبان (الويب بزر، ماشي بوحدو)
-  await p.click('#w7s-guide [data-g=waweb]'); await p.waitForTimeout(300);
+  // v296: واتساب فالحاسوب بلا قائمة الجهاز ← الصورة كتتنسخ وواتساب كيتحل مباشرة
   let st2 = await p.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice(), d: window.__dl }));
   if (!/web\.whatsapp\.com\/send\?text=/.test(st2.o[0] || '')) bad.push('poster wa url ' + st2.o[0]);
   if (!st2.c.some(x => /image\/png/.test(x))) bad.push('poster: image not copied ' + JSON.stringify(st2.c));
-  // v294: إنستغرام ← «من التيليفون مباشرة» (الرمز) بلا ما تتحل صفحة
+  // v296: إنستغرام ما مربوطش ← «اربط مرة وحدة» بلا ما تتحل صفحة
   await p.click('.w7s [data-net=instagram]'); await p.waitForTimeout(800);
   st2 = await p.evaluate(() => ({ o: window.__opened.slice() }));
   const gtxt = await p.textContent('#w7s-guide').catch(() => '');
@@ -92,7 +91,7 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
   if (SHOT) await p.screenshot({ path: SHOT + '/poster-sheet-mac.png' });
   await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(800);
   const g3 = await p.textContent('#w7s-guide').catch(() => '');
-  if (!/Facebook — من التيليفون/.test(g3 || '')) bad.push('fb guide ' + g3);
+  if (!/Facebook/.test(g3 || '') || !/اربط|التيليفون/.test(g3 || '')) bad.push('fb guide ' + g3);
   // v294: X ← الصورة كتتنسخ والصفحة كتتحل فنفس الضغطة
   await p.evaluate(() => { window.__opened.length = 0; window.__clip.length = 0; });
   await p.click('.w7s [data-net=x]'); await p.waitForTimeout(600);
@@ -112,10 +111,10 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
     const h = await r.textContent('.w7s h3').catch(() => '');
     if (!/الفيديو/.test(h || '')) bad.push('reels sheet title ' + h);
     if ((await r.$$('.w7s [data-net]')).length !== 12) bad.push('reels nets');
-    // v294: تيك توك ← الفيديو كيمشي للتيليفون (الرمز)، بلا صفحة
+    // v296: تيك توك ← الفيديو كيتحمّل وصفحة الرفع كتتحل فنفس الضغطة
     await r.click('.w7s [data-net=tiktok]'); await r.waitForTimeout(800);
-    const s3 = await r.evaluate(() => ({ o: window.__opened.slice() }));
-    if (s3.o.length || !/TikTok/.test(await r.textContent('#w7s-guide'))) bad.push('reels tiktok ' + JSON.stringify(s3));
+    const s3 = await r.evaluate(() => ({ o: window.__opened.slice(), d: window.__dl }));
+    if (!/tiktok\.com\/tiktokstudio\/upload/.test(s3.o[0] || '') || s3.d < 1) bad.push('reels tiktok ' + JSON.stringify(s3));
     await r.click('.w7s [data-net=whatsapp]'); await r.waitForTimeout(600);
     const s4 = await r.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice() }));
     if (s4.c.some(x => /^img:/.test(x))) bad.push('reels: video should not be copied as image');

@@ -26,7 +26,7 @@ const SHOT = process.env.SHOT;
   if (!/^blob:/.test(st.o[0] || '')) bad.push('pdf open ' + JSON.stringify(st));
   // v290: AirDrop ولا داخل «📱 نشر مباشر من التيليفون» (بلا حساب ← الدليل + AirDrop)
   await p.evaluate(() => { window.__up = window.W777Share.uploader; window.W777Share.uploader = null; });
-  await p.click('.w7s [data-act=qr]'); await p.waitForTimeout(300);
+  await p.click('.w7s [data-net=snapchat]'); await p.waitForTimeout(300);
   await p.click('#w7s-guide [data-g=air]'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.W777Share.uploader = window.__up; });
   st = await p.evaluate(() => ({ s: window.__shared.slice() }));
@@ -35,8 +35,8 @@ const SHOT = process.env.SHOT;
   // فيسبوك مع PDF (v294): ← التيليفون (الرمز)، بلا نسخ صورة
   await p.evaluate(() => { window.__clip.length = 0; window.__dl = 0; window.__opened.length = 0; });
   await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(400);
-  st = await p.evaluate(() => ({ c: window.__clip.slice(), o: window.__opened.slice() }));
-  if (st.c.some(x => /^img:/.test(x)) || st.o.length || !/Facebook/.test(await p.textContent('#w7s-guide'))) bad.push('pdf fb ' + JSON.stringify(st));
+  st = await p.evaluate(() => ({ c: window.__clip.slice(), o: window.__opened.slice(), d: window.__dl }));
+  if (st.c.some(x => /^img:/.test(x)) || st.d !== 1 || !/facebook/.test(st.o[0] || '')) bad.push('pdf fb ' + JSON.stringify(st));
   if (SHOT) await p.screenshot({ path: SHOT + '/pdf-sheet.png' });
   await p.keyboard.press('Escape');
 
