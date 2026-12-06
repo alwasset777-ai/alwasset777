@@ -8,6 +8,11 @@
      ← «شارك» ديال التيليفون (واتساب والحالة، فيسبوك، إنستغرام، تيك توك…) مباشرة. الرفع: W777Share.uploader (كيعمّرو app.js).
    - v290 واتساب فالحاسوب: قائمة الماك ما فيهاش واتساب ← الصورة كتتنسخ + 3 اختيارات (التيليفون، التطبيق، الويب).
      المواقع ما كتتحلّش بوحدها: الدليل كيبان أول وزر «↗️ حل …» (قبل كانت الصفحة كتغطي الدليل).
+   - v294 «ضغطة وحدة = مشاركة مباشرة» (بحال «مشاركة» من الصور): الحاسوب ←
+       واتساب / تيليغرام / البريد: قائمة المشاركة ديال الماك مباشرة بالملف (بحال تطبيق الصور)؛
+       فيسبوك / إنستغرام / تيليغرام المربوطين (المدير، «🔗 الربط»): نشر مباشر من الحاسوب (W777Share.publisher)؛
+       فيسبوك / إنستغرام / تيك توك / سناب / Pinterest الغير مربوطين: الرمز (QR) كيبان مباشرة ← «شارك» من التيليفون؛
+       X / Threads / LinkedIn / Messenger: الصورة كتتنسخ والصفحة كتتحل مباشرة ← «لصق».
    الاستعمال: W777Share.open({ blob, name, text, title }[, { qr: true }]) — صفحة العقار (الملصق)، REELS، PDF، والاستوديو. */
 (function () {
   'use strict';
@@ -15,7 +20,14 @@
   // المجلد ديال هاد الملف (bureau/) ← share.html و vendor/qrcode.js (حتى من reels/ و project/)
   var SRC = (document.currentScript && document.currentScript.src) || '';
   var BASE = SRC ? SRC.replace(/[^/]*$/, '') : location.href.replace(/[^/]*$/, '');
-  var api = { uploader: null };
+  var api = { uploader: null, publisher: null };
+  // v294: النشر المباشر (المدير): من هاد الصفحة ولا من التطبيق الأم
+  function pubr() {
+    var x = api.publisher;
+    if (!x) { try { var p = window.parent; if (p && p !== window && p.W777Share) x = p.W777Share.publisher; } catch (y) { /* */ } }
+    try { return x && x.ok && x.ok() ? x : null; } catch (y) { return null; }
+  }
+  var SHEET_NETS = { whatsapp: 1, telegram: 1, email: 1 }, API_NETS = { facebook: 1, instagram: 1, telegram: 1 }, PHONE_NETS = { facebook: 1, instagram: 1, tiktok: 1, snapchat: 1, pinterest: 1 };
   // الرفع: من هاد الصفحة ولا من التطبيق الأم (reels/project داخل التطبيق)
   function upl() {
     if (api.uploader) return api.uploader;
@@ -61,6 +73,7 @@
     '.w7s-gd .w7s-gb button{padding:7px 12px;border-radius:12px;border:1px solid #ddd;background:#fff;font:inherit;font-weight:900;font-size:12px;cursor:pointer;color:#121212}' +
     '.w7s-direct{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:0 0 14px;padding:12px;border-radius:16px;border:0;background:linear-gradient(135deg,#0f9d58,#25d366);color:#fff;font:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(37,211,102,.35)}' +
     '.w7s-direct b{font-size:15px;font-weight:900}.w7s-direct small{font-size:11.5px;font-weight:700;opacity:.95}' +
+    '.w7s-ok{margin:8px 0 0;font-size:13px;font-weight:900;color:#0f5132}.w7s-ko{margin:8px 0 0;font-size:13px;font-weight:900;color:#b00020}' +
     '.w7s-gd .w7s-gb button.w7s-gq{background:#0f9d58;color:#fff;border-color:#0f9d58}' +
     '.w7s-qr{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0 10px;min-height:60px;font-size:13px;font-weight:800;color:#333}.w7s-qr svg{width:210px;height:210px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 1px 6px rgba(0,0,0,.12)}' +
     '.w7s-link{direction:ltr;font-size:11px;color:#555;word-break:break-all;text-align:center;margin:0 0 8px}' +
@@ -120,25 +133,34 @@
     var url = URL.createObjectURL(o.blob);
     var bg = document.createElement('div'); bg.className = 'w7s-bg'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-label', 'شارك');
     bg.innerHTML = '<div class="w7s"><div class="w7s-hd">' + (video ? '<video class="w7s-th" muted playsinline preload="metadata"></video>' : pdf ? '<i class="w7s-th w7s-pdf">PDF</i>' : '<img class="w7s-th" alt="">') +
-      '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : pdf ? 'شارك الـ PDF' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : what + ' والنص كاملين — تبع الخطوات اللي كتبان') + '</p></div>' +
+      '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : pdf ? 'شارك الـ PDF' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : 'ضغط على أي شبكة ← المشاركة كتبدا مباشرة') + '</p></div>' +
       '<button class="w7s-x" type="button" aria-label="إغلاق">✕</button></div>' +
       (mob ? '' : '<button type="button" class="w7s-direct" data-act="qr"><b>📱 نشر مباشر من التيليفون</b><small>واتساب (حتى الحالة) · فيسبوك · إنستغرام · تيك توك — سكاني الرمز وضغط «شارك»</small></button>') +
       '<div class="w7s-g" id="w7s-nets">' + NETS.map(function (n) { return '<button type="button" class="w7s-n" data-net="' + n.id + '"><i style="background:' + n.bg + (n.fg ? ';color:' + n.fg : '') + '">' + (n.ic || svg(n.id)) + '</i><span>' + n.n + '</span></button>'; }).join('') + '</div>' +
       '<div class="w7s-gd" id="w7s-guide" hidden></div>' +
       '<div class="w7s-a"><button type="button" data-act="copy-text">📋 نسخ النص</button><button type="button" class="dk" data-act="download">⬇️ تحميل</button>' +
       (image ? '<button type="button" data-act="system">↗️ أخرى</button>' : '<button type="button" data-act="open">👁️ فتح</button>') + '</div>' +
-      (mob ? '' : '<div class="w7s-tip" id="w7s-tip">💡 الحاسوب ما يقدرش يدخّل ' + what + ' بوحدو لـ<bdi>Facebook · Instagram · TikTok</bdi> (المتصفح ممنوع). الطريقة المباشرة: «📱 نشر مباشر من التيليفون». من الحاسوب: <bdi>Telegram · Mail</bdi> مباشرة، والباقي ' + (image ? 'لصق (' + paste + ')' : 'اختيار الملف') + ' والخطوات كتبان هنا.</div>') +
+      (mob ? '' : '<div class="w7s-tip" id="w7s-tip">💡 <bdi>WhatsApp · Telegram · Mail</bdi> ← قائمة المشاركة ديال الجهاز مباشرة (بحال الصور). <bdi>Facebook · Instagram · TikTok</bdi> ما كيقبلوش ملف من متصفح الحاسوب ← الرمز (QR) كيبان وكتنشر من التيليفون فثانية' + (pubr() && image ? '، ولا مباشرة من هنا إلا ربطتي الصفحة («🔗 الربط»)' : '') + '.</div>') +
       '</div>';
     var th = bg.querySelector('.w7s-th'); if (!pdf) th.src = url;
+    var pngB = null; if (image) toPng(o.blob).then(function (x) { pngB = x; }, function () { /* */ });
+    function copyNow() {
+      try {
+        var CI = window.ClipboardItem; if (!CI || !navigator.clipboard || !navigator.clipboard.write) return Promise.resolve(false);
+        return navigator.clipboard.write([new CI({ 'image/png': pngB || toPng(o.blob) })]).then(function () { return true; }, function () { return false; });
+      } catch (x) { return Promise.resolve(false); }
+    }
+    var PB = image ? pubr() : null, LINK = null;
+    if (PB) Promise.resolve().then(function () { return PB.linked(); }).then(function (l) { LINK = l || []; }, function () { LINK = []; });
     var gd = bg.querySelector('#w7s-guide');
     function close() { bg.remove(); document.removeEventListener('keydown', onKey); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); }
     function onKey(ev) { if (ev.key === 'Escape') close(); }
     // الدليل: الخطوات كيبقاو ظاهرين + أزرار «نسخ النص»، «حل الشبكة»/«عاود»، واتساب بلا الإضافة
     function guide(n, ok, steps, extra) {
-      var again = n.m === 'system' && can ? '<button type="button" data-g="again">↗️ عاود</button>' : (n.id === 'snapchat' || n.m === 'wa' ? '' : '<button type="button" data-g="page">↗️ حل ' + esc(n.n) + '</button>');
+      var again = n.m === 'system' && can ? '<button type="button" data-g="again">↗️ عاود</button>' : (n.id === 'snapchat' || n.m === 'wa' ? '' : '<button type="button" data-g="page">↗️ ' + (n.opened ? 'عاود حل ' : 'حل ') + esc(n.n) + '</button>');
       gd.innerHTML = '<b>' + (ok ? '✓' : '⬇️') + ' ' + esc(n.n) + ' — شنو دير دابا:</b><ol>' + steps.filter(Boolean).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
         '<div class="w7s-gb"><button type="button" class="w7s-gq" data-g="qr">📱 مباشر من التيليفون</button>' + (extra || '') + again + '<button type="button" data-g="text">📋 نسخ النص</button></div>';
-      gd.querySelector('[data-g=qr]').onclick = qr;
+      gd.querySelector('[data-g=qr]').onclick = function () { qr(n); };
       var wb = gd.querySelector('[data-g=waweb]'); if (wb) wb.onclick = function () { window.open(n.url(o.text), '_blank', 'noopener'); };
       gd.hidden = false; var tip = bg.querySelector('#w7s-tip'); if (tip) tip.hidden = true;
       gd.querySelector('[data-g=text]').onclick = function () { copyText(o.text).then(function (k) { toast(k ? '✓ تنسخ النص' : 'ما قدرتش ننسخ النص'); }); };
@@ -154,13 +176,13 @@
           'الحالة (Statut) ولا أي واحد بلا لصق ← «📱 مباشر من التيليفون» (سكاني الرمز ← «شارك» ← WhatsApp)',
           'من الحاسوب ← «💬 تطبيق WhatsApp» ولا «🌐 WhatsApp Web» ← اختار المحادثة ← ' + (ok ? '«لصق» (' + paste + ')' : 'جرّ ' + what + ' للمحادثة') + ' ← «إرسال»'], btns);
       };
-      if (image) copyImage(o.blob).then(function (ok) { if (!ok) download(o.blob, o.name); after(ok); });
+      if (image) copyNow().then(function (ok) { if (!ok) download(o.blob, o.name); after(ok); });
       else { download(o.blob, o.name); after(false); }
     }
     function waDirect(n) {
       var go = function () { if (isMac && !touch) location.href = 'whatsapp://send?text=' + e(o.text); else window.open(n.url(o.text), '_blank', 'noopener'); };
       if (image) {
-        copyImage(o.blob).then(function (ok) {
+        copyNow().then(function (ok) {
           if (!ok) download(o.blob, o.name);
           guide(n, ok, ok ? ['تطبيق واتساب تحلّ والنص معمّر — اختار المحادثة ولا المجموعة', 'ضغط فخانة الكتابة ودير «لصق» (' + paste + ') ← الصورة كتبان مع النص', 'ضغط «إرسال» ✓']
             : ['الصورة تحمّلات (Téléchargements)', 'فواتساب اختار المحادثة وجرّ الصورة ليها (ولا 📎)', 'ضغط «إرسال» ✓']);
@@ -179,6 +201,18 @@
         var n = NETS.filter(function (x) { return x.id === b.dataset.net; })[0]; if (!n) return;
         bg.querySelectorAll('.w7s-n.done').forEach(function (x) { x.classList.remove('done'); }); b.classList.add('done');
         if (mob) { sysShare(o); return; }
+        // v294: ضغطة وحدة = مشاركة مباشرة
+        if (API_NETS[n.id] && PB && LINK && LINK.indexOf(n.id) >= 0) { apiPub(n); return; }
+        if (SHEET_NETS[n.id] && can) {
+          sysShare(o);
+          var app0 = n.id === 'email' ? 'Mail' : n.n;
+          guide(n, true, ['القائمة ديال المشاركة تحلّات (بحال «مشاركة» من الصور) ← اختار «' + app0 + '» — ' + what + ' والنص كيمشيو مباشرة',
+            'ما كاينش «' + app0 + '» فالقائمة؟ ضغط «Modifier les extensions…» (ولا «Plus…») وشعّل ' + app0 + ' — مرة وحدة فقط',
+            n.id === 'whatsapp' ? 'الحالة (Statut): «📱 مباشر من التيليفون»' : ''],
+            n.id === 'whatsapp' ? '<button type="button" data-g="wa">💬 بلا الإضافة</button><button type="button" data-g="waweb">🌐 WhatsApp Web</button>' : '');
+          return;
+        }
+        if (PHONE_NETS[n.id]) { qr(n); return; }
         if (n.m === 'system' && can) {
           sysShare(o);
           var app = n.id === 'email' ? 'Mail' : n.n;
@@ -191,11 +225,13 @@
         }
         if (n.id === 'whatsapp') { waChoice(n); return; }
         if ((n.m === 'paste' || n.m === 'system') && image) {
-          copyImage(o.blob).then(function (ok) {
+          // v294: النسخ والصفحة فنفس الضغطة (بلا زر ثاني)
+          var cp = copyNow(); window.open(n.url(o.text), '_blank', 'noopener'); n.opened = 1;
+          cp.then(function (ok) {
             if (!ok) download(o.blob, o.name);
             guide(n, ok, ok
-              ? ['الصورة تنسخات ✓ — ضغط «↗️ حل ' + n.n + '»', 'فـ' + n.n + ': ' + n.w, 'دير «لصق» (' + paste + ') ← الصورة كتبان', n.inUrl ? 'النص معمّر ← ضغط «نشر»' : 'رجع هنا ضغط «📋 نسخ النص» ولصقو تحت الصورة، ومن بعد «نشر»']
-              : ['الصورة تحمّلات (Téléchargements) — ضغط «↗️ حل ' + n.n + '»', 'فـ' + n.n + ': ' + n.w + ' وزيد الصورة (📷)', 'ضغط «📋 نسخ النص» ولصقو، ومن بعد «نشر»']);
+              ? [n.n + ' تحلّ فصفحة جديدة والصورة منسوخة ✓', 'فـ' + n.n + ': ' + n.w, 'دير «لصق» (' + paste + ') ← الصورة كتبان', n.inUrl ? 'النص معمّر ← ضغط «نشر» ✓' : 'رجع هنا ضغط «📋 نسخ النص» ولصقو تحت الصورة، ومن بعد «نشر»']
+              : [n.n + ' تحلّ والصورة تحمّلات (Téléchargements)', 'فـ' + n.n + ': ' + n.w + ' وزيد الصورة (📷)', 'ضغط «📋 نسخ النص» ولصقو، ومن بعد «نشر»']);
           });
           return;
         }
@@ -216,36 +252,59 @@
     function showGd(h) { gd.innerHTML = h; gd.hidden = false; var tip = bg.querySelector('#w7s-tip'); if (tip) tip.hidden = true; try { gd.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { /* */ } }
     function airBtn() { return can ? '<button type="button" data-g="air">AirDrop</button>' : ''; }
     function bindAir() { var a = gd.querySelector('[data-g=air]'); if (a) a.onclick = airdrop; }
-    function qr() {
+    function qr(n) {
+      n = n && n.id ? n : null;
+      var hd = n ? '📱 ' + esc(n.n) + ' — من التيليفون مباشرة (بحال الصور)' : '📱 سكاني هاد الرمز بكاميرا التيليفون';
+      var lk = n && API_NETS[n.id] && PB && image ? '<button type="button" data-g="acc">🔗 اربط ' + esc(n.n) + ' مرة وحدة ← النشر من الحاسوب بضغطة</button>' : '';
+      var bindAcc = function () { var b = gd.querySelector('[data-g=acc]'); if (b) b.onclick = function () { close(); try { PB.settings(); } catch (x) { /* */ } }; };
       var up = upl();
       bg.querySelectorAll('.w7s-n.done').forEach(function (x) { x.classList.remove('done'); });
       if (!up) {
-        showGd('<b>📱 مباشر من التيليفون:</b><ol><li>دخل لحسابك فتطبيق «مجموعة الوسيط» باش يخدم الرمز (QR)</li>' + (can ? '<li>ولا «AirDrop» ← التيليفون ديالك ← من تمّ «مشاركة» لأي تطبيق</li>' : '<li>ولا حمّل ' + what + ' وصيفطو لتيليفونك</li>') + '</ol><div class="w7s-gb">' + airBtn() + '</div>');
-        bindAir(); return;
+        showGd('<b>' + hd + ':</b><ol><li>دخل لحسابك فتطبيق «مجموعة الوسيط» باش يخدم الرمز (QR)</li>' + (can ? '<li>ولا «AirDrop» ← التيليفون ديالك ← من تمّ «مشاركة» لأي تطبيق</li>' : '<li>ولا حمّل ' + what + ' وصيفطو لتيليفونك</li>') + '</ol><div class="w7s-gb">' + airBtn() + lk + '</div>');
+        bindAir(); bindAcc(); return;
       }
-      showGd('<b>📱 مباشر من التيليفون:</b><div class="w7s-qr">⏳ كنوجّد الرمز… (' + what + ' كيترفع)</div>');
+      showGd('<b>' + hd + ':</b><div class="w7s-qr">⏳ كنوجّد الرمز… (' + what + ' كيترفع)</div>');
       hand = hand || Promise.resolve().then(function () { return up(o.blob, o.name, o.text); });
       hand.then(function (path) {
         var link = BASE + 'share.html?f=' + path;
         return loadQr().then(function (has) {
           var svgq = '';
           if (has) { try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); svgq = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (x) { svgq = ''; } }
-          showGd('<b>📱 سكاني هاد الرمز بكاميرا التيليفون:</b><div class="w7s-qr" id="w7s-qrbox">' + (svgq || '🔗') + '</div><p class="w7s-link">' + esc(link) + '</p>' +
-            '<ol><li>حل «الكاميرا» فالتيليفون ووجّهها للرمز ← ضغط على الرابط اللي كيبان</li><li>ضغط «📤 شارك» ← اختار WhatsApp (الحالة ولا شي حد)، Facebook، Instagram (ستوري ولا منشور)، TikTok…</li><li>' + what + ' والنص كيمشيو مباشرة ✓</li></ol>' +
-            '<div class="w7s-gb"><button type="button" data-g="link">📋 نسخ الرابط</button><button type="button" data-g="wame">💬 صيفط الرابط فواتساب</button>' + airBtn() + '</div><p class="w7s-tip">🔒 الرابط سري (رقم عشوائي) وكيتمسح من بعد 3 أيام.</p>');
+          showGd('<b>' + hd + ':</b><div class="w7s-qr" id="w7s-qrbox">' + (svgq || '🔗') + '</div><p class="w7s-link">' + esc(link) + '</p>' +
+            '<ol><li>حل «الكاميرا» فالتيليفون ووجّهها للرمز ← ضغط على الرابط اللي كيبان</li><li>ضغط «📤 شارك» ← اختار ' + (n ? esc(n.n) : 'WhatsApp (الحالة ولا شي حد)، Facebook، Instagram (ستوري ولا منشور)، TikTok…') + '</li><li>' + what + ' والنص كيمشيو مباشرة ✓</li></ol>' +
+            '<div class="w7s-gb"><button type="button" data-g="link">📋 نسخ الرابط</button><button type="button" data-g="wame">💬 صيفط الرابط فواتساب</button>' + airBtn() + lk + '</div><p class="w7s-tip">🔒 الرابط سري (رقم عشوائي) وكيتمسح من بعد 3 أيام.</p>');
           gd.dataset.link = link;
           gd.querySelector('[data-g=link]').onclick = function () { copyText(link).then(function (k) { toast(k ? '✓ تنسخ الرابط' : link); }); };
+          bindAcc();
           gd.querySelector('[data-g=wame]').onclick = function () { window.open('https://wa.me/?text=' + e('📱 ' + (o.title || what) + '\n' + link), '_blank', 'noopener'); };
           bindAir();
         });
       }, function (er) {
         hand = null;
         var off = /fetch|network|load failed|timeout/i.test(String((er && er.message) || er));
-        showGd('<b>⚠️ ما قدرتش نوجّد الرمز</b><ol><li>' + (off ? 'ما كاينش الإنترنت — تأكد وعاود' : /nologin|غير متصل|SESSION/i.test(String((er && er.message) || er)) ? 'خاصك تدخل لحسابك فالتطبيق' : /413|too large|size/i.test(String((er && er.message) || er)) ? what + ' كبير بزاف (أكثر من 50 ميغا)' : 'عاود من بعد شوية') + '</li>' + (can ? '<li>ولا «AirDrop» ← التيليفون ديالك</li>' : '') + '</ol><div class="w7s-gb"><button type="button" class="w7s-gq" data-g="retry">↻ عاود</button>' + airBtn() + '</div>');
-        gd.querySelector('[data-g=retry]').onclick = qr; bindAir();
+        showGd('<b>⚠️ ' + (n ? esc(n.n) + ': ' : '') + 'ما قدرتش نوجّد الرمز</b><ol><li>' + (off ? 'ما كاينش الإنترنت — تأكد وعاود' : /nologin|غير متصل|SESSION/i.test(String((er && er.message) || er)) ? 'خاصك تدخل لحسابك فالتطبيق' : /413|too large|size/i.test(String((er && er.message) || er)) ? what + ' كبير بزاف (أكثر من 50 ميغا)' : 'عاود من بعد شوية') + '</li>' + (can ? '<li>ولا «AirDrop» ← التيليفون ديالك</li>' : '') + '</ol><div class="w7s-gb"><button type="button" class="w7s-gq" data-g="retry">↻ عاود</button>' + airBtn() + '</div>');
+        gd.querySelector('[data-g=retry]').onclick = function () { qr(n); }; bindAir();
       });
     }
-    var dq = bg.querySelector('[data-act=qr]'); if (dq) dq.onclick = qr;
+    var dq = bg.querySelector('[data-act=qr]'); if (dq) dq.onclick = function () { qr(); };
+    // 🚀 v294: النشر المباشر من الحاسوب (الصفحة/القناة المربوطة)
+    function apiPub(n) {
+      showGd('<b>🚀 ' + esc(n.n) + ' — نشر مباشر من الحاسوب</b><ol><li>' + what + ' والنص غادي يتنشرو فـ' + (n.id === 'telegram' ? 'القناة' : 'الصفحة') + ' ديالك المربوطة</li></ol>' +
+        '<div class="w7s-gb"><button type="button" class="w7s-gq" data-g="pub">🚀 انشر دابا</button><button type="button" data-g="qr">📱 من التيليفون</button></div><div id="w7s-pubres"></div>');
+      gd.querySelector('[data-g=qr]').onclick = function () { qr(n); };
+      var b = gd.querySelector('[data-g=pub]');
+      b.onclick = function () {
+        b.disabled = true; b.textContent = '⏳ كننشر…';
+        Promise.resolve().then(function () { return PB.publish(o.blob, o.text, [n.id]); }).then(function (res) {
+          var r = (res && res[n.id]) || {};
+          gd.querySelector('#w7s-pubres').innerHTML = r.ok ? '<p class="w7s-ok">✅ تنشر فـ' + esc(n.n) + (r.url ? ' — <a href="' + esc(r.url) + '" target="_blank" rel="noopener">شوف المنشور</a>' : '') + '</p>' : '<p class="w7s-ko">⚠️ ما تنشرش' + (r.error ? ': ' + esc(r.error) : '') + ' — جرّب «📱 من التيليفون»</p>';
+          b.textContent = r.ok ? '✓ تنشر' : '🚀 عاود'; b.disabled = !!r.ok;
+        }, function (er) {
+          gd.querySelector('#w7s-pubres').innerHTML = '<p class="w7s-ko">⚠️ ' + esc(String((er && er.message) || er).slice(0, 120)) + '</p>';
+          b.disabled = false; b.textContent = '🚀 عاود';
+        });
+      };
+    }
     function airdrop() {
       sysShare(o);
       gd.innerHTML = '<b>📱 AirDrop — شنو دير دابا:</b><ol><li>فالقائمة اللي بانت اختار «AirDrop» ← التيليفون ديالك</li><li>فالتيليفون ' + what + ' كيتحفظ (الصور ولا Fichiers)</li><li>من التيليفون: «مشاركة» ← واتساب (حتى «الحالة»)، فيسبوك، إنستغرام، تيك توك… كلشي مباشر</li></ol>';
