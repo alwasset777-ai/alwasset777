@@ -2762,3 +2762,5 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .hrow .hr-ic { width: 55px; height: 55px; }
 .hrow .hr-ic, html body.lite .hrow .hr-ic { animation: logo-turn3 3s ease-in-out infinite !important; will-change: transform; }
 .hrow[data-hr="net"] .hr-ic, html body.lite .hrow[data-hr="net"] .hr-ic { animation-delay: 1.5s !important; }
+/* 👉 v298: أيقونات المجموعات (فيسبوك، تيليغرام، واتساب، الرسائل) على اليمين قدّام كلمة «المجموعات» (قبل كانت كتمشي لليسار حدا GAMES) */
+@media (min-width: 521px) { .grp-side { justify-content: flex-start; column-gap: 22px; } }
