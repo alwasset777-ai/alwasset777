@@ -41,17 +41,16 @@ const SHOT = process.env.SHOT;
   const order = await p.$$eval('.w7s > *', a => a.map(x => x.className || x.id));
 
 
-  // 2) v294: واتساب ← قائمة المشاركة ديال الجهاز مباشرة بالملف (بحال الصور) + الاختيارات الأخرى فالدليل
+  // 2) v304: واتساب (الذاكرة «menu») ← قائمة الجهاز مباشرة بالملف والنص؛ «ما كيبانش فالقائمة؟» ← التطبيق + الصورة منسوخة
+  await p.evaluate(() => { localStorage.w7s_wa = 'menu'; });
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(500);
   let st = await p.evaluate(() => ({ s: window.__shared.slice(), c: window.__clip.slice(), o: window.__opened.slice() }));
   if (st.s.length !== 1 || st.s[0].f !== 'image/jpeg' || st.s[0].t !== TEXT) bad.push('wa: system share with the file ' + JSON.stringify(st.s));
   if (st.o.length) bad.push('wa opened a page by itself ' + st.o);
-  if (!/Modifier les extensions/.test(await p.textContent('#w7s-guide'))) bad.push('wa guide no extensions hint');
-  for (const g of ['qr', 'wa', 'waweb', 'text']) if (!(await p.$(`#w7s-guide [data-g=${g}]`))) bad.push('wa guide missing ' + g);
-  if (!/الحالة/.test(await p.textContent('#w7s-guide'))) bad.push('wa guide no status hint');
-  await p.click('#w7s-guide [data-g=waweb]'); await p.waitForTimeout(200);
-  st = await p.evaluate(() => window.__opened.slice());
-  if (!/web\.whatsapp\.com\/send\?text=/.test(st[0] || '')) bad.push('waweb ' + st);
+  for (const g of ['qr', 'wamode', 'text']) if (!(await p.$(`#w7s-guide [data-g=${g}]`))) bad.push('wa guide missing ' + g);
+  await p.click('#w7s-guide [data-g=wamode]'); await p.waitForTimeout(500);
+  st = await p.evaluate(() => ({ o: window.__opened.slice(), m: localStorage.w7s_wa }));
+  if (!/web\.whatsapp\.com\/send\?text=/.test(st.o[0] || '') || st.m !== 'app') bad.push('wa app ' + JSON.stringify(st));
 
   // 3) v294: فيسبوك (ما مربوطش) ← الرمز (QR) كيبان مباشرة، بلا صفحة
   await p.evaluate(() => { window.__opened.length = 0; window.__clip.length = 0; });

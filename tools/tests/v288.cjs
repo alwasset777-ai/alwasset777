@@ -43,16 +43,14 @@ const SHOT = process.env.SHOT;
   // 2) واتساب (v290): بلا قائمة الماك ← زر «💬 تطبيق WhatsApp» ← الصورة كتتنسخ + واتساب كيتحل
   await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 40; c.height = 40; c.getContext('2d').fillRect(0, 0, 40, 40); const blob = await new Promise(r => c.toBlob(r, 'image/jpeg')); window.__shared.length = 0; window.W777Share.open({ blob, name: 'a.jpg', text: 'شقة للبيع' }); });
   await p.waitForTimeout(300);
-  await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(400);
-  if ((await p.evaluate(() => window.__shared.length)) !== 1) bad.push('wa: system share (v294)');
-  const wa = await p.$('#w7s-guide [data-g=wa]'); if (!wa) bad.push('no «بلا الإضافة»');
-  else {
-    await p.evaluate(() => { window.__clip.length = 0; window.__opened.length = 0; });
-    await wa.click(); await p.waitForTimeout(600);
-    st = await p.evaluate(() => ({ c: window.__clip.slice(), o: window.__opened.slice() }));
-    if (!st.c.some(x => /image\/png/.test(x)) || !/whatsapp/.test(st.o[0] || '')) bad.push('wa direct ' + JSON.stringify(st));
-    if (!/لصق/.test(await p.textContent('#w7s-guide'))) bad.push('wa direct guide');
-  }
+  await p.evaluate(() => { window.__clip.length = 0; window.__opened.length = 0; localStorage.removeItem('w7s_wa'); });
+  await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(600);
+  // v304: بلا ذاكرة ← التطبيق مباشرة (الصورة منسوخة + واتساب كيتحل)، بلا قائمة الجهاز
+  if ((await p.evaluate(() => window.__shared.length)) !== 0) bad.push('wa: used the system menu by default (v304)');
+  st = await p.evaluate(() => ({ c: window.__clip.slice(), o: window.__opened.slice() }));
+  if (!st.c.some(x => /image\/png/.test(x)) || !/whatsapp/.test(st.o[0] || '')) bad.push('wa direct ' + JSON.stringify(st));
+  if (!/لصق/.test(await p.textContent('#w7s-guide'))) bad.push('wa direct guide');
+  if (!(await p.$('#w7s-guide [data-g=wamenu]'))) bad.push('no «WhatsApp كاين فالقائمة»');
   await p.keyboard.press('Escape');
 
   // 3) صفحة PDF (project) كتحمّل اللوحة، و«777» ما كيبقاش حدا الشعار

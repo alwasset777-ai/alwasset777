@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v303'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v304'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -5550,8 +5550,8 @@
     { id: 'instagram', n: 'Instagram', bg: 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)', f: [['ig', 'حساب إنستغرام', '@wasset777']], auto: 'meta-ig',
       note: 'النشر المباشر كيخدم بنفس مفتاح Meta ديال فيسبوك (الحساب المهني المربوط بالصفحة).' },
     { id: 'telegram', n: 'Telegram', bg: '#26a5e4', f: [['@tg_group', 'رابط القناة ولا المجموعة', 'https://t.me/…']], auto: 'telegram',
-      sec: [['telegram_bot_token', 'مفتاح البوت (من @BotFather)', '123456:ABC…'], ['telegram_chat_id', 'القناة اللي كينشر فيها البوت', '@اسم_القناة']],
-      help: ['فتيليغرام قلب على @BotFather ← /newbot ← عطيه سمية ← كيعطيك «token» ← لصقو هنا', 'زيد البوت للقناة ديالك كـ«Administrateur» بصلاحية «Publier des messages»', 'فخانة «القناة» كتب @اسم_القناة (ولا رقم المجموعة اللي كيبدا بـ-100)', '«🧪 جرّب» ← رسالة تجربة كتوصل للقناة'],
+      sec: [['telegram_bot_token', 'مفتاح البوت (من @BotFather)', '123456:ABC…'], ['telegram_chat_id', 'القناة اللي كينشر فيها البوت', '@اسم_القناة'], ['telegram_group_id', 'مجموعة تيليغرام (البوت كينشر فيها مباشرة)', '@المجموعة ولا -100…']],
+      help: ['فتيليغرام قلب على @BotFather ← /newbot ← عطيه سمية ← كيعطيك «token» ← لصقو هنا', 'زيد البوت للقناة ديالك كـ«Administrateur» بصلاحية «Publier des messages»', 'فخانة «القناة» كتب @اسم_القناة (ولا رقم المجموعة اللي كيبدا بـ-100)', '«🧪 جرّب» ← رسالة تجربة كتوصل للقناة', 'المجموعة (اختياري): زيد البوت للمجموعة كـ«Administrateur» وكتب @اسم_المجموعة (ولا الرقم -100…) ← «📣 شارك فمجموعات الوسيط» ← تيليغرام = نشر مباشر'],
       note: 'تيليغرام: نشر مباشر بالصورة والنص فالقناة — فابور 100%.' },
     { id: 'tiktok', n: 'TikTok', bg: '#111111', f: [['tiktok', 'حساب تيك توك', '@wasset777']], note: 'تيك توك ما كيعطيش النشر الأوتوماتيكي فابور ← «مشاركة» ← «📱 نشر مباشر من التيليفون».' },
     { id: 'snapchat', n: 'Snapchat', bg: '#fffc00', fg: '#111', f: [['snap', 'حساب سناب', 'wasset777']], note: 'سناب ما عندوش نشر من الحاسوب ← من التيليفون («📱 نشر مباشر من التيليفون»).' },
@@ -5581,8 +5581,8 @@
     const r = await window.W777_SYNC.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ social: { op: 'status' } }) });
     const v = await r.json(); SOC_ST = { at: Date.now(), v }; return v;
   }
-  const socLinked = st => ['telegram', 'facebook', 'instagram'].filter(k => k === 'telegram' ? st && st.telegram && st.telegram.ok : k === 'facebook' ? st && st.meta && st.meta.ok : st && st.meta && st.meta.ok && st.meta.ig);
-  const SOC_N = { telegram: 'تيليغرام', facebook: 'فيسبوك', instagram: 'إنستغرام' };
+  const socLinked = st => ['telegram', 'telegram_group', 'facebook', 'instagram'].filter(k => k === 'telegram' ? st && st.telegram && st.telegram.ok : k === 'telegram_group' ? st && st.telegram_group && st.telegram_group.ok : k === 'facebook' ? st && st.meta && st.meta.ok : st && st.meta && st.meta.ok && st.meta.ig);
+  const SOC_N = { telegram_group: 'مجموعة تيليغرام', telegram: 'تيليغرام', facebook: 'فيسبوك', instagram: 'إنستغرام' };
   const SOC_ERR = { not_linked: 'ما مربوطش', no_instagram: 'ما كاينش حساب إنستغرام مهني مربوط بالصفحة', needs_image: 'إنستغرام كيحتاج صورة', upload: 'ما قدرتش نرفع الصورة' };
   async function socialPublish(blob, text, targets) {
     const image = blob ? await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = ko; fr.readAsDataURL(blob); }) : '';
@@ -5645,7 +5645,8 @@
       const put = (id, h) => { const b = $('#lk-auto-' + id, card); if (b) b.innerHTML = h; };
       if (!st) { ['facebook', 'instagram', 'telegram'].forEach(id => put(id, '⚠️ ما قدرتش نشوف الحالة (الإنترنت؟)')); return; }
       const tg = st.telegram || {}, m = st.meta || {};
-      put('telegram', tg.ok ? `🟢 النشر المباشر خدام: البوت @${esc(tg.bot || '')} ← «${esc(tg.chat || '')}»` : tg.bot ? `🟡 البوت @${esc(tg.bot)} واجد — باقي القناة (${esc(tg.why === 'no_chat' ? 'كتبها لتحت' : tg.why || '')})` : '⚪ النشر المباشر ما مربوطش — زيد مفتاح البوت');
+      const tgg = st.telegram_group || {};
+      put('telegram', (tg.ok && tgg.ok ? `👥 المجموعة «${esc(tgg.chat || '')}» مربوطة ✓<br>` : '') + (tg.ok ? `🟢 النشر المباشر خدام: البوت @${esc(tg.bot || '')} ← «${esc(tg.chat || '')}»` : tg.bot ? `🟡 البوت @${esc(tg.bot)} واجد — باقي القناة (${esc(tg.why === 'no_chat' ? 'كتبها لتحت' : tg.why || '')})` : '⚪ النشر المباشر ما مربوطش — زيد مفتاح البوت'));
       put('facebook', m.ok ? `🟢 النشر المباشر خدام: الصفحة «${esc(m.page)}»` : m.why && m.why !== 'no_token' ? `⚠️ المفتاح ما خدامش: ${esc(m.why)}` : '⚪ النشر المباشر ما مربوطش — زيد مفتاح Meta');
       put('instagram', m.ok && m.ig ? `🟢 النشر المباشر خدام: @${esc(m.ig)}` : m.ok ? '🟡 الصفحة مربوطة ولكن ما كاينش حساب إنستغرام مهني مربوط بيها' : '⚪ كيخدم بمفتاح Meta (فخانة فيسبوك)');
       const on = { telegram: tg.ok, facebook: m.ok, instagram: m.ok && m.ig };
@@ -5687,7 +5688,7 @@
         }
         for (const i of secs) {
           let v = i.value.trim().replace(/\s+/g, '');
-          if (i.dataset.lks === 'telegram_chat_id') { v = v.replace(/^https?:\/\/t\.me\//i, '@'); if (!/^(@[\w]{4,}|-?\d{5,})$/.test(v)) throw new Error('القناة: كتب @اسم_القناة ولا رقم المجموعة'); }
+          if (i.dataset.lks === 'telegram_chat_id' || i.dataset.lks === 'telegram_group_id') { v = v.replace(/^https?:\/\/t\.me\//i, '@'); if (!/^(@[\w]{4,}|-?\d{5,})$/.test(v)) throw new Error('القناة: كتب @اسم_القناة ولا رقم المجموعة'); }
           if (i.dataset.lks === 'telegram_bot_token' && !/^\d{6,}:[\w-]{30,}$/.test(v)) throw new Error('مفتاح البوت ماشي صحيح (بحال 123456:ABC…)');
           if (i.dataset.lks === 'meta_page_token' && !/^EA[\w]{40,}$/.test(v)) throw new Error('مفتاح Meta خاصو يبدا بـ EA…');
           await setSec(i.dataset.lks, v); i.value = '';
@@ -12704,6 +12705,7 @@
   if (window.W777Share) window.W777Share.publisher = {
     ok: () => !EMBED && S.role === 'admin' && syOn(),
     linked: async () => socLinked(await socialStatus()),
+    linkedNow: () => (SOC_ST ? socLinked(SOC_ST.v) : null), // v304: الحالة المعروفة دابا (باش القرار يبقى وسط الضغطة)
     publish: async (blob, text, nets) => { const r = await socialPublish(blob, text, nets); return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.ok ? v : { ...v, error: SOC_ERR[v.error] || v.error }])); },
     settings: () => { location.hash = '#/settings?s=office&lk=1'; },
   };
@@ -12721,11 +12723,20 @@
     const SH = { wa: 'واتساب', tg: 'تيليغرام', fb: 'فيسبوك' };
     box.innerHTML = `<div class="pd-gt">📣 شارك فمجموعات الوسيط</div><div class="btn-row">${keys.map(k => `<button class="btn sm grp-sh" data-gs="${k}"><i class="grp-ic">${GRP_LOGO[k]}</i> ${SH[k]}</button>`).join('')}</div>`;
     box.hidden = false;
-    $$('[data-gs]', box).forEach(b => b.onclick = () => {
-      const k = b.dataset.gs, text = grpShareText(p);
-      const done = ok => toast(ok ? `✓ الإعلان تنسخ — فـ${GRP_NAME[k]} دير «لصق»${p.catalog ? '' : ' (نصيحة: «نشر فالكتالوج» باش يمشي رابط الصور معاه)'}` : `حل ${GRP_NAME[k]} وصيفط الإعلان`, 6000);
-      try { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('clip'))).then(() => done(true), () => done(false)); } catch (e) { done(false); }
-      window.open(safeUrl(g[k]), '_blank', 'noopener');
+    // 📣 v304: المشاركة فالمجموعات بالصورة (الملصق) + النص، مباشرة: الملصق كيتوجّد من قبل (باش الضغطة تبقى «ضغطة» للمتصفح)
+    let poster = null, posterP = null;
+    const mkPoster = () => posterP || (posterP = posterCanvas(p, 'post').then(cv => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9))).then(bl => { poster = bl; return bl; }).catch(() => { posterP = null; return null; }));
+    setTimeout(() => { if (box.isConnected) mkPoster(); }, 900);
+    if (S.role === 'admin' && syOn()) socialStatus().catch(() => null); // حالة البوت (مجموعة تيليغرام) معروفة قبل الضغطة
+    const NET = { wa: 'whatsapp', tg: 'telegram', fb: 'facebook' };
+    $$('[data-gs]', box).forEach(b => b.onclick = async () => {
+      const k = b.dataset.gs, text = grpShareText(p), group = { net: NET[k], url: safeUrl(g[k]), name: GRP_NAME[k] };
+      if (!window.W777Share || !window.W777Share.open) { try { await navigator.clipboard.writeText(text); } catch (e) { /* */ } window.open(group.url, '_blank', 'noopener'); return; }
+      const ready = !!poster;
+      const bl = poster || await mkPoster();
+      if (!bl) { toast('ما قدرتش نوجّد الصورة — عاود'); return; }
+      // الصورة ما كانتش واجدة ← الضغطة ضاعت عند المتصفح: اللوحة كتعطي زر «▶️ شارك» (ضغطة جديدة)
+      window.W777Share.open({ blob: bl, name: (p.ref || 'annonce') + '.jpg', text, title: p.ref, group: Object.assign(group, ready ? {} : { auto: false }) });
     });
   }
 
@@ -13222,6 +13233,7 @@
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
+    v304: ['📣 «شارك فمجموعات الوسيط» ولات بالصورة: واتساب كيتحل على المجموعة والصورة منسوخة، تيليغرام كينشر بوحدو (ملي تربط البوت)', '💬 واتساب فالحاسوب كيتفكر الطريقة اللي كتخدم عندك'],
     v303: ['☁️ الجمل اللي كتسجلها بصوتك لمنير ولات فالسحابة: كتتسمع فجميع أجهزتك وعند جميع المشتركين'],
     v302: ['🗣️ منير كيحفظ كل جملة قراها (المرة الجاية كيقراها فالحين)، وكيتعلم النطق الصحيح من تصحيحاتك', '🎙️ «صوت منير وذاكرة النطق» فالإعدادات: اختار الصوت الأقرب ليك، وسجّل جمل بصوتك'],
     v300: ['📄 صورة «إضافة طلب» جديدة: ورقة طلب مع سهم «تقديم»'],

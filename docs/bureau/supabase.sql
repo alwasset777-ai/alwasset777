@@ -2245,3 +2245,16 @@ drop policy if exists w777_voice_upd on storage.objects;
 create policy w777_voice_upd on storage.objects for update to authenticated using (bucket_id = 'w777-voice' and public.w777_is_admin()) with check (bucket_id = 'w777-voice' and public.w777_is_admin());
 drop policy if exists w777_voice_del on storage.objects;
 create policy w777_voice_del on storage.objects for delete to authenticated using (bucket_id = 'w777-voice' and public.w777_is_admin());
+
+-- v304: مجموعة تيليغرام (البوت كينشر فيها مباشرة) ← اسم مفتاح جديد «telegram_group_id»
+create or replace function public.w777_set_secret(n text, v text) returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not w777_is_admin() then raise exception 'forbidden'; end if;
+  if n not in ('anthropic_api_key', 'gemini_api_key', 'telegram_bot_token', 'telegram_chat_id', 'telegram_group_id', 'meta_page_token') then raise exception 'bad name'; end if;
+  if v is null or length(trim(v)) = 0 then delete from w777_secrets where name = n; return false; end if;
+  if length(v) > 600 then raise exception 'too long'; end if;
+  insert into w777_secrets(name, value, updated_at) values (n, trim(v), now()) on conflict (name) do update set value = excluded.value, updated_at = now();
+  return true;
+end $$;
+revoke execute on function public.w777_set_secret(text, text) from public, anon;
+grant execute on function public.w777_set_secret(text, text) to authenticated;

@@ -587,12 +587,13 @@ Deno.serve(async (req) => {
     const { data: adm } = await userDb.rpc("w777_is_admin");
     if (adm !== true) return json({ error: "forbidden" }, 403);
     // المفاتيح جداد ديما (بلا ذاكرة الدقيقة) باش المفتاح اللي تسجل دابا يخدم دغيا
-    const { data: rows } = await service.from("w777_secrets").select("name,value").in("name", ["telegram_bot_token", "telegram_chat_id", "meta_page_token"]);
+    const { data: rows } = await service.from("w777_secrets").select("name,value").in("name", ["telegram_bot_token", "telegram_chat_id", "telegram_group_id", "meta_page_token"]);
     const k = (n: string) => (rows ?? []).find((r: { name: string }) => r.name === n)?.value as string | undefined;
     const op = String(body.social.op ?? "status");
     if (op === "status") {
-      const [tg, m] = await Promise.all([tgStatus(k("telegram_bot_token"), k("telegram_chat_id")), metaCtx(k("meta_page_token"))]);
-      return json({ telegram: tg, meta: { ok: !!m.page, page: m.page?.name ?? "", ig: m.ig?.username ?? "", why: m.why ?? "" } });
+      // v304: مجموعة تيليغرام (البوت عضو/مشرف فيها) ← نشر مباشر فالمجموعة
+      const [tg, tgg, m] = await Promise.all([tgStatus(k("telegram_bot_token"), k("telegram_chat_id")), k("telegram_group_id") ? tgStatus(k("telegram_bot_token"), k("telegram_group_id")) : Promise.resolve({ ok: false, why: "no_group" }), metaCtx(k("meta_page_token"))]);
+      return json({ telegram: tg, telegram_group: tgg, meta: { ok: !!m.page, page: m.page?.name ?? "", ig: m.ig?.username ?? "", why: m.why ?? "" } });
     }
     if (op !== "publish") return json({ error: "bad_op" }, 400);
     const text = String(body.social.text ?? "").slice(0, 5000);
@@ -604,6 +605,10 @@ Deno.serve(async (req) => {
     if (want.has("telegram")) {
       const t = k("telegram_bot_token"), c = k("telegram_chat_id");
       if (!t || !c) out.telegram = { ok: false, error: "not_linked" }; else await run("telegram", () => tgPublish(t, c, img, text));
+    }
+    if (want.has("telegram_group")) {
+      const t = k("telegram_bot_token"), c = k("telegram_group_id");
+      if (!t || !c) out.telegram_group = { ok: false, error: "not_linked" }; else await run("telegram_group", () => tgPublish(t, c, img, text));
     }
     if (want.has("facebook") || want.has("instagram")) {
       const m = await metaCtx(k("meta_page_token"));
