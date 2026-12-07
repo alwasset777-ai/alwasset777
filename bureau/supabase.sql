@@ -2229,3 +2229,6 @@ begin
 end $$;
 revoke execute on function public.w777_set_secret(text, text) from public, anon;
 grant execute on function public.w777_set_secret(text, text) to authenticated;
+
+-- v302: «ذاكرة النطق» ديال منير (الصوت، طريقة الكلام، «الكلمة ← النطق»، القراءة الدقيقة) — المدير كيبدلها (نفس RLS ديال الجدول)، والخادم كيطبقها فالصوت
+alter table public.w777_agent_config add column if not exists speech jsonb not null default '{}'::jsonb;
