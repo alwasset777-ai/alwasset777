@@ -2808,3 +2808,7 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .hst.hbx small { color: #3a3a3a !important; }
 .hst > .hneedle::before { background: linear-gradient(to top, transparent 0%, #111111 22%, #111111 55%, #d71920 100%) !important; box-shadow: 0 0 4px rgba(215,25,32,.55) !important; }
 .hst > .hneedle::after { background: radial-gradient(circle at 35% 35%, #fff 0 20%, #d71920 60%) !important; box-shadow: 0 0 6px rgba(215,25,32,.65) !important; }
+
+/* v308: صور القائمة الجانبية = نفس صور الرئيسية («مجموعة الوسيط» و«خدمات المجموعة») — أكبر شوية باش تبان */
+.sidenav a .em:has(.xi.hp) { width: 36px; }
+.sidenav a .em .xi.hp { width: 36px; height: 36px; box-shadow: 0 0 0 2px #e6c77e, 0 3px 8px -2px rgba(0,0,0,.35); }
