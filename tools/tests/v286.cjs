@@ -30,19 +30,27 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
   if (keys.join() !== 'wa,tg,fb') bad.push('group buttons ' + keys.join());
   if (!(await p.$('#p-cat-go[href="#/catalog"]'))) bad.push('no «👁️ الكتالوج» next to catalog button');
   if (SHOT) { await p.$eval('#p-grp', e => e.scrollIntoView({ block: 'center' })); await p.screenshot({ path: SHOT + '/prop-groups.png' }); }
+  // v304: كل زر ← لوحة «شارك» بالملصق: المجموعة كتتحل + الصورة منسوخة، و«📋 نسخ النص» فالدليل (فيه رابط الكتالوج)
+  await p.waitForTimeout(1500); // الملصق كيتوجّد من قبل
+  let guides = '';
   for (const k of ['wa', 'tg', 'fb']) {
-    await p.click(`[data-gs=${k}]`); await p.waitForTimeout(400);
+    await p.click(`[data-gs=${k}]`); await p.waitForTimeout(700);
+    guides += await p.textContent('#w7s-guide').catch(() => '');
+    await p.click('#w7s-guide [data-g=text]').catch(() => bad.push('no text button ' + k)); await p.waitForTimeout(200);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   }
   const st = await p.evaluate(() => ({ o: window.__opened.slice(), c: window.__clip.slice() }));
   if (JSON.stringify(st.o) !== JSON.stringify([GRP.wa_group, GRP.tg_group, GRP.fb_group])) bad.push('opened ' + JSON.stringify(st.o));
-  if (st.c.length !== 3 || !st.c.every(t => /catalog\.html\?o=.*#p=gs1/.test(t) && /📸 الصور/.test(t))) bad.push('clip ' + JSON.stringify(st.c.map(t => t.slice(-90))));
-  const toast = await p.textContent('#toast, .toast').catch(() => ''); if (!/لصق/.test(toast || '')) bad.push('toast ' + toast);
+  const texts = st.c.filter(t => !/^img:/.test(t)), imgs = st.c.filter(t => /^img:/.test(t));
+  if (imgs.length !== 3) bad.push('images copied ' + imgs.length);
+  if (texts.length !== 3 || !texts.every(t => /catalog\.html\?o=.*#p=gs1/.test(t) && /📸 الصور/.test(t))) bad.push('clip ' + JSON.stringify(texts.map(t => t.slice(-90))));
+  if (!/لصق/.test(guides)) bad.push('guide ' + guides.slice(0, 100));
 
   // 2) عقار بلا كتالوج: النص بلا رابط + بلا «👁️ الكتالوج»
-  await p.evaluate(() => { window.__clip.length = 0; location.hash = '#/property/gs2'; }); await p.waitForTimeout(1500);
+  await p.evaluate(() => { window.__clip.length = 0; location.hash = '#/property/gs2'; }); await p.waitForTimeout(2500);
   if (await p.$('#p-cat-go')) bad.push('catalog link shown for non-catalog prop');
-  await p.click('[data-gs=wa]'); await p.waitForTimeout(400);
-  const c2 = await p.evaluate(() => window.__clip.slice());
+  await p.click('[data-gs=wa]'); await p.waitForTimeout(700); await p.click('#w7s-guide [data-g=text]').catch(() => {}); await p.waitForTimeout(200); await p.keyboard.press('Escape');
+  const c2 = await p.evaluate(() => window.__clip.filter(t => !/^img:/.test(t)));
   if (c2.length !== 1 || /catalog\.html/.test(c2[0])) bad.push('clip2 ' + JSON.stringify(c2));
 
   // 3) القائمة الجانبية ← «الكتالوج»
@@ -80,14 +88,14 @@ const GRP = { wa_group: 'https://chat.whatsapp.com/TESTWA', tg_group: 'https://t
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   if (await p.$('.w7s')) bad.push('sheet not closed by Escape');
   // 4b) حاسوب فيه المشاركة ديال النظام بالملفات (Safari ديال الماك): واتساب ← الصورة الحقيقية + النص للتطبيق، والدليل ظاهر
-  await p.evaluate(() => { window.__shared = []; window.__opened.length = 0; navigator.canShare = () => true; navigator.share = async (d) => { window.__shared.push({ f: (d.files || []).length, t: d.text || '' }); }; });
+  await p.evaluate(() => { localStorage.w7s_wa = 'menu'; window.__shared = []; window.__opened.length = 0; navigator.canShare = () => true; navigator.share = async (d) => { window.__shared.push({ f: (d.files || []).length, t: d.text || '' }); }; });
   await p.click('#pp-share'); await p.waitForTimeout(400);
   await p.click('.w7s [data-net=whatsapp]'); await p.waitForTimeout(600);
   const sh = await p.evaluate(() => ({ s: window.__shared.slice(), o: window.__opened.slice() }));
-  // v294: واتساب ← قائمة المشاركة ديال الماك مباشرة بالملف (بحال الصور) + «📱 مباشر من التيليفون» للحالة
+  // v294/v304: واتساب (الذاكرة «menu») ← قائمة المشاركة ديال الماك مباشرة بالملف (بحال الصور) + «📱 مباشر من التيليفون» للحالة
   if (sh.s.length !== 1 || sh.s[0].f !== 1 || sh.o.length) bad.push('mac wa system share ' + JSON.stringify(sh));
   const g2 = await p.textContent('#w7s-guide').catch(() => '');
-  if (!(await p.$('#w7s-guide [data-g=qr]')) || !(await p.$('#w7s-guide [data-g=wa]')) || !/Statut/.test(g2 || '')) bad.push('wa guide ' + g2);
+  if (!(await p.$('#w7s-guide [data-g=qr]')) || !(await p.$('#w7s-guide [data-g=wamode]')) || !/المحادثة/.test(g2 || '')) bad.push('wa guide ' + g2); // v304
   if (SHOT) await p.screenshot({ path: SHOT + '/poster-sheet-mac.png' });
   await p.click('.w7s [data-net=facebook]'); await p.waitForTimeout(800);
   const g3 = await p.textContent('#w7s-guide').catch(() => '');
