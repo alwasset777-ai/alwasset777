@@ -177,12 +177,13 @@ const GEMINI_MODELS: GM[] = [
   ...(Deno.env.get("W777_GEMINI_MODEL") ? [{ m: Deno.env.get("W777_GEMINI_MODEL")!, th: null }] : []),
   // جربناهم: 3.5-flash كيجاوب فـ 2 ثواني (دقيق وسريع). ملي كيكون مشغول (429/503 فالمستوى المجاني) كنمشيو لـ lite (سريع)؛
   // وباش ما يخترعش النتائج، الأسئلة اللي خاصها معطيات ولا حساب كتجبرو يستعمل أداة فالخطوة الأولى (needsTool ← mode ANY)
-  { m: "gemini-3.5-flash", th: { thinkingLevel: "low" } },
+  // v309 (القياس الحي): 3.5-flash كان كيبقى «مشغول» 10 ث فالمستوى المجاني ← السريعين أولاً، والنماذج كتبدا بالتوازي (hedging)
   { m: "gemini-3.1-flash-lite", th: { thinkingLevel: "minimal" } },
+  { m: "gemini-flash-lite-latest", th: null },
   { m: "gemini-3.5-flash-lite", th: { thinkingLevel: "minimal" } },
+  { m: "gemini-3.5-flash", th: { thinkingLevel: "low" } },
   { m: "gemini-3.7-flash", th: { thinkingLevel: "low" } },
   { m: "gemini-flash-latest", th: null },
-  { m: "gemini-flash-lite-latest", th: null },
   { m: "gemini-3.8-flash", th: { thinkingLevel: "low" } },
 ];
 const TTS_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"];
@@ -258,10 +259,19 @@ function toGemini(messages: Blk[], model: string) {
   return contents;
 }
 // كيرجع أول جواب صالح من لائحة النماذج (مع إعادة المحاولة بلا إعدادات التفكير إلا ما قبلهاش النموذج)
+// v309: نموذج «مشغول» (timeout / 429 / 5xx) كيتخطى 3 دقايق فهاد النسخة ديال الخادم
+const G_SLOW = new Map<string, number>();
+const HEDGE_MS = 3500;
 async function geminiOpen(key: string, system: string, messages: Blk[], stream: boolean, withTools = true, fast = false, force = false) {
   let last = { status: 0, message: "" };
   const trace: string[] = [];
-  for (const [gi, g] of GEMINI_MODELS.entries()) {
+  const now = Date.now();
+  const list = GEMINI_MODELS.filter((g) => !((G_SLOW.get(g.m) ?? 0) > now));
+  const models = list.length ? list : GEMINI_MODELS;
+  const ctrls: AbortController[] = [];
+  let done = false;
+  type Win = { res: Response; model: string; ac: AbortController };
+  const attempt = async (g: GM): Promise<Win> => {
     const th0 = fast && g.th ? { thinkingLevel: "minimal" } : g.th;
     for (const th of th0 ? [th0, null] : [null]) {
       const payload = JSON.stringify({
@@ -270,29 +280,55 @@ async function geminiOpen(key: string, system: string, messages: Blk[], stream: 
         ...(withTools ? { tools: G_TOOLS, toolConfig: { functionCallingConfig: { mode: force ? "ANY" : "AUTO" } } } : {}),
         generationConfig: { maxOutputTokens: withTools ? 8192 : 900, temperature: 0.6, ...(th ? { thinkingConfig: th } : {}) },
       });
-      const ac = new AbortController();
-      // Google أحياناً كيتعطل بزاف فالمستوى المجاني: إلا ما بدا الجواب فـ 10 ثواني كنمشيو للنموذج اللي من بعد
-      const timer = setTimeout(() => ac.abort(), gi < GEMINI_MODELS.length - 1 ? 10000 : 25000);
-      let res: Response;
+      const ac = new AbortController(); ctrls.push(ac);
+      const timer = setTimeout(() => ac.abort(), 20000);
       const t0 = Date.now();
+      let res: Response;
       try {
         res = await fetch(`${GBASE}${g.m}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`, {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: payload, signal: ac.signal,
         });
-      } catch (e) { clearTimeout(timer); last = { status: 504, message: String(e) }; trace.push(`${g.m}:timeout:${Date.now() - t0}`); break; }
+      } catch (e) {
+        clearTimeout(timer);
+        if (!done) { trace.push(`${g.m}:timeout:${Date.now() - t0}`); G_SLOW.set(g.m, Date.now() + 3 * 60000); last = { status: 504, message: String(e) }; }
+        throw last;
+      }
       clearTimeout(timer);
       trace.push(`${g.m}:${res.status}:${Date.now() - t0}`);
-      if (res.ok) return { res, model: g.m, trace };
+      if (res.ok) return { res, model: g.m, ac };
       const data = await res.json().catch(() => ({}));
       last = { status: res.status, message: String(data?.error?.message ?? `gemini ${res.status}`) };
       // إعدادات التفكير ما مقبولاش: نعاودو نفس النموذج بلاها
       if (res.status === 400 && th && /think/i.test(last.message)) continue;
       // المفتاح غالط: ما كاين لاش نجربو نماذج أخرى
-      if (res.status === 401 || res.status === 403 || (res.status === 400 && /api key/i.test(last.message))) throw Object.assign(new Error(last.message), { status: res.status });
-      break; // 404 / 429 / 5xx / 400 آخر: النموذج اللي من بعد
+      if (res.status === 401 || res.status === 403 || (res.status === 400 && /api key/i.test(last.message))) throw Object.assign(new Error(last.message), { status: res.status, fatal: true });
+      if (res.status === 429 || res.status >= 500) G_SLOW.set(g.m, Date.now() + 3 * 60000);
+      throw last;
     }
-  }
-  throw Object.assign(new Error(last.message), { status: last.status });
+    throw last;
+  };
+  return await new Promise<{ res: Response; model: string; trace: string[] }>((resolve, reject) => {
+    let idx = 0, running = 0;
+    const fail = (e?: unknown) => { if (done) return; done = true; ctrls.forEach((c) => c.abort()); reject(e ?? Object.assign(new Error(last.message), { status: last.status })); };
+    const next = () => {
+      if (done) return;
+      if (idx >= models.length) { if (!running) fail(); return; }
+      const g = models[idx++]; running++;
+      let hedge: number | undefined = setTimeout(() => { hedge = undefined; if (!done && running < 3) next(); }, HEDGE_MS);
+      attempt(g).then((w) => {
+        running--; if (hedge) clearTimeout(hedge);
+        if (done) { w.ac.abort(); return; }
+        done = true; ctrls.forEach((c) => { if (c !== w.ac) c.abort(); });
+        resolve({ res: w.res, model: w.model, trace });
+      }).catch((e) => {
+        running--; if (hedge) { clearTimeout(hedge); hedge = undefined; }
+        if ((e as { fatal?: boolean })?.fatal) return fail(e);
+        next();
+        if (!running && idx >= models.length) fail();
+      });
+    };
+    next();
+  });
 }
 // كنحولو الأجزاء ديال Gemini لبلوكات Claude (النصوص المتتابعة كيتجمعو فبلوك واحد)
 function pushParts(content: Blk[], parts: Blk[], model: string, onText?: (t: string) => void) {
@@ -369,7 +405,9 @@ const TTS_STYLE: Record<string, string> = {
   ar: "Read the following Arabic text aloud in fluent, eloquent Modern Standard Arabic (الفصحى), with correct classical pronunciation, clear letters (ق، ض، ظ، ث، ذ) and proper case endings where natural (follow the diacritics exactly when present), like a calm and confident professional Arab news anchor: warm, smooth, natural flowing pace, no robotic pauses, never a dialect accent. ",
   darija: "Read the following text aloud in natural, warm Moroccan Darija, like a friendly real-estate agent from Meknès, smooth and fluent. ",
 };
+let TTS_LAST = ""; // v309: آخر نموذج صوت ربح + الوقت (للتشخيص فقط)
 async function tts(key: string, text: string, lang = "ar", voice = TTS_VOICE, style = "") {
+  const tStart = Date.now();
   const note = style ? `The owner's notes on how to speak (follow them): ${style.slice(0, 300)}. ` : "";
   const pre = TTS_STYLE[lang] !== undefined ? TTS_STYLE[lang] + note + "Say only the text: " : note ? note + "Say only the text: " : "";
   const payload = JSON.stringify({
@@ -392,11 +430,12 @@ async function tts(key: string, text: string, lang = "ar", voice = TTS_VOICE, st
       if (!inl?.data) { last = 502; throw new Error("empty"); }
       const bytes = Uint8Array.from(atob(inl.data), (c) => c.charCodeAt(0));
       const mime = String(inl.mimeType || "");
+      TTS_LAST = `${m}:${Date.now() - tStart}`;
       return /wav/i.test(mime) ? bytes : wav(bytes, Number((mime.match(/rate=(\d+)/) || [])[1]) || 24000);
     } catch (e) { if ((e as Error).name === "AbortError") last = last || 504; throw e; } finally { clearTimeout(timer); }
   };
   try {
-    const out = await Promise.any(TTS_MODELS.map((m, i) => one(m, i * 1200)));
+    const out = await Promise.any(TTS_MODELS.slice(0, 3).map((m, i) => one(m, i * 2500)));
     done = true; ctrls.forEach((c) => c.abort());
     return out;
   } catch { done = true; }
@@ -649,7 +688,7 @@ Deno.serve(async (req) => {
     const voice = typeof body.voice === "string" && TTS_VOICES.has(body.voice) ? body.voice : sp.voice && TTS_VOICES.has(sp.voice) ? sp.voice : TTS_VOICE;
     try {
       const audio = await tts(geminiKey, text, lng, voice, body.raw === true ? "" : String(sp.style ?? ""));
-      return new Response(audio, { headers: { ...CORS, "Content-Type": "audio/wav", "Cache-Control": "no-store" } });
+      return new Response(audio, { headers: { ...CORS, "Content-Type": "audio/wav", "Cache-Control": "no-store", "X-TTS": TTS_LAST } });
     } catch (e) { return json({ error: "tts", status: (e as { status?: number }).status ?? 0 }, 502); }
   }
 
@@ -695,6 +734,8 @@ Deno.serve(async (req) => {
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
     `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
+    "BREVITY (the answer is also spoken aloud): reply in at most 2–3 short, simple sentences (about 50 words), no long introductions, no repetition — unless the user explicitly asks for details, a list, a contract, a letter or a document.",
+    "NEVER invent office data (appointments, clients, counts, names, prices, dates): use only the live snapshot below or a tool result; if you don't have it, call the right tool or say plainly that you don't have it.",
     ctx.slogan ? `Brand slogan «${String(ctx.slogan).slice(0, 40)}» (keep it exactly, in every language): the app already shows it at the start of each conversation. When the user ends the conversation (says goodbye, thanks you, «شكرا», «بسلامة», «merci», «au revoir», «صافي»…), END your reply with it as the last line: «${String(ctx.slogan).slice(0, 40)} 🤝». Don't add it to other replies.` : "",
     ctx.speech_style ? `The manager's standing notes on how you must speak and write (always follow them): ${String(ctx.speech_style).slice(0, 400)}` : "",
     ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
@@ -727,6 +768,12 @@ Deno.serve(async (req) => {
   };
   // v293: Claude بلا رصيد (ولا مفتاح غالط) ← ما نعاودوش نجربوه مع كل رسالة (كيزيد التأخير)، Gemini مباشرة لمدة
   if (!apiKey || Date.now() < CLAUDE_OFF) return viaGemini();
+  if (!CLAUDE_OFF) {
+    const { data: co } = await service.from("w777_agent_config").select("claude_off").eq("id", 1).maybeSingle();
+    const until = co?.claude_off ? Date.parse(String(co.claude_off)) : 0;
+    CLAUDE_OFF = until > Date.now() ? until : 1;
+    if (until > Date.now()) return viaGemini();
+  }
 
   const client = new Anthropic({ apiKey });
   try {
@@ -750,7 +797,10 @@ Deno.serve(async (req) => {
   } catch (e) {
     // v293: Claude ما جاوبش (الرصيد، المفتاح، الضغط) ← Gemini الفابور بلاصتو، والسبب فالسجلات (بلا المفتاح)
     const msg0 = String((e as Error).message ?? e), st0 = (e as { status?: number }).status ?? 0;
-    if (/credit balance|billing/i.test(msg0)) CLAUDE_OFF = Date.now() + 15 * 60000; else if (st0 === 401 || st0 === 403) CLAUDE_OFF = Date.now() + 60 * 60000;
+    if (/credit balance|billing/i.test(msg0) || st0 === 401 || st0 === 403) {
+      CLAUDE_OFF = Date.now() + 6 * 3600000; // v309: 6 ساعات، محفوظة فالقاعدة لكل نسخ الخادم
+      await service.from("w777_agent_config").update({ claude_off: new Date(CLAUDE_OFF).toISOString() }).eq("id", 1).then(() => {}, () => {});
+    }
     if (geminiKey) { console.error("claude_fallback", (e as { status?: number }).status ?? 0, String((e as Error).message ?? e).slice(0, 160)); return viaGemini(); }
     if (e instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 429);
     if (e instanceof Anthropic.APIError) return json({ error: "api", status: e.status, message: e.message }, 502);
