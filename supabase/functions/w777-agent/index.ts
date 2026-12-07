@@ -261,7 +261,7 @@ function toGemini(messages: Blk[], model: string) {
 // كيرجع أول جواب صالح من لائحة النماذج (مع إعادة المحاولة بلا إعدادات التفكير إلا ما قبلهاش النموذج)
 // v309: نموذج «مشغول» (timeout / 429 / 5xx) كيتخطى 3 دقايق فهاد النسخة ديال الخادم
 const G_SLOW = new Map<string, number>();
-const HEDGE_MS = 3500;
+const HEDGE_MS = 1200; // v310: هدف المدير ≤ 3 ث ← النموذج الثاني كيبدا من بعد 1.2 ث إلا الأول ما جاوبش
 async function geminiOpen(key: string, system: string, messages: Blk[], stream: boolean, withTools = true, fast = false, force = false) {
   let last = { status: 0, message: "" };
   const trace: string[] = [];
