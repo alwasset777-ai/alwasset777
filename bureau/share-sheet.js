@@ -17,7 +17,12 @@
        فيسبوك / إنستغرام / تيليغرام المربوطين ← النشر كيبدا فنفس الضغطة (بلا زر ثاني) ← رابط المنشور؛
        فيسبوك / إنستغرام الغير مربوطين ← بطاقة وحدة «اربط الصفحة مرة وحدة» (الحاسوب ممنوع يدخّل ملف لفيسبوك)؛
        واتساب بلا قائمة الجهاز ← الصورة كتتنسخ + تطبيق واتساب كيتحل مباشرة؛ تيك توك/Pinterest ← التحميل + صفحة الرفع.
-   الاستعمال: W777Share.open({ blob, name, text, title }[, { qr: true }]) — صفحة العقار (الملصق)، REELS، PDF، والاستوديو. */
+   - v304 (طلب المدير: «المشاركة مباشرة حتى فالمجموعات»): واتساب فالحاسوب كيتفكر الطريقة (localStorage «w7s_wa»):
+       «menu» = قائمة الماك فيها WhatsApp ← الملف والنص مباشرة؛ «app» (الافتراضي) = الصورة كتتنسخ + تطبيق WhatsApp كيتحل (والنص معمّر).
+       o.group = { net: whatsapp|telegram|facebook, url, name }: «📣 شارك فمجموعات الوسيط» ← العمل كيبدا فنفس الضغطة:
+       تيليغرام مربوط بالبوت (telegram_group) ← نشر مباشر فالمجموعة؛ ولا قائمة الماك (Telegram) بالملف؛
+       واتساب ← المجموعة كتتحل فالتطبيق (whatsapp://chat?code=) والصورة منسوخة؛ فيسبوك ← المجموعة كتتحل والصورة منسوخة.
+   الاستعمال: W777Share.open({ blob, name, text, title, group }[, { qr: true }]) — صفحة العقار (الملصق)، REELS، PDF، والاستوديو. */
 (function () {
   'use strict';
   if (window.W777Share) return;
@@ -122,6 +127,8 @@
   function copyText(t) {
     try { return navigator.clipboard ? navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }) : Promise.resolve(false); } catch (x) { return Promise.resolve(false); }
   }
+  // فتح تطبيق (whatsapp://) — الاختبارات كتشدّو بـ window.__w7nav
+  function goApp(u) { if (window.__w7nav) { window.__w7nav(u); return; } location.href = u; }
   function fileOf(o) { return new File([o.blob], o.name, { type: o.blob.type || 'application/octet-stream' }); }
   function canFiles(o) { try { return !!(navigator.canShare && navigator.canShare({ files: [fileOf(o)] })); } catch (x) { return false; } }
   // المشاركة ديال النظام بالملف (وسط الضغطة). ملغية ← والو ؛ ما خدماتش ← تحميل
@@ -145,7 +152,7 @@
     var url = URL.createObjectURL(o.blob);
     var bg = document.createElement('div'); bg.className = 'w7s-bg'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-label', 'شارك');
     bg.innerHTML = '<div class="w7s"><div class="w7s-hd">' + (video ? '<video class="w7s-th" muted playsinline preload="metadata"></video>' : pdf ? '<i class="w7s-th w7s-pdf">PDF</i>' : '<img class="w7s-th" alt="">') +
-      '<div class="w7s-tt"><h3>📤 ' + (video ? 'شارك الفيديو' : pdf ? 'شارك الـ PDF' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : 'ضغط على أي شبكة ← المشاركة كتبدا مباشرة') + '</p></div>' +
+      '<div class="w7s-tt"><h3>📤 ' + (o.group ? '📣 ' + esc(o.group.name || 'المجموعة') : video ? 'شارك الفيديو' : pdf ? 'شارك الـ PDF' : 'شارك الإعلان') + '</h3><p>' + (mob ? 'اختار التطبيق — ' + what + ' والنص كيمشيو معاه' : 'ضغط على أي شبكة ← المشاركة كتبدا مباشرة') + '</p></div>' +
       '<button class="w7s-x" type="button" aria-label="إغلاق">✕</button></div>' +
       '<div class="w7s-g" id="w7s-nets">' + NETS.map(function (n) { return '<button type="button" class="w7s-n" data-net="' + n.id + '"><i style="background:' + n.bg + (n.fg ? ';color:' + n.fg : '') + '">' + (n.ic || svg(n.id)) + '</i><span>' + n.n + '</span></button>'; }).join('') + '</div>' +
       '<div class="w7s-gd" id="w7s-guide" hidden></div>' +
@@ -170,7 +177,7 @@
     function guide(n, ok, steps, extra) {
       var again = n.m === 'system' && can ? '<button type="button" data-g="again">↗️ عاود</button>' : (n.id === 'snapchat' || n.m === 'wa' ? '' : '<button type="button" data-g="page">↗️ ' + (n.opened ? 'عاود حل ' : 'حل ') + esc(n.n) + '</button>');
       gd.innerHTML = '<b>' + (ok ? '✓' : '⬇️') + ' ' + esc(n.n) + ' — شنو دير دابا:</b><ol>' + steps.filter(Boolean).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-        '<div class="w7s-gb"><button type="button" class="w7s-gq" data-g="qr">📱 مباشر من التيليفون</button>' + (extra || '') + again + '<button type="button" data-g="text">📋 نسخ النص</button></div>';
+        '<div class="w7s-gb">' + (extra || '') + '<button type="button" data-g="qr">📱 من التيليفون</button>' + again + '<button type="button" data-g="text">📋 نسخ النص</button></div>';
       gd.querySelector('[data-g=qr]').onclick = function () { qr(n); };
       var wb = gd.querySelector('[data-g=waweb]'); if (wb) wb.onclick = function () { window.open(n.url(o.text), '_blank', 'noopener'); };
       gd.hidden = false; var tip = bg.querySelector('#w7s-tip'); if (tip) tip.hidden = true;
@@ -190,13 +197,36 @@
       if (image) copyNow().then(function (ok) { if (!ok) download(o.blob, o.name); after(ok); });
       else { download(o.blob, o.name); after(false); }
     }
-    function waDirect(n) {
-      var go = function () { if (isMac && !touch) location.href = 'whatsapp://send?text=' + e(o.text); else window.open(n.url(o.text), '_blank', 'noopener'); };
+    function waMode() { try { return localStorage.getItem('w7s_wa') || ''; } catch (x) { return ''; } }
+    function setWa(m) { try { localStorage.setItem('w7s_wa', m); } catch (x) { /* */ } }
+    // v304: واتساب فالحاسوب ← الطريقة اللي كتخدم عندك (كتتفكر)
+    function waGo(n, grp) {
+      if (waMode() === 'menu' && can) {
+        sysShare(o);
+        guide(n, true, ['قائمة المشاركة تحلّات ← «WhatsApp» ← ' + (grp ? 'المجموعة «' + (grp.name || '') + '»' : 'المحادثة') + ' ← «إرسال» — ' + what + ' والنص مع بعض ✓'],
+          '<button type="button" data-g="wamode">💬 WhatsApp ما كيبانش فالقائمة؟</button>');
+        var m = gd.querySelector('[data-g=wamode]'); if (m) m.onclick = function () { setWa('app'); waDirect(n, grp); };
+        return;
+      }
+      waDirect(n, grp);
+    }
+    function waDirect(n, grp) {
+      var code = grp && /chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,})/.exec(grp.url || '');
+      var go = function () {
+        if (grp) { if (code && !touch) goApp('whatsapp://chat?code=' + code[1]); else window.open(grp.url, '_blank', 'noopener'); return; }
+        if (isMac && !touch) goApp('whatsapp://send?text=' + e(o.text)); else window.open(n.url(o.text), '_blank', 'noopener');
+      };
+      var menuBtn = can ? '<button type="button" data-g="wamenu">↗️ WhatsApp كاين فقائمة المشاركة ديالي</button>' : '';
+      var bindMenu = function () { var b = gd.querySelector('[data-g=wamenu]'); if (b) b.onclick = function () { setWa('menu'); waGo(n, grp); }; };
       if (image) {
         copyNow().then(function (ok) {
           if (!ok) download(o.blob, o.name);
-          guide(n, ok, ok ? ['تطبيق واتساب تحلّ والنص معمّر — اختار المحادثة ولا المجموعة', 'ضغط فخانة الكتابة ودير «لصق» (' + paste + ') ← الصورة كتبان مع النص', 'ضغط «إرسال» ✓']
-            : ['الصورة تحمّلات (Téléchargements)', 'فواتساب اختار المحادثة وجرّ الصورة ليها (ولا 📎)', 'ضغط «إرسال» ✓']);
+          guide(n, ok, grp
+            ? (ok ? ['WhatsApp تحلّ على المجموعة «' + (grp.name || '') + '» والصورة منسوخة ✓', 'ضغط فخانة الكتابة ← «لصق» (' + paste + ') ← الصورة كتبان', 'ضغط «📋 نسخ النص» هنا ← رجع «لصق» فالتعليق ← «إرسال» ✓']
+              : ['الصورة تحمّلات (Téléchargements) وWhatsApp تحلّ على المجموعة', 'جرّ الصورة للمحادثة (ولا 📎)', '«📋 نسخ النص» ← «لصق» فالتعليق ← «إرسال» ✓'])
+            : (ok ? ['تطبيق واتساب تحلّ والنص معمّر — اختار المحادثة ولا المجموعة', 'ضغط فخانة الكتابة ودير «لصق» (' + paste + ') ← الصورة كتبان مع النص', 'ضغط «إرسال» ✓']
+              : ['الصورة تحمّلات (Téléchargements)', 'فواتساب اختار المحادثة وجرّ الصورة ليها (ولا 📎)', 'ضغط «إرسال» ✓']), menuBtn);
+          bindMenu();
         });
       } else {
         download(o.blob, o.name);
@@ -220,6 +250,7 @@
           if (PB && LINK === null) { showGd('<b>⏳ ' + esc(n.n) + '…</b>'); linkP.then(function (l) { if (l.indexOf(n.id) >= 0) apiPub(n); else needLink(n); }); return; }
           needLink(n); return;
         }
+        if (n.id === 'whatsapp') { waGo(n); return; } // v304
         if (SHEET_NETS[n.id] && can) {
           sysShare(o);
           var app0 = n.id === 'email' ? 'Mail' : n.n;
@@ -308,7 +339,7 @@
     var dq = bg.querySelector('[data-act=qr]'); if (dq) dq.onclick = function () { qr(); };
     // 🚀 v294: النشر المباشر من الحاسوب (الصفحة/القناة المربوطة)
     function apiPub(n) {
-      showGd('<b>🚀 ' + esc(n.n) + ' — نشر مباشر من الحاسوب</b><ol><li>' + what + ' والنص غادي يتنشرو فـ' + (n.id === 'telegram' ? 'القناة' : 'الصفحة') + ' ديالك المربوطة</li></ol>' +
+      showGd('<b>🚀 ' + esc(n.n) + ' — نشر مباشر من الحاسوب</b><ol><li>' + what + ' والنص غادي يتنشرو فـ' + (n.id === 'telegram' ? 'القناة' : n.id === 'telegram_group' ? 'المجموعة' : 'الصفحة') + ' ديالك المربوطة</li></ol>' +
         '<div class="w7s-gb"><button type="button" class="w7s-gq" data-g="pub">🚀 انشر دابا</button></div><div id="w7s-pubres"></div>');
       var b = gd.querySelector('[data-g=pub]');
       var go = function () {
@@ -342,6 +373,39 @@
     document.body.appendChild(bg);
     var first = bg.querySelector('[data-net]'); if (first && !mob) first.focus({ preventScroll: true });
     if (opt && opt.qr) qr();
+    // 📣 v304: مجموعات الوسيط ← العمل كيبدا فنفس الضغطة
+    function runGroup(g) {
+      var n0 = NETS.filter(function (x) { return x.id === g.net; })[0]; if (!n0) return;
+      var n = {}; for (var k in n0) n[k] = n0[k];
+      n.url = function () { return g.url; }; n.m = g.net === 'whatsapp' ? 'wa' : 'paste';
+      var b = bg.querySelector('[data-net="' + n.id + '"]'); if (b) b.classList.add('done');
+      rec(n.id);
+      if (mob) { sysShare(o); showGd('<b>📣 ' + esc(g.name || n.n) + '</b><ol><li>اختار «' + esc(n.n) + '» ← المجموعة ← «إرسال» — ' + what + ' والنص مع بعض ✓</li></ol>'); return; }
+      if (g.net === 'whatsapp') { waGo(n, g); return; }
+      if (g.net === 'telegram') {
+        var ln = null; try { ln = PB && PB.linkedNow ? PB.linkedNow() : null; } catch (x) { ln = null; }
+        if (image && ln && ln.indexOf('telegram_group') >= 0) { apiPub({ id: 'telegram_group', n: 'مجموعة تيليغرام' }); return; }
+        if (can) {
+          sysShare(o);
+          guide(n, true, ['القائمة تحلّات ← «Telegram» ← المجموعة «' + (g.name || '') + '» ← «Envoyer» — ' + what + ' والنص مع بعض ✓',
+            'ما كاينش Telegram فالقائمة؟ «Modifier les extensions…» ← شعّلو (مرة وحدة)',
+            PB ? 'بلا حتى ضغطة: زيد البوت للمجموعة واربطها فـ«🔗 الربط» ← النشر كيولي أوتوماتيكي' : ''], '<button type="button" data-g="again">↗️ عاود</button>');
+          return;
+        }
+      }
+      var cp = image ? copyNow() : Promise.resolve(false);
+      if (!image) download(o.blob, o.name);
+      window.open(g.url, '_blank', 'noopener'); n.opened = 1;
+      cp.then(function (ok) {
+        if (image && !ok) download(o.blob, o.name);
+        guide(n, ok, [(n.id === 'facebook' ? 'المجموعة «' : 'تيليغرام تحلّ على «') + (g.name || '') + '» ✓' + (ok ? ' والصورة منسوخة' : ' و' + what + ' تحمّل'),
+          n.id === 'facebook' ? 'ضغط «Écrivez quelque chose…» (اكتب شيئاً)' : 'ضغط فخانة الكتابة',
+          ok ? '«لصق» (' + paste + ') ← الصورة كتبان' : 'زيد ' + what + ' من «Téléchargements» (📷)',
+          'ضغط «📋 نسخ النص» هنا ← «لصق» ← «نشر» ✓']);
+      });
+    }
+    if (o.group && o.group.url && o.group.auto !== false) runGroup(o.group);
+    else if (o.group && o.group.url) showGd('<b>📣 ' + esc(o.group.name || '') + '</b><div class="w7s-gb"><button type="button" class="w7s-gq" data-g="grp">▶️ شارك فـ«' + esc(o.group.name || '') + '»</button></div>'), gd.querySelector('[data-g=grp]').onclick = function () { runGroup(o.group); };
     return { close: close, url: url, qr: qr };
   }
   api.open = open; api.nets = NETS.map(function (n) { return n.id; }); api.base = BASE;
