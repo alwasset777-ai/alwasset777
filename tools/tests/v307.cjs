@@ -46,8 +46,42 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
     if (r.peak >= 0.99 || r.peak < 0.05) bad.push('peak ' + r.peak);
     if (process.env.WAV) fs.writeFileSync(process.env.WAV, Buffer.from(r.wav, 'base64'));
   }
-  // مطفي ← ما كيتسمعش فالفتح العادي (غير «جرّب»)
   const n = await p.evaluate(() => window.__w777_snd);
+
+  // 2) التحديث: نسخة قديمة فالجهاز ← خانة «الجديد» + الرنة (حتى إلا منعها المتصفح ← مع أول لمسة)
+  const p2 = await c.newPage(); p2.on('pageerror', e => errs.push(e.message));
+  await p2.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p2);
+  await p2.addInitScript(() => {
+    try { localStorage.w777_open_sound = '1'; localStorage.w777_snd_day = new Date().toISOString().slice(0, 10); localStorage.w777_build = JSON.stringify({ v: 'v306', at: '2026-12-01' }); } catch (e) { /* */ }
+    let st = 'suspended';
+    window.AudioContext = function () {
+      const ac = new OfflineAudioContext(1, 44100 * 3, 44100);
+      Object.defineProperty(ac, 'state', { get: () => st }); ac.close = () => Promise.resolve(); ac.resume = () => { if (window.__tapped) st = 'running'; return Promise.resolve(); };
+      return ac;
+    };
+    window.webkitAudioContext = window.AudioContext;
+  });
+  await p2.goto(BASE + '#/'); await p2.waitForTimeout(4500);
+  const wn = await p2.evaluate(() => [!!document.querySelector('.wn-card'), window.__w777_snd || 0]);
+  if (!wn[0]) bad.push('whatsNew card');
+  if (wn[1] !== 0) bad.push('played without tap ' + wn[1]);
+  await p2.evaluate(() => { window.__tapped = 1; }); await p2.mouse.click(5, 300); await p2.waitForTimeout(600);
+  const after = await p2.evaluate(() => window.__w777_snd || 0);
+  if (after !== 1) bad.push('update ring after tap ' + after);
+
+  // 3) منير: «مع الوسيط حلّك بسيط» فالتحية (بداية الحوار) + فالسدّة من بعد حوار + للخادم
+  await p.evaluate(() => { localStorage.w777_agent_cfg = JSON.stringify({ id: 1, name: 'منير', ai_enabled: true }); });
+  let sent = null;
+  await p.route(/\/functions\/v1\/w777-agent/, r => { const d = JSON.parse(r.request().postData() || '{}'); if (d.messages) sent = d; return r.fulfill({ json: { text: 'مرحبا' } }); });
+  await p.click('.agent-fab'); await p.waitForTimeout(900);
+  const hi = await p.textContent('#agent-panel');
+  if (!/^\s*مع الوسيط حلّك بسيط/.test((await p.$$eval('#agent-panel .ag-msg, #agent-panel .msg, #agent-panel [class*=bot]', a => (a[0] || {}).textContent || '')) || '') && !/مع الوسيط حلّك بسيط/.test(hi || '')) bad.push('greeting slogan');
+  await p.fill('#ag-text', 'شكرا'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500);
+  if (!sent || !sent.ctx || sent.ctx.slogan !== 'مع الوسيط حلّك بسيط') bad.push('ctx slogan ' + JSON.stringify(sent && sent.ctx && sent.ctx.slogan));
+  await p.evaluate(() => { const b = document.querySelector('#agent-panel [data-ag-close], #agent-panel .ag-x, #ag-close'); if (b) b.click(); });
+  await p.waitForTimeout(500);
+  const tt = await p.evaluate(() => document.body.innerText);
+  if (!/👋 مع الوسيط حلّك بسيط/.test(tt)) bad.push('farewell toast');
   console.log(JSON.stringify({ bad, errs, info: r && { start: r.start, end: r.end, notes: r.notes, peak: +r.peak.toFixed(3) }, n }));
   await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();

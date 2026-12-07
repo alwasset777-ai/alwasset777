@@ -695,6 +695,7 @@ Deno.serve(async (req) => {
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
     `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
+    ctx.slogan ? `Brand slogan «${String(ctx.slogan).slice(0, 40)}» (keep it exactly, in every language): the app already shows it at the start of each conversation. When the user ends the conversation (says goodbye, thanks you, «شكرا», «بسلامة», «merci», «au revoir», «صافي»…), END your reply with it as the last line: «${String(ctx.slogan).slice(0, 40)} 🤝». Don't add it to other replies.` : "",
     ctx.speech_style ? `The manager's standing notes on how you must speak and write (always follow them): ${String(ctx.speech_style).slice(0, 400)}` : "",
     ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
     ctx.snap ? `Live snapshot of the office right now (use it directly, no tool call needed for these numbers): ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",

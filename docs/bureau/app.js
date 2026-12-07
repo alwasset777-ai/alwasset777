@@ -1007,7 +1007,8 @@
   // (ماشي «Nokia Tune» بالضبط: هاديك علامة صوتية مسجلة) — كيتصاوب فالمتصفح بلا ملف
   const OPEN_TUNE = [[1319, 1], [1175, 1], [988, 2], [1109, 2], [1480, 1], [1319, 1], [1047, 2], [1175, 2], [1760, 4]]; // [التردد، الطول بالثُّمن]
   const OPEN_BEAT = 0.118; // ثُمن = 118ms ← الرنة كاملة ≈ 1.9 ث
-  function openSound(force) {
+  const openSoundOn = () => { try { return localStorage.getItem('w777_open_sound') !== '0'; } catch (e) { return true; } };
+  function openSound(force, tap) {
     try {
       const day = new Date().toISOString().slice(0, 10);
       if (!force && (!openSoundOn() || localStorage.getItem('w777_snd_day') === day)) return;
@@ -1017,7 +1018,7 @@
         const t0 = ac.currentTime + 0.05, out = ac.createGain(), lp = ac.createBiquadFilter();
         // فلتر خفيف باش الموجة المربعة ما تكونش حادة بزاف (صوت «البيبر» ديال التيليفون القديم)
         lp.type = 'lowpass'; lp.frequency.value = 3800; lp.Q.value = 0.4;
-        out.gain.value = 0.16; out.connect(lp).connect(ac.destination);
+        out.gain.value = 0.22; out.connect(lp).connect(ac.destination);
         let t = t0;
         OPEN_TUNE.forEach(([f, n], i) => {
           const d = n * OPEN_BEAT, last = i === OPEN_TUNE.length - 1, hold = last ? d : d * 0.82;
@@ -1035,7 +1036,15 @@
       if (ac.state === 'running') return play();
       // التيليفون منع الصوت (ما لمستيش الشاشة): ما نسجلوش النهار ← كنعاودو فالفتحة الجاية
       ac.resume().catch(() => {});
-      setTimeout(() => { if (ac.state === 'running') play(); else ac.close().catch(() => {}); }, 250);
+      setTimeout(() => {
+        if (ac.state === 'running') return play();
+        if (!tap) return ac.close().catch(() => {});
+        // v307: التحديث ← المتصفح منع الصوت؟ كتسمع الرنة مع أول لمسة (حتى 3 دقايق)
+        const go = () => { off(); ac.resume().then(() => { if (ac.state === 'running') play(); }).catch(() => {}); };
+        const off = () => ['pointerdown', 'keydown'].forEach(e => window.removeEventListener(e, go, true));
+        ['pointerdown', 'keydown'].forEach(e => window.addEventListener(e, go, true));
+        setTimeout(() => { off(); if (ac.state !== 'running') ac.close().catch(() => {}); }, 180000);
+      }, 250);
     } catch (e) { /* */ }
   }
   // 📤 مشاركة ملفات الدليل: الملف نيت (واتساب، إيميل…) ← ولا الرابط ← ولا واتساب بالرابط
@@ -4478,8 +4487,11 @@
     catch (e) { toast('🎤 ' + e.message); }
   }
   // الإغلاق من الزر: كنرجعو خطوة فالتاريخ (باش زر الرجوع ديال الهاتف حتى هو يسد المساعد)
+  // 🤝 v307: شعار المجموعة فبداية كل حوار (التحية) وفنهايتو (ملي كيتسد المساعد من بعد حوار)
+  const AG_SLOGAN = 'مع الوسيط حلّك بسيط';
   function agClose() { if (history.state && history.state.ag) history.back(); else agHide(); }
   function agHide() {
+    if (AG.open && AG.talked) toast('👋 ' + AG_SLOGAN, 3500); AG.talked = false;
     agHush();
     if (agRec) { try { agRec.abort(); } catch (e) { /* */ } agRec = null; } AG.open = false; const p = $('#agent-panel'); if (p) p.remove(); }
   // 📸 v207: حتى 25 صورة فمرة وحدة — كيبانو مصغّرين، و3 الأولين كيشوفهم منير، وكاملين كيتزادو للعقار ملي يتسجل
@@ -4809,7 +4821,7 @@
   function agRender() {
     const body = $('#ag-body'); if (!body) return;
     const t = agT();
-    const items = AG.view.length ? AG.view : [{ who: 'bot', text: agHello() || (agAI() ? t.hi : lx().hi) }];
+    const items = AG.view.length ? AG.view : [{ who: 'bot', text: AG_SLOGAN + ' 🤝 — ' + (agHello() || (agAI() ? t.hi : lx().hi)) }];
     body.innerHTML = items.map(m => m.who === 'tool'
       ? `<div class="ag-tool">⚙️ ${esc(m.text)}</div>`
       : `<div class="ag-msg ${m.who}">${m.who === 'bot' ? `<img src="${agPhoto()}" alt="">` : ''}<div${m === AG.live ? ' id="ag-live"' : ''}>${m.html || agMsgHtml(m)}</div></div>`).join('')
@@ -4891,7 +4903,7 @@
   async function agCall(onText) {
     const Sy = window.W777_SYNC;
     const lastQ = [...AG.history].reverse().find(agIsQ);
-    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials(), speech_style: agSpeech().style || undefined };
+    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials(), speech_style: agSpeech().style || undefined, slogan: AG_SLOGAN };
     if (lastQ && AG_HOWTO.test(agQText(lastQ))) { const h = agGuide(agQText(lastQ), 2); if (h.length) ctx.help = h; }
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
@@ -4930,7 +4942,7 @@
   }
   async function agSend(text, att) {
     const Sy = window.W777_SYNC, t = agT();
-    AG.view.push({ who: 'me', text: att ? `📎 ${att.name}\n${text}` : text });
+    AG.view.push({ who: 'me', text: att ? `📎 ${att.name}\n${text}` : text }); AG.talked = true;
     if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 لا يقرأ الملفاتِ المرفقةَ إلا المساعدُ الذكي، ويمكن للمدير تفعيله من الإعدادات.' }); agLocal(text); return; }
     if (!Sy || !Sy.isOn()) { AG.view.push({ who: 'bot', text: t.login }); agRender(); return; }
     // أسئلة «كيفاش نستعمل التطبيق»: الجواب كيتخبى فالتيليفون → نفس السؤال كيتجاوب فالحين
@@ -13291,7 +13303,7 @@
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
-    v307: ['🔔 صوت الفتح الجديد: رنة التيليفون الكلاسيكي (جرّبها من الإعدادات ← «📲 التطبيق» ← «▶️ جرّب»)'],
+    v307: ['🔔 صوت الفتح الجديد: رنة التيليفون الكلاسيكي — كتسمع حتى مع كل تحديث (جرّبها من الإعدادات ← «📲 التطبيق» ← «▶️ جرّب»)', '🤝 منير كيبدا وكيسالي كل حوار بـ«مع الوسيط حلّك بسيط»'],
     v306: ['🤖 النشر الأوتوماتيكي: كل عقار جديد كيتنشر بوحدو فقناة ولا مجموعة تيليغرام (شعّلو من «🔗 الربط» ← تيليغرام)', '🗣️ قول لمنير «انشر W777-… فمجموعة تيليغرام» وهو كينشر'],
     v305: ['🎨 العدادات فالرئيسية ولاو بالأحمر والأسود والأبيض', '🌐 كلمة «المجموعات» كتتبدل مع اللغة', '🩺 زر «رجوع» فصفحة الفحص'],
     v304: ['📣 «شارك فمجموعات الوسيط» ولات بالصورة: واتساب كيتحل على المجموعة والصورة منسوخة، تيليغرام كينشر بوحدو (ملي تربط البوت)', '💬 واتساب فالحاسوب كيتفكر الطريقة اللي كتخدم عندك'],
@@ -13354,6 +13366,7 @@
     const el = document.createElement('div'); el.className = 'wn-card'; el.setAttribute('role', 'status');
     el.innerHTML = `<b>✓ تحدّث التطبيق — النسخة ${esc(APP_BUILD)}</b><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul><button type="button" class="btn sm" data-wn-x>👍 فهمت</button>`;
     document.body.appendChild(el);
+    if (openSoundOn() && !window.__w777_snd) openSound(true, true); // 🔔 v307: الرنة حتى مع التحديث
     const close = () => el.remove(); el.querySelector('[data-wn-x]').onclick = close; setTimeout(close, 15000);
   }
   // 🧹 v243: كنمسحو الذاكرات ديال النسخ القديمة (v218…) اللي بقات فالجهاز — كانت كتخلي «🩺 الفحص» يقول نسخة قديمة
