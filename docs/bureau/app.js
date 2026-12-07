@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v300'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v301'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1761,7 +1761,14 @@
   const hubImg = (r, l, f) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${f || r}.webp?v=14" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
   // أيقونة صورة (بلاصة الإيموجي) داخل الدائرة: icons/hub/<f>.webp
   // صورة كاملة كتعمّر الدائرة: icons/hub/<f>.webp
-  const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="icons/hub/${f}.webp?v=14" alt="" decoding="async">`, l, s);
+  // 🌐 v301: صور «خدمات المجموعة» بلغة التطبيق (icons/hub/l10n/<lang>/<f>.webp)، والعربية = الأصل
+  const L10N_IMG = new Set(['guide', 'svc-academy', 'svc-news', 'svc-matching', 'svc-rentals', 'svc-estimate', 'svc-loan', 'svc-projects', 'svc-stays', 'svc-events', 'svc-finance', 'svc-map', 'svc-donations', 'svc-disputes', 'svc-terms', 'svc-contracts']);
+  const L10N_LANGS = new Set(['fr', 'en', 'es', 'it', 'de', 'nl', 'pt-PT', 'da', 'ru', 'zh-CN', 'ko', 'hi', 'ur', 'pa-Arab', 'fa', 'iw', 'ber-Latn', 'ber']);
+  const l10nSrc = f => { const l = curLang(); return L10N_IMG.has(f) && L10N_LANGS.has(l) ? `icons/hub/l10n/${l}/${f}.webp?v=1` : `icons/hub/${f}.webp?v=14`; };
+  const l10nImgs = () => $$('img[data-l10n]').forEach(i => { const u = l10nSrc(i.dataset.l10n); if (i.getAttribute('src') !== u) { delete i.dataset.l10nFb; i.src = u; } });
+  // الصورة المترجمة ما تحمّلاتش (بلا إنترنت…) ← العربية
+  document.addEventListener('error', e => { const i = e.target; if (i && i.dataset && i.dataset.l10n && !i.dataset.l10nFb) { i.dataset.l10nFb = '1'; i.src = `icons/hub/${i.dataset.l10n}.webp?v=14`; } }, true);
+  const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="${l10nSrc(f)}" data-l10n="${f}" alt="" decoding="async">`, l, s);
   const hubIco = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<i class="emo"><img class="ico" src="icons/hub/${f}.webp?v=14" alt="" decoding="async"></i>`, l, s);
   // زر «التمويل العقاري»: شعارات الجهات كتدوز داخل الدائرة (CSS فقط)
   const FIN_HUB = ['awb', 'bcp', 'boa', 'cih', 'bmci', 'cdm', 'saham', 'cam', 'abb', 'cfg', 'assafa', 'yousr'];
@@ -10874,6 +10881,7 @@
     clearGTCookie();
     paintLang(code);
     trStart(code);
+    try { l10nImgs(); } catch (e) { /* */ } // v301: صور «خدمات المجموعة» بنفس اللغة
     // الوكيل كيتبع لغة التطبيق إلا ما ختارش المستعمل لغة خاصة بيه
     try { window.dispatchEvent(new CustomEvent('w777-lang', { detail: code })); } catch (e) { /* */ }
   }
@@ -12978,6 +12986,7 @@
     v282: ['🏘️ الجمعيات السكنية: «مشروع سكني» (المساهمة، الوحدات، المرحلة، الصور) و«حاجة» (أرض، مقاول، موثق…) للمشتركين والزوار — الأعضاء والمساهمات ديما خاصين'],
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
+    v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
     v300: ['📄 صورة «إضافة طلب» جديدة: ورقة طلب مع سهم «تقديم»'],
     v299: ['📥 «التنزيلات» فآخر القائمة: الصور، الفيديو والملفات اللي حمّلتي ولا شاركتي — مرتبين حسب الشبكة، الأحدث أولاً'],
     v298: ['👉 أيقونات المجموعات ولاو على اليمين قدّام كلمة «المجموعات»'],
