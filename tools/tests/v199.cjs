@@ -36,6 +36,6 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.fill('#ag-text', 'شحال من عقار عندي؟'); await p.evaluate(() => document.getElementById('ag-form').requestSubmit());
   for (let i = 0; i < 20 && !sent.length; i++) await p.waitForTimeout(300);
   const s1 = sent[0] || {};
-  if (s1.lang !== 'ar' || /العربية الفصحى/.test(JSON.stringify((s1.ctx || {}).help || ''))) bad.push('outside ' + JSON.stringify({ lang: s1.lang }));
+  if (s1.lang !== 'darija' || /العربية الفصحى/.test(JSON.stringify((s1.ctx || {}).help || ''))) bad.push('outside ' + JSON.stringify({ lang: s1.lang }));
   const ok = !bad.length && !errs.length; console.log(ok ? 'OK' : 'BAD', bad.join(' | '), errs.join(' | ')); await b.close(); process.exit(ok ? 0 : 1);
 })();
