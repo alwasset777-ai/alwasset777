@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v304'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v305'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1764,10 +1764,16 @@
   // 🌐 v301: صور «خدمات المجموعة» بلغة التطبيق (icons/hub/l10n/<lang>/<f>.webp)، والعربية = الأصل
   const L10N_IMG = new Set(['guide', 'svc-academy', 'svc-news', 'svc-matching', 'svc-rentals', 'svc-estimate', 'svc-loan', 'svc-projects', 'svc-stays', 'svc-events', 'svc-finance', 'svc-map', 'svc-donations', 'svc-disputes', 'svc-terms', 'svc-contracts']);
   const L10N_LANGS = new Set(['fr', 'en', 'es', 'it', 'de', 'nl', 'pt-PT', 'da', 'ru', 'zh-CN', 'ko', 'hi', 'ur', 'pa-Arab', 'fa', 'iw', 'ber-Latn', 'ber']);
-  const l10nSrc = f => { const l = curLang(); return L10N_IMG.has(f) && L10N_LANGS.has(l) ? `icons/hub/l10n/${l}/${f}.webp?v=1` : `icons/hub/${f}.webp?v=14`; };
-  const l10nImgs = () => $$('img[data-l10n]').forEach(i => { const u = l10nSrc(i.dataset.l10n); if (i.getAttribute('src') !== u) { delete i.dataset.l10nFb; i.src = u; } });
+  const L10N_BRAND = new Set(['majmouat-dark', 'majmouat-white']); // v305: كلمة «المجموعات»
+  const l10nBase = f => (L10N_BRAND.has(f) ? `icons/brand/${f}.webp?v=1` : `icons/hub/${f}.webp?v=14`);
+  const l10nSrc = f => { const l = curLang(); return L10N_BRAND.has(f) && L10N_LANGS.has(l) ? `icons/brand/l10n/${l}/${f}.webp?v=1` : L10N_IMG.has(f) && L10N_LANGS.has(l) ? `icons/hub/l10n/${l}/${f}.webp?v=1` : l10nBase(f); };
+  const gwMask = () => `url("${l10nSrc('majmouat-dark')}")`; // لمعة «المجموعات» كتبع نفس الكلمة
+  const l10nImgs = () => {
+    $$('img[data-l10n]').forEach(i => { const u = l10nSrc(i.dataset.l10n); if (i.getAttribute('src') !== u) { delete i.dataset.l10nFb; i.src = u; } });
+    $$('.grp-word2').forEach(w => w.style.setProperty('--gwm', gwMask()));
+  };
   // الصورة المترجمة ما تحمّلاتش (بلا إنترنت…) ← العربية
-  document.addEventListener('error', e => { const i = e.target; if (i && i.dataset && i.dataset.l10n && !i.dataset.l10nFb) { i.dataset.l10nFb = '1'; i.src = `icons/hub/${i.dataset.l10n}.webp?v=14`; } }, true);
+  document.addEventListener('error', e => { const i = e.target; if (i && i.dataset && i.dataset.l10n && !i.dataset.l10nFb) { i.dataset.l10nFb = '1'; i.src = l10nBase(i.dataset.l10n); } }, true);
   const hubPic = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<img src="${l10nSrc(f)}" data-l10n="${f}" alt="" decoding="async">`, l, s);
   const hubIco = (href, f, l, s, c) => hubTile(href, c || '#e6c77e', `<i class="emo"><img class="ico" src="icons/hub/${f}.webp?v=14" alt="" decoding="async"></i>`, l, s);
   // زر «التمويل العقاري»: شعارات الجهات كتدوز داخل الدائرة (CSS فقط)
@@ -9232,7 +9238,7 @@
     const chat = syOn() ? `<a class="grp-logo grp-chat" id="btn-chat" href="#/inbox" title="الرسائل" aria-label="الرسائل">${CHAT_LOGO}<b id="chat-n" class="chat-n hidden"></b></a>` : '';
     // فالرئيسية: غير الشعارات (بلا مربعات)
     // + أيقونة «الوسيط GAMES» فالجهة الخاوية (اليسار) كتفتح اللعبة
-    if (!full) return `<div class="grp-strip"><div class="grp-side"><span class="grp-word2" role="img" aria-label="المجموعات" title="المجموعات"><img class="gw-img gw-day" src="icons/brand/majmouat-dark.webp?v=1" alt="" decoding="async"><img class="gw-img gw-night" src="icons/brand/majmouat-white.webp?v=1" alt="" decoding="async"><i class="gw-shine" aria-hidden="true"></i></span><div class="grp-logos">${chat}${keys.map(k => `<a class="grp-logo" target="_blank" rel="noopener" href="${safeUrl(g[k])}" title="${GRP_NAME[k]}" aria-label="${GRP_NAME[k]}">${GRP_LOGO[k]}</a>`).join('')}</div></div><a class="grp-game" href="#/game" title="الوسيط GAMES" aria-label="الوسيط GAMES — 7 ألعاب عقارية"><span class="grp-pad" aria-hidden="true"><svg viewBox="0 0 64 40" width="44" height="28"><defs><linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde6"/></linearGradient></defs><path d="M14 6h36c7 0 11 5 12 12l2 12c1 6-4 9-8 6l-8-7H16l-8 7c-4 3-9 0-8-6l2-12C3 11 7 6 14 6z" fill="url(#gpd)" stroke="#1b1f2a" stroke-width="1.6"/><path d="M22 6h20l-2 9H24z" fill="#1b1f2a"/><rect x="11" y="15" width="3" height="10" rx="1" fill="#1b1f2a"/><rect x="7.5" y="18.5" width="10" height="3" rx="1" fill="#1b1f2a"/><circle cx="50" cy="15" r="2" fill="#2f6fd6"/><circle cx="54.5" cy="19.5" r="2" fill="#c8102e"/><circle cx="45.5" cy="19.5" r="2" fill="#e55aa8"/><circle cx="50" cy="24" r="2" fill="#1f9d68"/><circle cx="24" cy="27" r="3.4" fill="#1b1f2a"/><circle cx="40" cy="27" r="3.4" fill="#1b1f2a"/><rect x="29" y="25" width="6" height="2" rx="1" fill="#2f6fd6" opacity=".8"/></svg></span><img src="icons/hub/games.webp?v=14" alt="" decoding="async"></a></div>`;
+    if (!full) return `<div class="grp-strip"><div class="grp-side"><span class="grp-word2" role="img" aria-label="المجموعات" title="المجموعات" style="--gwm:${gwMask().replace(/"/g, "'")}"><img class="gw-img gw-day" src="${l10nSrc('majmouat-dark')}" data-l10n="majmouat-dark" alt="" decoding="async"><img class="gw-img gw-night" src="${l10nSrc('majmouat-white')}" data-l10n="majmouat-white" alt="" decoding="async"><i class="gw-shine" aria-hidden="true"></i></span><div class="grp-logos">${chat}${keys.map(k => `<a class="grp-logo" target="_blank" rel="noopener" href="${safeUrl(g[k])}" title="${GRP_NAME[k]}" aria-label="${GRP_NAME[k]}">${GRP_LOGO[k]}</a>`).join('')}</div></div><a class="grp-game" href="#/game" title="الوسيط GAMES" aria-label="الوسيط GAMES — 7 ألعاب عقارية"><span class="grp-pad" aria-hidden="true"><svg viewBox="0 0 64 40" width="44" height="28"><defs><linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde6"/></linearGradient></defs><path d="M14 6h36c7 0 11 5 12 12l2 12c1 6-4 9-8 6l-8-7H16l-8 7c-4 3-9 0-8-6l2-12C3 11 7 6 14 6z" fill="url(#gpd)" stroke="#1b1f2a" stroke-width="1.6"/><path d="M22 6h20l-2 9H24z" fill="#1b1f2a"/><rect x="11" y="15" width="3" height="10" rx="1" fill="#1b1f2a"/><rect x="7.5" y="18.5" width="10" height="3" rx="1" fill="#1b1f2a"/><circle cx="50" cy="15" r="2" fill="#2f6fd6"/><circle cx="54.5" cy="19.5" r="2" fill="#c8102e"/><circle cx="45.5" cy="19.5" r="2" fill="#e55aa8"/><circle cx="50" cy="24" r="2" fill="#1f9d68"/><circle cx="24" cy="27" r="3.4" fill="#1b1f2a"/><circle cx="40" cy="27" r="3.4" fill="#1b1f2a"/><rect x="29" y="25" width="6" height="2" rx="1" fill="#2f6fd6" opacity=".8"/></svg></span><img src="icons/hub/games.webp?v=14" alt="" decoding="async"></a></div>`;
     const btns = keys.map(k => `<a class="btn grp-btn" target="_blank" rel="noopener" href="${safeUrl(g[k])}"><i class="grp-ic">${GRP_LOGO[k]}</i> ${GRP_NAME[k]}</a>`).join('');
     return `<div class="card card-pad grp-card" id="grp">
       <h3 class="section-title">👥 مجموعات المشتركين</h3>
@@ -10715,12 +10721,16 @@
     } catch (e) { items.forEach(([k, , , url]) => { const b = $('#qr-' + k); if (b) b.innerHTML = `<p class="muted" dir="ltr" style="font-size:12px">${esc(url)}</p>`; }); }
   }
   // 🩺 v223: فحص قبل العرض — الذاكرة، الإنترنت، الحساب، المزامنة، منير، النسخة (مع زر الإصلاح لكل مشكل)
+  // v305: الصفحة اللي قبل (لزر «رجوع» فـ«🩺 الفحص»)
+  let PREV_HASH = '';
+  window.addEventListener('hashchange', e => { try { const h = new URL(e.oldURL).hash; if (h && !/^#\/check/.test(h)) PREV_HASH = h; } catch (er) { /* */ } });
   async function viewCheck() {
     main().innerHTML = `<h1 class="page-title">🩺 فحص التطبيق</h1>
       <p class="muted">قبل ما تورّي التطبيق لشي حد: كنتأكدو أن كلشي واجد، وكل مشكل حداه الزر اللي كيصلحو.</p>
       <div class="card card-pad"><div id="ck-list" class="ck-list"></div><div id="ck-sum"></div>
-      <div class="btn-row"><button class="btn" type="button" id="ck-again">↻ عاود الفحص</button><a class="btn" href="#/">🏠 الرئيسية</a></div></div>`;
+      <div class="btn-row"><button class="btn" type="button" id="ck-again">↻ عاود الفحص</button><button class="btn" type="button" id="ck-back">${ic('back', 18)} رجوع</button><a class="btn" href="#/">🏠 الرئيسية</a></div></div>`;
     $('#ck-again').onclick = () => viewCheck();
+    $('#ck-back').onclick = () => { location.hash = PREV_HASH && !/^#\/check/.test(PREV_HASH) ? PREV_HASH : '#/'; }; // v305: رجوع للصفحة اللي كان فيها
     const list = $('#ck-list'), Sy = window.W777_SYNC, res = [];
     const timed = (p, ms) => Promise.race([p, new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), ms))]);
     const row = (icn, t) => {
@@ -13233,6 +13243,7 @@
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
+    v305: ['🎨 العدادات فالرئيسية ولاو بالأحمر والأسود والأبيض', '🌐 كلمة «المجموعات» كتتبدل مع اللغة', '🩺 زر «رجوع» فصفحة الفحص'],
     v304: ['📣 «شارك فمجموعات الوسيط» ولات بالصورة: واتساب كيتحل على المجموعة والصورة منسوخة، تيليغرام كينشر بوحدو (ملي تربط البوت)', '💬 واتساب فالحاسوب كيتفكر الطريقة اللي كتخدم عندك'],
     v303: ['☁️ الجمل اللي كتسجلها بصوتك لمنير ولات فالسحابة: كتتسمع فجميع أجهزتك وعند جميع المشتركين'],
     v302: ['🗣️ منير كيحفظ كل جملة قراها (المرة الجاية كيقراها فالحين)، وكيتعلم النطق الصحيح من تصحيحاتك', '🎙️ «صوت منير وذاكرة النطق» فالإعدادات: اختار الصوت الأقرب ليك، وسجّل جمل بصوتك'],
