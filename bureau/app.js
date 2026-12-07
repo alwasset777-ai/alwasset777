@@ -616,7 +616,7 @@
   // اختبار محلي فقط (localhost): مفروش ↔ غير مفروش
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
-    agTool: (n, a) => agRunTool(n, a), autoPublish: p => autoPublish(p), agSocials: () => agSocials(), pubRes: () => AG_PUBRES, // v291: الربط
+    agTool: (n, a) => agRunTool(n, a), agDetectLang: t => agDetectLang(t), agLang: () => agLang(), agCloudOK: () => agCloudOK(), autoPublish: p => autoPublish(p), agSocials: () => agSocials(), pubRes: () => AG_PUBRES, // v291: الربط
     fitBlob: (b, m) => fitBlob(b, m), // v285: تصغير صور REELS
     fushaFix: s => fushaFix(s), // v283: صمّام الفصحى
     saveWork: it => saveListItem('works', it), // v282: عنصر قديم (قبل النشر) فالاختبار
@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v308'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v309'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3832,6 +3832,7 @@
      الأدوات كتخدم هنا فالجهاز، على بيانات الحساب اللي داخل.
      ============================================================ */
   const AG_LANGS = [
+    { id: 'auto', l: 'تلقائي (حسب كتابتك)', dir: 'rtl' },
     { id: 'ar', l: 'العربية الفصحى', dir: 'rtl' }, { id: 'darija', l: 'الدارجة', dir: 'rtl' }, { id: 'fr', l: 'Français', dir: 'ltr' },
     { id: 'en', l: 'English', dir: 'ltr' },
   ];
@@ -3851,7 +3852,20 @@
   // الإسبانية والإيطالية تحيدو: اللي كانو مختارينهم كيرجعو للدارجة
   // 🗣️ v265: منير كيتكلم بالعربية الفصحى الفصيحة ديما (بطلب المدير)؛ الدارجة باقية غير إلا اختارها المستعمل من بعد
   try { if (!localStorage.getItem('w777_fusha')) { localStorage.setItem('w777_fusha', '1'); if (localStorage.getItem('w777_agent_lang') === 'darija') localStorage.setItem('w777_agent_lang', 'ar'); } } catch (e) { /* */ }
-  const agLang = () => { if (/^#\/learn/.test(location.hash || '')) return 'ar'; try { const l = localStorage.getItem('w777_agent_lang'); return AG_LANGS.some(x => x.id === l) ? l : 'ar'; } catch (e) { return 'ar'; } };
+  // 🗣️ v309: «تلقائي» هو الافتراضي (مرة وحدة للجميع): الدارجة ← بالدارجة، الفصحى ← بالفصحى، الفرنسية ← بالفرنسية
+  try { if (!localStorage.getItem('w777_lang_auto')) { localStorage.setItem('w777_lang_auto', '1'); localStorage.setItem('w777_agent_lang', 'auto'); } } catch (e) { /* */ }
+  const agLangSel = () => { try { const l = localStorage.getItem('w777_agent_lang'); return AG_LANGS.some(x => x.id === l) ? l : 'auto'; } catch (e) { return 'auto'; } };
+  const AG_DZ = /(^|[\s،,.!?؟])(?:و|ف)?(شنو|شنوة|اشنو|شحال|واش|بغيت|بغيتي|بغينا|ديال|ديالي|ديالك|ديالو|ديالها|ديالنا|كيفاش|علاش|فين|فاين|دابا|عافاك|بزاف|مزيان|مزيانة|كاين|كاينة|كاينين|ماكاينش|خاصني|خاصك|خاصو|خاصنا|نتا|نتي|هادشي|داكشي|هادي|واخا|صافي|زعما|غادي|غاديين|عطيني|عطني|سير|نقدر|تقدر|كيقدر|كنقلب|كيقلب|كنبغي|كنبيع|كيبيع|بلاصة|ماشي|حتى|راه|راني|لاباس|بسلامة|السلامو|تبارك|شوف|شوفي|قولي|گول|كلشي|والو|شي|بحال|مع راسي)(?=$|[\s،,.!?؟])/;
+  const AG_FR = /\b(je|tu|vous|nous|est|sont|le|la|les|des|une?|pour|avec|combien|bonjour|merci|appartement|maison|prix|vendre|louer|rendez|quel|quelle|comment)\b/i;
+  function agDetectLang(t) {
+    t = String(t || '');
+    const ar = (t.match(/[\u0600-\u06FF]/g) || []).length, la = (t.match(/[a-zA-Zàâçéèêëîïôûùüÿœ]/g) || []).length;
+    if (la > ar * 2 && la >= 3) return AG_FR.test(t) ? 'fr' : 'en';
+    if (!ar) return null;
+    return AG_DZ.test(' ' + t + ' ') ? 'darija' : 'ar';
+  }
+  const agTurnLang = () => { if (AG.turnLang) return AG.turnLang; try { const l = localStorage.getItem('w777_turn_lang'); return /^(ar|darija|fr|en)$/.test(l || '') ? l : 'ar'; } catch (e) { return 'ar'; } };
+  const agLang = () => { if (/^#\/learn/.test(location.hash || '')) return 'ar'; const l = agLangSel(); return l === 'auto' ? agTurnLang() : l; };
   // العدد مع المعدود بالفصحى: 1 «عقار واحد»، 2 «عقاران»، 3–10 «عقارات»، 11–99 «عقارًا»، 100… «عقار»
   function arN(n, w) { const r = n % 100; return n === 1 ? w[0] : n === 2 ? w[1] : r >= 3 && r <= 10 ? `${n} ${w[2]}` : r === 0 ? `${n} ${w[4] || w[3]}` : `${n} ${w[3]}`; }
   const agT = () => AG_T[agLang()] || AG_T.darija;
@@ -3987,12 +4001,16 @@
     if (agTTSReady || !agTTS()) return; agTTSReady = true;
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* */ }
   }
+  const AG_HQ = /enhanced|premium|natural|neural|améliorée|amélioré|optimisée|محس|ممتاز|طبيعي/i;
   function agVoice(tag) {
     const vs = speechSynthesis.getVoices(), base = tag.split('-')[0];
-    const male = v => /male|homme|maged|tarik|hamed|naayf|majed|rachid|thomas|daniel/i.test(v.name) && !/female/i.test(v.name);
+    const male = v => /male|homme|maged|tarik|hamed|naayf|majed|ماجد|rachid|thomas|daniel/i.test(v.name) && !/female/i.test(v.name);
     const fit = vs.filter(v => v.lang === tag || v.lang.replace('_', '-').startsWith(base));
-    return fit.find(male) || fit.find(v => v.lang === tag) || fit[0] || null;
+    // v309: الصوت «المحسّن» (فابور فالآيفون والماك) أولاً، من بعد صوت الرجل، من بعد نفس اللهجة
+    const score = v => (AG_HQ.test(v.name) ? 8 : 0) + (male(v) ? 4 : 0) + (v.lang === tag ? 2 : 0) + (v.localService ? 1 : 0);
+    return fit.slice().sort((a, b) => score(b) - score(a))[0] || null;
   }
+  const agVoiceHQ = () => { try { const l = agLangSel(), v = agVoice(/^(fr|en)$/.test(l) ? AG_SR_LANG[l] : 'ar-MA'); return v ? { name: v.name, hq: AG_HQ.test(v.name) } : null; } catch (e) { return null; } };
   const agStage = on => { const st = $('#ag-stage'); if (st) st.classList.toggle('talk', on); };
   // نص صالح للقراية: بلا رموز ولا روابط ولا إيموجي
   function agSpeechText(src, isHtml) {
@@ -4038,7 +4056,11 @@
     AGV.q.push(item);
     if (!AGV.playing) agPlayNext();
   }
-  const agCloudOK = () => !!(agAudio() && AG.cfg && AG.cfg.ai_enabled && window.W777_SYNC && window.W777_SYNC.isOn() && Date.now() > AGV.cloudOff);
+  // 🔊 v309 (قرار المدير): «صوت الجهاز» الافتراضي — القياس الحي: الصوت الطبيعي المجاني 8–15 ث ومرات كيطيح ← كان كيتخلط مع صوت الجهاز
+  // الصوت الطبيعي كيبقى: إلا اختارو المستعمل، ولا ما كاينش حتى صوت عربي فالجهاز
+  const agVoiceMode = () => { try { return localStorage.getItem('w777_voice_mode') === 'cloud' ? 'cloud' : 'device'; } catch (e) { return 'device'; } };
+  const agDevVoiceOK = () => { if (!agTTS()) return false; try { return !!agVoice(AG_SR_LANG[agLang()] || 'ar-SA'); } catch (e) { return false; } };
+  const agCloudOK = () => !!(agAudio() && AG.cfg && AG.cfg.ai_enabled && window.W777_SYNC && window.W777_SYNC.isOn() && Date.now() > AGV.cloudOff && (agVoiceMode() === 'cloud' || !agDevVoiceOK()));
   // الصوت كيتخبى فالتيليفون: نفس الجملة (التحية، الأجوبة المحفوظة) كتتقرا فالحين بلا انتظار
   const agTTSKey = txt => 'https://tts.w777.local/' + agLang() + '/' + agSpV() + '/' + encodeURIComponent(txt.slice(0, 600)); // v302: حتى 600 حرف + نسخة «ذاكرة النطق»
   async function agFetchVoice(txt) {
@@ -4588,7 +4610,7 @@
     p.innerHTML = `
        <div class="ag-head"><button class="ag-x ag-back" id="ag-back" title="رجوع للصفحة السابقة" aria-label="رجوع">${L.dir === 'rtl' ? '→' : '←'}</button><img id="agent-head-img" src="${agPhoto()}" alt="">
         <div class="grow"><b>${esc(agName())}</b><small>${agAI() ? 'AI' : '🆓 ' + esc(lx().limited.split(':')[0].split('：')[0])}</small></div>
-        <select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === L.id ? 'selected' : ''}>${x.l}</option>`).join('')}</select>
+        <select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select>
         ${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button><button class="ag-x" id="ag-close">✕</button></div>
       <div class="ag-stage" id="ag-stage">
         <div class="ag-3d" id="ag-3d"><i class="ag-halo"></i><div class="ag-face" id="ag-face"><img class="ag-base" src="${agPhoto()}" alt=""><i class="ag-mouth"></i><img class="ag-jaw" src="${agPhoto()}" alt=""><i class="ag-lid l"></i><i class="ag-lid r"></i><i class="ag-lens l"></i><i class="ag-lens r"></i><i class="ag-spark"></i></div><i class="ag-gloss"></i></div>
@@ -4942,6 +4964,7 @@
     try { localStorage.setItem(AGC, JSON.stringify(all)); } catch (e) { /* */ }
   }
   async function agSend(text, att) {
+    if (agLangSel() === 'auto') { const dl = agDetectLang(text); if (dl) { AG.turnLang = dl; try { localStorage.setItem('w777_turn_lang', dl); } catch (e) { /* */ } } }
     const Sy = window.W777_SYNC, t = agT();
     AG.view.push({ who: 'me', text: att ? `📎 ${att.name}\n${text}` : text }); AG.talked = true;
     if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 لا يقرأ الملفاتِ المرفقةَ إلا المساعدُ الذكي، ويمكن للمدير تفعيله من الإعدادات.' }); agLocal(text); return; }
@@ -5536,11 +5559,21 @@
         <p class="muted" style="font-size:12.5px;margin-bottom:0">الصورة والاسم اللي ختاريتي كيبانو غير عندك (فكل الأجهزة ديالك)، وما كيبدلو والو عند باقي المشتركين.</p></div>` : ''}
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>🎚️ حركة الفم ملي كيتكلم</b>
         <span class="chips" id="ag-mouth-set">${[['calm', 'هادئة'], ['normal', 'عادية'], ['lively', 'حيوية']].map(([k, l]) => `<button type="button" class="chip${agMouthK() === k ? ' on' : ''}" data-mouth="${k}">${l}</button>`).join('')}</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px" id="ag-vmode-box"><b>🔊 صوت منير</b>
+        <span class="chips" id="ag-vmode-set">${[['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']].map(([k, l]) => `<button type="button" class="chip${agVoiceMode() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
+        <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button>
+        <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
+        <details style="flex-basis:100%"><summary class="muted" style="cursor:pointer">📥 كيفاش تنزّل الصوت العربي المحسّن (فابور)</summary>
+          <ol style="margin:6px 0;padding-inline-start:20px;font-size:13.5px;line-height:1.8">
+            <li><b>الآيفون:</b> الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية ← «ماجد» ← نزّل «محسّن» (ولا «ممتاز» إلا كان).</li>
+            <li><b>الماك:</b> إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← «إدارة الأصوات…» ← العربية ← Majed (Enhanced / Premium) ← من بعد سدّ Safari وعاود حلّو.</li>
+            <li><b>أندرويد:</b> Play ← «Speech Services by Google» ← إعدادات «تحويل النص إلى كلام» ← العربية ← نزّل الصوت.</li>
+          </ol></details></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>👨‍🏫 الفصحى المشكولة</b>
         <span class="chips" id="ag-tash-set">${AG_TASH.map(([k, l]) => `<button type="button" class="chip${agTashK() === k ? ' on' : ''}" data-tash="${k}">${l}</button>`).join('')}</span>
         <small class="muted" style="flex-basis:100%">منير كيكتب بالحركات (الفتحة، الضمة، الكسرة…) باش القراءة والصوت يكونو صحاح — غير ملي اللغة هي العربية الفصحى.</small></div>
       <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><b>🌐 لغة المساعد</b>
-        <select id="ag-lang-set" style="flex:1;max-width:220px">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLang() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
+        <select id="ag-lang-set" style="flex:1;max-width:220px">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
       ${isAdmin ? `<div class="btn-row" style="margin-top:12px">
         <label class="btn gold sm">${ic('camera', 15)} بدّل الصورة<input type="file" id="ag-photo" accept="image/*" hidden></label>
         <button class="btn sm" id="ag-rename">${ic('edit', 15)} بدّل الاسم</button>
@@ -5871,6 +5904,13 @@
       try { localStorage.setItem('w777_tashkeel', b.dataset.tash); } catch (er) { /* */ }
       $$('#ag-tash-set [data-tash]').forEach(x => x.classList.toggle('on', x === b)); toast('تم ✓ — الفصحى المشكولة: ' + b.textContent);
     });
+    const vnm = () => { const n = $('#ag-vname'); if (!n) return; const v = agVoiceHQ(); n.textContent = agVoiceMode() === 'cloud' ? '🌐 الصوت الطبيعي ديال Gemini (كيحتاج الإنترنت، 8–15 ثانية قبل ما يبدا).' : v ? (v.hq ? '✅ الصوت المحسّن: ' + v.name : '⚠️ الصوت الحالي: ' + v.name + ' — نزّل الصوت المحسّن (الخطوات لتحت) باش يولي النطق أوضح.') : '⚠️ ما كاينش صوت عربي فهاد الجهاز — نزّلو (الخطوات لتحت)، ولا اختار «الصوت الطبيعي».'; };
+    vnm(); try { speechSynthesis.addEventListener('voiceschanged', vnm); } catch (e) { /* */ }
+    $$('#ag-vmode-set [data-vmode]').forEach(b => b.onclick = () => {
+      try { localStorage.setItem('w777_voice_mode', b.dataset.vmode); } catch (er) { /* */ }
+      $$('#ag-vmode-set [data-vmode]').forEach(x => x.classList.toggle('on', x === b)); vnm(); toast('تم ✓ — ' + b.textContent);
+    });
+    const vt = $('#ag-vtry'); if (vt) vt.onclick = () => { agUnlockTTS(); if (!agVoiceOn()) return toast('🔇 الصوت مطفي — شعّلو من 🔊 فوق منير'); AGV.ext = true; clearTimeout(vt._t); vt._t = setTimeout(() => { AGV.ext = false; }, 9000); const l0 = AG.turnLang; if (!/^(fr|en)$/.test(agLangSel())) AG.turnLang = 'ar'; agSpeak('مرحبًا، أنا منير، مساعدك في مجموعة الوسيط. مع الوسيط حلّك بسيط.'); AG.turnLang = l0; };
     $$('#ag-mouth-set [data-mouth]').forEach(b => b.onclick = () => {
       try { localStorage.setItem('w777_mouth', b.dataset.mouth); } catch (er) { /* */ }
       $$('#ag-mouth-set [data-mouth]').forEach(x => x.classList.toggle('on', x === b)); toast('تم ✓ — حركة الفم: ' + b.textContent);
@@ -13304,6 +13344,7 @@
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
+    v309: ['⚡ منير ولا أسرع بزاف: الجواب ف1–4 ثواني (قبل كان حتى 30 ثانية)', '🔊 كيتكلم بصوت الجهاز فالحين بلا تقطيع — نزّل الصوت العربي «المحسّن» (فابور) من الإعدادات ← بطاقة الوكيل ← «🔊 صوت منير»', '🗣️ كيجاوب بنفس اللغة اللي كتبتي بيها: الدارجة بالدارجة، والفصحى بالفصحى'],
     v308: ['🖼️ صور القائمة الجانبية ولات بحال صور الرئيسية («مجموعة الوسيط» و«خدمات المجموعة»)'],
     v307: ['🔔 صوت الفتح الجديد: رنة التيليفون الكلاسيكي — كتسمع حتى مع كل تحديث (جرّبها من الإعدادات ← «📲 التطبيق» ← «▶️ جرّب»)', '🤝 منير كيبدا وكيسالي كل حوار بـ«مع الوسيط حلّك بسيط»'],
     v306: ['🤖 النشر الأوتوماتيكي: كل عقار جديد كيتنشر بوحدو فقناة ولا مجموعة تيليغرام (شعّلو من «🔗 الربط» ← تيليغرام)', '🗣️ قول لمنير «انشر W777-… فمجموعة تيليغرام» وهو كينشر'],

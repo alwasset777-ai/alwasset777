@@ -2258,3 +2258,6 @@ begin
 end $$;
 revoke execute on function public.w777_set_secret(text, text) from public, anon;
 grant execute on function public.w777_set_secret(text, text) to authenticated;
+
+-- v309: Claude بلا رصيد ← الحالة كتتحفظ 6 ساعات لكل نسخ الخادم (قبل كانت كتضيع وكيتعاود يتجرب مع كل رسالة)
+alter table public.w777_agent_config add column if not exists claude_off timestamptz;
