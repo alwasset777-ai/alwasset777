@@ -616,7 +616,7 @@
   // اختبار محلي فقط (localhost): مفروش ↔ غير مفروش
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
-    agTool: (n, a) => agRunTool(n, a), agSocials: () => agSocials(), pubRes: () => AG_PUBRES, // v291: الربط
+    agTool: (n, a) => agRunTool(n, a), autoPublish: p => autoPublish(p), agSocials: () => agSocials(), pubRes: () => AG_PUBRES, // v291: الربط
     fitBlob: (b, m) => fitBlob(b, m), // v285: تصغير صور REELS
     fushaFix: s => fushaFix(s), // v283: صمّام الفصحى
     saveWork: it => saveListItem('works', it), // v282: عنصر قديم (قبل النشر) فالاختبار
@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v305'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v306'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -2590,6 +2590,7 @@
       saved = true;
       await loadAll();
       toast(isNew ? 'تمت إضافة العقار ' + obj.ref + ' ✓' : 'تم حفظ التعديلات ✓');
+      setTimeout(() => autoPublish(obj), 1500); // 🤖 v306
       const n = matchesForProp(obj).length;
       if (n) setTimeout(() => toast('🎯 ' + n + ' طلب مطابق لهذا العقار!', 3200), 900);
       location.hash = '#/property/' + obj.id;
@@ -5380,6 +5381,7 @@
           AG.pics = []; AG.att = null; agAttShow();
         }
         await DB.saveRec('properties', o); await rememberDistricts(o.city, [o.district]); await loadAll();
+        setTimeout(() => autoPublish(o), 1500); // 🤖 v306
         if (hint) AG.view.push({ who: 'bot', html: agPriceCard(o, hint) });
         const mt = matchesForProp(o), top = mt.slice(0, 5);
         if (top.length) AG.view.push({ who: 'bot', html: agMatchCard(o, mt) });
@@ -5581,6 +5583,50 @@
     return Object.keys(out).length ? out : null;
   }
   let SOC_ST = null;
+  // 🤖 v306: النشر الأوتوماتيكي فتيليغرام (القناة و/ولا المجموعة) لكل عقار جديد — المدير كيشعلو من «🔗 الربط» ← تيليغرام
+  // الإعداد فـ w777_agent_config.socials.auto = { on, targets: ['telegram', 'telegram_group'], since } (كيتبع المدير فكل الأجهزة)
+  const autoCfg = () => { const a = (AG.cfg && AG.cfg.socials && AG.cfg.socials.auto) || null; return a && a.on && Array.isArray(a.targets) && a.targets.length ? a : null; };
+  function autoPubBox() {
+    const a = (AG.cfg && AG.cfg.socials && AG.cfg.socials.auto) || {}, t = a.on && Array.isArray(a.targets) ? a.targets : [];
+    return `<div class="lk-autopub" id="lk-autopub" style="border:1px dashed var(--line);border-radius:12px;padding:10px;margin:8px 0">
+      <b>🤖 انشر كل عقار جديد أوتوماتيكيا</b>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0">${[['telegram', '📢 فالقناة'], ['telegram_group', '👥 فالمجموعة']].map(([k, l]) => `<label class="chk"><input type="checkbox" data-ap="${k}" ${t.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+      <small class="muted">الملصق والوصف كيتنشرو مرة وحدة ملي يكون العقار «متاح» وفيه صورة، وماشي «🔒 خاص بيا». العقارات اللي كانو قبل ما تشعلها ما كيتنشروش.</small></div>`;
+  }
+  function bindAutoPub(card) {
+    $$('[data-ap]', card).forEach(i => i.onchange = async () => {
+      const Sy = window.W777_SYNC, c = AG.cfg || {}, socials = Object.assign({}, c.socials || {}), old = socials.auto || {};
+      const targets = $$('[data-ap]', card).filter(x => x.checked).map(x => x.dataset.ap);
+      socials.auto = { on: targets.length > 0, targets, since: old.on && old.since ? old.since : new Date().toISOString() };
+      try {
+        const r = await Sy.request('/rest/v1/w777_agent_config?id=eq.1', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ socials, updated_at: new Date().toISOString() }) });
+        if (r && r.ok === false) throw new Error('save');
+        AG.cfg = Object.assign({}, AG.cfg, { socials }); try { localStorage.setItem('w777_agent_cfg', JSON.stringify(AG.cfg)); } catch (e) { /* */ }
+        toast(targets.length ? '🤖 تشعل: كل عقار جديد كيتنشر بوحدو فـ' + targets.map(k => SOC_N[k]).join(' و') : 'تطفى النشر الأوتوماتيكي');
+      } catch (e) { i.checked = !i.checked; toast('تعذر الحفظ — شوف الإنترنت'); }
+    });
+  }
+  const AUTO_BUSY = new Set();
+  async function autoPublish(p) {
+    try {
+      const a = autoCfg();
+      if (!a || !p || S.role !== 'admin' || !syOn() || DB.isDemo || p.autoPub || AUTO_BUSY.has(p.id)) return;
+      if (p.status !== 'available' || p.private || p.partner || p.pub || isSeedDemo(p)) return;
+      if (a.since && String(p.createdAt || '') < a.since) return; // غير العقارات الجداد
+      if (!(p.media || []).some(m => m.kind === 'photo' && !m.hide)) return; // كيتسنى الصورة الأولى (كيتنشر ملي تتزاد)
+      AUTO_BUSY.add(p.id);
+      const st = await socialStatus().catch(() => null), linked = socLinked(st), want = a.targets.filter(t => linked.includes(t));
+      if (!want.length) { toast('🤖 النشر الأوتوماتيكي: تيليغرام ما مربوطش — «🔗 الربط»', 5000); return; }
+      const cv = await posterCanvas(p, 'post'); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+      const res = await socialPublish(blob, grpShareText(p), want);
+      const ok = want.filter(t => res[t] && res[t].ok);
+      if (ok.length) {
+        const cur = (await DB.get('properties', p.id)) || p; cur.autoPub = new Date().toISOString(); await DB.saveRec('properties', cur); // مرة وحدة (كتتزامن مع الأجهزة الأخرى)
+        toast('🚀 ' + p.ref + ' تنشر أوتوماتيكيا فـ' + ok.map(k => SOC_N[k]).join(' و'), 4500);
+      } else toast('⚠️ ' + p.ref + ' ما تنشرش أوتوماتيكيا: ' + want.map(k => SOC_N[k] + ' — ' + (SOC_ERR[(res[k] || {}).error] || (res[k] || {}).error || '?')).join('، '), 6000);
+    } catch (e) { /* المرة الجاية ملي يتحفظ العقار */ }
+    finally { AUTO_BUSY.delete(p && p.id); }
+  }
   // حالة النشر المباشر (من الخادم، بلا مفاتيح) — دقيقتين فالذاكرة
   async function socialStatus(force) {
     if (!force && SOC_ST && Date.now() - SOC_ST.at < 120000) return SOC_ST.v;
@@ -5633,6 +5679,7 @@
             <div class="muted" style="font-size:12.5px;margin-top:6px">المفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (API Keys → Create Key).</div>` : ''}
           ${(p.f || []).map(([k, l, ph, t]) => `<label class="lk-f"><span>${l}</span><input data-lkf="${k}" value="${esc(val(k))}" placeholder="${esc(ph)}" dir="ltr" ${t === 'tel' ? 'type="tel" inputmode="tel"' : ''} autocomplete="off"></label>`).join('')}
           ${p.auto && p.auto !== 'claude' ? `<div class="lk-auto" id="lk-auto-${p.id}">⏳ كنشوف النشر المباشر…</div>` : ''}
+          ${p.id === 'telegram' ? autoPubBox() : ''}
           ${(p.sec || []).map(([k, l, ph]) => `<label class="lk-f"><span>🔑 ${l}</span><input type="password" data-lks="${k}" placeholder="${esc(ph)}" dir="ltr" autocomplete="off"></label>`).join('')}
           ${p.help ? `<details class="lk-help"><summary>📖 كيفاش نجيب المفتاح؟ (فابور)</summary><ol>${p.help.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` : ''}
           <p class="lk-note">${esc(p.note || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>
@@ -5673,6 +5720,7 @@
       if (!(await confirmBox('نمسحو مفتاح Claude؟ (منير كيرجع لـGemini الفابور)', 'مسح', true))) return;
       try { await setSec('anthropic_api_key', ''); toast('تمسح ✓'); paintClaude(); } catch (e) { toast('تعذر: ' + e.message, 4000); }
     };
+    bindAutoPub(card);
     $$('[data-lk-save]', card).forEach(b => b.onclick = async () => {
       const p = LK.find(x => x.id === b.dataset.lkSave), box = b.closest('.lk');
       const c = AG.cfg || {}, socials = Object.assign({}, c.socials || {}), patch = {};
@@ -13243,6 +13291,7 @@
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
+    v306: ['🤖 النشر الأوتوماتيكي: كل عقار جديد كيتنشر بوحدو فقناة ولا مجموعة تيليغرام (شعّلو من «🔗 الربط» ← تيليغرام)', '🗣️ قول لمنير «انشر W777-… فمجموعة تيليغرام» وهو كينشر'],
     v305: ['🎨 العدادات فالرئيسية ولاو بالأحمر والأسود والأبيض', '🌐 كلمة «المجموعات» كتتبدل مع اللغة', '🩺 زر «رجوع» فصفحة الفحص'],
     v304: ['📣 «شارك فمجموعات الوسيط» ولات بالصورة: واتساب كيتحل على المجموعة والصورة منسوخة، تيليغرام كينشر بوحدو (ملي تربط البوت)', '💬 واتساب فالحاسوب كيتفكر الطريقة اللي كتخدم عندك'],
     v303: ['☁️ الجمل اللي كتسجلها بصوتك لمنير ولات فالسحابة: كتتسمع فجميع أجهزتك وعند جميع المشتركين'],
