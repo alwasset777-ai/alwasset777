@@ -2347,7 +2347,7 @@ body.lite .fab, .fab { animation: plus-live 2.6s ease-in-out infinite !important
 :root[data-theme="dark"] .grp-word2 .gw-night { display: block; }
 .grp-word2 .gw-shine { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, transparent 38%, rgba(255,215,120,.95) 47%, #fff 50%, rgba(255,215,120,.95) 53%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 130% 0;
-  -webkit-mask: url("icons/brand/majmouat-dark.webp?v=1") center / 100% 100% no-repeat; mask: url("icons/brand/majmouat-dark.webp?v=1") center / 100% 100% no-repeat;
+  -webkit-mask: var(--gwm, url("icons/brand/majmouat-dark.webp?v=1")) center / 100% 100% no-repeat; mask: var(--gwm, url("icons/brand/majmouat-dark.webp?v=1")) center / 100% 100% no-repeat;
   animation: gw-shine 2.8s ease-in-out infinite; }
 @keyframes gw-shine { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
 @keyframes gw-glow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(215,25,32,0)); } 50% { filter: drop-shadow(0 0 7px rgba(215,25,32,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.15)); } }
@@ -2795,3 +2795,16 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .dl-acts { display: flex; gap: 6px; padding: 8px 10px 10px; }
 .dl-acts .btn { flex: 1; padding-inline: 0; justify-content: center; }
 @media (max-width: 520px) { .dl-folders { grid-template-columns: 1fr; } .dl-folder { flex-direction: row; text-align: start; } .dl-fic { width: 76px; flex: none; } .dl-fic > i { font-size: 30px; } .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* v305: العدادات بالأحمر والأسود والأبيض (بطلب المدير — نفس الشكل، غير الألوان) */
+.hst, .hstats .hst:nth-child(n) { --c: #d71920 !important; --gh: 356 !important; }
+.hst { background: #fff !important; border: 1px solid rgba(17,17,17,.12) !important;
+  box-shadow: 0 0 0 1.5px rgba(215,25,32,.35), 0 8px 20px -12px rgba(17,17,17,.45), inset 0 1px 0 #fff !important; }
+.hst::before { background: conic-gradient(from 225deg, #111111 0deg, #d71920 calc(var(--pv) * 270deg), rgba(17,17,17,.08) calc(var(--pv) * 270deg) 270deg, transparent 270deg) !important;
+  filter: drop-shadow(0 0 3px rgba(215,25,32,.45)) !important; }
+.hst::after { background: repeating-conic-gradient(from 225deg, rgba(17,17,17,.55) 0deg 1.5deg, transparent 1.5deg 13.5deg) !important; }
+.hst .hnum { color: #d71920 !important; text-shadow: 0 1px 0 #fff, 0 0 8px rgba(215,25,32,.25) !important; }
+.hst b { color: #111111 !important; }
+.hst.hbx small { color: #3a3a3a !important; }
+.hst > .hneedle::before { background: linear-gradient(to top, transparent 0%, #111111 22%, #111111 55%, #d71920 100%) !important; box-shadow: 0 0 4px rgba(215,25,32,.55) !important; }
+.hst > .hneedle::after { background: radial-gradient(circle at 35% 35%, #fff 0 20%, #d71920 60%) !important; box-shadow: 0 0 6px rgba(215,25,32,.65) !important; }
