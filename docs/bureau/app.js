@@ -616,7 +616,7 @@
   // اختبار محلي فقط (localhost): مفروش ↔ غير مفروش
   if (location.hostname === 'localhost') window.W777_TEST = {
     loadAll: () => loadAll(),
-    agTool: (n, a) => agRunTool(n, a), agDetectLang: t => agDetectLang(t), agLang: () => agLang(), agCloudOK: () => agCloudOK(), autoPublish: p => autoPublish(p), agSocials: () => agSocials(), pubRes: () => AG_PUBRES, // v291: الربط
+    agTool: (n, a) => agRunTool(n, a), agDetectLang: t => agDetectLang(t), agVis: c => agVis(c), agDevProf: () => agDevProf(), agLang: () => agLang(), agCloudOK: () => agCloudOK(), autoPublish: p => autoPublish(p), agSocials: () => agSocials(), pubRes: () => AG_PUBRES, // v291: الربط
     fitBlob: (b, m) => fitBlob(b, m), // v285: تصغير صور REELS
     fushaFix: s => fushaFix(s), // v283: صمّام الفصحى
     saveWork: it => saveListItem('works', it), // v282: عنصر قديم (قبل النشر) فالاختبار
@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v309'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v310'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4105,10 +4105,19 @@
     const tag = AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(it.txt)); // v302: ذاكرة النطق حتى فصوت الجهاز
     u.lang = tag; const v = agVoice(tag); if (v) u.voice = v;
     if (!v && speechSynthesis.getVoices().length) { agVoiceTip('novoice'); agStage(false); AGV.playing = false; AGV.q = []; return; }
-    u.rate = 1.02; u.pitch = 0.95;
-    u.onstart = () => { AGV.synth = true; };
-    u.onboundary = () => { AGV.pulse = performance.now(); };
-    u.onend = u.onerror = () => { AGV.synth = false; if (it.gen === AGV.gen) agPlayNext(); };
+    const pf = agDevProf(); // 🎙️ v310: طريقة كلام المدير
+    u.rate = pf && pf.rate ? pf.rate : 1.02; u.pitch = pf && pf.pitch ? pf.pitch : 0.95;
+    // 👄 v310: الفم كيتبع الحروف (النص + مكان الكلمة من onboundary)
+    u.onstart = () => { AGV.synth = true; AGV.utt = { text: u.text, t0: performance.now(), cps: 13.5 * u.rate, bAt: 0, bIdx: 0, bLen: 0, gap: pf && pf.gap ? pf.gap : 0 }; };
+    u.onboundary = e => {
+      AGV.pulse = performance.now();
+      if (AGV.utt && e && e.name !== 'sentence' && typeof e.charIndex === 'number') {
+        const t = AGV.utt.text, i = e.charIndex; let n = e.charLength || 0;
+        if (!n) { const m = /^[^\s،,.!?؟]+/.exec(t.slice(i)); n = m ? m[0].length : 1; }
+        Object.assign(AGV.utt, { bAt: performance.now(), bIdx: i, bLen: n });
+      }
+    };
+    u.onend = u.onerror = () => { AGV.synth = false; AGV.utt = null; if (it.gen === AGV.gen) agPlayNext(); };
     speechSynthesis.speak(u);
   }
   // 🔊 v201: نصائح الصوت (مرة وحدة فالجلسة لكل نوع): صوت الوسائط، ولا ما كاينش صوت عربي فالجهاز
@@ -4249,6 +4258,87 @@
     mr.start(); const t = setTimeout(() => { if (mr.state !== 'inactive') mr.stop(); }, max || 12000);
     return { stop: () => { clearTimeout(t); if (mr.state !== 'inactive') mr.stop(); }, done };
   }
+  // 🎙️ v310: «طريقة كلامك» — استنساخ النبرة ماشي فابور، ولكن كنقيسو من التسجيلة: السرعة (كلمة/ثانية)، الطبقة (Hz) والوقفات ← صوت منير كيتبعهم
+  const AG_READ = 'مرحبًا بكم في مجموعة الوسيط. عندنا اليوم شقة جميلة في مكناس، مساحتها مئة وعشرون مترًا مربعًا، قريبة من المدارس والأسواق. مع الوسيط حلّك بسيط.';
+  const agDevProf = () => { let loc = null; try { loc = JSON.parse(localStorage.getItem('w777_my_speech') || 'null'); } catch (e) { /* */ } const c = agSpeech().dev; return (loc && loc.at && (!c || !c.at || loc.at > c.at) ? loc : c) || null; };
+  // تحليل التسجيلة: المقاطع اللي فيها صوت (طاقة كل 20ms)، الوقفات (> 220ms)، والطبقة
+  function agVoiceProfile(buf, words) {
+    const d = buf.getChannelData(0), sr = buf.sampleRate, W = Math.floor(sr * 0.02), E = [];
+    for (let i = 0; i + W <= d.length; i += W) { let e = 0; for (let j = 0; j < W; j++) e += d[i + j] * d[i + j]; E.push(Math.sqrt(e / W)); }
+    const sorted = E.slice().sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length * 0.2)] || 0, peak = sorted[Math.floor(sorted.length * 0.95)] || 0;
+    const th = floor + (peak - floor) * 0.18, on = E.map(v => v > th);
+    const first = on.indexOf(true), last = on.lastIndexOf(true);
+    if (first < 0 || last - first < 25) return null; // أقل من نص ثانية ديال الكلام
+    const gaps = []; let run = 0;
+    for (let i = first; i <= last; i++) { if (!on[i]) run++; else { if (run * 20 >= 220) gaps.push(run * 20); run = 0; } }
+    const span = (last - first + 1) * 0.02, speak = span - gaps.reduce((a, b) => a + b, 0) / 1000;
+    const wps = words / Math.max(0.5, span), f0 = agPitch(buf);
+    const gap = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 300;
+    // صوت الجهاز بالعربية ≈ 2.3 كلمة/ثانية فالسرعة 1، وطبقة الرجل ≈ 120Hz
+    const rate = +Math.max(0.7, Math.min(1.45, wps / 2.3)).toFixed(2);
+    const pitch = f0 ? +Math.max(0.75, Math.min(1.35, 1 + (f0 - 120) / 260)).toFixed(2) : 1;
+    return { rate, pitch, f0: Math.round(f0), wps: +wps.toFixed(2), gap, speak: +speak.toFixed(1), at: Date.now() };
+  }
+  function agMyVoiceBox() {
+    const pf = agDevProf();
+    return `<div id="ag-myvoice" style="border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:12px">
+      <b>🎙️ طريقة كلامك ← صوت منير</b>
+      <p class="muted" style="font-size:12.5px;margin:4px 0 8px">اقرا هاد الجملة بصوتك العادي (حتى 25 ثانية). التطبيق كيقيس <b>السرعة</b> ديالك، <b>الطبقة</b> (غليظ/رقيق) و<b>الوقفات</b>، ومنير كيتكلم بنفس الإيقاع. (نسخ النبرة بالضبط ماشي فابور، هادي أقرب طريقة فابور.)</p>
+      <div style="background:var(--surface-2,#f6f6f8);border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.9">${esc(AG_READ)}</div>
+      <div class="btn-row" style="margin-top:8px">
+        <button type="button" class="btn sm gold" id="mv-rec">🎙️ سجّل</button>
+        <button type="button" class="btn sm" id="mv-stop" disabled>⏹️ وقّف</button>
+        <button type="button" class="btn sm" id="mv-play"${pf && pf.f ? '' : ' hidden'}>▶️ سمع التسجيلة</button>
+        <button type="button" class="btn sm" id="mv-test"${pf ? '' : ' hidden'}>🗣️ سمع منير بطريقتك</button>
+        <button type="button" class="btn sm" id="mv-reset"${pf ? '' : ' hidden'}>↺ رجّع العادي</button></div>
+      <small class="muted" id="mv-st" style="display:block;margin-top:6px">${pf ? agProfTxt(pf) : 'ما كاينش تسجيل بعد.'}</small></div>`;
+  }
+  const agProfTxt = pf => `✅ محفوظ: السرعة ${String(pf.wps).replace('.', ',')} كلمة/ثانية (${pf.rate}×)، الطبقة ${pf.f0 ? pf.f0 + ' Hz' : '—'} (${pf.pitch}×)، الوقفة ${pf.gap} ms`;
+  function bindMyVoice() {
+    const box = $('#ag-myvoice'); if (!box) return;
+    const st = $('#mv-st', box), rec = $('#mv-rec', box), stop = $('#mv-stop', box);
+    let cur = null, lastBlob = null;
+    rec.onclick = async () => {
+      try { cur = await agRecord(25000); } catch (e) { st.textContent = '🎤 عطي الإذن للميكروفون من إعدادات المتصفح'; return; }
+      rec.disabled = true; stop.disabled = false; st.textContent = '🔴 كنسجّل… اقرا الجملة ومن بعد «⏹️ وقّف»';
+      const blob = await cur.done; rec.disabled = false; stop.disabled = true; lastBlob = blob;
+      st.textContent = '⏳ كنحلّل…';
+      let pf = null;
+      try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const buf = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close().catch(() => {}); pf = agVoiceProfile(buf, AG_READ.split(/\s+/).length); } catch (e) { /* */ }
+      if (!pf) { st.textContent = '⚠️ ما سمعتش الكلام مزيان — قرّب للميكروفون وعاود'; return; }
+      const Sy = window.W777_SYNC;
+      // المدير: التسجيلة + الملف فالسحابة (صوت منير عند الجميع)؛ الآخرين: فهاد الجهاز
+      if (S.role === 'admin' && Sy && Sy.isOn()) {
+        try {
+          const typ = (blob.type || 'audio/webm').split(';')[0], f = 'sample/' + Date.now() + (/mp4/.test(typ) ? '.m4a' : '.webm');
+          const up = await Sy.request('/storage/v1/object/w777-voice/' + f, { method: 'POST', headers: { 'Content-Type': typ, 'x-upsert': 'true' }, body: blob });
+          if (up.ok) pf.f = f;
+        } catch (e) { /* التسجيلة كتبقى غير فالجهاز */ }
+        await agLoadCfg().catch(() => null);
+        const sp = JSON.parse(JSON.stringify(agSpeech())); const old = sp.dev && sp.dev.f;
+        sp.dev = pf; if (!sp.voice) sp.voice = (agVoiceFor(pf.f0)[0] || sp.voice); // الصوت الطبيعي الأقرب لطبقتك
+        const ok = await agSpeechSave(sp, true);
+        if (ok && old && old !== pf.f) Sy.request('/storage/v1/object/w777-voice', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [old] }) }).catch(() => {});
+        if (!ok) { try { localStorage.setItem('w777_my_speech', JSON.stringify(pf)); } catch (e) { /* */ } }
+      } else { try { localStorage.setItem('w777_my_speech', JSON.stringify(pf)); } catch (e) { /* */ } }
+      st.textContent = agProfTxt(pf);
+      ['#mv-play', '#mv-test', '#mv-reset'].forEach(id => { const b = $(id, box); if (b) b.hidden = false; });
+      toast('🎙️ تم ✓ — منير غادي يتكلم بالسرعة والطبقة ديالك');
+    };
+    stop.onclick = () => { if (cur) cur.stop(); };
+    $('#mv-play', box).onclick = async () => {
+      let blob = lastBlob; const pf = agDevProf();
+      if (!blob && pf && pf.f) { try { const r = await window.W777_SYNC.request('/storage/v1/object/authenticated/w777-voice/' + pf.f); if (r.ok) blob = await r.blob(); } catch (e) { /* */ } }
+      if (!blob) return toast('التسجيلة ما كايناش فهاد الجهاز');
+      const a = new Audio(URL.createObjectURL(blob)); a.play().catch(() => {});
+    };
+    $('#mv-test', box).onclick = () => { agUnlockTTS(); if (!agVoiceOn()) return toast('🔇 الصوت مطفي — شعّلو من 🔊 فوق منير'); AGV.ext = true; setTimeout(() => { AGV.ext = false; }, 12000); const l0 = AG.turnLang; AG.turnLang = 'ar'; agSpeak('مرحبًا، أنا منير. هكذا سأتكلم بالسرعة والنبرة ديالك. مع الوسيط حلّك بسيط.'); AG.turnLang = l0; };
+    $('#mv-reset', box).onclick = async () => {
+      try { localStorage.removeItem('w777_my_speech'); } catch (e) { /* */ }
+      if (S.role === 'admin' && agSpeech().dev) { const sp = JSON.parse(JSON.stringify(agSpeech())); delete sp.dev; await agSpeechSave(sp, true); }
+      st.textContent = 'ما كاينش تسجيل بعد.'; ['#mv-play', '#mv-test', '#mv-reset'].forEach(id => { const b = $(id, box); if (b) b.hidden = true; }); toast('↺ رجع الصوت العادي');
+    };
+  }
   const AG_SAMPLE = 'مرحبًا بكم في مجموعة الوسيط. لدينا اليوم شقةٌ جميلةٌ في مكناس، مساحتها مئةٌ وعشرون مترًا مربعًا.';
   async function speechModal() {
     await Promise.race([agLoadCfg().catch(() => null), new Promise(r => setTimeout(r, 4000))]); // آخر نسخة من السحابة قبل التعديل (باش ما نمسحوش شي حاجة)
@@ -4386,6 +4476,19 @@
   let agRaf = 0;
   // حركة الفم بحال إنسان: كل مقطع صوتي (syllable) كيحل ويسد الفم بنعومة، والفم كيضيق مع الحروف الحادة (س، ي) وكيتدوّر مع (و، ا)،
   // والراس كيتحرك شوية مع النبرة — ماشي حركة آلية متكررة.
+  // 👄 v310: شكل الفم لكل حرف [الفتحة 0–1، العرض −1 مدوّر … +1 ممدود] — الشفايف كيتسدو فـ«م ب ف»، الفم كيتحل فـ«ا»، كيتدوّر فـ«و»
+  const VIS_AR = { 'ا': [0.95, 0.25], 'آ': [1, 0.2], 'أ': [0.85, 0.2], 'إ': [0.6, 0.5], 'ى': [0.8, 0.3], 'ة': [0.5, 0.3], 'ه': [0.55, 0.2], 'ع': [0.7, 0.1], 'ح': [0.6, 0.1], 'ء': [0.5, 0], 'ئ': [0.45, 0.5], 'ؤ': [0.45, -0.6],
+    'و': [0.45, -0.85], 'ي': [0.35, 0.8], 'م': [0, -0.1], 'ب': [0, 0], 'ف': [0.08, 0.2], 'ق': [0.55, 0], 'غ': [0.5, 0], 'خ': [0.5, 0],
+    'ش': [0.3, -0.4], 'ج': [0.3, -0.3], 'س': [0.22, 0.6], 'ص': [0.3, 0.2], 'ز': [0.22, 0.6], 'ث': [0.25, 0.4], 'ذ': [0.25, 0.4], 'ظ': [0.3, 0.2],
+    'ل': [0.35, 0.3], 'ن': [0.3, 0.3], 'ر': [0.35, 0.2], 'د': [0.3, 0.2], 'ت': [0.3, 0.3], 'ط': [0.35, 0.1], 'ض': [0.35, 0.1], 'ك': [0.35, 0.2] };
+  const VIS_HAR = { 'َ': [0.75, 0.3], 'ً': [0.6, 0.3], 'ُ': [0.45, -0.8], 'ٌ': [0.4, -0.7], 'ِ': [0.35, 0.8], 'ٍ': [0.3, 0.7], 'ْ': [0.1, 0], 'ّ': [0.25, 0], 'ٰ': [0.9, 0.2] };
+  const VIS_LA = { a: [0.9, 0.3], e: [0.55, 0.6], i: [0.35, 0.8], o: [0.6, -0.8], u: [0.4, -0.9], y: [0.35, 0.7], m: [0, 0], b: [0, 0], p: [0, 0], f: [0.08, 0.2], v: [0.08, 0.2], w: [0.3, -0.9] };
+  function agVis(ch) {
+    if (!ch || /[\s]/.test(ch)) return [0.04, 0];
+    if (/[.!?؟،,;:؛\n]/.test(ch)) return [0, 0];
+    const c = ch.toLowerCase();
+    return VIS_HAR[ch] || VIS_AR[ch] || VIS_LA[c] || (/[a-z]/.test(c) ? [0.3, 0.2] : /\d/.test(ch) ? [0.45, 0.2] : [0.3, 0.2]);
+  }
   function agAnimate() {
     cancelAnimationFrame(agRaf);
     const face = $('#ag-face'), stage = $('#ag-stage');
@@ -4410,6 +4513,21 @@
         let lo = 0, hi = 0; const n = fbuf.length, cut = n >> 3;
         for (let i = 1; i < n >> 1; i++) { if (i < cut) lo += fbuf[i]; else hi += fbuf[i]; }
         wideT = lo + hi > 0 ? Math.max(-1, Math.min(1, (hi / (lo + hi) - 0.35) * 3)) : 0;
+      } else if (AGV.synth && AGV.utt && AGV.utt.text) {
+        // 👄 v310: الفم كيقرا نفس الحروف اللي كيتنطقو: مكان الكلمة من onboundary (ولا من الوقت)، وكل حرف بشكلو
+        const U = AGV.utt, t = U.text;
+        let pos = U.bAt ? U.bIdx + (now - U.bAt) * U.cps / 1000 : (now - U.t0) * U.cps / 1000;
+        if (U.bAt && U.bLen) pos = Math.min(pos, U.bIdx + U.bLen + 0.6); // كيتسنى الكلمة الجاية ملي يسالي (الوقفة)
+        const i = Math.floor(pos), f = pos - i;
+        if (i >= t.length) { target = 0; wideT = 0; }
+        else {
+          const a = agVis(t[i]), b = agVis(t[i + 1]);
+          const k = f < 0.55 ? 0 : (f - 0.55) / 0.45; // كيبقى فالحرف شوية ومن بعد كيدوز للجاي
+          target = a[0] + (b[0] - a[0]) * k; wideT = a[1] + (b[1] - a[1]) * k;
+          // النبرة: أول حرف فالكلمة شوية أقوى، ونفس طبيعي خفيف
+          if (U.bAt && i === U.bIdx) target *= 1.12;
+          target = Math.max(0, Math.min(1, target * (0.92 + Math.sin(now / 97) * 0.06)));
+        }
       } else if (AGV.synth) {
         // صوت المتصفح ما كيعطيش الموجة: مقاطع صوتية عشوائية بإيقاع الكلام (4–6 فالثانية) + سدّة صغيرة بين الكلمات
         if (now >= syl.t0 + syl.dur) {
@@ -4435,7 +4553,8 @@
       // نابض ناعم (بحال عضلات الفك): كيلحق الهدف بلا قفزات وبلا اهتزاز آلي
       const mk = AG_MOUTH[agMouthK()];
       target = Math.min(mk > 1 ? 1 : 0.85, target * mk);
-      vel += (target - open) * 0.26 - vel * 0.56; open += vel;
+      const kk = AGV.utt ? 0.34 : 0.26; // 👄 v310: الحروف أسرع من المقاطع ← النابض كيلحق
+      vel += (target - open) * kk - vel * 0.56; open += vel;
       if (open < 0.01 && target === 0) { open = 0; vel = 0; } else if (open < 0) { open = 0; vel = 0; }
       wide += (wideT - wide) * 0.15;
       env += (open - env) * 0.06;
@@ -5569,6 +5688,7 @@
             <li><b>الماك:</b> إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← «إدارة الأصوات…» ← العربية ← Majed (Enhanced / Premium) ← من بعد سدّ Safari وعاود حلّو.</li>
             <li><b>أندرويد:</b> Play ← «Speech Services by Google» ← إعدادات «تحويل النص إلى كلام» ← العربية ← نزّل الصوت.</li>
           </ol></details></div>
+      ${agMyVoiceBox()}
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>👨‍🏫 الفصحى المشكولة</b>
         <span class="chips" id="ag-tash-set">${AG_TASH.map(([k, l]) => `<button type="button" class="chip${agTashK() === k ? ' on' : ''}" data-tash="${k}">${l}</button>`).join('')}</span>
         <small class="muted" style="flex-basis:100%">منير كيكتب بالحركات (الفتحة، الضمة، الكسرة…) باش القراءة والصوت يكونو صحاح — غير ملي اللغة هي العربية الفصحى.</small></div>
@@ -5906,6 +6026,7 @@
     });
     const vnm = () => { const n = $('#ag-vname'); if (!n) return; const v = agVoiceHQ(); n.textContent = agVoiceMode() === 'cloud' ? '🌐 الصوت الطبيعي ديال Gemini (كيحتاج الإنترنت، 8–15 ثانية قبل ما يبدا).' : v ? (v.hq ? '✅ الصوت المحسّن: ' + v.name : '⚠️ الصوت الحالي: ' + v.name + ' — نزّل الصوت المحسّن (الخطوات لتحت) باش يولي النطق أوضح.') : '⚠️ ما كاينش صوت عربي فهاد الجهاز — نزّلو (الخطوات لتحت)، ولا اختار «الصوت الطبيعي».'; };
     vnm(); try { speechSynthesis.addEventListener('voiceschanged', vnm); } catch (e) { /* */ }
+    bindMyVoice();
     $$('#ag-vmode-set [data-vmode]').forEach(b => b.onclick = () => {
       try { localStorage.setItem('w777_voice_mode', b.dataset.vmode); } catch (er) { /* */ }
       $$('#ag-vmode-set [data-vmode]').forEach(x => x.classList.toggle('on', x === b)); vnm(); toast('تم ✓ — ' + b.textContent);
@@ -13344,6 +13465,7 @@
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
+    v310: ['🎙️ سجّل صوتك فإعدادات الوكيل («طريقة كلامك») ← منير كيتكلم بنفس السرعة والطبقة والوقفات ديالك', '👄 فم منير كيتحرك مع الحروف بحال الإنسان: كيتسد فـ«م/ب» وكيتحل فـ«ا» وكيتدوّر فـ«و»', '⚡ الجواب أسرع: النموذج الثاني كيبدا من بعد 1.2 ثانية إلا تعطّل الأول'],
     v309: ['⚡ منير ولا أسرع بزاف: الجواب ف1–4 ثواني (قبل كان حتى 30 ثانية)', '🔊 كيتكلم بصوت الجهاز فالحين بلا تقطيع — نزّل الصوت العربي «المحسّن» (فابور) من الإعدادات ← بطاقة الوكيل ← «🔊 صوت منير»', '🗣️ كيجاوب بنفس اللغة اللي كتبتي بيها: الدارجة بالدارجة، والفصحى بالفصحى'],
     v308: ['🖼️ صور القائمة الجانبية ولات بحال صور الرئيسية («مجموعة الوسيط» و«خدمات المجموعة»)'],
     v307: ['🔔 صوت الفتح الجديد: رنة التيليفون الكلاسيكي — كتسمع حتى مع كل تحديث (جرّبها من الإعدادات ← «📲 التطبيق» ← «▶️ جرّب»)', '🤝 منير كيبدا وكيسالي كل حوار بـ«مع الوسيط حلّك بسيط»'],
