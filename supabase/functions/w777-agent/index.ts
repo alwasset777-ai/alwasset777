@@ -158,6 +158,7 @@ const TOOLS = [
   { name: "calculate", description: "Exact arithmetic. Give a math expression with numbers and + - * / % ( ) ^ (e.g. '900000*2.5/100', '(3500*12)/650000*100'). Returns the exact result. Use for every calculation.", input_schema: S({ expression: str("math expression"), label: str("what is being computed, optional") }, ["expression"]) },
   { name: "loan_calc", description: "Mortgage simulation (same formula as the app's «حساب القرض»): monthly installment, interest, insurance, required monthly income (installment ≤ 40% of income). Defaults: down 20%, 20 years, 4.5%, insurance 0.3%/year.", input_schema: S({ price: num("property price in DH"), down_pct: num("down payment %"), years: num("duration in years"), rate: num("annual interest rate %"), insurance: num("annual insurance % of loan") }, ["price"]) },
   { name: "buying_fees", description: "Estimated purchase costs for the buyer in Morocco (registration, land registry, notary, stamps), same as the app's «مراحل تملك العقار» calculator.", input_schema: S({ price: num("price in DH"), kind: str("home (built residential, default) | pro (professional/commercial) | land"), cash: { type: "boolean", description: "true if paid in cash (non-traceable, +2%)" } }, ["price"]) },
+  { name: "learn_speech", description: "MANAGER ONLY. Teach yourself to speak better, permanently (v302 «ذاكرة النطق»). Use it whenever the manager corrects how you pronounced or said something (e.g. «مكناس تُنطق مِكْنَاس», «قل W777 هكذا: الوسيط سبعة سبعة سبعة», «لا تقرأ الرقم هكذا») or gives a note on your way of speaking (slower, warmer, shorter, avoid a word…). word + say = a pronunciation rule: «say» is exactly how the word must be read aloud (Arabic letters, add tashkeel when it helps). note = a short style note (one sentence). The app asks the manager to confirm, saves it, and every future voice reading applies it on all devices. Never use it for facts or data.", input_schema: S({ word: str("the word or token as it is written in text (e.g. مكناس, W777, م²)"), say: str("how it must be pronounced, written for the voice (e.g. مِكْنَاس, مِتْر مُرَبَّع)"), note: str("optional short note on speaking style") }, []) },
   { name: "publish_social", description: "MANAGER ONLY. Publish a property ad (its poster image + full description) DIRECTLY to the agency's linked accounts: telegram (channel via bot), facebook (page), instagram (business account). The app shows a confirmation with a preview first; the result says per platform published (with link), not_linked, or cancelled. Other networks (WhatsApp, TikTok, Snapchat, LinkedIn, X) have no free auto-publish: for them, tell the user to use the «مشاركة» button (share sheet, «📱 نشر مباشر من التيليفون»).", input_schema: S({ ref: str("property ref, e.g. W777-0012"), platforms: { type: "array", items: { type: "string" }, description: "any of: telegram, facebook, instagram (default: all linked)" }, text: str("optional custom caption; default = the property description") }, ["ref"]) },
   { name: "open_page", description: "Open a page of the app for the user.", input_schema: S({ page: str("home | properties | property | requests | request | appointments | matching | agencies | brokers | contractors | finishing | investors | notaries | associations | projects | events | news | stays | search | guide | terms | donations | disputes | contracts | learn | ownership | estimate | settings | new_property | new_request | new_appointment | rentals | finance | report | loan | map | ad_maker | post | reels | project | messages | tamwil | game | stories"), ref: str("ref when page is property or request; optional property ref for post (ad image studio prefilled with the property), reels (video maker prefilled with that property's photos and details), project (PDF presentation prefilled with the property) or ad_maker") }, ["page"]) },
 ];
@@ -186,6 +187,40 @@ const GEMINI_MODELS: GM[] = [
 ];
 const TTS_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"];
 const TTS_VOICE = Deno.env.get("W777_TTS_VOICE") || "Charon"; // صوت رجل، هادئ وواضح
+// v302: الأصوات الجاهزة ديال Gemini (المدير كيختار الأقرب لصوتو من الإعدادات) — ما كاينش استنساخ صوت فابور
+const TTS_VOICES = new Set(["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"]);
+// v302: «ذاكرة النطق» (w777_agent_config.speech): الصوت، ملاحظات طريقة الكلام، وقاموس «الكلمة ← كيفاش تتقرا»
+type Speech = { voice?: string; style?: string; pron?: [string, string][]; precise?: boolean; v?: number };
+let SPEECH: { at: number; v: Speech } | null = null;
+const HARAKAT = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+const bare = (t: string) => t.replace(HARAKAT, "").replace(/\s+/g, " ").trim();
+// الكلمة كتتلقى حتى إلا كان فيها التشكيل ولا قبلها «و/ف/ب/ل/ك»
+function applyPron(text: string, pron: [string, string][] = []) {
+  const H = "[\\u064B-\\u0652\\u0670]*";
+  for (const [w, say] of [...pron].filter((x) => Array.isArray(x) && x[0] && x[1]).sort((a, b) => b[0].length - a[0].length).slice(0, 300)) {
+    const body = [...bare(String(w))].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + H).join("");
+    if (!body) continue;
+    const re = new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])((?:[وفبلك]${H})?)${body}(?=[^\\p{L}\\p{M}\\p{N}]|$)`, "gu");
+    text = text.replace(re, (_m: string, a: string, b: string) => a + b + String(say).slice(0, 80));
+  }
+  return text;
+}
+// القراءة الدقيقة: كنشكّلو النص قبل الصوت (النطق والإعراب صحاح)؛ إلا تبدّل شي حرف ولا تعطّل ← النص الأصلي
+async function diacritize(key: string, text: string) {
+  if (!/[\u0621-\u064A]/.test(text) || text.length > 900) return text;
+  const sys = "Add complete, correct Arabic diacritics (tashkeel, including case endings) to the user's text so a voice reads it perfectly in Modern Standard Arabic. Do NOT change, add, remove or reorder any letter, word, digit, Latin text or punctuation. Output only the text.";
+  for (const m of ["gemini-3.1-flash-lite", "gemini-flash-lite-latest"]) {
+    try {
+      const res = await fetch(`${GBASE}${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(3500),
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text }] }], generationConfig: { temperature: 0, maxOutputTokens: 2048 } }) });
+      if (!res.ok) continue;
+      const d = await res.json();
+      const out = (d?.candidates?.[0]?.content?.parts ?? []).map((p: Blk) => p.text ?? "").join("").trim();
+      return out && bare(out) === bare(text) ? out : text;
+    } catch { /* النموذج الجاي */ }
+  }
+  return text;
+}
 const GBASE = "https://generativelanguage.googleapis.com/v1beta/models/";
 // deno-lint-ignore no-explicit-any
 type Blk = any;
@@ -331,13 +366,15 @@ function wav(pcm: Uint8Array, rate: number) {
 // بلا تعليمات قبل النص: نموذج الصوت كان أحياناً كيقرا الجملة الإنجليزية بصوت عالي قبل الدارجة
 // v293: تعليمات النطق للصوت (Gemini TTS كيفهم «كيفاش يقرا» قبل النص): الفصحى بنطق سليم وإعراب، بلا تقطيع
 const TTS_STYLE: Record<string, string> = {
-  ar: "Read the following Arabic text aloud in fluent, eloquent Modern Standard Arabic (الفصحى), with correct classical pronunciation, clear letters (ق، ض، ظ، ث، ذ) and proper case endings where natural, like a calm and confident professional Arab news anchor: warm, smooth, natural flowing pace, no robotic pauses, never a dialect accent. Say only the text: ",
-  darija: "Read the following text aloud in natural, warm Moroccan Darija, like a friendly real-estate agent from Meknès, smooth and fluent. Say only the text: ",
+  ar: "Read the following Arabic text aloud in fluent, eloquent Modern Standard Arabic (الفصحى), with correct classical pronunciation, clear letters (ق، ض، ظ، ث، ذ) and proper case endings where natural (follow the diacritics exactly when present), like a calm and confident professional Arab news anchor: warm, smooth, natural flowing pace, no robotic pauses, never a dialect accent. ",
+  darija: "Read the following text aloud in natural, warm Moroccan Darija, like a friendly real-estate agent from Meknès, smooth and fluent. ",
 };
-async function tts(key: string, text: string, lang = "ar") {
+async function tts(key: string, text: string, lang = "ar", voice = TTS_VOICE, style = "") {
+  const note = style ? `The owner's notes on how to speak (follow them): ${style.slice(0, 300)}. ` : "";
+  const pre = TTS_STYLE[lang] !== undefined ? TTS_STYLE[lang] + note + "Say only the text: " : note ? note + "Say only the text: " : "";
   const payload = JSON.stringify({
-    contents: [{ parts: [{ text: (TTS_STYLE[lang] ?? "") + text }] }],
-    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
+    contents: [{ parts: [{ text: pre + text }] }],
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICES.has(voice) ? voice : TTS_VOICE } } } },
   });
   // النماذج كتبدا بالتتابع (كل 1.2 ثانية واحد جديد) وأول جواب صحيح كيربح: إلا كان الأول بطيء ولا مسدود، ما كنتسناوش 20 ثانية
   let last = 0, done = false;
@@ -483,7 +520,7 @@ Deno.serve(async (req) => {
   const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
-  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; game?: GameCtx; ping?: boolean; sample?: { prompt?: string; images?: string[] }; social?: { op?: string; image?: string; text?: string; targets?: string[] } };
+  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; voice?: string; sv?: number; raw?: boolean; game?: GameCtx; ping?: boolean; sample?: { prompt?: string; images?: string[] }; social?: { op?: string; image?: string; text?: string; targets?: string[] } };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   // تسخين: التطبيق كيصيفطها ملي كيتحل المساعد باش أول جواب يجي بسرعة
   if (body.ping) return json({ ok: true });
@@ -593,10 +630,20 @@ Deno.serve(async (req) => {
   // الصوت: ما كيتحسبش فالحصة ديال الرسائل
   if (typeof body.tts === "string") {
     if (!geminiKey) return json({ error: "no_key" }, 503);
-    const text = body.tts.trim().slice(0, 1200);
+    let text = body.tts.trim().slice(0, 1200);
     if (!text) return json({ error: "empty" }, 400);
+    const lng = String(body.lang ?? "ar");
+    // v302: ذاكرة النطق (كتتجدد ملي التطبيق كيصيفط نسخة أحدث sv)
+    if (!SPEECH || Date.now() - SPEECH.at > 60000 || Number(body.sv ?? 0) > Number(SPEECH.v.v ?? 0)) {
+      const { data } = await service.from("w777_agent_config").select("speech").eq("id", 1).maybeSingle();
+      SPEECH = { at: Date.now(), v: (data?.speech ?? {}) as Speech };
+    }
+    const sp = SPEECH.v;
+    if (lng === "ar" && sp.precise !== false && body.raw !== true) text = await diacritize(geminiKey, text);
+    if (body.raw !== true) text = applyPron(text, sp.pron);
+    const voice = typeof body.voice === "string" && TTS_VOICES.has(body.voice) ? body.voice : sp.voice && TTS_VOICES.has(sp.voice) ? sp.voice : TTS_VOICE;
     try {
-      const audio = await tts(geminiKey, text, String(body.lang ?? "ar"));
+      const audio = await tts(geminiKey, text, lng, voice, body.raw === true ? "" : String(sp.style ?? ""));
       return new Response(audio, { headers: { ...CORS, "Content-Type": "audio/wav", "Cache-Control": "no-store" } });
     } catch (e) { return json({ error: "tts", status: (e as { status?: number }).status ?? 0 }, 502); }
   }
@@ -643,6 +690,7 @@ Deno.serve(async (req) => {
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
     `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
+    ctx.speech_style ? `The manager's standing notes on how you must speak and write (always follow them): ${String(ctx.speech_style).slice(0, 400)}` : "",
     ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
     ctx.snap ? `Live snapshot of the office right now (use it directly, no tool call needed for these numbers): ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",
     /^#\/(learn|guide)/.test(String(ctx.page ?? "")) ? "The user is on a learning page: use Teacher mode." : "",
