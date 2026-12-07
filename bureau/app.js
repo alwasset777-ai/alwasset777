@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v302'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v303'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3871,6 +3871,7 @@
       }
     } catch (e) { /* بدون إنترنت */ }
     agPaintButton();
+    setTimeout(() => { try { vcSync(); } catch (e) { /* */ } }, 0); // ☁️ v303: جمل المدير بصوتو
     return AG.cfg;
   }
   const agMine = () => !!(AG.my && (AG.my.photo || AG.my.name));
@@ -4147,7 +4148,24 @@
     return null;
   }
   const agRecBuf = p => (agAudio() ? p.blob.arrayBuffer().then(ab => new Promise((ok, ko) => { const r = AGV.ctx.decodeAudioData(ab, ok, ko); if (r && r.then) r.then(ok, ko); })).catch(() => null) : Promise.resolve(null));
-  setTimeout(() => { vcLoad(); }, 3500);
+  // ☁️ v303: الجمل ديال المدير فالسحابة (bucket خاص «w777-voice» + اللائحة فـspeech.phrases) ← كتنزل مرة وحدة لكل جهاز وكتبقى فـIndexedDB
+  const vcCloud = () => (Array.isArray(agSpeech().phrases) ? agSpeech().phrases : []).filter(x => x && x.id && x.text && x.f);
+  let vcSyncing = null;
+  function vcSync() {
+    return vcSyncing || (vcSyncing = (async () => {
+      const Sy = window.W777_SYNC; if (!Sy || !Sy.isOn()) return;
+      const cl = vcCloud(), ids = new Set(cl.map(x => x.id));
+      let loc = []; try { loc = (await vcTx('readonly', st => st.getAll())) || []; } catch (e) { return; }
+      const have = new Set(loc.map(x => x.id));
+      for (const x of loc) if (x.cloud && !ids.has(x.id)) { try { await vcTx('readwrite', st => st.delete(x.id)); } catch (e) { /* */ } } // المدير مسحها
+      for (const x of cl) {
+        if (have.has(x.id)) continue;
+        try { const r = await Sy.request('/storage/v1/object/authenticated/w777-voice/' + x.f); if (!r.ok) continue; const blob = await r.blob(); await vcTx('readwrite', st => st.put({ id: x.id, text: x.text, blob, at: x.at || Date.now(), cloud: x.f })); } catch (e) { /* المرة الجاية */ }
+      }
+      await vcLoad();
+    })().finally(() => { vcSyncing = null; }));
+  }
+  setTimeout(() => { vcLoad().then(() => vcSync()).catch(() => {}); }, 3500);
   // 🎧 سماع صوت (للاختيار) — بلا ذاكرة
   async function agPreview(text, voice, raw) {
     const c = agAudio(); if (!c || !window.W777_SYNC || !window.W777_SYNC.isOn()) { toast('خاص الإنترنت والحساب باش تسمع الصوت'); return; }
@@ -4156,9 +4174,9 @@
     const buf = await new Promise((ok, ko) => { res.arrayBuffer().then(ab => { const r = c.decodeAudioData(ab, ok, ko); if (r && r.then) r.then(ok, ko); }, ko); });
     agHush(); const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(0); AGV.src = s;
   }
-  async function agSpeechSave(sp) {
+  async function agSpeechSave(sp, keepV) {
     const Sy = window.W777_SYNC; if (!Sy || !Sy.isOn()) return false;
-    const speech = Object.assign({}, sp, { v: Date.now() });
+    const speech = Object.assign({}, sp, { v: keepV ? (Number(sp.v) || agSpV()) : Date.now() }); // keepV: الجمل المسجّلة ما كتمسحش الأصوات المحفوظة
     const r = await Sy.request('/rest/v1/w777_agent_config?id=eq.1', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ speech, updated_at: new Date().toISOString() }) });
     if (!r.ok) return false;
     AG.cfg = Object.assign({}, AG.cfg, { speech }); try { localStorage.setItem('w777_agent_cfg', JSON.stringify(AG.cfg)); } catch (e) { /* */ }
@@ -4193,7 +4211,8 @@
     return { stop: () => { clearTimeout(t); if (mr.state !== 'inactive') mr.stop(); }, done };
   }
   const AG_SAMPLE = 'مرحبًا بكم في مجموعة الوسيط. لدينا اليوم شقةٌ جميلةٌ في مكناس، مساحتها مئةٌ وعشرون مترًا مربعًا.';
-  function speechModal() {
+  async function speechModal() {
+    await Promise.race([agLoadCfg().catch(() => null), new Promise(r => setTimeout(r, 4000))]); // آخر نسخة من السحابة قبل التعديل (باش ما نمسحوش شي حاجة)
     let sp = JSON.parse(JSON.stringify(agSpeech())); sp.pron = Array.isArray(sp.pron) ? sp.pron : [];
     const cur = () => sp.voice || 'Charon';
     modal(`<h3>🗣️ صوت منير وذاكرة النطق</h3>
@@ -4210,8 +4229,8 @@
       <h4 style="margin:14px 0 6px">✍️ طريقة الكلام</h4>
       <textarea id="sp-style" rows="2" maxlength="300" placeholder="مثلاً: تكلّم بهدوء وبجمل قصيرة، وقل «درهم» ماشي «DH»" style="width:100%">${esc(sp.style || '')}</textarea>
       <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px"><input type="checkbox" id="sp-precise" ${sp.precise !== false ? 'checked' : ''}> 🎯 قراءة دقيقة: كيشكّل النص (الحركات والإعراب) قبل ما يقراه</label>
-      <h4 style="margin:14px 0 6px">🎙️ جمل بصوتك <small class="muted">(فهاد الجهاز)</small></h4>
-      <p class="muted" style="font-size:12.5px;margin:0 0 6px">سجّل الجمل اللي كيعاودها منير بزاف (التحية، «مرحبًا بكم في مجموعة الوسيط»…): ملي الجواب كيبدا بيها، كتتسمع بصوتك نيت.</p>
+      <h4 style="margin:14px 0 6px">🎙️ جمل بصوتك <small class="muted">${S.role === 'admin' ? '(☁️ لجميع الأجهزة)' : '(فهاد الجهاز)'}</small></h4>
+      <p class="muted" style="font-size:12.5px;margin:0 0 6px">سجّل الجمل اللي كيعاودها منير بزاف (التحية، «مرحبًا بكم في مجموعة الوسيط»…): ملي الجواب كيبدا بيها، كتتسمع بصوتك نيت.${S.role === 'admin' ? ' ☁️ كتتحفظ فالسحابة: كتتسمع فجميع أجهزتك وعند جميع المشتركين.' : ''}</p>
       <div id="sp-ph"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input id="sp-ph-t" placeholder="الجملة بالضبط كيفما كيقولها منير" style="flex:1;min-width:160px"><button type="button" class="btn sm" id="sp-ph-rec">⏺️ سجّل</button></div>
       <p class="muted" style="font-size:12px;margin:10px 0 0">ℹ️ نسخ الصوت ديالك كامل (voice cloning) ما كاينش فابور — هادي أقرب طريقة فابور: الصوت الأقرب ليك + جملك بصوتك الحقيقي.</p>
@@ -4226,9 +4245,17 @@
     };
     const paintPh = async () => {
       await vcLoad();
-      q('#sp-ph').innerHTML = VC.length ? VC.map(p => `<div style="display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><span style="flex:1;font-size:13.5px">🎙️ ${esc(p.text)}</span><button type="button" class="btn sm" data-hp="${esc(p.id)}">▶️</button><button type="button" class="btn sm" data-hd="${esc(p.id)}" aria-label="مسح">✕</button></div>`).join('') : '<p class="muted" style="font-size:13px;margin:0">ما كاينة حتى جملة مسجّلة.</p>';
+      q('#sp-ph').innerHTML = VC.length ? VC.map(p => `<div style="display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><span style="flex:1;font-size:13.5px">${p.cloud ? '☁️' : '🎙️'} ${esc(p.text)}</span><button type="button" class="btn sm" data-hp="${esc(p.id)}">▶️</button><button type="button" class="btn sm" data-hd="${esc(p.id)}" aria-label="مسح">✕</button></div>`).join('') : '<p class="muted" style="font-size:13px;margin:0">ما كاينة حتى جملة مسجّلة.</p>';
       box.querySelectorAll('[data-hp]').forEach(b => b.onclick = async () => { const p = VC.find(x => x.id === b.dataset.hp); const buf = p && await agRecBuf(p); if (buf) { agHush(); const s = AGV.ctx.createBufferSource(); s.buffer = buf; s.connect(AGV.ctx.destination); s.start(0); AGV.src = s; } });
-      box.querySelectorAll('[data-hd]').forEach(b => b.onclick = async () => { try { await vcTx('readwrite', s => s.delete(b.dataset.hd)); } catch (e) { /* */ } paintPh(); });
+      box.querySelectorAll('[data-hd]').forEach(b => b.onclick = async () => {
+        const p = VC.find(x => x.id === b.dataset.hd);
+        if (p && p.cloud) { // ☁️ كتتمسح من السحابة (عند الجميع)
+          const cur = JSON.parse(JSON.stringify(agSpeech())); cur.phrases = vcCloud().filter(x => x.id !== p.id);
+          if (!(await agSpeechSave(cur, true).catch(() => false))) { toast('تعذر المسح — شوف الإنترنت'); return; }
+          sp.phrases = cur.phrases; window.W777_SYNC.request('/storage/v1/object/w777-voice', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [p.cloud] }) }).catch(() => {});
+        }
+        try { await vcTx('readwrite', s => s.delete(b.dataset.hd)); } catch (e) { /* */ } paintPh();
+      });
     };
     paintPron(); paintPh();
     box.querySelectorAll('[name=spv]').forEach(r => r.onchange = () => { sp.voice = r.value; box.querySelectorAll('.sp-v').forEach(x => { const on = x.dataset.v === r.value; x.classList.toggle('on', on); x.style.borderColor = on ? 'var(--gold)' : 'var(--line)'; }); });
@@ -4261,17 +4288,31 @@
       try { prec = await agRecord(15000); } catch (e) { toast('الميكروفون ما تسمحش — سمح بيه من إعدادات المتصفح'); return; }
       bt.textContent = '⏹️ وقّف'; const blob = await prec.done; prec = null; bt.textContent = '⏺️ سجّل';
       if (blob.size < 800) { toast('التسجيلة قصيرة بزاف'); return; }
-      try { await vcTx('readwrite', s => s.put({ id: 'ph' + Date.now().toString(36), text: t, blob, at: Date.now() })); q('#sp-ph-t').value = ''; toast('تسجّلات الجملة بصوتك ✓'); } catch (e) { toast('تعذر الحفظ فهاد الجهاز'); }
+      const id = 'ph' + Date.now().toString(36), rec0 = { id, text: t, blob, at: Date.now() };
+      // ☁️ المدير: كترفع للسحابة وكتزاد للائحة (بلا ما تمسح الأصوات المحفوظة)؛ بلا إنترنت ← غير فهاد الجهاز
+      const Sy = window.W777_SYNC;
+      if (S.role === 'admin' && Sy && Sy.isOn()) {
+        if (vcCloud().length >= 30) { toast('وصلتي 30 جملة — مسح شي وحدة أولاً'); return; }
+        const typ = String(blob.type || 'audio/webm').split(';')[0], f = 'ph/' + id + (/mp4|aac|m4a/.test(typ) ? '.m4a' : /ogg/.test(typ) ? '.ogg' : /wav/.test(typ) ? '.wav' : '.webm');
+        try {
+          const up = await Sy.request('/storage/v1/object/w777-voice/' + f, { method: 'POST', headers: { 'Content-Type': typ, 'x-upsert': 'true' }, body: blob });
+          if (!up.ok) throw new Error('up');
+          const cur = JSON.parse(JSON.stringify(agSpeech())); cur.phrases = vcCloud().concat([{ id, text: t, f, at: rec0.at }]);
+          if (!(await agSpeechSave(cur, true))) throw new Error('save');
+          sp.phrases = cur.phrases; rec0.cloud = f;
+        } catch (e) { toast('ما تحفظاتش فالسحابة (الإنترنت؟) — تحفظات غير فهاد الجهاز', 4500); }
+      }
+      try { await vcTx('readwrite', s => s.put(rec0)); q('#sp-ph-t').value = ''; toast(rec0.cloud ? 'تسجّلات الجملة بصوتك ✓ ☁️ لجميع الأجهزة' : 'تسجّلات الجملة بصوتك ✓'); } catch (e) { toast('تعذر الحفظ فهاد الجهاز'); }
       paintPh();
     };
     q('#sp-save').onclick = async () => {
-      sp.style = q('#sp-style').value.trim().slice(0, 300); sp.precise = q('#sp-precise').checked;
+      sp.style = q('#sp-style').value.trim().slice(0, 300); sp.precise = q('#sp-precise').checked; sp.phrases = vcCloud(); // ☁️ ما نمسحوش الجمل اللي تزادو
       const bt = q('#sp-save'); bt.disabled = true;
       const ok = await agSpeechSave(sp).catch(() => false); bt.disabled = false;
       toast(ok ? 'تحفظات ذاكرة النطق ✓ — منير غادي يطبقها من دابا' : 'تعذر الحفظ — شوف الإنترنت', 4000);
     };
   }
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { agPron, agPhraseOf, agBare, agVoiceFor, vcLoad, agSpeechAdd });
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { agPron, agPhraseOf, agBare, agVoiceFor, vcLoad, vcSync, agSpeechAdd });
 
   // ---------- الوجه الحي: الفم كيتحل مع الصوت، العينين كيرمشو، والراس كيتحرك ----------
   // مكان الفم والعينين (نسبة من الصورة) كيحددو المدير مرة وحدة من الإعدادات.
@@ -5387,6 +5428,7 @@
         if (S.role !== 'admin') return { error: 'manager only' };
         const w = String(a.word || '').trim().slice(0, 60), say = String(a.say || '').trim().slice(0, 80), note = String(a.note || '').trim().slice(0, 200);
         if (!(w && say) && !note) return { error: 'nothing to learn' };
+        await Promise.race([agLoadCfg().catch(() => null), new Promise(r => setTimeout(r, 4000))]);
         if (!(await agAsk(`🗣️ نحفظ فذاكرة النطق: ${w && say ? `«${w}» ← «${say}»` : ''}${w && say && note ? ' · ' : ''}${note ? 'ملاحظة: ' + note : ''}؟`))) return { cancelled: true };
         const sp = agSpeechAdd(w && say ? w : '', w && say ? say : '', note);
         if (!(await agSpeechSave(sp).catch(() => false))) return { error: 'offline' };
@@ -13180,6 +13222,7 @@
     v283: ['🗣️ منير بالعربية الفصحى أصحّ: تصحيح تلقائي للكلمات الدارجة (الزبائن، الآن، هل…) فالكتابة والصوت، والأزرار السريعة بالفصحى'],
     v284: ['👨‍🏫 «الفصحى المشكولة»: منير كيكتب بالحركات فالأكاديمية (ولا فكل مكان) — من الإعدادات ← بطاقة الوكيل'],
     v301: ['🌐 صور «خدمات المجموعة» ولاو بجميع لغات التطبيق: كتبدل اللغة ← الصور كتتبدل معاها'],
+    v303: ['☁️ الجمل اللي كتسجلها بصوتك لمنير ولات فالسحابة: كتتسمع فجميع أجهزتك وعند جميع المشتركين'],
     v302: ['🗣️ منير كيحفظ كل جملة قراها (المرة الجاية كيقراها فالحين)، وكيتعلم النطق الصحيح من تصحيحاتك', '🎙️ «صوت منير وذاكرة النطق» فالإعدادات: اختار الصوت الأقرب ليك، وسجّل جمل بصوتك'],
     v300: ['📄 صورة «إضافة طلب» جديدة: ورقة طلب مع سهم «تقديم»'],
     v299: ['📥 «التنزيلات» فآخر القائمة: الصور، الفيديو والملفات اللي حمّلتي ولا شاركتي — مرتبين حسب الشبكة، الأحدث أولاً'],

@@ -2232,3 +2232,16 @@ grant execute on function public.w777_set_secret(text, text) to authenticated;
 
 -- v302: «ذاكرة النطق» ديال منير (الصوت، طريقة الكلام، «الكلمة ← النطق»، القراءة الدقيقة) — المدير كيبدلها (نفس RLS ديال الجدول)، والخادم كيطبقها فالصوت
 alter table public.w777_agent_config add column if not exists speech jsonb not null default '{}'::jsonb;
+
+-- v303: ☁️ جمل منير بصوت المدير (bucket خاص): المشتركين كيسمعو (قراءة)، المدير بوحدو كيرفع ويمسح؛ اللائحة فـw777_agent_config.speech.phrases
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('w777-voice', 'w777-voice', false, 2097152, array['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/mpeg', 'audio/aac', 'audio/x-m4a'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists w777_voice_read on storage.objects;
+create policy w777_voice_read on storage.objects for select to authenticated using (bucket_id = 'w777-voice' and public.w777_can_use());
+drop policy if exists w777_voice_ins on storage.objects;
+create policy w777_voice_ins on storage.objects for insert to authenticated with check (bucket_id = 'w777-voice' and public.w777_is_admin());
+drop policy if exists w777_voice_upd on storage.objects;
+create policy w777_voice_upd on storage.objects for update to authenticated using (bucket_id = 'w777-voice' and public.w777_is_admin()) with check (bucket_id = 'w777-voice' and public.w777_is_admin());
+drop policy if exists w777_voice_del on storage.objects;
+create policy w777_voice_del on storage.objects for delete to authenticated using (bucket_id = 'w777-voice' and public.w777_is_admin());
