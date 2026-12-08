@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v310'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v311'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3408,6 +3408,7 @@
         ${EMBED ? '' : `<div class="card card-pad upd-card">
           <h3 class="section-title">🔄 تحديث التطبيق</h3>
           <p class="upd-line">📲 النسخة ديالك: <b id="upd-ver" dir="ltr">…</b> · 🕒 آخر تحديث: <b id="upd-at">…</b></p>
+          <p id="upd-new" class="upd-new" hidden></p>
           <p class="muted" style="margin-top:0"> التطبيق كيتحدث بوحدو، وهاد الزر كيجيب آخر نسخة فالحين ويحيد الملفات القديمة — البيانات ديالك (العقارات، الزبناء، الصور) ما كتمسّش.</p>
           <div class="btn-row"><button class="btn gold" id="upd-full">🔄 تحديث كامل للتطبيق</button></div>
         </div>`}
@@ -3532,7 +3533,13 @@
     $('#imp-folder').onchange = e => { if (e.target.files.length) importFolder(e.target.files); e.target.value = ''; };
     $('#imp-vcf').onchange = e => { if (e.target.files[0]) importContacts(e.target.files[0]); e.target.value = ''; };
     $('#imp-photos').onchange = e => { if (e.target.files.length) importFolder(e.target.files, true); e.target.value = ''; };
-    appVersion().then(v => { const e = $('#upd-ver'); if (e) e.textContent = v; });
+    appVersion().then(async v => {
+      const e = $('#upd-ver'); if (e) e.textContent = v;
+      const nv = await serverVer(); const box = $('#upd-new'); if (!box || !box.isConnected) return;
+      const mine = Math.min(vNum(v) || vNum(APP_BUILD), vNum(APP_BUILD)); // الأقدم بين الكود والـ Service Worker
+      if (nv && vNum(nv) > mine) { box.hidden = false; box.innerHTML = `⬇️ كاينة نسخة أحدث فالخادم: <b dir="ltr">${esc(nv)}</b> — كتتحدّث بوحدها، ولا اضغط «تحديث كامل» دابا`; }
+      else if (nv) { box.hidden = false; box.className = 'upd-ok'; box.textContent = '✓ عندك آخر نسخة'; }
+    });
     { const b = buildSeen(), e = $('#upd-at'); if (e) e.textContent = whenText(b.at) + (b.from ? ` (من ${b.from})` : ''); }
     const uf = $('#upd-full'); if (uf) uf.onclick = fullUpdate;
     const so = $('#snd-on'); if (so) so.onchange = () => { try { localStorage.setItem('w777_open_sound', so.checked ? '1' : '0'); } catch (e) { /* */ } toast(so.checked ? '🔊 صوت الفتح مشعول' : '🔇 صوت الفتح مطفي'); };
@@ -13450,6 +13457,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v311: ['🔄 التحديث ولا أسرع: ملي ترجع للتطبيق فالماك ولا التيليفون كيجيب آخر نسخة بوحدو', '📲 فالإعدادات ← «التطبيق»: كيقولك واش عندك آخر نسخة ولا كاينة أحدث'],
     v270: ['🧰 صور جديدة لدوائر «خدمات المجموعة» (الكتابة الكحلة واضحة، من تصميم المدير)'],
     v272: ['👋 الزوار كيشوفو التطبيق مباشرة (معلومات خيالية) مع زر «📝 اشترك مجاناً» و«🔑 دخول» — روابط الدعوة كتحل شاشة التسجيل مباشرة'],
     v273: ['🔧 إصلاح: التنقل بزربة بين الإعدادات و«🩺 الفحص» ما بقاش كيطيّح أخطاء فالآيفون'],
@@ -13549,20 +13557,23 @@
     try { if (sessionStorage.getItem('w777_ping') === APP_BUILD) return; sessionStorage.setItem('w777_ping', APP_BUILD); } catch (e) { /* */ }
     Sy.request('/rest/v1/rpc/w777_app_ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ver: APP_BUILD }) }).catch(() => {});
   }
+  // 🔄 v311: النسخة اللي فالخادم — «?t=» جديد كل مرة: الـ Service Worker القديم كان كيعطي sw.js من الذاكرة (RT) ← التأخر
+  const serverVer = () => within(fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : ''), 8000, '').then(t => (String(t || '').match(/w777-bureau-(v\d+)/) || [])[1] || '').catch(() => '');
+  // ملفات التطبيق من الخادم (ذاكرة المتصفح كانت كترجع app.js القديم من بعد الإصلاح)
+  const HEAL_FILES = ['./', 'index.html', 'app.js', 'sync.js', 'db.js', 'data.js', 'styles.css', 'share-sheet.js', 'guide-data.js', 'guard.js', 'fonts.css', 'academy.js', 'academy-data.js', 'games.js', 'wasla.js', 'wasla-levels.js', 'finance-data.js'];
   async function autoHeal(force) {
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-    if (healing || (!force && Date.now() - healAt < 10 * 60000) || !navigator.onLine) return;
+    if (healing || (!force && Date.now() - healAt < 5 * 60000) || !navigator.onLine) return;
     healAt = Date.now(); healing = true;
     try {
-      const txt = await within(fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : ''), 8000, '');
-      const nv = (txt.match(/w777-bureau-(v\d+)/) || [])[1]; if (!nv) return;
+      const nv = await serverVer(); if (!nv) return;
       // النسخة اللي خدامة: الـ Service Worker (ولا أكبر ذاكرة ديالو)، وبلا Service Worker: الكود اللي خدام (APP_BUILD)
       // controller ما جاوبش على «ver» = نسخة قبل v241 (ما كتعرفش تجاوب) ← متأخرة، حتى إلا كانت ذاكرة جديدة كتسنى
       const behind = async () => { if (vNum(APP_BUILD) < vNum(nv)) return true; const c = navigator.serviceWorker.controller; if (c) { const w = await swVersion().catch(() => ''); return w ? vNum(w) < vNum(nv) : true; } return vNum(APP_BUILD) < vNum(nv); };
       if (!(await behind())) return;
       let done = ''; try { done = localStorage.getItem('w777_heal') || ''; } catch (e) { /* */ }
-      if (done.split(':')[0] === nv) return; // جرّبنا مرة لهاد النسخة (ولا تبويب آخر خدام عليها): ما نعاودوش (بلا دورة)
-      const tab = nv + ':' + Math.random().toString(36).slice(2, 8);
+      { const [dv, , dt] = done.split(':'); if (dv === nv && Date.now() - (+dt || 0) < 3 * 3600e3) return; } // جرّبنا لهاد النسخة قريب (ولا تبويب آخر خدام عليها): نتسناو 3 ساعات (بلا دورة)
+      const tab = nv + ':' + Math.random().toString(36).slice(2, 8) + ':' + Date.now();
       try { localStorage.setItem('w777_heal', tab); } catch (e) { /* */ }
       const reg = await swReg();
       if (reg) { try { await within(reg.update(), 8000, null); } catch (e) { /* */ } if (reg.waiting) reg.waiting.postMessage('skip'); }
@@ -13582,6 +13593,7 @@
       logErr(new Error('auto-heal ' + cur + ' → ' + nv), 'update', 'update');
       try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) { /* */ }
       try { await Promise.all((await caches.keys()).filter(k => /^w777-bureau-v\d+$/.test(k)).map(k => caches.delete(k))); } catch (e) { /* */ }
+      try { await within(Promise.all(HEAL_FILES.map(u => fetch(u, { cache: 'reload' }).catch(() => null))), 10000, null); } catch (e) { /* */ }
       try { sessionStorage.setItem('w777_updated', '1'); } catch (e) { /* */ }
       location.replace(location.pathname + '?u=' + Date.now() + location.hash);
     } catch (e) { /* */ } finally { healing = false; }
@@ -13604,7 +13616,8 @@
     navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { /* */ });
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkUpdate(); autoHeal(); } });
-  setInterval(() => { checkUpdate(); if (document.visibilityState === 'visible') autoHeal(); }, 30 * 60000);
+  window.addEventListener('focus', () => { checkUpdate(); autoHeal(); }); // v311: الماك (النافذة ما كتتخبّاش)
+  setInterval(() => { checkUpdate(); if (document.visibilityState === 'visible') autoHeal(); }, 15 * 60000);
   try { if (sessionStorage.getItem('w777_updated')) { sessionStorage.removeItem('w777_updated'); if (/[?&]u=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => appVersion().then(v => toast('✓ التطبيق محدّث — النسخة ' + v)), 1500); } } catch (e) { /* */ }
   document.addEventListener('DOMContentLoaded', () => { start().catch(e => bootRescue('start-error', e)); });
 })();
