@@ -2818,3 +2818,10 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .upd-new.upd-ok{background:#e9f8ee;color:#1d6b3a}
 :root[data-theme=dark] .upd-new{background:#3a2a12;color:#ffd08a}
 :root[data-theme=dark] .upd-new.upd-ok{background:#123a22;color:#9be3b5}
+
+/* v312: «⬇️ حدّث دابا» فالرئيسية */
+#home-upd:empty{display:none}
+#home-upd{margin:8px 0 4px;text-align:center}
+.upd-pill{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:9px 16px;border:0;border-radius:999px;background:#d71920;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(215,25,32,.3)}
+.upd-pill b{font-weight:800}
+.upd-pill:disabled{opacity:.75;cursor:wait}

@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v311'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v312'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1865,6 +1865,18 @@
     if (!(await confirmBox('غادي يتخرج حسابك من كل الأجهزة الأخرى (هاد الجهاز كيبقى). كمل؟', 'خروج', true))) return false;
     try { const r = await Sy.request('/auth/v1/logout?scope=others', { method: 'POST' }); toast(r.ok ? '✅ تخرجتي من كل الأجهزة الأخرى' : '⚠️ ما تقدرش — عاود'); return r.ok; } catch (e) { toast((e && e.message) || e); return false; }
   }
+  // ⬇️ v312: زر «حدّث دابا» فالرئيسية ملي تكون نسخة أحدث فالخادم (الفحص مرة فـ5 دقايق على الأكثر)
+  let updChk = { at: 0, nv: '' };
+  async function homeUpd() {
+    const box = $('#home-upd'); if (!box || location.protocol === 'file:' || !navigator.onLine) return;
+    if (Date.now() - updChk.at > 5 * 60000) updChk = { at: Date.now(), nv: await serverVer() };
+    const nv = updChk.nv; if (!nv || !box.isConnected) return;
+    const w = await swVersion().catch(() => '');
+    const mine = Math.min(vNum(w) || vNum(APP_BUILD), vNum(APP_BUILD)); // الأقدم بين الكود والـ Service Worker
+    if (vNum(nv) <= mine || !box.isConnected) return;
+    box.innerHTML = `<button type="button" class="upd-pill" id="upd-now">⬇️ كاينة نسخة جديدة <b dir="ltr">${esc(nv)}</b> — حدّث دابا</button>`;
+    $('#upd-now').onclick = e => { e.currentTarget.disabled = true; e.currentTarget.textContent = '⏳ كنجيب آخر نسخة…'; fullUpdate('#/'); };
+  }
   async function homeSec() {
     const box = $('#home-sec'), Sy = window.W777_SYNC; if (!box || S.role !== 'admin' || !Sy || !Sy.request) return;
     let known = lsJ('w777_known_dev', null), pend = lsJ('w777_sec_new', []);
@@ -1933,7 +1945,7 @@
     return `--p:${p.toFixed(3)};--gh:${h};--c:hsl(${h} 100% 55%)`;
   }
   async function viewHome() {
-    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0);
+    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0); setTimeout(homeUpd, 0);
     const avail = S.props.filter(p => p.status === 'available');
     const open = S.reqs.filter(openReq);
     // أول فتح: الصفحة كتبان فورا، والفرص كتتحسب فالخلفية ومن بعد كتتعرض
@@ -1951,7 +1963,7 @@
     const saleValue = avail.filter(p => p.transaction === 'sale').reduce((s, p) => s + (num(p.priceMax) || num(p.priceMin) || 0), 0);
     const todayAppts = S.appts.filter(a => a.status === 'planned' && a.date === today()).sort((x, y) => (x.time || '').localeCompare(y.time || ''));
 
-    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main">` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
+    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main"><div id="home-upd"></div>` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
       <div class="hero">
         <div class="hero-marq"><span>${S.role === 'agency' ? esc(myAgencyName()) : esc(String(S.settings.officeName || '').replace(/^مكتب الوسيط/, 'مجموعة الوسيط').replace(/\s*777/g, '')).replace(/الوسيط/, '<b class="r777">الوسيط</b>')} — قاعدة بيانات المكتب بين يديك، حتى بدون إنترنت — مع الوسيط حلّك بسيط ✨</span></div>
         <div id="home-flags" class="flag-band hidden"></div>
@@ -13457,6 +13469,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v312: ['⬇️ زر «حدّث دابا» فالرئيسية ملي تكون كاينة نسخة جديدة — بلا ما تمشي للإعدادات'],
     v311: ['🔄 التحديث ولا أسرع: ملي ترجع للتطبيق فالماك ولا التيليفون كيجيب آخر نسخة بوحدو', '📲 فالإعدادات ← «التطبيق»: كيقولك واش عندك آخر نسخة ولا كاينة أحدث'],
     v270: ['🧰 صور جديدة لدوائر «خدمات المجموعة» (الكتابة الكحلة واضحة، من تصميم المدير)'],
     v272: ['👋 الزوار كيشوفو التطبيق مباشرة (معلومات خيالية) مع زر «📝 اشترك مجاناً» و«🔑 دخول» — روابط الدعوة كتحل شاشة التسجيل مباشرة'],
