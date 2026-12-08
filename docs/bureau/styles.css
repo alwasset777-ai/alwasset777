@@ -2812,3 +2812,9 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 /* v308: صور القائمة الجانبية = نفس صور الرئيسية («مجموعة الوسيط» و«خدمات المجموعة») — أكبر شوية باش تبان */
 .sidenav a .em:has(.xi.hp) { width: 36px; }
 .sidenav a .em .xi.hp { width: 36px; height: 36px; box-shadow: 0 0 0 2px #e6c77e, 0 3px 8px -2px rgba(0,0,0,.35); }
+
+/* v311: «كاينة نسخة أحدث» فالإعدادات */
+.upd-new{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-size:14px;font-weight:600}
+.upd-new.upd-ok{background:#e9f8ee;color:#1d6b3a}
+:root[data-theme=dark] .upd-new{background:#3a2a12;color:#ffd08a}
+:root[data-theme=dark] .upd-new.upd-ok{background:#123a22;color:#9be3b5}
