@@ -171,6 +171,7 @@ const NEED_TOOL = /شحال|كم\s|احسب|حسب|قرض|كريدي|قسط|ال
 // ⚡ v315: سؤال على العقارات المتاحة (بلا حساب، بلا تسجيل، بلا مواعيد) + اللائحة جات مع الطلب ← الجواب مباشرة بلا مرحلة الأداة
 const AVAIL_Q = /عقار|شقة|شقق|دار|ديور|فيلا|بقعة|بقع|أرض|ارض|محل|حانوت|مكتب|رياض|متاح|عندكم|عندك|كاين|كاينة|للبيع|للكراء|كراء|بيع|appart|maison|villa|terrain|bien|local|louer|vendre|disponible|apartment|house|flat|land|for (?:sale|rent)/i;
 const ACTION_Q = /احسب|حسب|قرض|كريدي|قسط|طريطة|مصاريف|موثق|تحفيظ|عمولة|كوميسيون|ربح|مداخيل|مواعيد|موعد|زيد|أضف|اضف|سجل|سجّل|بدل|بدّل|عدل|عدّل|امسح|مسح|حذف|افتح|فتح|صاوب|دير ليا|عقد|نموذج|طلب|زبون|زبناء|زبائن|مطابق|الشبكة|وكالات|وسطاء|مقاول|موثقين|انشر|نشر|صور|تصاور|مالك|هاتف|تيليفون|calcul|crédit|ajoute|rendez|contrat|client|publie|photo/i;
+const BYE_Q = /شكرا|شكراً|بسلامة|بالسلامة|مع السلامة|إلى اللقاء|الى اللقاء|تصبح على خير|صافي|الله يعطيك الصحة|بارك الله|merci|au revoir|bonne (?:journée|soirée)|à bientôt|thanks|thank you|bye|goodbye/i;
 const NO_TOOL = /^\s*(سلام|السلام عليكم|مرحبا|اهلا|أهلا|شكرا|شكراً|بارك الله|الله يعطيك الصحة|bonjour|salut|merci|hello|hi|thanks)[\s!.؟?،,]*$/i;
 
 // ---------- Gemini (Google AI Studio — فيه مستوى فابور) ----------
@@ -735,6 +736,8 @@ Deno.serve(async (req) => {
   const ctx = body.ctx ?? {};
   const isAr = (body.lang ?? "ar") === "ar";
   const tash = isAr && body.tashkeel === true; // v284: «الفصحى المشكولة» (اختيار المستعمل)
+  const lastUser = [...messages].reverse().find((m: Blk) => m?.role === "user" && (typeof m.content === "string" || ((m.content ?? []) as Blk[]).some((b: Blk) => b.type === "text"))) as Blk | undefined;
+  const lastUserText = !lastUser ? "" : typeof lastUser.content === "string" ? lastUser.content : ((lastUser.content ?? []) as Blk[]).filter((b: Blk) => b.type === "text").map((b: Blk) => b.text).join(" ");
   const turnInfo = [
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     // v314: نفس القاعدة لكل لغة — المحادثة القديمة بلغة أخرى ما كتجرّش الجواب
@@ -744,7 +747,9 @@ Deno.serve(async (req) => {
     `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
     "BREVITY (the answer is also spoken aloud): reply in at most 2–3 short, simple sentences (about 50 words), no long introductions, no repetition — unless the user explicitly asks for details, a list, a contract, a letter or a document.",
     "NEVER invent office data (appointments, clients, counts, names, prices, dates): use only the live snapshot below or a tool result; if you don't have it, call the right tool or say plainly that you don't have it.",
-    ctx.slogan ? `Brand slogan «${String(ctx.slogan).slice(0, 40)}» (keep it exactly, in every language): the app already shows it at the start of each conversation. When the user ends the conversation (says goodbye, thanks you, «شكرا», «بسلامة», «merci», «au revoir», «صافي»…), END your reply with it as the last line: «${String(ctx.slogan).slice(0, 40)} 🤝». Don't add it to other replies.` : "",
+    // v315: الشعار غير فجواب الوداع (قبل كان النموذج كيزيدو لكل جواب)
+    ctx.slogan && BYE_Q.test(lastUserText) ? `The user is ending the conversation: END your reply with the brand slogan as the last line, exactly: «${String(ctx.slogan).slice(0, 40)} 🤝».` : "",
+    "FORMAT: plain spoken text only — no markdown (no **, no *, no #, no bullet symbols, no tables); separate items with commas or short sentences. Never add a slogan or signature unless told to.",
     ctx.speech_style ? `The manager's standing notes on how you must speak and write (always follow them): ${String(ctx.speech_style).slice(0, 400)}` : "",
     ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
     ctx.snap ? `Live snapshot of the office right now (use it directly, no tool call needed for these numbers): ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",
