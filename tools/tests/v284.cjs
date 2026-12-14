@@ -8,6 +8,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.route(/googleapis|gstatic|vercel\.app|unpkg/, r => r.abort()); await F.install(p);
   await p.route(/rest\/v1\/w777_agent_config/, r => r.fulfill({ json: [{ name: 'منير', photo: null, ai_enabled: true }] }));
   await p.route(/functions\/v1\/w777-agent/, r => { const bd = JSON.parse(r.request().postData() || '{}'); if (bd.ping || bd.tts !== undefined) return r.fulfill({ json: { ok: true } });
+    if (typeof bd.tashkeel_text === 'string') return r.fulfill({ json: { ok: true, text: bd.tashkeel_text } }); // v317: المشكِّل
     sent.push(bd); r.fulfill({ json: { content: [{ type: 'text', text: 'يُوجَدُ عَقَارَانِ.' }], stop_reason: 'end_turn' } }); });
   await p.goto(BASE); await F.login(p, BASE);
   // 1) الإعدادات: 3 اختيارات، الافتراضي «في الأكاديمية»
