@@ -212,23 +212,43 @@ function applyPron(text: string, pron: [string, string][] = []) {
   }
   return text;
 }
-// القراءة الدقيقة: كنشكّلو النص قبل الصوت (النطق والإعراب صحاح)؛ إلا تبدّل شي حرف ولا تعطّل ← النص الأصلي
-async function diacritize(key: string, text: string) {
-  if (!/[\u0621-\u064A]/.test(text) || text.length > 900) return text;
-  const sys = "Add complete, correct Arabic diacritics (tashkeel, including case endings) to the user's text so a voice reads it perfectly in Modern Standard Arabic. Do NOT change, add, remove or reorder any letter, word, digit, Latin text or punctuation. Output only the text.";
-  for (const m of ["gemini-3.1-flash-lite", "gemini-flash-lite-latest"]) {
-    try {
-      const res = await fetch(`${GBASE}${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(3500),
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text }] }], generationConfig: { temperature: 0, maxOutputTokens: 2048 } }) });
-      if (!res.ok) continue;
-      const d = await res.json();
-      const out = (d?.candidates?.[0]?.content?.parts ?? []).map((p: Blk) => p.text ?? "").join("").trim();
-      return out && bare(out) === bare(text) ? out : text;
-    } catch { /* النموذج الجاي */ }
-  }
-  return text;
-}
 const GBASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+// 🗣️ v317: تشكيل دقيق للصوت وللشاشة بنموذج أقوى (lite كان كيغلط: شِقَّة، حَمْرِيَة، اثْنَتَا عَشْرَةَ عَقَارًا…)
+const TASH_SYS = `You are an expert Arabic diacritizer (مُشَكِّل). Add COMPLETE and CORRECT tashkeel to the user's Modern Standard Arabic text so a text-to-speech voice pronounces every word exactly right.
+Rules:
+- Every letter that carries a vowel gets it: fatha/damma/kasra, sukun on vowelless letters, shadda (with its vowel) on doubled letters, tanween where needed, correct case endings (إعراب) and verb moods.
+- Definite article: hamzat al-wasl gets no mark (الْبَيْتُ), sun letters get shadda after it (الشَّقَّةُ، الرِّبَاطُ، النَّوْمِ).
+- Get the vocalization of common real-estate words right: شَقَّة (not شِقَّة), شُقَق، عَقَار، عَقَارَات، مُتَاحٌ، غُرْفَةُ نَوْمٍ، مِسَاحَة، الرَّسْمُ الْعَقَارِيُّ، مُوَثِّق، تَحْفِيظ، كِرَاء، بَيْع، دِرْهَم، مِتْر مُرَبَّع، مَوْعِد، زِيَارَة، زَبُون/زَبَائِن، وَكَالَة، الْوَسِيط.
+- Moroccan places: مِكْنَاس، فَاس، الرِّبَاط، الدَّارُ الْبَيْضَاءُ، مَرَّاكُش، طَنْجَة، أَكَادِير، إِفْرَان، حَمْرِيَّة، مَرْجَان، الْمَنْزَه، بَرْج مُولَايْ عُمَر، سِيدِي بُوزَكْرِي، وِسْلَان، الزَّيْتُون، بِنِي مْحَمَّد. Names you do not know: vocalize the most common pronunciation, no case ending on foreign names.
+- Keep agreement right: the user/client is addressed as أنتَ (تُرِيدُ، تَرْغَبُ، لَكَ)، the speaker is أنا (أَسْتَطِيعُ).
+- Do NOT change, add, remove or reorder any letter, word, digit, Latin text, emoji or punctuation. Output ONLY the diacritized text.`;
+const TASH_MODELS: [string, Blk][] = [["gemini-3.5-flash", { thinkingLevel: "low" }], ["gemini-flash-latest", null], ["gemini-3.7-flash", { thinkingLevel: "low" }], ["gemini-3.1-flash-lite", { thinkingLevel: "minimal" }]];
+const TASH_CACHE = new Map<string, string>();
+let TASH_LAST = "";
+async function tashkeelStrong(key: string, text: string, only?: string) {
+  if (!/[\u0621-\u064A]/.test(text) || text.length > 1500) return text;
+  const k = bare(text); const hit = TASH_CACHE.get(k); if (hit && !only) { TASH_LAST = "cache"; return hit; }
+  const models = only ? TASH_MODELS.filter(([m]) => m === only).concat(only && !TASH_MODELS.some(([m]) => m === only) ? [[only, null]] : []) : TASH_MODELS;
+  const t0 = Date.now();
+  const one = async ([m, th]: [string, Blk], delay: number) => {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    const res = await fetch(`${GBASE}${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(9000),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: TASH_SYS }] }, contents: [{ role: "user", parts: [{ text }] }], generationConfig: { temperature: 0, maxOutputTokens: 4096, ...(th ? { thinkingConfig: th } : {}) } }) });
+    if (!res.ok) throw new Error(m + ":" + res.status);
+    const d = await res.json();
+    const out = (d?.candidates?.[0]?.content?.parts ?? []).filter((p: Blk) => !p.thought).map((p: Blk) => p.text ?? "").join("").trim();
+    if (!out || bare(out) !== bare(text)) throw new Error(m + ":changed");
+    TASH_LAST = `${m}:${Date.now() - t0}`;
+    return out;
+  };
+  try {
+    const out = await Promise.any(models.slice(0, 3).map((g, i) => one(g, i * 2200)));
+    if (TASH_CACHE.size > 800) TASH_CACHE.delete(TASH_CACHE.keys().next().value!);
+    TASH_CACHE.set(k, out);
+    return out;
+  } catch (e) { TASH_LAST = "fail:" + String((e as AggregateError).errors ?? e).slice(0, 120); return text; }
+}
+
 // deno-lint-ignore no-explicit-any
 type Blk = any;
 const G_TOOLS = [{
@@ -677,6 +697,14 @@ Deno.serve(async (req) => {
     return json({ results: out });
   }
 
+  // 🗣️ v317: التشكيل الدقيق (للصوت ديال الجهاز وللشاشة) — ما كيتحسبش فالحصة
+  if (typeof body.tashkeel_text === "string") {
+    if (!geminiKey) return json({ error: "no_key" }, 503);
+    const src = body.tashkeel_text.slice(0, 1500);
+    const tm = typeof body.tm === "string" && /^gemini-[a-z0-9.\-]{3,40}$/.test(body.tm) ? body.tm : undefined; // للاختبار
+    const out = await tashkeelStrong(geminiKey, src, tm);
+    return json({ text: out, ok: out !== src || !/[\u0621-\u064A]/.test(src), via: TASH_LAST });
+  }
   // الصوت: ما كيتحسبش فالحصة ديال الرسائل
   if (typeof body.tts === "string") {
     if (!geminiKey) return json({ error: "no_key" }, 503);
@@ -689,7 +717,7 @@ Deno.serve(async (req) => {
       SPEECH = { at: Date.now(), v: (data?.speech ?? {}) as Speech };
     }
     const sp = SPEECH.v;
-    if (lng === "ar" && sp.precise !== false && body.raw !== true) text = await diacritize(geminiKey, text);
+    if (lng === "ar" && sp.precise !== false && body.raw !== true) text = /[\u064B-\u0652]/.test(text) ? text : await tashkeelStrong(geminiKey, text); // v317
     if (body.raw !== true) text = applyPron(text, sp.pron);
     const voice = typeof body.voice === "string" && TTS_VOICES.has(body.voice) ? body.voice : sp.voice && TTS_VOICES.has(sp.voice) ? sp.voice : TTS_VOICE;
     try {
