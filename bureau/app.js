@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v313'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v314'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3856,10 +3856,10 @@
     { id: 'en', l: 'English', dir: 'ltr' },
   ];
   const AG_T = {
-    darija: { hi: 'مرحبا! أنا المساعد ديال تطبيق مجموعة الوسيط. شنو نقدر نعاونك؟', ph: 'كتب سؤالك…', send: 'صيفط', fresh: 'محادثة جديدة', think: 'كنخدم…', login: 'دخل بالحساب ديالك أولا (الإعدادات ← المزامنة).', nokey: 'الوكيل مازال ما تفعّلش: خاص المدير يزيد المفتاح فالإعدادات.', quota: 'وصلتي للحد اليومي ديال الرسائل. رجع غدا.', err: 'وقع مشكل، عاود من بعد.', s: ['شنو المواعيد ديال اليوم؟', 'قلب ليا على شقة للبيع فمرجان تحت 700 ألف', 'شكون الزبناء اللي كيناسبهم آخر عقار؟'] },
-    ar: { hi: 'مرحبا! أنا مساعد تطبيق مجموعة الوسيط. كيف يمكنني مساعدتك؟', ph: 'اكتب سؤالك…', send: 'إرسال', fresh: 'محادثة جديدة', think: 'جارٍ العمل…', login: 'سجّل الدخول أولا (الإعدادات ← المزامنة).', nokey: 'المساعد غير مفعّل بعد: يجب على المدير إضافة المفتاح في الإعدادات.', quota: 'بلغت الحد اليومي من الرسائل.', err: 'حدث خطأ، أعد المحاولة لاحقا.', s: ['ما هي مواعيد اليوم؟', 'ابحث عن شقة للبيع في مرجان بأقل من 700 ألف درهم', 'ما هي إحصائيات المكتب؟'] },
-    fr: { hi: 'Bonjour ! Je suis l’assistant de l’application Groupe Al Wasset. Comment puis-je vous aider ?', ph: 'Écrivez votre question…', send: 'Envoyer', fresh: 'Nouvelle conversation', think: 'Je travaille…', login: 'Connectez-vous d’abord (Paramètres → Synchronisation).', nokey: 'L’assistant n’est pas encore activé : l’administrateur doit ajouter la clé dans les Paramètres.', quota: 'Limite quotidienne atteinte.', err: 'Une erreur est survenue, réessayez.', s: ['Quels sont les rendez-vous du jour ?', 'Cherche un appartement à vendre à Marjane sous 700 000 DH', 'Statistiques de l’agence'] },
-    en: { hi: 'Hi there! I’m the Al Wasset Group app assistant. What can I do for you today?', ph: 'Type your question…', send: 'Send', fresh: 'New chat', think: 'Working…', login: 'Please sign in first (Settings → Sync).', nokey: 'The assistant isn’t activated yet: the admin must add the key in Settings.', quota: 'Daily message limit reached.', err: 'Something went wrong, try again.', s: ['What are today’s appointments?', 'Find an apartment for sale in Marjane under 700,000 DH', 'Office statistics'] },
+    darija: { hi: 'مرحبا! أنا منير، المساعد ديالك فمجموعة الوسيط. شنو نقدر نعاونك؟', ph: 'كتب سؤالك…', send: 'صيفط', fresh: 'محادثة جديدة', think: 'كنخدم…', login: 'دخل بالحساب ديالك أولا (الإعدادات ← المزامنة).', nokey: 'الوكيل مازال ما تفعّلش: خاص المدير يزيد المفتاح فالإعدادات.', quota: 'وصلتي للحد اليومي ديال الرسائل. رجع غدا.', err: 'وقع مشكل، عاود من بعد.', s: ['شنو المواعيد ديال اليوم؟', 'قلب ليا على شقة للبيع فمرجان تحت 700 ألف', 'شكون الزبناء اللي كيناسبهم آخر عقار؟'] },
+    ar: { hi: 'مرحبًا! أنا منير، مساعدك في مجموعة الوسيط. كيف أستطيع مساعدتك؟', ph: 'اكتب سؤالك…', send: 'إرسال', fresh: 'محادثة جديدة', think: 'جارٍ العمل…', login: 'سجّل الدخول أولا (الإعدادات ← المزامنة).', nokey: 'المساعد غير مفعّل بعد: يجب على المدير إضافة المفتاح في الإعدادات.', quota: 'بلغت الحد اليومي من الرسائل.', err: 'حدث خطأ، أعد المحاولة لاحقا.', s: ['ما هي مواعيد اليوم؟', 'ابحث عن شقة للبيع في مرجان بأقل من 700 ألف درهم', 'ما هي إحصائيات المكتب؟'] },
+    fr: { hi: 'Bonjour ! Je suis Mounir, votre assistant du Groupe Al Wasset. Comment puis-je vous aider ?', ph: 'Écrivez votre question…', send: 'Envoyer', fresh: 'Nouvelle conversation', think: 'Je travaille…', login: 'Connectez-vous d’abord (Paramètres → Synchronisation).', nokey: 'L’assistant n’est pas encore activé : l’administrateur doit ajouter la clé dans les Paramètres.', quota: 'Limite quotidienne atteinte.', err: 'Une erreur est survenue, réessayez.', s: ['Quels sont les rendez-vous du jour ?', 'Cherche un appartement à vendre à Marjane sous 700 000 DH', 'Statistiques de l’agence'] },
+    en: { hi: 'Hi! I’m Mounir, your Al Wasset Group assistant. How can I help you today?', ph: 'Type your question…', send: 'Send', fresh: 'New chat', think: 'Working…', login: 'Please sign in first (Settings → Sync).', nokey: 'The assistant isn’t activated yet: the admin must add the key in Settings.', quota: 'Daily message limit reached.', err: 'Something went wrong, try again.', s: ['What are today’s appointments?', 'Find an apartment for sale in Marjane under 700,000 DH', 'Office statistics'] },
   };
   const AG = { open: false, busy: false, history: [], view: [], cfg: null };
   // ⚡ v283: الأزرار السريعة حسب لغة منير
@@ -3874,7 +3874,7 @@
   // 🗣️ v309: «تلقائي» هو الافتراضي (مرة وحدة للجميع): الدارجة ← بالدارجة، الفصحى ← بالفصحى، الفرنسية ← بالفرنسية
   try { if (!localStorage.getItem('w777_lang_auto')) { localStorage.setItem('w777_lang_auto', '1'); localStorage.setItem('w777_agent_lang', 'auto'); } } catch (e) { /* */ }
   const agLangSel = () => { try { const l = localStorage.getItem('w777_agent_lang'); return AG_LANGS.some(x => x.id === l) ? l : 'auto'; } catch (e) { return 'auto'; } };
-  const AG_DZ = /(^|[\s،,.!?؟])(?:و|ف)?(شنو|شنوة|اشنو|شحال|واش|بغيت|بغيتي|بغينا|ديال|ديالي|ديالك|ديالو|ديالها|ديالنا|كيفاش|علاش|فين|فاين|دابا|عافاك|بزاف|مزيان|مزيانة|كاين|كاينة|كاينين|ماكاينش|خاصني|خاصك|خاصو|خاصنا|نتا|نتي|هادشي|داكشي|هادي|واخا|صافي|زعما|غادي|غاديين|عطيني|عطني|سير|نقدر|تقدر|كيقدر|كنقلب|كيقلب|كنبغي|كنبيع|كيبيع|بلاصة|ماشي|حتى|راه|راني|لاباس|بسلامة|السلامو|تبارك|شوف|شوفي|قولي|گول|كلشي|والو|شي|بحال|مع راسي)(?=$|[\s،,.!?؟])/;
+  const AG_DZ = /(^|[\s،,.!?؟])(?:و|ف)?(شنو|شنوة|اشنو|شحال|واش|بغيت|بغيتي|بغينا|ديال|ديالي|ديالك|ديالو|ديالها|ديالنا|كيفاش|علاش|فين|فاين|دابا|عافاك|بزاف|مزيان|مزيانة|كاين|كاينة|كاينين|ماكاينش|خاصني|خاصك|خاصو|خاصنا|نتا|نتي|هادشي|داكشي|هادي|واخا|صافي|زعما|غادي|غاديين|عطيني|عطني|سير|نقدر|تقدر|كيقدر|كنقلب|كيقلب|كنبغي|كنبيع|كيبيع|بلاصة|ماشي|حتى|راه|راني|لاباس|بسلامة|السلامو|تبارك|شوف|شوفي|قولي|گول|كلشي|والو|شي|بحال|مع راسي|هاد|هادا|هادو|هادوك|داك|ديك|اللي|ديما|مزال|مازال|حيت|كاع|فاش|منين|امتى|إمتى|بغا|بغات|بغاو|نتوما|حنا|كنقول|كتقول|كيقول|كنشوف|نشوف|كنتسنى|بلا ما|شكون|سمحلي|سمح ليا|الله يخليك|زوين|زوينة|خايب|كيدير|كندير|كنعرف|وخا|ياك|إيوا|ايوا|يالاه|يلاه)(?=$|[\s،,.!?؟])/;
   const AG_FR = /\b(je|tu|vous|nous|est|sont|le|la|les|des|une?|pour|avec|combien|bonjour|merci|appartement|maison|prix|vendre|louer|rendez|quel|quelle|comment)\b/i;
   function agDetectLang(t) {
     t = String(t || '');
@@ -3889,12 +3889,26 @@
   function arN(n, w) { const r = n % 100; return n === 1 ? w[0] : n === 2 ? w[1] : r >= 3 && r <= 10 ? `${n} ${w[2]}` : r === 0 ? `${n} ${w[4] || w[3]}` : `${n} ${w[3]}`; }
   const agT = () => AG_T[agLang()] || AG_T.darija;
   // لغة التطبيق تبدلات ← الوكيل كيتبعها (فرنسية/إنجليزية، والعربية ← الدارجة)؛ اللغات الأخرى كيبقى على اختيار المستعمل
+  // 🗣️ v314: العربية ← الفصحى (قبل كانت كتحوّل للدارجة)، و«تلقائي» كيبقى تلقائي (غير لغة البداية كتبدل)
   window.addEventListener('w777-lang', e => {
-    const c = e.detail, to = c === 'fr' ? 'fr' : c === 'en' ? 'en' : c === 'ar' ? 'darija' : null;
+    const c = e.detail, to = c === 'fr' ? 'fr' : c === 'en' ? 'en' : c === 'ar' ? 'ar' : null;
     if (!to || to === agLang()) return;
-    try { localStorage.setItem('w777_agent_lang', to); } catch (er) { /* */ }
-    if (AG.open) { agHide(); agOpen(); }
+    if (agLangSel() === 'auto') { AG.turnLang = to; try { localStorage.setItem('w777_turn_lang', to); } catch (er) { /* */ } }
+    else try { localStorage.setItem('w777_agent_lang', to); } catch (er) { /* */ }
+    agLangSwitched();
   });
+  // اللغة تبدلات ← الصوت كيسكت، المحادثة كتبدا من جديد بالتحية باللغة الجديدة، فالحين (بلا ما تتسد اللوحة)
+  function agLangSwitched() {
+    try { agHush(); } catch (e) { /* */ }
+    if (AG.busy) return;
+    AG.history = []; AG.view = [];
+    if (!AG.open) return;
+    const p = $('#agent-panel'), L = AG_LANGS.find(x => x.id === agLang()) || AG_LANGS[0];
+    if (p) p.dir = L.dir;
+    const sel = $('#ag-lang'); if (sel) sel.value = agLangSel();
+    const ta = $('#ag-text'); if (ta) ta.placeholder = agT().ph;
+    agRender();
+  }
   function agCfgCached() { try { return JSON.parse(localStorage.getItem('w777_agent_cfg') || 'null'); } catch (e) { return null; } }
   // الوكيل ديال المشترك (الاسم/الصورة اللي ختار) — محفوظ فالحساب ديالو
   function agMyCached() { try { const m = JSON.parse(localStorage.getItem('w777_agent_my') || 'null'), Sy = window.W777_SYNC; return m && Sy && Sy.isOn() && m.u === Sy.uid() ? m : null; } catch (e) { return null; } }
@@ -4052,11 +4066,11 @@
     for (;;) {
       // الجملة الأولى قصيرة (حتى الفاصلة، ولا ~70 حرف) باش الصوت يبدا بسرعة؛ الباقي جمل كاملة
       const first = !AGV.q.length && !AGV.playing && !AGV.said;
-      const min = AGV.ext ? (first ? 12 : 140) : (first ? 45 : 240); // اللعبة: أول جملة قصيرة (وعد 2 ثواني)
+      const min = AGV.ext ? (first ? 12 : 140) : (first ? 20 : 200); // v314: أول جملة قصيرة (الصوت كيبدا أسرع)
       const re = /[.!?؟؛:](?=\s)|\n/g; let m, cut = -1;
       while ((m = re.exec(AGV.pend))) { if (m.index + 1 >= min) { cut = m.index + 1; break; } }
       // الجملة الأولى طويلة بلا نقطة: نقطعو فالفاصلة باش يبدا الصوت بلا ما نتسناو بزاف
-      if (cut < 0 && first && AGV.pend.length > 140) { const c = Math.max(AGV.pend.lastIndexOf('،', 130), AGV.pend.lastIndexOf(',', 130)); const sp = AGV.pend.lastIndexOf(' ', 120); cut = c > 40 ? c + 1 : sp > 40 ? sp : 120; }
+      if (cut < 0 && first && AGV.pend.length > 60) { const c = Math.max(AGV.pend.lastIndexOf('،', 130), AGV.pend.lastIndexOf(',', 130)); const sp = AGV.pend.lastIndexOf(' ', 120); cut = c > 40 ? c + 1 : sp > 40 ? sp : 120; }
       if (cut < 0) { if (AGV.pend.length <= 520) break; const sp = AGV.pend.lastIndexOf(' ', 500); cut = sp > 80 ? sp : 500; }
       agSayChunk(AGV.pend.slice(0, cut)); AGV.pend = AGV.pend.slice(cut);
     }
@@ -4767,7 +4781,7 @@
     $('#ag-close').onclick = agClose;
     $('#ag-back').onclick = agClose;
     $('#ag-new').onclick = () => { if (AG.busy) return; AG.history = []; AG.view = []; agRender(); };
-    $('#ag-lang').onchange = e => { try { localStorage.setItem('w777_agent_lang', e.target.value); } catch (er) { /* */ } agHide(); agOpen(); };
+    $('#ag-lang').onchange = e => { try { localStorage.setItem('w777_agent_lang', e.target.value); if (e.target.value !== 'auto') localStorage.setItem('w777_turn_lang', e.target.value); } catch (er) { /* */ } if (e.target.value !== 'auto') AG.turnLang = e.target.value; agHide(); agOpen(); AG.history = []; AG.view = []; agRender(); };
     const ta = $('#ag-text');
     ta.addEventListener('input', () => { AG.typedAt = performance.now(); }); // 😊 v250: منير كيهز راسو بحال اللي كيسمع
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ag-form').requestSubmit(); } };
@@ -4920,19 +4934,19 @@
     const L = agLang(); if (L !== 'darija' && L !== 'ar') return null;
     const dz = L === 'darija', h = new Date().getHours();
     const sal = h >= 5 && h < 12 ? 'صباح الخير ☀️' : h < 18 && h >= 12 ? 'مساء الخير 🌤️' : 'مساء الخير 🌙';
-    if (!S.role) return sal + (dz ? '! أنا منير، المساعد ديال مجموعة الوسيط. شنو نقدر نعاونك؟' : '! أنا منير، مساعدك في مجموعة الوسيط. كيف يمكنني أن أساعدك؟');
+    if (!S.role) return sal + (dz ? '! أنا منير، المساعد ديال مجموعة الوسيط. شنو نقدر نعاونك؟' : '! أنا منير، مساعدك في مجموعة الوسيط. كيف أستطيع مساعدتك؟');
     const td = today(), ap = (S.appts || []).filter(a => a.date === td && a.status === 'planned').length;
     const fu = (S.reqs || []).filter(r => openReq(r) && r.followUp && r.followUp <= td).length;
     const parts = [];
     if (dz) {
       if (ap) parts.push(`${ap} ${ap === 1 ? 'موعد' : 'مواعيد'}`);
       if (fu) parts.push(`${fu} ${fu === 1 ? 'زبون خاصك تعيط ليه' : 'زبناء خاصك تعيط ليهم'}`);
-      return `${sal}! ${parts.length ? `عندك اليوم ${parts.join(' و')}.` : 'ما عندك حتى موعد اليوم، نهار مزيان باش نجيبو عقارات وزبناء جداد ✨'} شنو نبداو بيه؟`;
+      return `${sal}! أنا ${agName()}. ${parts.length ? `عندك اليوم ${parts.join(' و')}.` : 'ما عندك حتى موعد اليوم، نهار مزيان باش نجيبو عقارات وزبناء جداد ✨'} شنو نبداو بيه؟`;
     }
     if (ap) parts.push(arN(ap, ['موعد واحد', 'موعدان', 'مواعيد', 'موعدًا', 'موعد']));
     if (fu) parts.push(fu === 1 ? 'زبون واحد ينتظر اتصالك' : fu === 2 ? 'زبونان ينتظران اتصالك' : `${arN(fu, ['', '', 'زبائن', 'زبونًا', 'زبون'])} ينتظرون اتصالك`);
     const day = parts.length ? `لديك اليوم ${parts.join('، و')}.` : 'ليست لديك مواعيد اليوم، وهو يوم مناسب لإضافة عقارات وزبائن جدد ✨';
-    return `${sal}! ${day} بماذا نبدأ؟`;
+    return `${sal}! أنا ${agName()}. ${day} بماذا نبدأ؟`;
   }
   // 🎉 v261: منير كيحتافل بالإنجازات (أول عقار، 5، 10، 25…، أول صفقة، وحدات الأكاديمية) — مرة وحدة لكل عتبة، فالجهاز
   const CEL_STEPS = [1, 5, 10, 25, 50, 100, 150, 200, 300, 500, 750, 1000];
@@ -5107,7 +5121,7 @@
     try { localStorage.setItem(AGC, JSON.stringify(all)); } catch (e) { /* */ }
   }
   async function agSend(text, att) {
-    if (agLangSel() === 'auto') { const dl = agDetectLang(text); if (dl) { AG.turnLang = dl; try { localStorage.setItem('w777_turn_lang', dl); } catch (e) { /* */ } } }
+    if (agLangSel() === 'auto') { const dl = agDetectLang(text); if (dl) { if (dl !== agTurnLang() && AG.history.length && !AG.busy) AG.history = []; AG.turnLang = dl; try { localStorage.setItem('w777_turn_lang', dl); } catch (e) { /* */ } } } // v314: بدّل اللغة ← المحادثة كتبدا من جديد باش ما يرجعش للغة القديمة
     const Sy = window.W777_SYNC, t = agT();
     AG.view.push({ who: 'me', text: att ? `📎 ${att.name}\n${text}` : text }); AG.talked = true;
     if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 لا يقرأ الملفاتِ المرفقةَ إلا المساعدُ الذكي، ويمكن للمدير تفعيله من الإعدادات.' }); agLocal(text); return; }
@@ -6061,7 +6075,7 @@
       $$('#ag-mouth-set [data-mouth]').forEach(x => x.classList.toggle('on', x === b)); toast('تم ✓ — حركة الفم: ' + b.textContent);
     });
     const ls = $('#ag-lang-set');
-    if (ls) ls.onchange = e => { try { localStorage.setItem('w777_agent_lang', e.target.value); } catch (er) { /* */ } if (AG.open) { agHide(); agOpen(); } toast('تم ✓'); };
+    if (ls) ls.onchange = e => { try { localStorage.setItem('w777_agent_lang', e.target.value); if (e.target.value !== 'auto') localStorage.setItem('w777_turn_lang', e.target.value); } catch (er) { /* */ } if (e.target.value !== 'auto') AG.turnLang = e.target.value; agLangSwitched(); toast('تم ✓'); };
     const rpc = (fn, body) => Sy.request('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const setKey = async (n, v) => { const r = await rpc('w777_set_secret', { n, v }); if (!r.ok) throw new Error((await r.text()).slice(0, 120)); return r.json(); };
     Object.entries(AG_KEYS).forEach(([id, k]) => {
@@ -13499,6 +13513,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v314: ['🗣️ منير: تبديل اللغة فالحين (محادثة جديدة باللغة الجديدة)، والعربية ← الفصحى', '🎯 أجوبة أدق وبلا كلام عام، والصوت كيبدا أسرع'],
     v313: ['⚡ الستوريات والدول فالرئيسية كيبانو فالحين ملي كتحل التطبيق', '🎤 منير كيجاوب أسرع ملي كتهضر معاه (كيصيفط من بعد ثانية ديال السكات)'],
     v312: ['⬇️ زر «حدّث دابا» فالرئيسية ملي تكون كاينة نسخة جديدة — بلا ما تمشي للإعدادات'],
     v311: ['🔄 التحديث ولا أسرع: ملي ترجع للتطبيق فالماك ولا التيليفون كيجيب آخر نسخة بوحدو', '📲 فالإعدادات ← «التطبيق»: كيقولك واش عندك آخر نسخة ولا كاينة أحدث'],
