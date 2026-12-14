@@ -213,6 +213,12 @@ function applyPron(text: string, pron: [string, string][] = []) {
   return text;
 }
 const GBASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+// v318: اسم النهار (النموذج كان كيغلط: «غدًا يوم الإثنين» والغد ثلاثاء)
+function dayName(d: string, add = 0) {
+  const t = Date.parse(d + "T12:00:00Z"); if (!t) return d;
+  const x = new Date(t + add * 86400000);
+  return `${x.toISOString().slice(0, 10)} (${x.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })})`;
+}
 // 🗣️ v317: تشكيل دقيق للصوت وللشاشة بنموذج أقوى (lite كان كيغلط: شِقَّة، حَمْرِيَة، اثْنَتَا عَشْرَةَ عَقَارًا…)
 const TASH_SYS = `You are an expert Arabic diacritizer (مُشَكِّل). Add COMPLETE and CORRECT tashkeel to the user's Modern Standard Arabic text so a text-to-speech voice pronounces every word exactly right.
 Rules:
@@ -766,7 +772,8 @@ Deno.serve(async (req) => {
   const lang = LANGS[body.lang ?? "ar"] ?? LANGS.ar;
   const ctx = body.ctx ?? {};
   const isAr = (body.lang ?? "ar") === "ar";
-  const tash = isAr && body.tashkeel === true; // v284: «الفصحى المشكولة» (اختيار المستعمل)
+  const tash = isAr && body.tashkeel === true;
+  const bk = ctx.book && typeof ctx.book === "object" ? ctx.book as Blk : null; // v318: بنك المعلومات
   const lastUser = [...messages].reverse().find((m: Blk) => m?.role === "user" && (typeof m.content === "string" || ((m.content ?? []) as Blk[]).some((b: Blk) => b.type === "text"))) as Blk | undefined;
   const lastUserText = !lastUser ? "" : typeof lastUser.content === "string" ? lastUser.content : ((lastUser.content ?? []) as Blk[]).filter((b: Blk) => b.type === "text").map((b: Blk) => b.text).join(" ");
   const turnInfo = [
@@ -775,7 +782,7 @@ Deno.serve(async (req) => {
     `LANGUAGE LOCK: answer ONLY in ${LANG_NAME[String(body.lang ?? "ar")] ?? LANG_NAME.ar}, even if earlier messages in this conversation (yours or the user's) were in another language or dialect. Never mix languages in one answer.`,
     "PRECISION (the user wants fast, exact answers): answer the exact question in the first sentence with concrete facts (numbers, names, references, prices, dates) taken from the snapshot or a tool result. NEVER vague filler or empty marketing talk (e.g. «يوجد عقارات كثيرة في مجال العقارات», «نحن نقدم أفضل الخدمات»), never repeat the same word twice in one sentence, never restate the question. If the request is unclear, ask ONE short precise question instead of guessing.",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
-    `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
+    `Reply in ${lang}. Today is ${dayName(String(ctx.today ?? ""))}; tomorrow is ${dayName(String(ctx.today ?? ""), 1)} (use these weekday names, never compute them yourself). Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
     "BREVITY (the answer is also spoken aloud): reply in at most 2–3 short, simple sentences (about 50 words), no long introductions, no repetition — unless the user explicitly asks for details, a list, a contract, a letter or a document.",
     "NEVER invent office data (appointments, clients, counts, names, prices, dates): use only the live snapshot below or a tool result; if you don't have it, call the right tool or say plainly that you don't have it.",
     // v315: الشعار غير فجواب الوداع (قبل كان النموذج كيزيدو لكل جواب)
@@ -785,6 +792,11 @@ Deno.serve(async (req) => {
     ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
     ctx.snap ? `Live snapshot of the office right now (use it directly, no tool call needed for these numbers): ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",
     ctx.avail && Array.isArray(ctx.avail.list) ? `AVAILABLE PROPERTIES — live list from the app, newest first (${Number(ctx.avail.total) || 0} available, ${ctx.avail.list.length} listed; each row = [reference, type, sale/rent, city, district, price in DH (0 = not set), area m² (0 = not set), bedrooms (0 = not set)]): ${JSON.stringify(ctx.avail.list).slice(0, 14000)}. For questions about what is available or finding a property by type, district, city, budget, area or bedrooms, answer DIRECTLY from this list in your first reply (no tool call): give the matching references with their key facts, at most 3, and the total count. Call search_properties only when the list is incomplete (listed < available) and nothing matches, or the user wants details beyond these fields.` : "",
+    // 📚 v318: «بنك المعلومات» — كل ما فالتطبيق كيجي مع السؤال ← الجواب فخطوة وحدة
+    bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available: reserved, negotiation, sold, rented…; ${Number(bk.others.total) || 0} total; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 9000)}` : "",
+    bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (${Number(bk.reqs.total) || 0} open; row = [ref, client first name, wanted types, sale/rent, city, districts, budget min DH, budget max DH (0 = not set), min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 12000)}` : "",
+    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS — next 14 days, in order (${Number(bk.appts.total) || 0}; row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 5000)}` : "",
+    bk ? "OFFICE BOOK RULE: the available-properties list, the other properties, the open requests and the upcoming appointments above are the COMPLETE live data of the office. Answer questions about them (what is available, find/compare properties, which clients want what, follow-ups, today's/tomorrow's/this week's appointments, counts, budgets) DIRECTLY from these lists in ONE step, without calling a tool. Call a tool only to CHANGE data, open a page, compute (loan, fees, commission), run matching, read the network/other agencies, or when the lists are truncated and the answer is missing. Never guess beyond them." : "",
     /^#\/(learn|guide)/.test(String(ctx.page ?? "")) ? "The user is on a learning page: use Teacher mode." : "",
     /^#\/contracts/.test(String(ctx.page ?? "")) ? "The user is on the contracts page: be ready to read, check, fill or correct contracts (Contracts rules)." : "",
     ctx.help ? `Relevant lessons from the app's user guide (use them to explain how to use the app): ${JSON.stringify(ctx.help).slice(0, 5000)}` : "",
@@ -798,9 +810,13 @@ Deno.serve(async (req) => {
   const qText = typeof lastMsg?.content === "string" ? lastMsg.content : ((lastMsg?.content ?? []) as Blk[]).filter((b: Blk) => b.type === "text").map((b: Blk) => b.text).join(" ");
   const hasFile = Array.isArray(lastMsg?.content) && (lastMsg.content as Blk[]).some((b: Blk) => b.type === "image" || b.type === "document");
   const av = ctx.avail && Array.isArray(ctx.avail.list) ? ctx.avail : null;
+  // v318: سؤال قراءة فقط (بلا تبديل، بلا حساب، بلا فتح صفحة) + بنك المعلومات كامل ← بلا إجبار الأداة
+  const READ_ONLY_BAD = /احسب|حسب|قرض|كريدي|قسط|طريطة|مصاريف|عمولة|كوميسيون|ضريبة|ربح|مداخيل|زيد|أضف|اضف|سجل|سجّل|بدل|بدّل|عدل|عدّل|امسح|مسح|حذف|افتح|فتح|حل(?:\s|ي|ل)|صاوب|دير ليا|عقد|نموذج|مطابق|الشبكة|وكالات|وسطاء|مقاول|موثقين|انشر|نشر|calcul|crédit|ajoute|ouvre|contrat|publie|add |open |calculate|loan|publish/i;
+  const bkFull = !!bk && (bk.reqs?.list?.length ?? 0) >= (Number(bk.reqs?.total) || 0) && (bk.appts?.list?.length ?? 0) >= (Number(bk.appts?.total) || 0) && !!av && av.list.length >= (Number(av.total) || 0);
+  const fromBook = bkFull && !READ_ONLY_BAD.test(qText);
   // v315: «شنو عندكم؟ / عطيني شقة فحمرية» واللائحة كاملة جات ← بلا إجبار الأداة (جواب فخطوة وحدة)
   const fromList = !!av && av.list.length >= (Number(av.total) || 0) && AVAIL_Q.test(qText) && !ACTION_Q.test(qText);
-  const needsTool = lastIsQuestion && !hasFile && qText.length < 400 && NEED_TOOL.test(qText) && !NO_TOOL.test(qText) && !fromList;
+  const needsTool = lastIsQuestion && !hasFile && qText.length < 400 && NEED_TOOL.test(qText) && !NO_TOOL.test(qText) && !fromList && !fromBook;
   // Gemini (فابور): ملي ما كاينش مفتاح Claude، ولا Claude ما خدمش (الرصيد سالا، المفتاح غالط، ضغط…) ← منير ما كيتوقفش
   const viaGemini = async () => {
     if (body.stream) return geminiSSE(geminiKey!, `${SYSTEM}\n\n${turnInfo}`, messages, { used, provider: "gemini" }, CORS, true, false, needsTool);
