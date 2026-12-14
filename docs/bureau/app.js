@@ -5065,6 +5065,21 @@
       num(p.priceMax) || num(p.priceMin) || 0, Math.round(mktArea(p) || 0), num((p.specs || {}).bedrooms) || 0]);
     return { total: av.length, list };
   }
+  // 📚 v318: «بنك المعلومات» ديال منير — كل ما فالتطبيق (من القاعدة المحلية، فالحين) كيمشي مع كل سؤال باش يجاوب فخطوة وحدة بلا أداة.
+  // أي حاجة تزادت (عقار، طلب، موعد) كتبان ليه فالسؤال الجاي. بلا هواتف، بلا ملاحظات، بلا معلومات المالك؛ الزبون غير بالاسم الأول.
+  function agBook() {
+    const first = c => String((c || {}).name || '').trim().split(/\s+/)[0] || '';
+    const t = today(), end = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    const oth = S.props.filter(p => p.status !== 'available' && !p.pub);
+    const others = oth.slice(0, 150).map(p => [p.ref || '', typeAr(p.type) || p.type || '', trxAr(p.transaction) || '', (PSTATUS[p.status] && PSTATUS[p.status].ar) || p.status || '', p.city || '', p.district || '', num(p.priceMax) || num(p.priceMin) || 0]);
+    const op = S.reqs.filter(openReq);
+    const reqs = op.slice(0, 120).map(r => [r.ref || '', first(r.client), (r.types || []).map(x => typeAr(x) || x).join('/'), trxAr(r.transaction) || '', r.city || '', (r.districts || []).slice(0, 4).join('/'),
+      num(r.budgetMin) || 0, num(r.budgetMax) || 0, num(r.bedroomsMin) || 0, r.followUp || '']);
+    const ap = S.appts.filter(a => a.status === 'planned' && a.date >= t && a.date <= end).sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')));
+    const pref = id => { const p = id && S.props.find(x => x.id === id); return p ? p.ref || '' : ''; };
+    const appts = ap.slice(0, 40).map(a => [a.date, a.time || '', String(APPT_TYPES[a.type] || a.type || '').replace(/^[^\p{L}]+/u, ''), a.place || '', first(a.client), pref(a.propId)]);
+    return { others: { total: oth.length, list: others }, reqs: { total: op.length, list: reqs }, appts: { total: ap.length, list: appts } };
+  }
   function agSnap() {
     const t = today(), open = S.reqs.filter(openReq), wk = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
     const ap = S.appts.filter(x => x.status === 'planned' && x.date >= t).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
@@ -5129,7 +5144,7 @@
   async function agCall(onText) {
     const Sy = window.W777_SYNC;
     const lastQ = [...AG.history].reverse().find(agIsQ);
-    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials(), speech_style: agSpeech().style || undefined, slogan: AG_SLOGAN, avail: agAvail() };
+    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials(), speech_style: agSpeech().style || undefined, slogan: AG_SLOGAN, avail: agAvail(), book: agBook() };
     if (lastQ && AG_HOWTO.test(agQText(lastQ))) { const h = agGuide(agQText(lastQ), 2); if (h.length) ctx.help = h; }
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
