@@ -20,7 +20,13 @@ const GAME_ANON_LIMIT = Number(Deno.env.get("W777_GAME_ANON_LIMIT") ?? "25");
 const GAME_ANON_GLOBAL = Number(Deno.env.get("W777_GAME_ANON_GLOBAL") ?? "1500");
 
 // v314: اسم اللغة القصير (قفل اللغة فكل جواب)
-const LANG_NAME: Record<string, string> = { ar: "Modern Standard Arabic (الفصحى)", darija: "Moroccan Darija written in Arabic script (الدارجة المغربية)", fr: "French", en: "English" };
+const LANG_NAME: Record<string, string> = { ar: "Modern Standard Arabic (الفصحى)", darija: "Moroccan Darija written in Arabic script (الدارجة المغربية)", fr: "French", en: "English",
+  // 🌍 v319: لغات التطبيق الأخرى
+  es: "Spanish (español)", it: "Italian (italiano)", de: "German (Deutsch)", nl: "Dutch (Nederlands)", pt: "European Portuguese (português de Portugal)", da: "Danish (dansk)",
+  ru: "Russian (русский)", zh: "Simplified Chinese (简体中文)", ko: "Korean (한국어)", hi: "Hindi in Devanagari script (हिन्दी)", ur: "Urdu in Nastaliq/Arabic script (اردو)",
+  pa: "Punjabi in Shahmukhi script (پنجابی)", fa: "Persian / Farsi (فارسی)", he: "Hebrew (עברית)", ber: "Moroccan Tamazight (Standard Moroccan Amazigh) written in Latin script (Tamaziɣt)" };
+// v319: نفس الجودة لكل لغة جديدة — فصاحة، طبيعية، مصطلحات العقار، الأرقام بالدرهم
+const langStyle = (name: string) => `${name} — native-level, fluent, natural and warm, like an experienced local real-estate advisor speaking to a client or a colleague. Use idiomatic, grammatically perfect ${name} with natural sentence flow (never word-for-word translation from Arabic, French or English, never robotic). Use the standard real-estate vocabulary of that language (apartment, villa, land plot, shop, sale, rent, title deed, notary, down payment, monthly instalment, bedrooms, living room, kitchen, floor, elevator, parking). Prices: Moroccan dirhams with digits (700 000 DH / MAD); when the user says «مليون سنتيم», 1 مليون سنتيم = 10 000 DH. Moroccan place names: keep the usual spelling in that script (Meknès, Marjane, Hamria, Ville Nouvelle…). Short spoken sentences; no tables, symbols or **bold** (the text is read aloud). Understand users who write in Darija, Arabic or French, but ALWAYS answer in ${name}.`;
 const LANGS: Record<string, string> = {
   darija: `Moroccan Darija (الدارجة المغربية) written in Arabic script — fluent, natural and warm, exactly like a Moroccan real-estate agent from Meknès talks to a colleague.
 Darija rules:
@@ -58,6 +64,7 @@ Fusha rules (strict):
   • «وجدتُ لك ثلاث شقق في حي حمرية بأقل من 800 000 درهم، أرخصها بـ 680 000 درهم، وتضم غرفتي نوم وصالونًا.»`,
   fr: `French — natural, fluent, warm and professional, like an experienced French-speaking Moroccan real-estate advisor (vouvoiement by default, tutoiement if the user uses it). Correct grammar and accents, short spoken sentences, everyday real-estate vocabulary used in Morocco (bien, appartement, villa, terrain, location, vente, compromis / promesse de vente, titre foncier, notaire, adoul, commission, visite, mandat). Prices in DH (and "millions de centimes" when the user uses them). Never mix in Arabic or English words except place names and refs.`,
   en: `English — native-level, fluent, warm and natural, like a friendly professional real-estate consultant speaking to a client or a colleague. Use idiomatic, conversational English with contractions (I'll, you're, let's), varied sentence openings and smooth transitions; never translate word-for-word from Arabic or French and never sound robotic or overly formal. Use standard real-estate vocabulary (listing, viewing, asking price, down payment, mortgage, monthly installment, title deed, notary, commission, lease, deposit, square meters). Transliterate Moroccan place names in Latin letters (Hamria, Marjane, Ouislane). Prices in dirhams (DH); when the user speaks in "million centimes", give the DH equivalent too (1 million centimes = 10,000 DH). Keep answers short and spoken-friendly, as they are read aloud.`,
+  ...Object.fromEntries(["es", "it", "de", "nl", "pt", "da", "ru", "zh", "ko", "hi", "ur", "pa", "fa", "he", "ber"].map((k) => [k, langStyle(LANG_NAME[k])])),
 };
 
 const SYSTEM = `You are the AI assistant inside «تطبيق مجموعة الوسيط» (the Al Wasset Group app / l’application Groupe Al Wasset), the real-estate management app of مكتب الوسيط 777 in Meknès, Morocco and of its network of partner agencies and professionals.

@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v318'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v319'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3854,12 +3854,32 @@
     { id: 'auto', l: 'تلقائي (حسب كتابتك)', dir: 'rtl' },
     { id: 'ar', l: 'العربية الفصحى', dir: 'rtl' }, { id: 'darija', l: 'الدارجة', dir: 'rtl' }, { id: 'fr', l: 'Français', dir: 'ltr' },
     { id: 'en', l: 'English', dir: 'ltr' },
+    // 🌍 v319: لغات التطبيق الأخرى (بطلب المدير)
+    { id: 'es', l: 'Español', dir: 'ltr' }, { id: 'it', l: 'Italiano', dir: 'ltr' }, { id: 'de', l: 'Deutsch', dir: 'ltr' }, { id: 'nl', l: 'Nederlands', dir: 'ltr' },
+    { id: 'pt', l: 'Português', dir: 'ltr' }, { id: 'da', l: 'Dansk', dir: 'ltr' }, { id: 'ru', l: 'Русский', dir: 'ltr' }, { id: 'zh', l: '中文', dir: 'ltr' },
+    { id: 'ko', l: '한국어', dir: 'ltr' }, { id: 'hi', l: 'हिन्दी', dir: 'ltr' }, { id: 'ur', l: 'اردو', dir: 'rtl' }, { id: 'pa', l: 'پنجابی', dir: 'rtl' },
+    { id: 'fa', l: 'فارسی', dir: 'rtl' }, { id: 'he', l: 'עברית', dir: 'rtl' }, { id: 'ber', l: 'Tamaziɣt', dir: 'ltr' },
   ];
   const AG_T = {
     darija: { hi: 'مرحبا! أنا منير، المساعد ديالك فمجموعة الوسيط. شنو نقدر نعاونك؟', ph: 'كتب سؤالك…', send: 'صيفط', fresh: 'محادثة جديدة', think: 'كنخدم…', login: 'دخل بالحساب ديالك أولا (الإعدادات ← المزامنة).', nokey: 'الوكيل مازال ما تفعّلش: خاص المدير يزيد المفتاح فالإعدادات.', quota: 'وصلتي للحد اليومي ديال الرسائل. رجع غدا.', err: 'وقع مشكل، عاود من بعد.', s: ['شنو المواعيد ديال اليوم؟', 'قلب ليا على شقة للبيع فمرجان تحت 700 ألف', 'شكون الزبناء اللي كيناسبهم آخر عقار؟'] },
     ar: { hi: 'مرحبًا! أنا منير، مساعدك في مجموعة الوسيط. كيف أستطيع مساعدتك؟', ph: 'اكتب سؤالك…', send: 'إرسال', fresh: 'محادثة جديدة', think: 'جارٍ العمل…', login: 'سجّل الدخول أولا (الإعدادات ← المزامنة).', nokey: 'المساعد غير مفعّل بعد: يجب على المدير إضافة المفتاح في الإعدادات.', quota: 'بلغت الحد اليومي من الرسائل.', err: 'حدث خطأ، أعد المحاولة لاحقا.', s: ['ما هي مواعيد اليوم؟', 'ابحث عن شقة للبيع في مرجان بأقل من 700 ألف درهم', 'ما هي إحصائيات المكتب؟'] },
     fr: { hi: 'Bonjour ! Je suis Mounir, votre assistant du Groupe Al Wasset. Comment puis-je vous aider ?', ph: 'Écrivez votre question…', send: 'Envoyer', fresh: 'Nouvelle conversation', think: 'Je travaille…', login: 'Connectez-vous d’abord (Paramètres → Synchronisation).', nokey: 'L’assistant n’est pas encore activé : l’administrateur doit ajouter la clé dans les Paramètres.', quota: 'Limite quotidienne atteinte.', err: 'Une erreur est survenue, réessayez.', s: ['Quels sont les rendez-vous du jour ?', 'Cherche un appartement à vendre à Marjane sous 700 000 DH', 'Statistiques de l’agence'] },
     en: { hi: 'Hi! I’m Mounir, your Al Wasset Group assistant. How can I help you today?', ph: 'Type your question…', send: 'Send', fresh: 'New chat', think: 'Working…', login: 'Please sign in first (Settings → Sync).', nokey: 'The assistant isn’t activated yet: the admin must add the key in Settings.', quota: 'Daily message limit reached.', err: 'Something went wrong, try again.', s: ['What are today’s appointments?', 'Find an apartment for sale in Marjane under 700,000 DH', 'Office statistics'] },
+    es: { hi: 'Hola, soy Mounir, tu asistente del Grupo Al Wasset. ¿En qué puedo ayudarte?', ph: 'Escribe tu pregunta…', send: 'Enviar', fresh: 'Nueva conversación', think: 'Trabajando…', s: ['¿Qué citas tengo hoy?', 'Busca un piso en venta en Marjane por menos de 700 000 DH', 'Estadísticas de la agencia'] },
+    it: { hi: 'Ciao, sono Mounir, il tuo assistente del Gruppo Al Wasset. Come posso aiutarti?', ph: 'Scrivi la tua domanda…', send: 'Invia', fresh: 'Nuova conversazione', think: 'Sto lavorando…', s: ['Quali appuntamenti ho oggi?', 'Cerca un appartamento in vendita a Marjane sotto i 700 000 DH', 'Statistiche dell’agenzia'] },
+    de: { hi: 'Hallo, ich bin Mounir, Ihr Assistent der Al Wasset Gruppe. Wie kann ich Ihnen helfen?', ph: 'Ihre Frage…', send: 'Senden', fresh: 'Neues Gespräch', think: 'Ich arbeite…', s: ['Welche Termine habe ich heute?', 'Suche eine Wohnung zum Kauf in Marjane unter 700 000 DH', 'Statistiken der Agentur'] },
+    nl: { hi: 'Hallo, ik ben Mounir, uw assistent van de Al Wasset Groep. Waarmee kan ik u helpen?', ph: 'Typ uw vraag…', send: 'Versturen', fresh: 'Nieuw gesprek', think: 'Bezig…', s: ['Welke afspraken heb ik vandaag?', 'Zoek een appartement te koop in Marjane onder 700 000 DH', 'Statistieken van het kantoor'] },
+    pt: { hi: 'Olá, sou o Mounir, o seu assistente do Grupo Al Wasset. Como posso ajudar?', ph: 'Escreva a sua pergunta…', send: 'Enviar', fresh: 'Nova conversa', think: 'A trabalhar…', s: ['Que marcações tenho hoje?', 'Procura um apartamento à venda em Marjane abaixo de 700 000 DH', 'Estatísticas da agência'] },
+    da: { hi: 'Hej, jeg er Mounir, din assistent i Al Wasset Gruppen. Hvordan kan jeg hjælpe?', ph: 'Skriv dit spørgsmål…', send: 'Send', fresh: 'Ny samtale', think: 'Arbejder…', s: ['Hvilke aftaler har jeg i dag?', 'Find en lejlighed til salg i Marjane under 700 000 DH', 'Kontorets statistik'] },
+    ru: { hi: 'Здравствуйте! Я Мунир, ваш помощник группы Аль-Вассет. Чем могу помочь?', ph: 'Напишите вопрос…', send: 'Отправить', fresh: 'Новый разговор', think: 'Работаю…', s: ['Какие встречи у меня сегодня?', 'Найди квартиру на продажу в Маржане дешевле 700 000 DH', 'Статистика агентства'] },
+    zh: { hi: '您好！我是穆尼尔，Al Wasset 集团的助手。有什么可以帮您？', ph: '输入您的问题…', send: '发送', fresh: '新对话', think: '处理中…', s: ['我今天有哪些预约？', '在 Marjane 找一套 700 000 迪拉姆以下的出售公寓', '中介统计数据'] },
+    ko: { hi: '안녕하세요! 알 와셋 그룹의 도우미 무니르입니다. 무엇을 도와드릴까요?', ph: '질문을 입력하세요…', send: '보내기', fresh: '새 대화', think: '작업 중…', s: ['오늘 약속이 뭐가 있나요?', '마르잔에서 700 000 디르함 이하 매매 아파트 찾아줘', '중개사무소 통계'] },
+    hi: { hi: 'नमस्ते! मैं मुनीर हूँ, अल वासेत ग्रुप में आपका सहायक। मैं आपकी क्या मदद कर सकता हूँ?', ph: 'अपना सवाल लिखें…', send: 'भेजें', fresh: 'नई बातचीत', think: 'काम चल रहा है…', s: ['आज मेरी कौन-सी मीटिंग हैं?', 'मरजान में 700 000 दिरहम से कम में बिक्री के लिए फ़्लैट खोजो', 'एजेंसी के आँकड़े'] },
+    ur: { hi: 'السلام علیکم! میں منیر ہوں، الوسیط گروپ میں آپ کا معاون۔ میں آپ کی کیا مدد کر سکتا ہوں؟', ph: 'اپنا سوال لکھیں…', send: 'بھیجیں', fresh: 'نئی گفتگو', think: 'کام جاری ہے…', s: ['آج میری کون سی ملاقاتیں ہیں؟', 'مرجان میں 700 000 درہم سے کم میں فروخت کے لیے فلیٹ تلاش کریں', 'ایجنسی کے اعداد و شمار'] },
+    pa: { hi: 'سلام! میں منیر ہاں، الوسیط گروپ وچ تہاڈا مددگار۔ میں تہاڈی کی مدد کر سکدا ہاں؟', ph: 'اپنا سوال لکھو…', send: 'گھلو', fresh: 'نویں گل بات', think: 'کم ہو رہیا اے…', s: ['اج میریاں کیہڑیاں ملاقاتاں نیں؟', 'مرجان وچ 700 000 درہم توں گھٹ وکری لئی فلیٹ لبھو', 'ایجنسی دے انکڑے'] },
+    fa: { hi: 'سلام! من منیر هستم، دستیار شما در گروه الوسیط. چطور می‌توانم کمک کنم؟', ph: 'سؤال خود را بنویسید…', send: 'ارسال', fresh: 'گفتگوی تازه', think: 'در حال کار…', s: ['امروز چه قرارهایی دارم؟', 'یک آپارتمان فروشی در مرجان زیر 700 000 درهم پیدا کن', 'آمار آژانس'] },
+    he: { hi: 'שלום! אני מוניר, העוזר שלך בקבוצת אל-וואסט. איך אפשר לעזור?', ph: 'כתבו את השאלה…', send: 'שליחה', fresh: 'שיחה חדשה', think: 'עובד…', s: ['אילו פגישות יש לי היום?', 'חפש דירה למכירה במרג׳אן מתחת ל־700 000 דירהם', 'סטטיסטיקות המשרד'] },
+    ber: { hi: 'Azul! Nkki d Mounir, amawas-nnek deg ugraw Al Wasset. Mamek ad ak-ɛawneɣ?', ph: 'Ari asteqsi-nnek…', send: 'Azen', fresh: 'Amsawal amaynu', think: 'Ad xeddmeɣ…', s: ['Mad ddan timlilin n wass-a?', 'Rzu ɣef yan uxxam i usenz g Marjane ddaw 700 000 DH', 'Tisnaddanin n tnebdadt'] },
   };
   const AG = { open: false, busy: false, history: [], view: [], cfg: null };
   // ⚡ v283: الأزرار السريعة حسب لغة منير
@@ -3876,22 +3896,46 @@
   const agLangSel = () => { try { const l = localStorage.getItem('w777_agent_lang'); return AG_LANGS.some(x => x.id === l) ? l : 'auto'; } catch (e) { return 'auto'; } };
   const AG_DZ = /(^|[\s،,.!?؟])(?:و|ف)?(شنو|شنوة|اشنو|شحال|واش|بغيت|بغيتي|بغينا|ديال|ديالي|ديالك|ديالو|ديالها|ديالنا|كيفاش|علاش|فين|فاين|دابا|عافاك|بزاف|مزيان|مزيانة|كاين|كاينة|كاينين|ماكاينش|خاصني|خاصك|خاصو|خاصنا|نتا|نتي|هادشي|داكشي|هادي|واخا|صافي|زعما|غادي|غاديين|عطيني|عطني|سير|نقدر|تقدر|كيقدر|كنقلب|كيقلب|كنبغي|كنبيع|كيبيع|بلاصة|ماشي|حتى|راه|راني|لاباس|بسلامة|السلامو|تبارك|شوف|شوفي|قولي|گول|كلشي|والو|شي|بحال|مع راسي|هاد|هادا|هادو|هادوك|داك|ديك|اللي|ديما|مزال|مازال|حيت|كاع|فاش|منين|امتى|إمتى|بغا|بغات|بغاو|نتوما|حنا|كنقول|كتقول|كيقول|كنشوف|نشوف|كنتسنى|بلا ما|شكون|سمحلي|سمح ليا|الله يخليك|زوين|زوينة|خايب|كيدير|كندير|كنعرف|وخا|ياك|إيوا|ايوا|يالاه|يلاه)(?=$|[\s،,.!?؟])/;
   const AG_FR = /\b(je|tu|vous|nous|est|sont|le|la|les|des|une?|pour|avec|combien|bonjour|merci|appartement|maison|prix|vendre|louer|rendez|quel|quelle|comment)\b/i;
+  const AG_LAT = { fr: /\b(je|vous|est|les|des|une|pour|avec|combien|bonjour|merci|appartement|maison|quels?|quelle|rendez|cherche|mon|mes)\b/gi,
+    en: /\b(the|is|are|what|which|my|have|do|you|for|with|how|many|apartment|house|appointments?|clients?|find|show|today|tomorrow)\b/gi,
+    es: /\b(el|los|las|que|qué|para|con|tengo|hola|gracias|piso|casa|citas?|busca|cuántos|hoy|mañana|mis)\b/gi,
+    it: /\b(il|gli|che|per|con|sono|ho|ciao|grazie|appartamento|casa|appuntamenti|cerca|quanti|oggi|domani|miei)\b/gi,
+    de: /\b(ich|und|nicht|ist|die|der|das|habe|welche|wohnung|haus|termine|heute|morgen|danke|hallo|suche)\b/gi,
+    nl: /\b(ik|het|een|niet|heb|welke|huis|appartement|afspraken|vandaag|morgen|bedankt|hallo|zoek|mijn)\b/gi,
+    pt: /\b(não|você|tenho|olá|obrigad[oa]|apartamento|casa|marcações|hoje|amanhã|procura|quais|minhas)\b/gi,
+    da: /\b(jeg|ikke|har|hvilke|lejlighed|hus|aftaler|i dag|tak|hej|find|mine)\b/gi,
+    ber: /\b(azul|nkki|ula|ad|ɣef|tanmmirt|wass|uxxam|mad)\b|ɣ|ɛ/gi };
   function agDetectLang(t) {
     t = String(t || '');
     const ar = (t.match(/[\u0600-\u06FF]/g) || []).length, la = (t.match(/[a-zA-Zàâçéèêëîïôûùüÿœ]/g) || []).length;
-    if (la > ar * 2 && la >= 3) return AG_FR.test(t) ? 'fr' : 'en';
+    // 🌍 v319: الحروف ديال كل لغة (الروسية، الصينية، الكورية، الهندية، العبرية، تيفيناغ) ← اللغة؛ الحروف اللاتينية ← أكثر كلمات معروفة
+    const sc = (re) => (t.match(re) || []).length;
+    if (sc(/[\u0400-\u04FF]/g) >= 3) return 'ru';
+    if (sc(/[\uAC00-\uD7AF]/g) >= 2) return 'ko';
+    if (sc(/[\u4E00-\u9FFF]/g) >= 2) return 'zh';
+    if (sc(/[\u0900-\u097F]/g) >= 3) return 'hi';
+    if (sc(/[\u0590-\u05FF]/g) >= 3) return 'he';
+    if (sc(/[\u2D30-\u2D7F]/g) >= 3) return 'ber';
+    if (la > ar * 2 && la >= 3) {
+      const hits = Object.entries(AG_LAT).map(([k, re]) => [k, (t.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
+      if (hits[0][1] >= 2 && hits[0][1] > (hits[1] || [0, 0])[1]) return hits[0][0];
+      return AG_FR.test(t) ? 'fr' : 'en';
+    }
     if (!ar) return null;
+    // الفارسية والأردية: «ی/ک» ديال الفارسية (ماشي ي/ك العربية) + حروف الأردية
+    if (sc(/[\u06CC\u06A9]/g) >= 2) return sc(/[\u06D2\u0679\u0688\u0691\u06BA\u06BE]/g) >= 1 ? (/\b(وچ|تہاڈ|ساڈ|نیں|ہاں)/.test(t) ? 'pa' : 'ur') : 'fa';
     return AG_DZ.test(' ' + t + ' ') ? 'darija' : 'ar';
   }
-  const agTurnLang = () => { if (AG.turnLang) return AG.turnLang; try { const l = localStorage.getItem('w777_turn_lang'); return /^(ar|darija|fr|en)$/.test(l || '') ? l : 'ar'; } catch (e) { return 'ar'; } };
+  const agTurnLang = () => { if (AG.turnLang) return AG.turnLang; try { const l = localStorage.getItem('w777_turn_lang'); return AG_LANGS.some(x => x.id === l && l !== 'auto') ? l : 'ar'; } catch (e) { return 'ar'; } };
   const agLang = () => { if (/^#\/learn/.test(location.hash || '')) return 'ar'; const l = agLangSel(); return l === 'auto' ? agTurnLang() : l; };
   // العدد مع المعدود بالفصحى: 1 «عقار واحد»، 2 «عقاران»، 3–10 «عقارات»، 11–99 «عقارًا»، 100… «عقار»
   function arN(n, w) { const r = n % 100; return n === 1 ? w[0] : n === 2 ? w[1] : r >= 3 && r <= 10 ? `${n} ${w[2]}` : r === 0 ? `${n} ${w[4] || w[3]}` : `${n} ${w[3]}`; }
-  const agT = () => AG_T[agLang()] || AG_T.darija;
+  const agT = () => AG_T[agLang()] ? (AG_T[agLang()].login ? AG_T[agLang()] : Object.assign({}, AG_T.en, AG_T[agLang()])) : AG_T.darija; // v319: اللغات الجديدة ← الناقص بالإنجليزية
   // لغة التطبيق تبدلات ← الوكيل كيتبعها (فرنسية/إنجليزية، والعربية ← الدارجة)؛ اللغات الأخرى كيبقى على اختيار المستعمل
   // 🗣️ v314: العربية ← الفصحى (قبل كانت كتحوّل للدارجة)، و«تلقائي» كيبقى تلقائي (غير لغة البداية كتبدل)
+  const AG_APP_LANG = { ar: 'ar', fr: 'fr', en: 'en', es: 'es', it: 'it', de: 'de', nl: 'nl', 'pt-PT': 'pt', pt: 'pt', da: 'da', ru: 'ru', 'zh-CN': 'zh', zh: 'zh', ko: 'ko', hi: 'hi', ur: 'ur', 'pa-Arab': 'pa', fa: 'fa', iw: 'he', he: 'he', 'ber-Latn': 'ber', ber: 'ber' };
   window.addEventListener('w777-lang', e => {
-    const c = e.detail, to = c === 'fr' ? 'fr' : c === 'en' ? 'en' : c === 'ar' ? 'ar' : null;
+    const c = e.detail, to = AG_APP_LANG[c] || null; // v319: كل لغات التطبيق
     if (!to || to === agLang()) return;
     if (agLangSel() === 'auto') { AG.turnLang = to; try { localStorage.setItem('w777_turn_lang', to); } catch (er) { /* */ } }
     else try { localStorage.setItem('w777_agent_lang', to); } catch (er) { /* */ }
@@ -4029,7 +4073,7 @@
   // داكشي كنتسناوه حتى 5 ثواني قبل ما نرجعو لصوت الجهاز. اللعبة كتبقى بـ 2 ثواني (طلب المدير)
   // الفرنسية والإنجليزية: صوت الجهاز مزيان، داكشي ما كنتسناوش بزاف (2.8 ثانية)
   // الدارجة/العربية: كنتسناو الصوت الطبيعي حتى 12 ثانية — صوت الجهاز كيقرا الدارجة بالفصحى (ماشي طبيعي)
-  const agDeadline = () => (AGV.ext ? AG_VOICE_DEADLINE : /^(fr|en)$/.test(agLang()) ? 2800 : 12000);
+  const agDeadline = () => (AGV.ext ? AG_VOICE_DEADLINE : !/^(ar|darija)$/.test(agLang()) ? 2800 : 12000);
   const agHearing = () => AG.open || AGV.ext;
   function agAudio() {
     const C = window.AudioContext || window.webkitAudioContext;
@@ -4060,7 +4104,7 @@
     const score = v => (AG_HQ.test(v.name) ? 8 : 0) + (male(v) ? 4 : 0) + (v.lang === tag ? 2 : 0) + (v.localService ? 1 : 0);
     return fit.slice().sort((a, b) => score(b) - score(a))[0] || null;
   }
-  const agVoiceHQ = () => { try { const l = agLangSel(), v = agVoice(/^(fr|en)$/.test(l) ? AG_SR_LANG[l] : 'ar-MA'); return v ? { name: v.name, hq: AG_HQ.test(v.name) } : null; } catch (e) { return null; } };
+  const agVoiceHQ = () => { try { const l = agLangSel(), v = agVoice(/^(ar|darija|auto)$/.test(l) ? 'ar-MA' : AG_SR_LANG[l] || 'en-US'); return v ? { name: v.name, hq: AG_HQ.test(v.name) } : null; } catch (e) { return null; } };
   const agStage = on => { const st = $('#ag-stage'); if (st) st.classList.toggle('talk', on); };
   // نص صالح للقراية: بلا رموز ولا روابط ولا إيموجي
   function agSpeechText(src, isHtml) {
@@ -4171,12 +4215,12 @@
       try { src.start(0); return; } catch (e) { /* نكملو بصوت المتصفح */ }
     }
     if (agCloudOK() && !buf && !late && AGV.synthGen !== it.gen) AGV.cloudOff = Date.now() + 90000; // الصوت الطبيعي ما خدمش: دقيقة ونص بصوت المتصفح ومن بعد كنعاودو
-    if (!agTTS()) { agVoiceTip('novoice'); agPlayNext(); return; }
+    if (!agTTS()) { if (/^(ar|darija)$/.test(agLang())) agVoiceTip('novoice'); agPlayNext(); return; }
     let say = it.txt;
     if (it.tk) { say = await Promise.race([it.tk, new Promise(r => setTimeout(() => r(it.txt), Math.max(300, (it.lim || 2400) - (performance.now() - it.t0))))]); if (it.gen !== AGV.gen) return; } // v317: الجملة المشكولة
-    const tag = AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(say)); // v302: ذاكرة النطق حتى فصوت الجهاز
+    const tag = agLang() === 'ber' ? 'ber' : AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(say)); // v302: ذاكرة النطق حتى فصوت الجهاز
     u.lang = tag; const v = agVoice(tag); if (v) u.voice = v;
-    if (!v && speechSynthesis.getVoices().length) { agVoiceTip('novoice'); agStage(false); AGV.playing = false; AGV.q = []; return; }
+    if (!v && speechSynthesis.getVoices().length) { if (/^(ar|darija)$/.test(agLang())) agVoiceTip('novoice'); /* v319: لغة بلا صوت فالجهاز (الأمازيغية…) ← الكتابة فقط */ agStage(false); AGV.playing = false; AGV.q = []; return; }
     const pf = agDevProf(); // 🎙️ v310: طريقة كلام المدير
     u.rate = pf && pf.rate ? pf.rate : 1.02; u.pitch = pf && pf.pitch ? pf.pitch : 0.95;
     // 👄 v310: الفم كيتبع الحروف (النص + مكان الكلمة من onboundary)
@@ -4669,7 +4713,7 @@
   }
   // ---------- الميكروفون (التعرف على الصوت ديال المتصفح — فابور) ----------
   const agSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
-  const AG_SR_LANG = { darija: 'ar-MA', ar: 'ar-MA', fr: 'fr-FR', en: 'en-US' };
+  const AG_SR_LANG = { darija: 'ar-MA', ar: 'ar-MA', fr: 'fr-FR', en: 'en-US', es: 'es-ES', it: 'it-IT', de: 'de-DE', nl: 'nl-NL', pt: 'pt-PT', da: 'da-DK', ru: 'ru-RU', zh: 'zh-CN', ko: 'ko-KR', hi: 'hi-IN', ur: 'ur-PK', pa: 'pa-IN', fa: 'fa-IR', he: 'he-IL', ber: 'fr-FR' }; // v319 (الأمازيغية: ما كاينش صوت ← الفرنسية للميكروفون)
   const agMicSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   let agRec = null;
   function agListen(pre, btn) {
@@ -4813,7 +4857,7 @@
         <div class="ag-wave"><span></span><span></span><span></span><span></span><span></span></div></div>
       <div class="ag-body" id="ag-body"></div>
       <div class="ag-acts" id="ag-acts"></div>
-      ${S.role ? (q => `<div class="ag-quick" id="ag-quick"><button type="button" data-q="prop">🏠 ${q[0]}</button><button type="button" data-q="req">👥 ${q[1]}</button><button type="button" data-q="appt">📅 ${q[2]}</button>${agSR() ? `<button type="button" data-q="voice" title="${q[4]}">🎤 ${q[3]}</button>` : ''}</div>`)(AG_QL[agLang()] || AG_QL.ar) : ''}
+      ${S.role ? (q => `<div class="ag-quick" id="ag-quick"><button type="button" data-q="prop">🏠 ${q[0]}</button><button type="button" data-q="req">👥 ${q[1]}</button><button type="button" data-q="appt">📅 ${q[2]}</button>${agSR() ? `<button type="button" data-q="voice" title="${q[4]}">🎤 ${q[3]}</button>` : ''}</div>`)(AG_QL[agLang()] || (/^(ar|darija)$/.test(agLang()) ? AG_QL.ar : AG_QL.en)) : ''}
       <div class="ag-attc hidden" id="ag-attc"></div>
       <form class="ag-input" id="ag-form">${agSR() ? `<button type="button" class="ag-mic" id="ag-mic" title="🎤">${agMicSvg}</button>` : ''}<button type="button" class="ag-mic" id="ag-att" title="📎 صورة / PDF / Word" aria-label="📎">📎</button><input type="file" id="ag-file" multiple hidden accept="image/*,application/pdf,.pdf,.docx,.txt"><textarea id="ag-text" rows="1" placeholder="${esc(t.ph)}"></textarea><button class="btn gold sm" type="submit">${esc(t.send)}</button></form>`;
     document.body.appendChild(p); agSetBg(p);
@@ -13579,6 +13623,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v319: ['🌍 منير ولا كيهضر بجميع لغات التطبيق (19 لغة): الإسبانية، الإيطالية، الألمانية، الهولندية، البرتغالية، الدنماركية، الروسية، الصينية، الكورية، الهندية، الأردية، البنجابية، الفارسية، العبرية والأمازيغية', '🔤 «تلقائي» كيعرف اللغة من الكتابة، وملي تبدل لغة التطبيق منير كيتبعها'],
     v318: ['📚 منير كيعرف كلشي فالتطبيق من الأول: العقارات، الطلبات المفتوحة والمواعيد ديال 14 يوم ← كيجاوب فخطوة وحدة (2–4 ث) بالعربية والدارجة والفرنسية والإنجليزية', '➕ أي عقار ولا طلب ولا موعد جديد كيعرفو منير فالسؤال الجاي مباشرة'],
     v317: ['🗣️ تشكيل أدق لصوت منير: كل جملة كتمر على «مُشكِّل» مخصّص قبل ما تتقرا (99% من الحركات صحيحة فالتجربة)', '👨‍🏫 «الفصحى المشكولة»: التشكيل اللي كيبان فالشاشة كيتصحّح حتى هو'],
     v316: ['🗣️ منير كينطق العربية مزيان بصوت الجهاز: الجواب كيتكتب بالتشكيل للصوت (التشكيل ما كيبانش فالشاشة)', '🔢 الأثمان والمساحات كتتقرا صحيحة: «700 000 درهم»، «92 مترًا مربعًا»، «6,5%»'],
