@@ -213,6 +213,12 @@ function applyPron(text: string, pron: [string, string][] = []) {
   return text;
 }
 const GBASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+// v318: اسم النهار (النموذج كان كيغلط: «غدًا يوم الإثنين» والغد ثلاثاء)
+function dayName(d: string, add = 0) {
+  const t = Date.parse(d + "T12:00:00Z"); if (!t) return d;
+  const x = new Date(t + add * 86400000);
+  return `${x.toISOString().slice(0, 10)} (${x.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })})`;
+}
 // 🗣️ v317: تشكيل دقيق للصوت وللشاشة بنموذج أقوى (lite كان كيغلط: شِقَّة، حَمْرِيَة، اثْنَتَا عَشْرَةَ عَقَارًا…)
 const TASH_SYS = `You are an expert Arabic diacritizer (مُشَكِّل). Add COMPLETE and CORRECT tashkeel to the user's Modern Standard Arabic text so a text-to-speech voice pronounces every word exactly right.
 Rules:
@@ -776,7 +782,7 @@ Deno.serve(async (req) => {
     `LANGUAGE LOCK: answer ONLY in ${LANG_NAME[String(body.lang ?? "ar")] ?? LANG_NAME.ar}, even if earlier messages in this conversation (yours or the user's) were in another language or dialect. Never mix languages in one answer.`,
     "PRECISION (the user wants fast, exact answers): answer the exact question in the first sentence with concrete facts (numbers, names, references, prices, dates) taken from the snapshot or a tool result. NEVER vague filler or empty marketing talk (e.g. «يوجد عقارات كثيرة في مجال العقارات», «نحن نقدم أفضل الخدمات»), never repeat the same word twice in one sentence, never restate the question. If the request is unclear, ask ONE short precise question instead of guessing.",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
-    `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
+    `Reply in ${lang}. Today is ${dayName(String(ctx.today ?? ""))}; tomorrow is ${dayName(String(ctx.today ?? ""), 1)} (use these weekday names, never compute them yourself). Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
     "BREVITY (the answer is also spoken aloud): reply in at most 2–3 short, simple sentences (about 50 words), no long introductions, no repetition — unless the user explicitly asks for details, a list, a contract, a letter or a document.",
     "NEVER invent office data (appointments, clients, counts, names, prices, dates): use only the live snapshot below or a tool result; if you don't have it, call the right tool or say plainly that you don't have it.",
     // v315: الشعار غير فجواب الوداع (قبل كان النموذج كيزيدو لكل جواب)
