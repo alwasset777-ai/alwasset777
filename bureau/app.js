@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v314'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v315'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -5019,6 +5019,13 @@
     body.scrollTop = body.scrollHeight;
   }
   // صورة حية على المكتب كتتصيفط مع كل سؤال: الأرقام والمواعيد ديال اليوم بلا ما يحتاج المساعد يسول الأدوات
+  // ⚡ v315: العقارات المتاحة (حتى 150، الأحدث أولاً) كسطور قصيرة [المرجع، النوع، العملية، المدينة، الحي، الثمن، المساحة، الغرف] — بلا المالك ولا الهاتف ولا الملاحظات
+  function agAvail() {
+    const av = S.props.filter(p => p.status === 'available' && !p.pub);
+    const list = av.slice(0, 150).map(p => [p.ref || '', typeAr(p.type) || p.type || '', trxAr(p.transaction) || p.transaction || '', p.city || '', p.district || '',
+      num(p.priceMax) || num(p.priceMin) || 0, Math.round(mktArea(p) || 0), num((p.specs || {}).bedrooms) || 0]);
+    return { total: av.length, list };
+  }
   function agSnap() {
     const t = today(), open = S.reqs.filter(openReq), wk = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
     const ap = S.appts.filter(x => x.status === 'planned' && x.date >= t).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
@@ -5083,7 +5090,7 @@
   async function agCall(onText) {
     const Sy = window.W777_SYNC;
     const lastQ = [...AG.history].reverse().find(agIsQ);
-    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials(), speech_style: agSpeech().style || undefined, slogan: AG_SLOGAN };
+    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials(), speech_style: agSpeech().style || undefined, slogan: AG_SLOGAN, avail: agAvail() };
     if (lastQ && AG_HOWTO.test(agQText(lastQ))) { const h = agGuide(agQText(lastQ), 2); if (h.length) ctx.help = h; }
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
@@ -13513,6 +13520,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v315: ['⚡ منير كيعرف العقارات المتاحة ديالك من الأول ← «شنو عندكم؟» و«عطيني شقة فحي…» كيتجاوبو فالحين بلا انتظار البحث'],
     v314: ['🗣️ منير: تبديل اللغة فالحين (محادثة جديدة باللغة الجديدة)، والعربية ← الفصحى', '🎯 أجوبة أدق وبلا كلام عام، والصوت كيبدا أسرع'],
     v313: ['⚡ الستوريات والدول فالرئيسية كيبانو فالحين ملي كتحل التطبيق', '🎤 منير كيجاوب أسرع ملي كتهضر معاه (كيصيفط من بعد ثانية ديال السكات)'],
     v312: ['⬇️ زر «حدّث دابا» فالرئيسية ملي تكون كاينة نسخة جديدة — بلا ما تمشي للإعدادات'],
