@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v315'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v316'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4003,6 +4003,8 @@
   const AG_TASH = [['learn', 'في الأكاديمية'], ['all', 'في كل مكان'], ['off', 'بدون تشكيل']];
   const agTashK = () => { let v = 'learn'; try { v = localStorage.getItem('w777_tashkeel') || 'learn'; } catch (e) { /* */ } return AG_TASH.some(x => x[0] === v) ? v : 'learn'; };
   const agTash = () => { const k = agTashK(); return agLang() === 'ar' && (k === 'all' || (k === 'learn' && /^#\/learn/.test(location.hash || ''))); };
+  // 🗣️ v316: صوت الجهاز (ماجد…) كيغلط فالنطق ملي النص بلا تشكيل ← منير كيكتب الجواب مشكول للصوت، والتشكيل كيتخبّى فالشاشة (إلا اختار المستعمل «الفصحى المشكولة»)
+  const agSayTash = () => agLang() === 'ar' && agVoiceOn() && agTTS() && agVoiceMode() !== 'cloud';
   const agMouthK = () => { let v = 'normal'; try { v = localStorage.getItem('w777_mouth') || 'normal'; } catch (e) { /* */ } return AG_MOUTH[v] ? v : 'normal'; };
   const agVoiceOn = () => { try { return localStorage.getItem('w777_agent_voice') !== '0'; } catch (e) { return true; } };
   const AGV = { ctx: null, an: null, buf: null, src: null, q: [], playing: false, gen: 0, cloudOff: 0, synth: false, said: 0, pend: '', pulse: 0, t0: 0, first: true, synthGen: -1, ext: false };
@@ -4049,7 +4051,26 @@
   function agSpeechText(src, isHtml) {
     let txt = isHtml ? src : agFusha(src);
     if (isHtml) { const d = document.createElement('div'); d.innerHTML = src; $$('.ag-card small, .ag-stats small', d).forEach(x => x.remove()); $$('*', d).forEach(x => x.append(' ')); txt = d.textContent; }
+    if (/[\u0600-\u06FF]/.test(txt)) txt = agSayAr(String(txt)); // v316: النص العربي (فصحى ولا دارجة)
     return String(txt).replace(/\*\*/g, '').replace(/[\p{Extended_Pictographic}️‍]/gu, ' ').replace(/[#*_`>|•]/g, ' ').replace(/https?:\/\/\S+/g, '').replace(/W777-0*(\d+)/g, '$1').replace(/DM-0*(\d+)/g, 'طلب $1').replace(/\s+/g, ' ').trim();
+  }
+  // 🔢 v316: الأرقام والوحدات بشكل كيفهمو صوت الجهاز: «700 000» ← «700000» (ماشي «سبعمائة… صفر صفر صفر»)، م² ← متر مربع، % ← في المائة، DH ← درهم، «600-700» ← «600 إلى 700»
+  // العدد والمعدود: 3–10 جمع مجرور، 11–99 مفرد منصوب، الباقي مفرد مجرور (700 ألف درهمٍ، 92 مترًا مربعًا)
+  const agCnt = (n, f) => { const k = Number(n) % 100, x = Number(n); return x === 1 ? f[0] : x === 2 ? f[1] : k >= 3 && k <= 10 ? f[2] : k >= 11 && k <= 99 ? f[3] : f[4]; };
+  const AG_M2 = ['مِتْرٌ مُرَبَّعٌ', 'مِتْرَانِ مُرَبَّعَانِ', 'أَمْتَارٍ مُرَبَّعَةٍ', 'مِتْرًا مُرَبَّعًا', 'مِتْرٍ مُرَبَّعٍ'], AG_DH = ['دِرْهَمٌ', 'دِرْهَمَانِ', 'دَرَاهِمَ', 'دِرْهَمًا', 'دِرْهَمٍ'];
+  // الجمل الثابتة ديال التطبيق (التحية، الشعار…) مكتوبة بلا تشكيل ← نسخة مشكولة للصوت فقط
+  const AG_SAY_FIX = [['مرحبًا', 'مَرْحَبًا'], ['أنا منير', 'أَنَا مُنِير'], ['مساعدك في مجموعة الوسيط', 'مُسَاعِدُكَ فِي مَجْمُوعَةِ الْوَسِيطِ'], ['كيف أستطيع مساعدتك', 'كَيْفَ أَسْتَطِيعُ مُسَاعَدَتَكَ'],
+    ['صباح الخير', 'صَبَاحُ الْخَيْرِ'], ['مساء الخير', 'مَسَاءُ الْخَيْرِ'], ['بماذا نبدأ', 'بِمَاذَا نَبْدَأُ'], ['لديك اليوم', 'لَدَيْكَ الْيَوْمَ'],
+    ['زبون واحد ينتظر اتصالك', 'زَبُونٌ وَاحِدٌ يَنْتَظِرُ اتِّصَالَكَ'], ['زبونان ينتظران اتصالك', 'زَبُونَانِ يَنْتَظِرَانِ اتِّصَالَكَ'], ['ينتظرون اتصالك', 'يَنْتَظِرُونَ اتِّصَالَكَ'],
+    ['موعد واحد', 'مَوْعِدٌ وَاحِدٌ'], ['موعدان', 'مَوْعِدَانِ'],
+    ['ليست لديك مواعيد اليوم، وهو يوم مناسب لإضافة عقارات وزبائن جدد', 'لَيْسَتْ لَدَيْكَ مَوَاعِيدُ الْيَوْمَ، وَهُوَ يَوْمٌ مُنَاسِبٌ لِإِضَافَةِ عَقَارَاتٍ وَزَبَائِنَ جُدُدٍ'],
+    ['مع الوسيط حلّك بسيط', 'مَعَ الْوَسِيطِ حَلُّكَ بَسِيطٌ'], ['مع الوسيط حلك بسيط', 'مَعَ الْوَسِيطِ حَلُّكَ بَسِيطٌ']];
+  function agSayAr(t) {
+    t = AG_SAY_FIX.reduce((x, [a, b]) => x.split(a).join(b), t);
+    return t.replace(/(\d)[\u00a0\u202f\u2009 ](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
+      .replace(/(\d+)[\u00a0\u202f ]?(?:م²|م2|m²|m2)(?![\p{L}\d])/gu, (m, n) => n + ' ' + agCnt(n, AG_M2)).replace(/(^|[^\p{L}])(?:م²|m²)/gu, '$1مِتْرٍ مُرَبَّعٍ')
+      .replace(/(\d)\s?%/g, '$1 فِي الْمِائَةِ').replace(/(\d+)\s?(?:DH|Dh|dh|MAD|Dhs|DHS|dhs)\b/g, (m, n) => n + ' ' + agCnt(n, AG_DH)).replace(/(\d{3,})\s?[-–—]\s?(?=\d{3,})/g, '$1 إِلَى ')
+      .replace(/(\d),(\d{1,2})(?!\d)/g, '$1 فاصِلَة $2').replace(/[\/\\]/g, ' ').replace(/[–—]/g, '، ');
   }
   function agHush() {
     AGV.gen++; AGV.q = []; AGV.playing = false; AGV.pend = ''; AGV.said = 0; AGV.t0 = performance.now(); AGV.first = true;
@@ -4079,7 +4100,7 @@
   function agSayChunk(raw) {
     let txt = agSpeechText(raw);
     if (!txt || /^[\d\s.,:-]*$/.test(txt) || AGV.said > 1400) return;
-    AGV.said += txt.length;
+    AGV.said += txt.replace(AG_HAR, '').length; // v316: التشكيل ما كيتحسبش
     const gen = AGV.gen;
     // 🎙️ v302: الجملة كتبدا بجملة مسجّلة بصوت المدير ← التسجيلة، والباقي بالصوت العادي
     const ph = agPhraseOf(txt);
@@ -4858,7 +4879,7 @@
   const fushaFix = s => FUSHA_RE.reduce((t, [re, b]) => t.replace(re, (m, pre, w) => pre + w + b), FUSHA_SUB.reduce((t, [a, b]) => t.split(a).join(b), String(s || '')));
   const agFusha = s => agLang() === 'ar' ? fushaFix(s) : s;
   function agMsgHtml(m) {
-    if (m.who === 'bot' && agLang() === 'ar' && m.text && !agCtParts(m.text)) return agFmt(fushaFix(m.text));
+    if (m.who === 'bot' && agLang() === 'ar' && m.text && !agCtParts(m.text)) return agFmt(fushaFix(agTash() ? m.text : String(m.text).replace(AG_HAR, ''))); // v316: التشكيل للصوت فقط
     const p = m.who === 'bot' && agCtParts(m.text || '');
     if (!p) return agFmt(m.text || '');
     const i = AG.view.indexOf(m), ltr = (p.body.match(/[A-Za-z]/g) || []).length > (p.body.match(/[\u0600-\u06FF]/g) || []).length;
@@ -5095,7 +5116,7 @@
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: agTrim(AG.history), lang: agLang(), ctx, stream: true, tashkeel: agTash() }),
+      body: JSON.stringify({ messages: agTrim(AG.history), lang: agLang(), ctx, stream: true, tashkeel: agTash() || agSayTash(), tash_for: agTash() ? 'show' : 'voice' }),
     });
     if (!/event-stream/.test(res.headers.get('content-type') || '') || !res.body) return res.json();
     // البث المباشر: الكلمات كيبانو وهوما كيتكتبو
@@ -13520,6 +13541,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v316: ['🗣️ منير كينطق العربية مزيان بصوت الجهاز: الجواب كيتكتب بالتشكيل للصوت (التشكيل ما كيبانش فالشاشة)', '🔢 الأثمان والمساحات كتتقرا صحيحة: «700 000 درهم»، «92 مترًا مربعًا»، «6,5%»'],
     v315: ['⚡ منير كيعرف العقارات المتاحة ديالك من الأول ← «شنو عندكم؟» و«عطيني شقة فحي…» كيتجاوبو فالحين بلا انتظار البحث'],
     v314: ['🗣️ منير: تبديل اللغة فالحين (محادثة جديدة باللغة الجديدة)، والعربية ← الفصحى', '🎯 أجوبة أدق وبلا كلام عام، والصوت كيبدا أسرع'],
     v313: ['⚡ الستوريات والدول فالرئيسية كيبانو فالحين ملي كتحل التطبيق', '🎤 منير كيجاوب أسرع ملي كتهضر معاه (كيصيفط من بعد ثانية ديال السكات)'],
