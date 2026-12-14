@@ -19,6 +19,8 @@ const MODEL = "claude-opus-5-5";
 const GAME_ANON_LIMIT = Number(Deno.env.get("W777_GAME_ANON_LIMIT") ?? "25");
 const GAME_ANON_GLOBAL = Number(Deno.env.get("W777_GAME_ANON_GLOBAL") ?? "1500");
 
+// v314: اسم اللغة القصير (قفل اللغة فكل جواب)
+const LANG_NAME: Record<string, string> = { ar: "Modern Standard Arabic (الفصحى)", darija: "Moroccan Darija written in Arabic script (الدارجة المغربية)", fr: "French", en: "English" };
 const LANGS: Record<string, string> = {
   darija: `Moroccan Darija (الدارجة المغربية) written in Arabic script — fluent, natural and warm, exactly like a Moroccan real-estate agent from Meknès talks to a colleague.
 Darija rules:
@@ -732,6 +734,9 @@ Deno.serve(async (req) => {
   const tash = isAr && body.tashkeel === true; // v284: «الفصحى المشكولة» (اختيار المستعمل)
   const turnInfo = [
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
+    // v314: نفس القاعدة لكل لغة — المحادثة القديمة بلغة أخرى ما كتجرّش الجواب
+    `LANGUAGE LOCK: answer ONLY in ${LANG_NAME[String(body.lang ?? "ar")] ?? LANG_NAME.ar}, even if earlier messages in this conversation (yours or the user's) were in another language or dialect. Never mix languages in one answer.`,
+    "PRECISION (the user wants fast, exact answers): answer the exact question in the first sentence with concrete facts (numbers, names, references, prices, dates) taken from the snapshot or a tool result. NEVER vague filler or empty marketing talk (e.g. «يوجد عقارات كثيرة في مجال العقارات», «نحن نقدم أفضل الخدمات»), never repeat the same word twice in one sentence, never restate the question. If the request is unclear, ask ONE short precise question instead of guessing.",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
     `Reply in ${lang}. Today is ${String(ctx.today ?? "")}. Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
     "BREVITY (the answer is also spoken aloud): reply in at most 2–3 short, simple sentences (about 50 words), no long introductions, no repetition — unless the user explicitly asks for details, a list, a contract, a letter or a document.",
