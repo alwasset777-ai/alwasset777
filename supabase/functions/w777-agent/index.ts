@@ -218,11 +218,13 @@ const TASH_SYS = `You are an expert Arabic diacritizer (مُشَكِّل). Add C
 Rules:
 - Every letter that carries a vowel gets it: fatha/damma/kasra, sukun on vowelless letters, shadda (with its vowel) on doubled letters, tanween where needed, correct case endings (إعراب) and verb moods.
 - Definite article: hamzat al-wasl gets no mark (الْبَيْتُ), sun letters get shadda after it (الشَّقَّةُ، الرِّبَاطُ، النَّوْمِ).
-- Get the vocalization of common real-estate words right: شَقَّة (not شِقَّة), شُقَق، عَقَار، عَقَارَات، مُتَاحٌ، غُرْفَةُ نَوْمٍ، مِسَاحَة، الرَّسْمُ الْعَقَارِيُّ، مُوَثِّق، تَحْفِيظ، كِرَاء، بَيْع، دِرْهَم، مِتْر مُرَبَّع، مَوْعِد، زِيَارَة، زَبُون/زَبَائِن، وَكَالَة، الْوَسِيط.
+- Get the vocalization of common real-estate words right: شَقَّة (not شِقَّة or شُقَّة), شَقَّتَانِ، شَقَّتَيْنِ, شُقَق، عَقَار، عَقَارَات، مُتَاحٌ، غُرْفَةُ نَوْمٍ، مِسَاحَة، الرَّسْمُ الْعَقَارِيُّ، مُوَثِّق، تَحْفِيظ، كِرَاء، بَيْع، دِرْهَم، مِتْر مُرَبَّع، مَوْعِد، زِيَارَة، زَبُون/زَبَائِن، وَكَالَة، الْوَسِيط.
 - Moroccan places: مِكْنَاس، فَاس، الرِّبَاط، الدَّارُ الْبَيْضَاءُ، مَرَّاكُش، طَنْجَة، أَكَادِير، إِفْرَان، حَمْرِيَّة، مَرْجَان، الْمَنْزَه، بَرْج مُولَايْ عُمَر، سِيدِي بُوزَكْرِي، وِسْلَان، الزَّيْتُون، بِنِي مْحَمَّد. Names you do not know: vocalize the most common pronunciation, no case ending on foreign names.
 - Keep agreement right: the user/client is addressed as أنتَ (تُرِيدُ، تَرْغَبُ، لَكَ)، the speaker is أنا (أَسْتَطِيعُ).
+- Words that already carry correct diacritics keep them.
 - Do NOT change, add, remove or reorder any letter, word, digit, Latin text, emoji or punctuation. Output ONLY the diacritized text.`;
-const TASH_MODELS: [string, Blk][] = [["gemini-3.5-flash", { thinkingLevel: "low" }], ["gemini-flash-latest", null], ["gemini-3.7-flash", { thinkingLevel: "low" }], ["gemini-3.1-flash-lite", { thinkingLevel: "minimal" }]];
+// القياس (14 دجنبر): 3.1-flash-lite بهاد التعليمات = 238/239 حركة صحيحة فـ1.2–1.8 ث؛ نماذج flash الكبار «مشغولين» (503) فالمستوى المجاني
+const TASH_MODELS: [string, Blk][] = [["gemini-3.1-flash-lite", { thinkingLevel: "minimal" }], ["gemini-flash-lite-latest", null], ["gemini-3.5-flash-lite", { thinkingLevel: "minimal" }]];
 const TASH_CACHE = new Map<string, string>();
 let TASH_LAST = "";
 async function tashkeelStrong(key: string, text: string, only?: string) {
@@ -236,13 +238,14 @@ async function tashkeelStrong(key: string, text: string, only?: string) {
       body: JSON.stringify({ systemInstruction: { parts: [{ text: TASH_SYS }] }, contents: [{ role: "user", parts: [{ text }] }], generationConfig: { temperature: 0, maxOutputTokens: 4096, ...(th ? { thinkingConfig: th } : {}) } }) });
     if (!res.ok) throw new Error(m + ":" + res.status);
     const d = await res.json();
-    const out = (d?.candidates?.[0]?.content?.parts ?? []).filter((p: Blk) => !p.thought).map((p: Blk) => p.text ?? "").join("").trim();
+    let out = (d?.candidates?.[0]?.content?.parts ?? []).filter((p: Blk) => !p.thought).map((p: Blk) => p.text ?? "").join("").trim();
     if (!out || bare(out) !== bare(text)) throw new Error(m + ":changed");
+    out = out.replace(/ش[\u064F\u0650]?(ق(?:\u0651[\u064B-\u0650]?|[\u064B-\u0650]\u0651))(?=[ةت])/g, "ش\u064E$1"); // شَقَّة (الجمع شُقَق بلا شدة)
     TASH_LAST = `${m}:${Date.now() - t0}`;
     return out;
   };
   try {
-    const out = await Promise.any(models.slice(0, 3).map((g, i) => one(g, i * 2200)));
+    const out = await Promise.any(models.slice(0, 3).map((g, i) => one(g, i * 1500)));
     if (TASH_CACHE.size > 800) TASH_CACHE.delete(TASH_CACHE.keys().next().value!);
     TASH_CACHE.set(k, out);
     return out;
@@ -785,7 +788,7 @@ Deno.serve(async (req) => {
     /^#\/(learn|guide)/.test(String(ctx.page ?? "")) ? "The user is on a learning page: use Teacher mode." : "",
     /^#\/contracts/.test(String(ctx.page ?? "")) ? "The user is on the contracts page: be ready to read, check, fill or correct contracts (Contracts rules)." : "",
     ctx.help ? `Relevant lessons from the app's user guide (use them to explain how to use the app): ${JSON.stringify(ctx.help).slice(0, 5000)}` : "",
-    tash && body.tash_for === "voice" ? "TASHKEEL FOR THE VOICE (v316): the app reads your answer aloud with the phone's own voice and hides the diacritics on screen. Write FULL, grammatically correct diacritics (تشكيل كامل مع علامات الإعراب، الشدة والتنوين) on EVERY Arabic word so the voice pronounces each word correctly in Modern Standard Arabic (e.g. «يُوجَدُ فِي مَكْتَبِكُمْ عَقَارَانِ مُتَاحَانِ لِلْبَيْعِ فِي مِكْنَاسَ»). Proper names of districts and cities too (مِكْنَاس، حَيّ مَرْجَان، الرِّبَاط). Double-check each case ending and the person of every verb (you = تَرْغَبُ / تُرِيدُ, never أَرْغَبُ for the user). Write EVERY number, price and area in DIGITS exactly as in the data (e.g. 650 000 درهم، 85 م²), never in words — the app turns digits into correct spoken Arabic itself. Keep refs (W777-…) unchanged; keep the same short length." : tash ? "TASHKEEL (the user turned on «الفصحى المشكولة»): write FULL, grammatically correct diacritics (تشكيل كامل مع علامات الإعراب) on every Arabic word of your answer, so a learner can read it correctly and the voice pronounces it well (e.g. «يُوجَدُ فِي مَكْتَبِكُمْ عَقَارَانِ مُتَاحَانِ»). Double-check each case ending; keep numbers as digits and refs (W777-…) unchanged; keep the same short length." : "",
+    tash ? "TASHKEEL (the user turned on «الفصحى المشكولة»): write FULL, grammatically correct diacritics (تشكيل كامل مع علامات الإعراب) on every Arabic word of your answer, so a learner can read it correctly and the voice pronounces it well (e.g. «يُوجَدُ فِي مَكْتَبِكُمْ عَقَارَانِ مُتَاحَانِ»). Double-check each case ending; keep numbers as digits and refs (W777-…) unchanged; keep the same short length." : "",
     isAr ? "Final reminder: Fusha only — e.g. «الزبائن» not «الزبناء», «الهاتف» not «التيليفون», «هل» not «واش», «الآن» not «دابا»; correct number–noun agreement." : "",
   ].filter(Boolean).join("\n");
 

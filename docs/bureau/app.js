@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v316'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v317'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4003,8 +4003,23 @@
   const AG_TASH = [['learn', 'في الأكاديمية'], ['all', 'في كل مكان'], ['off', 'بدون تشكيل']];
   const agTashK = () => { let v = 'learn'; try { v = localStorage.getItem('w777_tashkeel') || 'learn'; } catch (e) { /* */ } return AG_TASH.some(x => x[0] === v) ? v : 'learn'; };
   const agTash = () => { const k = agTashK(); return agLang() === 'ar' && (k === 'all' || (k === 'learn' && /^#\/learn/.test(location.hash || ''))); };
-  // 🗣️ v316: صوت الجهاز (ماجد…) كيغلط فالنطق ملي النص بلا تشكيل ← منير كيكتب الجواب مشكول للصوت، والتشكيل كيتخبّى فالشاشة (إلا اختار المستعمل «الفصحى المشكولة»)
-  const agSayTash = () => agLang() === 'ar' && agVoiceOn() && agTTS() && agVoiceMode() !== 'cloud';
+  // 🗣️ v317: صوت الجهاز (ماجد…) كيغلط ملي النص بلا تشكيل ← كل جملة كتمشي «للمشكِّل» فالخادم (نموذج مخصّص بتعليمات دقيقة، 99% صحيح فالقياس) قبل ما تتقرا
+  const agSayTash = () => agLang() === 'ar' && !AGV.ext && agVoiceMode() !== 'cloud';
+  const AG_TK_KEY = 'w777_tk1', AG_TK = new Map();
+  try { (JSON.parse(localStorage.getItem(AG_TK_KEY) || '[]') || []).forEach(([a, b]) => AG_TK.set(a, b)); } catch (e) { /* */ }
+  function agTashFetch(t) {
+    const k = String(t || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/\s+/g, ' ').trim();
+    if (!k || !/[\u0621-\u064A]/.test(k)) return Promise.resolve(t);
+    if (AG_TK.has(k)) return Promise.resolve(AG_TK.get(k));
+    const Sy = window.W777_SYNC; if (!Sy || !Sy.isOn() || !(AG.cfg && AG.cfg.ai_enabled)) return Promise.resolve(t);
+    return Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tashkeel_text: String(t).slice(0, 1500) }) }) // التشكيل اللي كاين (الأرقام، التحية) كيبقى
+      .then(r => r.json()).then(j => {
+        if (!j || !j.ok || !j.text) return t;
+        AG_TK.set(k, j.text); while (AG_TK.size > 300) AG_TK.delete(AG_TK.keys().next().value);
+        try { if (k.length < 400) localStorage.setItem(AG_TK_KEY, JSON.stringify([...AG_TK].filter(([a]) => a.length < 400).slice(-300))); } catch (e) { /* */ }
+        return j.text;
+      }).catch(() => t);
+  }
   const agMouthK = () => { let v = 'normal'; try { v = localStorage.getItem('w777_mouth') || 'normal'; } catch (e) { /* */ } return AG_MOUTH[v] ? v : 'normal'; };
   const agVoiceOn = () => { try { return localStorage.getItem('w777_agent_voice') !== '0'; } catch (e) { return true; } };
   const AGV = { ctx: null, an: null, buf: null, src: null, q: [], playing: false, gen: 0, cloudOff: 0, synth: false, said: 0, pend: '', pulse: 0, t0: 0, first: true, synthGen: -1, ext: false };
@@ -4105,7 +4120,8 @@
     // 🎙️ v302: الجملة كتبدا بجملة مسجّلة بصوت المدير ← التسجيلة، والباقي بالصوت العادي
     const ph = agPhraseOf(txt);
     if (ph) { AGV.q.push({ txt: ph.p.text, gen, rec: true, audio: agRecBuf(ph.p) }); txt = ph.rest; if (!txt || /^[\d\s.,:-]*$/.test(txt)) { if (!AGV.playing) agPlayNext(); return; } }
-    const item = { txt, gen };
+    const item = { txt, gen, t0: performance.now() };
+    if (agSayTash() && /[\u0621-\u064A]/.test(txt)) item.tk = agTashFetch(txt); // v317
     item.audio = agCloudOK() && AGV.synthGen !== gen ? agFetchVoice(txt).catch(() => null) : Promise.resolve(null);
     AGV.q.push(item);
     if (!AGV.playing) agPlayNext();
@@ -4156,7 +4172,9 @@
     }
     if (agCloudOK() && !buf && !late && AGV.synthGen !== it.gen) AGV.cloudOff = Date.now() + 90000; // الصوت الطبيعي ما خدمش: دقيقة ونص بصوت المتصفح ومن بعد كنعاودو
     if (!agTTS()) { agVoiceTip('novoice'); agPlayNext(); return; }
-    const tag = AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(it.txt)); // v302: ذاكرة النطق حتى فصوت الجهاز
+    let say = it.txt;
+    if (it.tk) { say = await Promise.race([it.tk, new Promise(r => setTimeout(() => r(it.txt), Math.max(300, 2400 - (performance.now() - it.t0))))]); if (it.gen !== AGV.gen) return; } // v317: الجملة المشكولة
+    const tag = AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(say)); // v302: ذاكرة النطق حتى فصوت الجهاز
     u.lang = tag; const v = agVoice(tag); if (v) u.voice = v;
     if (!v && speechSynthesis.getVoices().length) { agVoiceTip('novoice'); agStage(false); AGV.playing = false; AGV.q = []; return; }
     const pf = agDevProf(); // 🎙️ v310: طريقة كلام المدير
@@ -5116,7 +5134,7 @@
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: agTrim(AG.history), lang: agLang(), ctx, stream: true, tashkeel: agTash() || agSayTash(), tash_for: agTash() ? 'show' : 'voice' }),
+      body: JSON.stringify({ messages: agTrim(AG.history), lang: agLang(), ctx, stream: true, tashkeel: agTash() }),
     });
     if (!/event-stream/.test(res.headers.get('content-type') || '') || !res.body) return res.json();
     // البث المباشر: الكلمات كيبانو وهوما كيتكتبو
@@ -5222,6 +5240,11 @@
       }
     } finally { AG.busy = false; AG.live = null; agRender(); agMood('happy', null, 2200); }
     if (ck && finalTxt && !usedTools && finalTxt.length > 20) agCachePut(ck, finalTxt);
+    // v317: «الفصحى المشكولة»: التشكيل اللي كيبان كيتصحح بنفس «المشكِّل» الدقيق
+    if (finalTxt && agTash() && !agCtParts(finalTxt)) {
+      const m = [...AG.view].reverse().find(x => x.who === 'bot' && x.text === finalTxt);
+      if (m) agTashFetch(finalTxt.replace(AG_HAR, '')).then(t2 => { if (t2 && t2 !== finalTxt && /[\u064B-\u0652]/.test(t2)) { m.text = t2; if (AG.open) agRender(); } });
+    }
   }
   /* ---------- المساعد المحلي (فابور، بلا AI): أزرار + كلمات مفتاحية فـ 6 لغات ---------- */
   const LX = {
@@ -13541,6 +13564,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v317: ['🗣️ تشكيل أدق لصوت منير: كل جملة كتمر على «مُشكِّل» مخصّص قبل ما تتقرا (99% من الحركات صحيحة فالتجربة)', '👨‍🏫 «الفصحى المشكولة»: التشكيل اللي كيبان فالشاشة كيتصحّح حتى هو'],
     v316: ['🗣️ منير كينطق العربية مزيان بصوت الجهاز: الجواب كيتكتب بالتشكيل للصوت (التشكيل ما كيبانش فالشاشة)', '🔢 الأثمان والمساحات كتتقرا صحيحة: «700 000 درهم»، «92 مترًا مربعًا»، «6,5%»'],
     v315: ['⚡ منير كيعرف العقارات المتاحة ديالك من الأول ← «شنو عندكم؟» و«عطيني شقة فحي…» كيتجاوبو فالحين بلا انتظار البحث'],
     v314: ['🗣️ منير: تبديل اللغة فالحين (محادثة جديدة باللغة الجديدة)، والعربية ← الفصحى', '🎯 أجوبة أدق وبلا كلام عام، والصوت كيبدا أسرع'],
