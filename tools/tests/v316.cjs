@@ -63,9 +63,9 @@ let ANSWER = ANS;
   await p.evaluate(() => { localStorage.w777_tashkeel = 'all'; });
   r = await ask('وماذا لديكم في الرباط؟', 2500);
   if (!r.body || r.body.tashkeel !== true || !/يَوجد فَي مَكناس/.test(r.shown)) bad.push('show mode ' + JSON.stringify({ tk: r.body && r.body.tashkeel, s: r.shown.slice(-60) }));
-  // 3b) المشكِّل بطيء (5 ث) ← الصوت ما كيتسناش أكثر من ~2.4 ث (كيقرا بلا تشكيل)
+  // 3b) المشكِّل بطيء (5 ث) ← الصوت ما كيتسناش أكثر من ~3.2 ث (كيقرا بلا تشكيل)
   await p.evaluate(() => { localStorage.w777_tashkeel = 'learn'; }); tkDelay = 5000; ANSWER = 'توجد في فاس فيلا جميلة بثمن 3 200 000 درهم. هل تريد صورها؟ ';
-  r = await ask('هل لديكم فيلا في فاس؟', 3600);
+  r = await ask('هل لديكم فيلا في فاس؟', 4600);
   if (!/توجد في فاس/.test(r.said)) bad.push('slow diacritizer blocked the voice ' + r.said.slice(-80));
   tkDelay = 0; ANSWER = ANS;
   await p.evaluate(() => { localStorage.w777_tashkeel = 'learn'; });

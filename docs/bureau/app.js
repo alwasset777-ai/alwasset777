@@ -4120,7 +4120,7 @@
     // 🎙️ v302: الجملة كتبدا بجملة مسجّلة بصوت المدير ← التسجيلة، والباقي بالصوت العادي
     const ph = agPhraseOf(txt);
     if (ph) { AGV.q.push({ txt: ph.p.text, gen, rec: true, audio: agRecBuf(ph.p) }); txt = ph.rest; if (!txt || /^[\d\s.,:-]*$/.test(txt)) { if (!AGV.playing) agPlayNext(); return; } }
-    const item = { txt, gen, t0: performance.now() };
+    const item = { txt, gen, t0: performance.now(), lim: !AGV.q.length && !AGV.playing ? 3200 : 4500 }; // v317: أقصى انتظار للتشكيل (القياس: 1–4 ث)
     if (agSayTash() && /[\u0621-\u064A]/.test(txt)) item.tk = agTashFetch(txt); // v317
     item.audio = agCloudOK() && AGV.synthGen !== gen ? agFetchVoice(txt).catch(() => null) : Promise.resolve(null);
     AGV.q.push(item);
@@ -4173,7 +4173,7 @@
     if (agCloudOK() && !buf && !late && AGV.synthGen !== it.gen) AGV.cloudOff = Date.now() + 90000; // الصوت الطبيعي ما خدمش: دقيقة ونص بصوت المتصفح ومن بعد كنعاودو
     if (!agTTS()) { agVoiceTip('novoice'); agPlayNext(); return; }
     let say = it.txt;
-    if (it.tk) { say = await Promise.race([it.tk, new Promise(r => setTimeout(() => r(it.txt), Math.max(300, 2400 - (performance.now() - it.t0))))]); if (it.gen !== AGV.gen) return; } // v317: الجملة المشكولة
+    if (it.tk) { say = await Promise.race([it.tk, new Promise(r => setTimeout(() => r(it.txt), Math.max(300, (it.lim || 2400) - (performance.now() - it.t0))))]); if (it.gen !== AGV.gen) return; } // v317: الجملة المشكولة
     const tag = AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(say)); // v302: ذاكرة النطق حتى فصوت الجهاز
     u.lang = tag; const v = agVoice(tag); if (v) u.voice = v;
     if (!v && speechSynthesis.getVoices().length) { agVoiceTip('novoice'); agStage(false); AGV.playing = false; AGV.q = []; return; }
