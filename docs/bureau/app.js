@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v312'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v313'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1292,7 +1292,7 @@
   function sessionGone() {
     if (sessionGone.busy) return; sessionGone.busy = true;
     S.role = null; S.kind = null; S.dir = null; S.agency = null; S.roleFor = null; S.net = null; myReset();
-    ['w777_role', 'w777_agent_my', 'w777_agc1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* */ } });
+    ['w777_role', 'w777_agent_my', 'w777_agc1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* */ } }); try { Object.keys(localStorage).filter(k => k.startsWith('w777_hn_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ }
     try { const em = window.W777_SYNC.relogin(); if (em && em.includes('@') && !/@alwasset777\.ma$/.test(em)) { authMail = em; localStorage.setItem('w777_last_email', em); } } catch (e) { /* */ }
     AG.my = null; try { agPaintButton(); } catch (e) { /* */ }
     toast('SESSION_EXPIRED');
@@ -1301,7 +1301,7 @@
   function gateLogout() {
     const Sy = window.W777_SYNC;
     Sy.signOut(); S.role = null; S.kind = null; S.dir = null; S.agency = null; S.roleFor = null; S.net = null; myReset();
-    ['w777_role', 'w777_agent_my', 'w777_agc1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* */ } });
+    ['w777_role', 'w777_agent_my', 'w777_agc1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* */ } }); try { Object.keys(localStorage).filter(k => k.startsWith('w777_hn_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ }
     AG.my = null; agPaintButton();
     if (location.hash !== '#/') location.hash = '#/'; else route();
   }
@@ -3782,7 +3782,7 @@
     if (b('cl-sync')) b('cl-sync').onclick = async () => { await Sy.syncNow(); viewSettings(); };
     if (b('cl-out')) b('cl-out').onclick = async () => {
       if (!(await confirmBox('تسجيل الخروج من المزامنة؟ البيانات تبقى على هذا الجهاز.', 'خروج', false))) return;
-      Sy.signOut(); S.role = null; S.kind = null; S.dir = null; S.agency = null; S.roleFor = null; S.net = null; localStorage.removeItem('w777_role'); localStorage.removeItem('w777_agent_my'); localStorage.removeItem('w777_agc1'); AG.my = null; agPaintButton(); viewSettings();
+      Sy.signOut(); S.role = null; S.kind = null; S.dir = null; S.agency = null; S.roleFor = null; S.net = null; localStorage.removeItem('w777_role'); localStorage.removeItem('w777_agent_my'); localStorage.removeItem('w777_agc1'); try { Object.keys(localStorage).filter(k => k.startsWith('w777_hn_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ } AG.my = null; agPaintButton(); viewSettings();
     };
     const go = async up => {
       const v = collect($('#cl-form'));
@@ -4626,7 +4626,7 @@
     const rec = new SR();
     rec.lang = AG_SR_LANG[agLang()] || 'ar-MA';
     rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    let finalText = '';
+    let finalText = '', quiet = 0;
     rec.onresult = e => {
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -4634,13 +4634,15 @@
         if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
       }
       ta.value = (finalText + interim).trim();
+      // ⚡ v313: 1.1 ث بلا كلمة جديدة ← كنصيفطو (المتصفح كان كيتسنى حتى 3–5 ث قبل ما يسالي)
+      clearTimeout(quiet); if (ta.value) quiet = setTimeout(() => { try { rec.stop(); } catch (x) { /* */ } }, window.W777_SR_QUIET || 1100);
     };
     rec.onerror = e => {
       const m = { 'not-allowed': '🎤 عطي الإذن للميكروفون من إعدادات المتصفح', 'no-speech': '🎤 ما سمعت والو، عاود', network: '🎤 خاص الإنترنت باش يخدم الصوت' }[e.error];
       if (m) toast(m, 3500);
     };
     rec.onend = () => {
-      agRec = null; mic.classList.remove('on'); ta.placeholder = agT().ph;
+      clearTimeout(quiet); agRec = null; mic.classList.remove('on'); ta.placeholder = agT().ph;
       const v = (finalText || ta.value).trim();
       if (v && !AG.busy) { ta.value = ''; agSend(pre ? pre + v : v); }
     };
@@ -4715,11 +4717,14 @@
   let agPinged = 0;
   function agPing() {
     const Sy = window.W777_SYNC;
-    if (!agAI() || !Sy || !Sy.isOn() || Date.now() - agPinged < 240000) return;
+    if (!agAI() || !Sy || !Sy.isOn() || Date.now() - agPinged < 240000 || DB.isDemo) return;
     agPinged = Date.now();
     Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ping: true }) }).catch(() => {});
   }
   let agGreeted = 0;
+  // ⚡ v313: الخادم ديال منير كيتسخّن 4 ث من بعد الفتح وملي ترجع للتطبيق ← أول سؤال ما كيتسناش «الإقلاع البارد»
+  setTimeout(() => { try { agPing(); } catch (e) { /* */ } }, 4000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') try { agPing(); } catch (e) { /* */ } });
   // 🖼️ v208: خلفية دائرة منير كتبدل حسب الخدمة (الأكاديمية ← صورة تعليمية…)
   const AG_BG = [[/^#\/learn/, 'academy', 'i', '#1f4d36'], [/^#\/game/, 'games', 'i', '#5c0a14'], [/^#\/guide/, 'guide', 'i', '#3a0a10'],
     [/^#\/(estimate)/, 'estimate', 'p'], [/^#\/matching/, 'matching', 'p'], [/^#\/rental/, 'rentals', 'i', '#2b2410'], [/^#\/projects/, 'projects', 'p'],
@@ -9225,31 +9230,59 @@
     const n = h.querySelector('[data-cty-no]'); if (n) n.onclick = () => h.remove();
   }
   document.addEventListener('change', e => { const i = e.target; if (i && i.matches && i.matches('input[name="country"]')) ctyHint(i); });
-  async function homeNetwork() {
-    let dir;
-    try { await refreshRole(); if (!inNetwork()) return; dir = await loadDir(); } catch (e) { return; }
-    if ((location.hash || '#/') !== '#/' && location.hash !== '#') return;
-    const live = dir.filter(a => a.active);
-    // الأعلام: كل دولة فيها مشترك
-    // كنجمعو حسب الدولة (ISO): «ألمانيا» و«Deuschland» = نفس الدولة، والسمية كتبان بالعربية
-    const cnt = {};
-    live.forEach(a => { const c = (a.country || 'المغرب').trim(); if (!c || c === 'خارج المغرب') return; const iso = isoOf(c), k = iso || c;
-      if (!cnt[k]) cnt[k] = { iso, name: iso === 'MA' ? 'المغرب' : iso ? ctyAr(iso) : c, n: 0 }; cnt[k].n++; });
+  // ⚡ v313: النسخة المحفوظة ديال الرئيسية (الأعلام + الستوريات) — فهاد الجهاز وبحساب صاحبو فقط
+  const hnKey = () => 'w777_hn_' + ((window.W777_SYNC && window.W777_SYNC.uid && window.W777_SYNC.uid()) || '');
+  function hnLoad() { try { const j = JSON.parse(localStorage.getItem(hnKey()) || 'null'); return j && Array.isArray(j.f) && typeof j.r === 'string' ? j : null; } catch (e) { return null; } }
+  function hnSave(x) { try { localStorage.setItem(hnKey(), JSON.stringify(x)); } catch (e) { /* */ } }
+  function hnFlags(items) {
     const fl = $('#home-flags');
-    const items = Object.values(cnt).sort((x, y) => y.n - x.n).map(x => [x.name, x.n, x.iso]);
-    if (fl && items.length) {
+    if (fl && items && items.length) {
+      const k = JSON.stringify(items); if (fl._k === k && fl.querySelector('.fl-item')) return; fl._k = k; // نفس الدول ← ما نعاودوش الرسم (الحركة ما كتعاودش من الأول)
       const one = items.map(([c, n, iso]) => `<button type="button" class="fl-item" data-iso="${esc(iso || '')}" data-cty="${esc(c)}" title="${esc(c)} — ${n} · شوف المشتركين"><span class="fl-emoji">${flagIso(iso)}</span>${esc(c)}<small>${n}</small></button>`).join('');
       fl.innerHTML = `<span class="fl-globe" role="img" aria-label="دول المشتركين" title="دول المشتركين"></span><div class="fl-view"><div class="fl-track${items.length >= 2 ? ' moving' : ''}" style="--fn:${items.length}">${one}${items.length >= 2 ? one + one : ''}</div></div>`;
       fl.classList.remove('hidden');
       fl.onclick = e => { const b = e.target.closest('.fl-item'); if (b) countryModal(b.dataset.iso, b.dataset.cty); };
       placeLang();
     }
+  }
+  function hnRail(html) {
+    const rail = (matchMedia('(max-width: 959px)').matches && $('#hd-rail')) || $('#home-rail');
+    if (!rail || !html) return;
+    if (rail._h === html && rail.querySelector('.pr-item')) return; rail._h = html;
+    rail.innerHTML = html;
+    rail.classList.remove('hidden');
+    rail.onclick = e => {
+      if (e.target.closest('.pr-story-add')) { e.preventDefault(); storyComposer(); return; }
+      const a = e.target.closest('[data-st]'); if (a) { e.preventDefault(); storyView(a.dataset.st); }
+    };
+  }
+  async function homeNetwork() {
+    // ⚡ v313: آخر نسخة (الأعلام + الستوريات) كتبان فالحين، والسحابة كتجددها من بعد
+    const onHome = () => (location.hash || '#/') === '#/' || location.hash === '#';
+    const snap = hnLoad(); if (snap && onHome()) { hnFlags(snap.f); hnRail(snap.r); }
+    let dir, sts;
+    try {
+      const rr = refreshRole();
+      if (!inNetwork()) await rr; // الدور معروف من الجهاز ← ما نتسناوش السحابة
+      if (!inNetwork()) return;
+      // الدليل والستوريات فنفس الوقت (قبل: وحدة من بعد وحدة)
+      [dir, sts] = await Promise.all([loadDir(), loadStories().catch(() => [])]);
+    } catch (e) { return; }
+    if (!onHome()) return;
+    const live = dir.filter(a => a.active);
+    // الأعلام: كل دولة فيها مشترك
+    // كنجمعو حسب الدولة (ISO): «ألمانيا» و«Deuschland» = نفس الدولة، والسمية كتبان بالعربية
+    const cnt = {};
+    live.forEach(a => { const c = (a.country || 'المغرب').trim(); if (!c || c === 'خارج المغرب') return; const iso = isoOf(c), k = iso || c;
+      if (!cnt[k]) cnt[k] = { iso, name: iso === 'MA' ? 'المغرب' : iso ? ctyAr(iso) : c, n: 0 }; cnt[k].n++; });
+    const items = Object.values(cnt).sort((x, y) => y.n - x.n).map(x => [x.name, x.n, x.iso]);
+    hnFlags(items);
     // شريط الشركاء: الشعارات (ولا الصور) ديال المشتركين
     // 📌 v254: فالتيليفون الستوريات كيتحطو فالرأس (#hd-rail) بين الشعار والمزامنة، والخانة القديمة كتختفي
     const rail = (matchMedia('(max-width: 959px)').matches && $('#hd-rail')) || $('#home-rail');
     if (!rail) return;
     // الستوري: اللي عندو ستوري كيبان أول بإطار ملون (رمادي إلا شافو)
-    const sts = await loadStories(), groups = stGroups(sts, dir), seen = stSeen();
+    const groups = stGroups(sts || [], dir), seen = stSeen();
     const ring = uid => { const g = groups.find(x => x.uid === uid); return g ? ` has-st${g.items.every(i => seen[i.id]) ? ' st-seen' : ''}" data-st="${g.uid}` : ''; };
     const officeUid = (groups.find(g => g.office) || {}).uid || '';
     const withLogo = live.filter(a => a.logo || a.photo || groups.some(g => g.uid === a.uid))
@@ -9259,12 +9292,9 @@
     const myKind = S.kind && KINDS[S.kind];
     const plus = myKind && !(S.agency || {}).logo ? `<a class="pr-item pr-add" href="#/${myKind.route}/me" title="زيد الشعار ديالك">＋<small>شعارك</small></a>` : '';
     const moving = tiles.length > 6;
-    rail.innerHTML = `<button class="pr-item pr-story-add" type="button" title="ستوري جديد" aria-label="ستوري جديد">＋<small>ستوري</small></button><div class="pr-view"><div class="pr-track${moving ? ' moving' : ''}" style="--n:${tiles.length}">${tiles.join('')}${moving ? `<span class="pr-dup">${tiles.join('')}</span>` : ''}</div></div>${plus}`;
-    rail.classList.remove('hidden');
-    rail.onclick = e => {
-      if (e.target.closest('.pr-story-add')) { e.preventDefault(); storyComposer(); return; }
-      const a = e.target.closest('[data-st]'); if (a) { e.preventDefault(); storyView(a.dataset.st); }
-    };
+    const railHtml = `<button class="pr-item pr-story-add" type="button" title="ستوري جديد" aria-label="ستوري جديد">＋<small>ستوري</small></button><div class="pr-view"><div class="pr-track${moving ? ' moving' : ''}" style="--n:${tiles.length}">${tiles.join('')}${moving ? `<span class="pr-dup">${tiles.join('')}</span>` : ''}</div></div>${plus}`;
+    hnRail(railHtml);
+    hnSave({ f: items, r: railHtml });
   }
 
   /* ============================================================
@@ -13469,6 +13499,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v313: ['⚡ الستوريات والدول فالرئيسية كيبانو فالحين ملي كتحل التطبيق', '🎤 منير كيجاوب أسرع ملي كتهضر معاه (كيصيفط من بعد ثانية ديال السكات)'],
     v312: ['⬇️ زر «حدّث دابا» فالرئيسية ملي تكون كاينة نسخة جديدة — بلا ما تمشي للإعدادات'],
     v311: ['🔄 التحديث ولا أسرع: ملي ترجع للتطبيق فالماك ولا التيليفون كيجيب آخر نسخة بوحدو', '📲 فالإعدادات ← «التطبيق»: كيقولك واش عندك آخر نسخة ولا كاينة أحدث'],
     v270: ['🧰 صور جديدة لدوائر «خدمات المجموعة» (الكتابة الكحلة واضحة، من تصميم المدير)'],
