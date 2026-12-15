@@ -194,7 +194,7 @@ async function addPhotos(page, base) {
 
 // معلومات خيالية إضافية للدليل والفيديوهات: الأمثلة بلا شارة «مثال»، مواعيد اليوم، عقود كراء، مداخيل، GPS
 async function seedExtras(page) {
-  await page.evaluate(async () => { const DB = window.W777_DB; for (const x of await DB.all('properties')) { if (x.demo) { x.demo = false; await DB.saveRec('properties', x); } } });
+  await page.evaluate(async () => { const DB = window.W777_DB; for (const x of await DB.all('properties')) { if (x.demo) { x.demo = false; x.ref = String(x.ref || '').replace(/^W777-000(\d)$/, 'W777-010$1'); await DB.saveRec('properties', x); } } });
   await page.evaluate(async () => { const DB = window.W777_DB, d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), pr = (await DB.all('properties'))[1] || {};
     const A = [['a-g1', 0, '10:00', 'visit', 'يوسف المرابط'], ['a-g2', 0, '16:00', 'signing', 'نادية الشرقاوي'], ['a-g3', 1, '11:30', 'visit', 'كريم بنعلي']];
     const G = ['33.8935, -5.5473', '33.8812, -5.5321', '33.9021, -5.5602', '33.8768, -5.5701', '33.8990, -5.5205', '33.8701, -5.5450'];
@@ -206,6 +206,7 @@ async function seedExtras(page) {
     const L = []; for (let n = 0; n < 6; n++) { L.push({ id: 'g-in' + n, type: 'in', cat: 'عمولة بيع', amount: 18000 + n * 4500, date: ym(n) + '-12', note: 'عمولة' }, { id: 'g-out' + n, type: 'out', cat: 'إشهار', amount: 1500 + n * 300, date: ym(n) + '-15', note: 'إشهار' }); }
     await DB.setMeta('ledger', L.map(x => Object.assign(x, { updatedAt: new Date().toISOString() })));
     for (const [id, n, time, type, name] of A) await DB.saveRec('appointments', { id, createdAt: new Date().toISOString(), client: { name, phone: '0600000000' }, date: d(n), time, type, remind: '30', place: 'الرياض، مكناس', status: 'planned', reqId: '', propId: pr.id || '', notes: '' }); });
+  await page.evaluate(async () => { if (window.W777_TEST && window.W777_TEST.loadAll) await window.W777_TEST.loadAll(); });
 }
 
 module.exports = { install, login, addPhotos, seedExtras, ME, agencies };
