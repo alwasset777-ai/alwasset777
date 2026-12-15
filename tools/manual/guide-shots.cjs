@@ -4,7 +4,9 @@
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs');
 const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const BASE = 'http://localhost:8777/bureau/';
-const OUT = process.argv[2] || path.join(__dirname, '../../docs/bureau/guide'); const ONLY = process.argv.slice(3);
+// UI=fr: الواجهة بالفرنسية (ترجمة التطبيق، كتحتاج الإنترنت) ← docs/bureau/guide/fr (التطبيق كيختارها ملي اللغة فرنسية)
+const UI = process.env.UI || ''; const XW = UI ? 1800 : 0;
+const OUT = process.argv[2] || path.join(__dirname, '../../docs/bureau/guide' + (UI ? '/' + UI : '')); const ONLY = process.argv.slice(3);
 const TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'gshots-'));
 const TILE = fs.readFileSync(path.join(__dirname, 'map-tile.png'));
 const IMG = fs.readFileSync(path.join(__dirname, '../../docs/bureau/game/img/salon.webp'));
@@ -34,8 +36,8 @@ const SVC_K = {
   const ctx = async (extra) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, serviceWorkers: 'block', isMobile: true, hasTouch: true });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept().catch(() => {}));
-    await p.addInitScript(() => { Object.assign(localStorage, { w777_agent_voice: '0', w777_guide_seen: '1', w777_guide_hide: '1', w777_open_sound: '0', w777_lite: '1', w777_tip_media: '1', w777_lang_auto: '1' }); });
-    await p.route(/googleapis|gstatic|unpkg|jsdelivr|cdnjs|vercel\.app|translate/, r => r.abort());
+    await p.addInitScript(() => { Object.assign(localStorage, { w777_agent_voice: '0', w777_guide_seen: '1', w777_guide_hide: '1', w777_open_sound: '0', w777_lite: '1', w777_tip_media: '1', w777_lang_auto: '1' }); }); if (UI) await p.addInitScript(ui => { localStorage.w777_lang = ui; }, UI);
+    await p.route(UI ? /fonts\.googleapis|gstatic|unpkg|jsdelivr|cdnjs|vercel\.app/ : /googleapis|gstatic|unpkg|jsdelivr|cdnjs|vercel\.app|translate/, r => r.abort());
     await F.install(p);
     await p.route(/tile\.openstreetmap\.org/, r => r.fulfill({ body: TILE, contentType: 'image/png' }));
     await p.route(/\/storage\/v1\/object\/public\/w777-catalog\//, r => r.fulfill({ body: IMG, contentType: 'image/webp' }));
@@ -50,7 +52,7 @@ const SVC_K = {
   let n = 0;
   const shot = async (p, id) => {
     if (ONLY.length && !ONLY.includes(id)) return;
-    await p.waitForTimeout(700); await clean(p);
+    await p.waitForTimeout(700 + XW); await clean(p);
     const png = path.join(TMP, id + '.png'); await p.screenshot({ path: png });
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-quality', '66', '-compression_level', '6', path.join(OUT, id + '.webp')]);
     n++; console.log('✓', id);
@@ -63,16 +65,17 @@ const SVC_K = {
 
   // 0) الزائر بلا حساب (وضع الزائر) + صفحة التثبيت + شاشة الدخول
   { const p = await ctx();
-    await p.goto(BASE + 'install.html'); await p.waitForTimeout(1500); await shot(p, 'a01-welcome');
+    await p.goto(BASE + 'install.html' + (UI ? '?lang=' + UI : '')); await p.waitForTimeout(1500); await shot(p, 'a01-welcome');
     await p.goto(BASE + '?gate=visit#/'); await p.waitForTimeout(2600); await shot(p, 'a01b-visit');
     await p.goto(BASE + '?gate=1#/'); await p.waitForTimeout(1800); await shot(p, 'k01-email');
     await p.context().close(); }
   { // الدخول بالكود (بحال shots.cjs)
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, serviceWorkers: 'block', isMobile: true, hasTouch: true }); const a = await c.newPage();
     const user = { id: '22222222-2222-2222-2222-222222222222', email: 'nouveau@exemple.ma', factors: [] };
-    await a.addInitScript(() => { localStorage.w777_open_sound = '0'; localStorage.w777_lite = '1'; });
-    await a.route(/translate|fonts\.googleapis|gstatic/, r => r.abort());
+    await a.addInitScript(ui => { localStorage.w777_open_sound = '0'; localStorage.w777_lite = '1'; if (ui) localStorage.w777_lang = ui; }, UI);
+    await a.route(UI ? /fonts\.googleapis|gstatic/ : /translate|fonts\.googleapis|gstatic/, r => r.abort());
     await a.route(/\/(rest|storage|functions)\/v1\//, r => r.fulfill({ json: [] }));
+    if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
     await a.route(/\/rest\/v1\/rpc\/w777_is_admin/, r => r.fulfill({ json: false }));
     await a.route(/\/rest\/v1\/rpc\/w777_my_status/, r => r.fulfill({ json: { admin: false, staff: false, member: false, ok: true, email: user.email } }));
     await a.route(/\/auth\/v1\/otp/, r => r.fulfill({ json: {} }));
