@@ -34,7 +34,7 @@ const M = [
 ];
 const agencies = M.map(([uid, code, name, kind, city, country, district, services], i) => ({
   uid, code, name, kind, city, country, district, services, active: true, phone: uid === ME ? '+212777777959' : `06000${String(100 + i).padStart(5, '0')}`,
-  email: uid === ME ? 'alwasset777@gmail.com' : `contact${i}@exemple.ma`, about: uid === ME ? 'مع الوسيط… حلك بسيط' : 'عضو فشبكة الوسيط 777 — خدمة احترافية وثقة.',
+  email: uid === ME ? 'contact@alwasset777.ma' : `contact${i}@exemple.ma`, about: uid === ME ? 'مع الوسيط… حلك بسيط' : 'عضو فشبكة الوسيط 777 — خدمة احترافية وثقة.',
   budget: kind === 'investor' ? 5000000 : null, invest_modes: kind === 'investor' ? ['شراكة', 'تمويل'] : null, gps: null,
   terms_at: ago(400), photo: null, logo: null, id_ok: true, sub_until: day(300), created_at: ago(900),
 }));
@@ -148,7 +148,7 @@ async function install(page) {
       if (f && fs.existsSync(f)) return r.fulfill({ body: fs.readFileSync(f), contentType: 'image/webp' });
       return r.fulfill({ status: meth === 'GET' ? 404 : 200, json: meth === 'GET' ? {} : [] });
     }
-    if (pth.startsWith('/functions/v1/')) return r.fulfill({ json: { ok: true, reply: 'مرحبا! أنا منير، المساعد ديال الوسيط 777 🤖' } });
+    if (pth.startsWith('/functions/v1/')) return r.fulfill({ json: { ok: true, reply: 'مرحبا! أنا منير، مساعد مجموعة الوسيط 🤖', stop_reason: 'end_turn', content: [{ type: 'text', text: 'اليوم عندك موعدان: زيارة الفيلا W777-0002 في الرياض على الساعة 10:00 مع يوسف المرابط، وتوقيع الوعد بالبيع على الساعة 16:00. وعندك زبونان تجب متابعتهما اليوم: نادية الشرقاوي ويوسف المرابط.' }] } });
     const rpc = pth.match(/\/rest\/v1\/rpc\/(\w+)/);
     if (rpc) return r.fulfill({ json: rpc[1] in RPC ? RPC[rpc[1]] : null });
     const t = (pth.match(/\/rest\/v1\/(\w+)/) || [])[1];
@@ -192,4 +192,20 @@ async function addPhotos(page, base) {
   await page.reload(); await page.waitForTimeout(1500);
 }
 
-module.exports = { install, login, addPhotos, ME, agencies };
+// معلومات خيالية إضافية للدليل والفيديوهات: الأمثلة بلا شارة «مثال»، مواعيد اليوم، عقود كراء، مداخيل، GPS
+async function seedExtras(page) {
+  await page.evaluate(async () => { const DB = window.W777_DB; for (const x of await DB.all('properties')) { if (x.demo) { x.demo = false; await DB.saveRec('properties', x); } } });
+  await page.evaluate(async () => { const DB = window.W777_DB, d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), pr = (await DB.all('properties'))[1] || {};
+    const A = [['a-g1', 0, '10:00', 'visit', 'يوسف المرابط'], ['a-g2', 0, '16:00', 'signing', 'نادية الشرقاوي'], ['a-g3', 1, '11:30', 'visit', 'كريم بنعلي']];
+    const G = ['33.8935, -5.5473', '33.8812, -5.5321', '33.9021, -5.5602', '33.8768, -5.5701', '33.8990, -5.5205', '33.8701, -5.5450'];
+    { const all = await DB.all('properties'); for (let i = 0; i < all.length; i++) { all[i].gps = G[i % G.length]; await DB.saveRec('properties', all[i]); } }
+    const ym = n => { const t = new Date(); t.setMonth(t.getMonth() - n); return t.toISOString().slice(0, 7); }, pay = {}; [1, 2, 3].forEach(n => { pay[ym(n)] = { paid: 3200, date: ym(n) + '-03', method: 'cash' }; });
+    await DB.setMeta('leases', [
+      { id: 'l-g1', propId: '', propLabel: 'شقة مرجان 2، مكناس', tenant: { name: 'سعيد العمراني', phone: '0600000301' }, owner: { name: 'حسن' }, rent: 3200, deposit: 6400, dueDay: 5, feePct: 10, start: ym(4) + '-01', payments: pay, updatedAt: new Date().toISOString() },
+      { id: 'l-g2', propId: '', propLabel: 'محل تجاري حمرية', tenant: { name: 'شركة النور', phone: '0600000302' }, owner: { name: 'لطيفة' }, rent: 6500, deposit: 13000, dueDay: 1, feePct: 8, start: ym(2) + '-01', payments: { [ym(1)]: { paid: 6500, date: ym(1) + '-02' } }, updatedAt: new Date().toISOString() }]);
+    const L = []; for (let n = 0; n < 6; n++) { L.push({ id: 'g-in' + n, type: 'in', cat: 'عمولة بيع', amount: 18000 + n * 4500, date: ym(n) + '-12', note: 'عمولة' }, { id: 'g-out' + n, type: 'out', cat: 'إشهار', amount: 1500 + n * 300, date: ym(n) + '-15', note: 'إشهار' }); }
+    await DB.setMeta('ledger', L.map(x => Object.assign(x, { updatedAt: new Date().toISOString() })));
+    for (const [id, n, time, type, name] of A) await DB.saveRec('appointments', { id, createdAt: new Date().toISOString(), client: { name, phone: '0600000000' }, date: d(n), time, type, remind: '30', place: 'الرياض، مكناس', status: 'planned', reqId: '', propId: pr.id || '', notes: '' }); });
+}
+
+module.exports = { install, login, addPhotos, seedExtras, ME, agencies };

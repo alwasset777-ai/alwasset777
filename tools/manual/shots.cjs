@@ -12,7 +12,7 @@ const CERTS = [
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const mk = async () => { const c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, serviceWorkers: 'block', isMobile: true, hasTouch: true });
     const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
-    await p.addInitScript(ui => { localStorage.w777_agent_voice = '0'; localStorage.w777_guide_seen = '1'; if (ui) localStorage.w777_lang = ui; }, UI);
+    await p.addInitScript(ui => { localStorage.w777_agent_voice = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; if (ui) localStorage.w777_lang = ui; }, UI);
     await p.route(UI ? /fonts\.googleapis|gstatic|unpkg|jsdelivr|cdnjs|tile\.|openstreetmap|vercel\.app/ : /googleapis|gstatic|unpkg|jsdelivr|cdnjs|tile\.|openstreetmap|vercel\.app/, r => r.abort()); await F.install(p);
     await p.route(/\/rest\/v1\/rpc\/w777_certs/, r => r.fulfill({ json: CERTS }));
     await p.route(/\/rest\/v1\/rpc\/w777_cert_uids/, r => r.fulfill({ json: [] }));
@@ -39,7 +39,7 @@ const CERTS = [
   // 2) الحساب التجريبي
   const p = await mk(); await p.goto(BASE); await p.waitForTimeout(1500);
   const sd = await p.$('#seed'); if (sd) { await sd.click(); await p.waitForTimeout(1500); }
-  await F.addPhotos(p, BASE); await F.login(p, BASE);
+  await F.addPhotos(p, BASE); await F.seedExtras(p); await F.login(p, BASE);
   await go(p, '#/', 'home', 2200);
   await go(p, '#/properties', 'properties');
   const pid = await p.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('wasset777_bureau'); q.onsuccess = () => r(q.result); }); return new Promise(r => { const q = db.transaction('properties').objectStore('properties').getAll(); q.onsuccess = () => r((q.result.find(x => (x.media || []).length) || q.result[0] || {}).id); }); });

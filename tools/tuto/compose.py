@@ -1,4 +1,4 @@
-# تركيب فيديوهات الدليل: الهاتف (التصوير) داخل إطار بهوية الوسيط 777 + عنوان + شرح كل خطوة + بطاقة البداية والنهاية
+# تركيب فيديوهات الدليل: الهاتف (التصوير) داخل إطار بهوية مجموعة الوسيط + عنوان + شرح كل خطوة + بطاقة البداية والنهاية
 # الاستعمال: python3 tools/tuto/compose.py RAW_DIR OUT_DIR [n1 n2 …]
 import html, json, os, subprocess, sys
 
@@ -7,7 +7,7 @@ APP = f'{ROOT}/docs/bureau'
 W, H = 1080, 1920
 SX, SY, SW, SH = 150, 206, 780, 1440          # مكان الشاشة
 RED, INK = '#c8102e', '#111111'
-APP_URL = 'alwasset777-ai.github.io/alwasset777/bureau'
+APP_URL = 'groupealwasset.vercel.app'
 e = lambda s: html.escape(str(s or ''))
 
 
@@ -77,7 +77,7 @@ h1{{font-size:84px;font-weight:900;line-height:1.15}}
 .k{{font-size:30px}}</style></head><body>{roofs(W, H, .16, '#ffffff', 60)}
 <div class="n">{s['n']:02d}</div>
 <div class="b"><div class="k">المرحلة {s['n']} من {total}</div><div class="r"></div><h1>{e(s['t'])}</h1><div class="t">{e(s['tag'])}</div></div>
-<div class="f"><img src="file://{APP}/icons/logo.png"><div>مجموعة الوسيط 777<div style="font-size:28px;color:#999;font-weight:500">مع الوسيط… حلك بسيط</div></div></div></body></html>"""
+<div class="f"><img src="file://{APP}/icons/logo.png"><div>مجموعة الوسيط<div style="font-size:28px;color:#999;font-weight:500">مع الوسيط… حلك بسيط</div></div></div></body></html>"""
 
 
 def page_outro(s, nxt):

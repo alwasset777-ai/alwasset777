@@ -8,11 +8,11 @@ const BASE = 'http://localhost:8777/bureau/'; const OUT = process.argv[2];
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const mk = async (vp, mobile) => { const c = await b.newContext({ viewport: vp, deviceScaleFactor: 2, serviceWorkers: 'block', isMobile: mobile, hasTouch: mobile });
     const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
-    await p.addInitScript(ui => { localStorage.w777_agent_voice = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_open_sound = '0'; if (ui) localStorage.w777_lang = ui; }, UI);
+    await p.addInitScript(ui => { localStorage.w777_agent_voice = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_open_sound = '0'; if (ui) localStorage.w777_lang = ui; }, UI);
     await p.route(UI ? /fonts\.googleapis|gstatic|unpkg|jsdelivr|cdnjs|tile\.|openstreetmap|vercel\.app/ : /googleapis|gstatic|unpkg|jsdelivr|cdnjs|tile\.|openstreetmap|vercel\.app/, r => r.abort()); await F.install(p);
     await p.goto(BASE); await p.waitForTimeout(1500);
     const sd = await p.$('#seed'); if (sd) { await sd.click(); await p.waitForTimeout(1500); }
-    await F.addPhotos(p, BASE); await F.login(p, BASE); return p; };
+    await F.addPhotos(p, BASE); await F.seedExtras(p); await F.login(p, BASE); return p; };
   const clean = p => p.evaluate(() => { document.querySelectorAll('.wl-mod,.gd-tip,.toast,#splash').forEach(m => m.remove()); window.scrollTo(0, 0); });
   const shot = async (p, name, wait = 1500) => { await p.waitForTimeout(wait + XW); await clean(p); await p.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 76 }); console.log('✓', name); };
   const go = async (p, h, name, wait) => { await p.evaluate(h => { location.hash = h; }, h); await shot(p, name, wait); };

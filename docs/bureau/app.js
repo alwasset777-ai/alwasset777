@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v319'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v320'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1049,10 +1049,10 @@
   }
   // 📤 مشاركة ملفات الدليل: الملف نيت (واتساب، إيميل…) ← ولا الرابط ← ولا واتساب بالرابط
   const SHARE_PDF = {
-    catalog: ['files/guide/catalogue-khadamat-majmouat-alwasset.pdf', 'الكتالوج الشامل — تطبيق مجموعة الوسيط', '📚 الكتالوج الشامل ديال تطبيق مجموعة الوسيط: 53 خدمة ف9 مراحل، كل خدمة بالصورة وشنو هي وكيفاش كتخدم والفائدة ديالها.'],
+    catalog: ['files/guide/catalogue-khadamat-majmouat-alwasset.pdf', 'الكتالوج الشامل — تطبيق مجموعة الوسيط', '📚 الكتالوج الشامل ديال تطبيق مجموعة الوسيط: 62 خدمة ف9 مراحل، كل خدمة بالصورة وشنو هي وكيفاش كتخدم والفائدة ديالها.'],
     malaf: ['files/guide/malaf-taqdimi-majmouat-alwasset.pdf', 'الملف التقديمي — تطبيق مجموعة الوسيط', '💼 تعرّف على تطبيق مجموعة الوسيط: فريق عمل كامل فجيبك (المميزات والحلول لكل مهنة، بالصور).'],
     dalil: ['files/guide/dalil-majmouat-alwasset.pdf', 'الدليل الشامل — تطبيق مجموعة الوسيط', '📘 الدليل الشامل ديال تطبيق مجموعة الوسيط: كل خدمة خطوة بخطوة بالصور.'],
-    catalog_fr: ['files/guide/catalogue-services-groupe-alwasset-fr.pdf', 'Catalogue complet — Application Groupe Al Wasset', '📚 Le catalogue complet de l’application Groupe Al Wasset : 53 services en 9 étapes, chacun en image avec ce que c’est, comment ça marche et ce que vous y gagnez.', 'fr'],
+    catalog_fr: ['files/guide/catalogue-services-groupe-alwasset-fr.pdf', 'Catalogue complet — Application Groupe Al Wasset', '📚 Le catalogue complet de l’application Groupe Al Wasset : 62 services en 9 étapes, chacun en image avec ce que c’est, comment ça marche et ce que vous y gagnez.', 'fr'],
     malaf_fr: ['files/guide/dossier-presentation-groupe-alwasset-fr.pdf', 'Dossier de présentation — Groupe Al Wasset', '💼 Découvrez l’application Groupe Al Wasset : une équipe complète dans votre poche (services et solutions par métier, en images).', 'fr'],
   };
   // 🔗 v195: جاي من رابط مشترك (./?gate=1&ref=CODE): كنحفظو الكود حتى يكمل التسجيل، ومن بعد كيتسجل مرة وحدة (w777_set_referrer)
@@ -7714,7 +7714,7 @@
             <a class="btn" href="files/guide/catalogue-services-groupe-alwasset-fr.pdf" target="_blank" rel="noopener" download>🇫🇷 Catalogue complet</a>
             <button class="btn" type="button" data-share-pdf="catalog_fr">📤 Partager le catalogue (FR)</button>
             <a class="btn" href="decouvrir.html" target="_blank" rel="noopener">🌐 صفحة «تعرّف على التطبيق»</a>
-            <a class="btn" href="tuto/" target="_blank" rel="noopener">🎬 فيديوهات الدليل (19)</a>
+            <a class="btn" href="tuto/" target="_blank" rel="noopener">🎬 فيديوهات الدليل (21)</a>
             ${done.size ? '<button class="btn" id="gd-reset">↺ إعادة من الأول</button>' : ''}</div>
         </div>
         <img class="gd-phone" src="guide/b01b-hub.webp" alt="" loading="lazy">
@@ -13623,6 +13623,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v320: ['🎓 «دليل الاستعمال» تجدّد: 73 درس بصور من النسخة الحالية (حتى الخدمات الجديدة: الزائر، الربط، التنزيلات، الفحص، ملفات المهن…)', '🎬 21 فيديو تعليمي جديد، والكتالوج الشامل ولا فيه 62 خدمة'],
     v319: ['🌍 منير ولا كيهضر بجميع لغات التطبيق (19 لغة): الإسبانية، الإيطالية، الألمانية، الهولندية، البرتغالية، الدنماركية، الروسية، الصينية، الكورية، الهندية، الأردية، البنجابية، الفارسية، العبرية والأمازيغية', '🔤 «تلقائي» كيعرف اللغة من الكتابة، وملي تبدل لغة التطبيق منير كيتبعها'],
     v318: ['📚 منير كيعرف كلشي فالتطبيق من الأول: العقارات، الطلبات المفتوحة والمواعيد ديال 14 يوم ← كيجاوب فخطوة وحدة (2–4 ث) بالعربية والدارجة والفرنسية والإنجليزية', '➕ أي عقار ولا طلب ولا موعد جديد كيعرفو منير فالسؤال الجاي مباشرة'],
     v317: ['🗣️ تشكيل أدق لصوت منير: كل جملة كتمر على «مُشكِّل» مخصّص قبل ما تتقرا (99% من الحركات صحيحة فالتجربة)', '👨‍🏫 «الفصحى المشكولة»: التشكيل اللي كيبان فالشاشة كيتصحّح حتى هو'],

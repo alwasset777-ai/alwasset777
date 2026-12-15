@@ -9,7 +9,7 @@ RED, INK, PAPER, GREY = '#c8102e', '#111111', '#ffffff', '#8a8a8a'
 OFFICE = {
     'fr': 'AL WASSET 777 IMMOBILIER', 'ar': 'مكتب الوسيط 777 للعقارات', 'city': 'Meknès — Maroc', 'city_ar': 'مكناس — المملكة المغربية',
     'tel1': '+212 777-777848', 'tel2': '+212 777-777959', 'mail': 'alwasset777@gmail.com',
-    'slogan': 'مع الوسيط… حلك بسيط', 'app': 'https://alwasset777-ai.github.io/alwasset777/bureau/', 'rep': 'Mounir RADOUI', 'rep_ar': 'منير رادوي',
+    'slogan': 'مع الوسيط… حلك بسيط', 'app': 'https://groupealwasset.vercel.app/', 'rep': 'Mounir RADOUI', 'rep_ar': 'منير رادوي',
 }
 e = lambda s: html.escape(str(s or ''))
 
