@@ -100,6 +100,8 @@ const SVC_K = {
       { id: 1, kind: 'agency', name: 'وكالة النخيل', phone: '212600000201', created_at: ago(4), reminded_at: null, reminders: 0 },
       { id: 2, kind: 'broker', name: 'سمير — وسيط عقاري', phone: '212600000108', created_at: ago(6), reminded_at: null, reminders: 0 },
       { id: 3, kind: 'notary', name: 'مكتب التوثيق السلام', phone: '212600000203', created_at: ago(0), reminded_at: null, reminders: 0 }] }) : r.fulfill({ status: 204, body: '' }));
+    // منير بالفرنسية (UI=fr)
+    if (UI === 'fr') await p.route(/functions\/v1\/w777-agent/, r => r.fulfill({ json: { ok: true, stop_reason: 'end_turn', content: [{ type: 'text', text: 'Aujourd’hui vous avez deux rendez-vous : la visite de la villa W777-0102 au Riad à 10h00 avec Youssef El Mourabit, et la signature de la promesse de vente à 16h00. Deux clients sont à relancer aujourd’hui : Nadia Cherkaoui et Youssef El Mourabit.' }] } }));
   }); await p.goto(BASE); await p.waitForTimeout(1500);
   const sd = await p.$('#seed'); if (sd) { await sd.click(); await p.waitForTimeout(1500); }
   await F.addPhotos(p, BASE);
@@ -153,7 +155,7 @@ const SVC_K = {
 
   // منير
   await go(p, '#/', 1500); await tap(p, '#agent-fab', 2200); await shot(p, 'a19-agent0');
-  try { await p.fill('#ag-text', 'شنو المواعيد ديال اليوم؟'); await p.keyboard.press('Enter'); await p.waitForTimeout(2600); } catch (e) { /* */ } await shot(p, 'a19-agent');
+  try { await p.fill('#ag-text', UI === 'fr' ? 'Quels sont mes rendez-vous aujourd’hui ?' : 'شنو المواعيد ديال اليوم؟'); await p.keyboard.press('Enter'); await p.waitForTimeout(2600); } catch (e) { /* */ } await shot(p, 'a19-agent');
   await esc(p); await p.evaluate(() => { try { if (window.agClose) window.agClose(); } catch (e) { /* */ } document.querySelectorAll('.ag-panel.open, #ag-panel').forEach(x => x.classList.remove('open')); });
   await go(p, '#/settings?s=office', 1800); await to(p, '#ag-vmode-set, #ag-lang, .ag-card', 110); await shot(p, 'a19b-voice');
 
