@@ -11267,7 +11267,7 @@
   // كلمات قصيرة ديال الواجهة: الترجمة الآلية كتغلط فيهم بلا سياق («التكوين» ← Genèse) — [إنجليزي، فرنسي]
   const TR_GLOSS = {
     // v320: «🔗 الربط» (الترجمة الآلية كانت كتعطي «à égalité» و«Vapeur Gémeaux»)
-    'مربوط': ['Connected', 'Connecté'], 'ما مربوطش': ['Not connected', 'Non connecté'], 'فابور': ['free', 'gratuit'], '🟢 مربوط + نشر مباشر': ['🟢 Connected + direct publishing', '🟢 Connecté + publication directe'], 'صيفط ليا الكود': ['Send me the code', 'Envoyez-moi le code'], 'كيصيفط…': ['Sending…', 'Envoi…'],
+    'مربوط': ['Connected', 'Connecté'], 'ما مربوطش': ['Not connected', 'Non connecté'], 'فابور': ['free', 'gratuit'], '🟢 مربوط + نشر مباشر': ['🟢 Connected + direct publishing', '🟢 Connecté + publication directe'], 'صيفط ليا الكود': ['Send me the code', 'Envoyez-moi le code'], 'صيفطنا كود من 6 أرقام لـ': ['We sent a 6-digit code to', 'Nous avons envoyé un code à 6 chiffres à'], 'عاود صيفط الكود': ['Resend the code', 'Renvoyer le code'], 'كيصيفط…': ['Sending…', 'Envoi…'],
     'الرئيسية': ['Home', 'Accueil'], 'العقارات': ['Properties', 'Biens'], 'الطلبات': ['Requests', 'Demandes'], 'المواعيد': ['Appointments', 'Rendez-vous'],
     'التملك': ['Ownership', 'Propriété'], 'العقود': ['Contracts', 'Contrats'], 'التكوين': ['Training', 'Formation'], 'الإعدادات': ['Settings', 'Paramètres'],
     'رجوع': ['Back', 'Retour'], 'بحث': ['Search', 'Recherche'], 'المطابقة': ['Matching', 'Correspondance'], 'المطابقة الذكية': ['Smart matching', 'Correspondance intelligente'],
