@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v320'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v321'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -7681,6 +7681,10 @@
   const GD_KEY = 'w777_guide_done';
   const gdDone = () => { try { return new Set(JSON.parse(localStorage.getItem(GD_KEY) || '[]')); } catch (e) { return new Set(); } };
   const gdSave = set => { try { localStorage.setItem(GD_KEY, JSON.stringify([...set])); } catch (e) { /* */ } };
+  // 🇫🇷 v321: صور الدليل بالفرنسية (guide/fr/) ملي لغة التطبيق فرنسية؛ صورة ناقصة ← العربية
+  const gdImg = x => (curLang() === 'fr' ? 'guide/fr/' : 'guide/') + x + '.webp';
+  const gdImgTag = (x, extra = '') => `<img src="${gdImg(x)}" data-gdfb="guide/${x}.webp" alt=""${extra}>`;
+  document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.gdfb && !t.dataset.gdfbOk) { t.dataset.gdfbOk = '1'; t.src = t.dataset.gdfb; } }, true);
   function gdLessons() {
     const G = window.W777_GUIDE || { parts: [], lessons: [] };
     // جزء «لوحة المدير» كيبان غير للمدير
@@ -7717,7 +7721,7 @@
             <a class="btn" href="tuto/" target="_blank" rel="noopener">🎬 فيديوهات الدليل (21)</a>
             ${done.size ? '<button class="btn" id="gd-reset">↺ إعادة من الأول</button>' : ''}</div>
         </div>
-        <img class="gd-phone" src="guide/b01b-hub.webp" alt="" loading="lazy">
+        ${gdImgTag('b01b-hub', ' class="gd-phone" loading="lazy"')}
       </div>
       ${refCard()}
       ${agCard('🎓 تعلم التطبيق مع منير', 'سولو على أي زر ولا صفحة، ولا خليه يعلمك التطبيق من الأول بحال أستاذ.', '▶ علمني التطبيق', 'guide')}
@@ -7726,7 +7730,7 @@
         if (!ls.length) return '';
         return `<h2 class="gd-part">${P.ic} ${esc(P.a)}: ${esc(P.t)}</h2>
           <div class="gd-grid">${ls.map(l => `<a class="card gd-card ${done.has(l.n) ? 'done' : ''}" href="#/guide/${l.n}">
-            <img src="guide/${l.img[0]}.webp" alt="" loading="lazy">
+            ${gdImgTag(l.img[0], ' loading="lazy"')}
             <div class="gd-body"><span class="gd-n">${done.has(l.n) ? '✓' : String(l.n).padStart(2, '0')}</span><b>${esc(l.t)}</b><small>${esc(l.tag)}</small></div></a>`).join('')}</div>`;
       }).join('')}`;
     bindAgCard(main(), { guide: 'سلام منير! علمني كيفاش نستعمل تطبيق مجموعة الوسيط من الأول، خطوة بخطوة.' });
@@ -7741,7 +7745,7 @@
       <div class="page-head"><a class="btn" href="#/guide">${ic('back', 18)} الدليل</a><span class="badge gold">${i + 1} / ${L.length}</span></div>
       <div class="gd-bar" style="margin:-4px 0 14px"><span style="width:${Math.round((i + 1) * 100 / L.length)}%"></span></div>
       <div class="gd-lesson">
-        <div class="gd-shots n${l.img.length}">${l.img.map(x => `<img src="guide/${x}.webp" alt="" data-zoom="${x}">`).join('')}</div>
+        <div class="gd-shots n${l.img.length}">${l.img.map(x => gdImgTag(x, ` data-zoom="${x}"`)).join('')}</div>
         <div class="card card-pad gd-text">
           <div class="gd-k">${P.ic} ${esc(P.t)} · الدرس ${l.n}</div>
           <h1>${esc(l.t)}</h1>
@@ -7762,7 +7766,7 @@
     $('#gd-ok').onclick = () => { mark(); location.hash = next ? '#/guide/' + next.n : '#/guide'; };
     const nx = $('#gd-next'); if (nx) nx.addEventListener('click', mark);
     $('#gd-try').onclick = () => { mark(); if (l.go === 'agent') { location.hash = '#/'; setTimeout(() => { if (!AG.open) agOpen(); }, 300); } else location.hash = l.go; };
-    $$('[data-zoom]').forEach(im => im.onclick = () => modal(`<img src="guide/${im.dataset.zoom}.webp" style="width:100%;max-width:420px;display:block;margin:auto;border-radius:16px">`));
+    $$('[data-zoom]').forEach(im => im.onclick = () => modal(`<img src="${im.getAttribute('src')}" style="width:100%;max-width:420px;display:block;margin:auto;border-radius:16px">`));
   }
 
   /* ============================================================
@@ -11263,7 +11267,7 @@
   // كلمات قصيرة ديال الواجهة: الترجمة الآلية كتغلط فيهم بلا سياق («التكوين» ← Genèse) — [إنجليزي، فرنسي]
   const TR_GLOSS = {
     // v320: «🔗 الربط» (الترجمة الآلية كانت كتعطي «à égalité» و«Vapeur Gémeaux»)
-    'مربوط': ['Connected', 'Connecté'], 'ما مربوطش': ['Not connected', 'Non connecté'], 'فابور': ['free', 'gratuit'], '🟢 مربوط + نشر مباشر': ['🟢 Connected + direct publishing', '🟢 Connecté + publication directe'],
+    'مربوط': ['Connected', 'Connecté'], 'ما مربوطش': ['Not connected', 'Non connecté'], 'فابور': ['free', 'gratuit'], '🟢 مربوط + نشر مباشر': ['🟢 Connected + direct publishing', '🟢 Connecté + publication directe'], 'صيفط ليا الكود': ['Send me the code', 'Envoyez-moi le code'], 'صيفطنا كود من 6 أرقام لـ': ['We sent a 6-digit code to', 'Nous avons envoyé un code à 6 chiffres à'], 'عاود صيفط الكود': ['Resend the code', 'Renvoyer le code'], 'كيصيفط…': ['Sending…', 'Envoi…'],
     'الرئيسية': ['Home', 'Accueil'], 'العقارات': ['Properties', 'Biens'], 'الطلبات': ['Requests', 'Demandes'], 'المواعيد': ['Appointments', 'Rendez-vous'],
     'التملك': ['Ownership', 'Propriété'], 'العقود': ['Contracts', 'Contrats'], 'التكوين': ['Training', 'Formation'], 'الإعدادات': ['Settings', 'Paramètres'],
     'رجوع': ['Back', 'Retour'], 'بحث': ['Search', 'Recherche'], 'المطابقة': ['Matching', 'Correspondance'], 'المطابقة الذكية': ['Smart matching', 'Correspondance intelligente'],
@@ -13625,6 +13629,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v321: ['🇫🇷 «دليل الاستعمال» بالفرنسية: ملي التطبيق بالفرنسية، صور الدروس كاملين كيبانو بالواجهة الفرنسية'],
     v320: ['🎓 «دليل الاستعمال» تجدّد: 73 درس بصور من النسخة الحالية (حتى الخدمات الجديدة: الزائر، الربط، التنزيلات، الفحص، ملفات المهن…)', '🎬 21 فيديو تعليمي جديد، والكتالوج الشامل ولا فيه 62 خدمة'],
     v319: ['🌍 منير ولا كيهضر بجميع لغات التطبيق (19 لغة): الإسبانية، الإيطالية، الألمانية، الهولندية، البرتغالية، الدنماركية، الروسية، الصينية، الكورية، الهندية، الأردية، البنجابية، الفارسية، العبرية والأمازيغية', '🔤 «تلقائي» كيعرف اللغة من الكتابة، وملي تبدل لغة التطبيق منير كيتبعها'],
     v318: ['📚 منير كيعرف كلشي فالتطبيق من الأول: العقارات، الطلبات المفتوحة والمواعيد ديال 14 يوم ← كيجاوب فخطوة وحدة (2–4 ث) بالعربية والدارجة والفرنسية والإنجليزية', '➕ أي عقار ولا طلب ولا موعد جديد كيعرفو منير فالسؤال الجاي مباشرة'],

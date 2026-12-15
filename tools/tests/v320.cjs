@@ -9,7 +9,7 @@ const BASE = 'http://localhost:8777/bureau/'; const DOCS = path.join(__dirname, 
   imgs.forEach(x => { if (!fs.existsSync(path.join(DOCS, 'guide', x + '.webp'))) bad.push('missing guide/' + x); });
   G.lessons.forEach((l, i) => { if (!l.steps.length || !l.go || !G.parts[l.p]) bad.push('lesson ' + (i + 1)); if (/«\+» الأحمر|agence001|كلمة السر ديالك/.test(JSON.stringify(l))) bad.push('old text ' + (i + 1)); });
   // صور الدليل القديمة ما بقاتش (كل ملف فـ guide/ مستعمل)
-  fs.readdirSync(path.join(DOCS, 'guide')).forEach(f => { if (!imgs.includes(f.replace(/\.webp$/, ''))) bad.push('unused guide/' + f); });
+  fs.readdirSync(path.join(DOCS, 'guide')).filter(f => f.endsWith('.webp')).forEach(f => { if (!imgs.includes(f.replace(/\.webp$/, ''))) bad.push('unused guide/' + f); });
   // الفيديوهات
   const S = require('../tuto/stages.cjs');
   S.forEach(s => ['mp4', 'jpg'].forEach(x => { if (!fs.existsSync(path.join(DOCS, 'tuto', String(s.n).padStart(2, '0') + '.' + x))) bad.push('tuto ' + s.n + '.' + x); }));
