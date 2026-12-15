@@ -13,7 +13,7 @@ function engine(p, dir) {
   let n = 0;
   const file = () => path.join(dir, `f${String(n++).padStart(5, '0')}.jpg`);
   async function shot() { const f = file(); await p.screenshot({ path: f, type: 'jpeg', quality: 88 }); return f; }
-  async function clean() { await p.evaluate(() => document.querySelectorAll('.wl-mod, .toast').forEach(m => m.remove())).catch(() => {}); }
+  async function clean() { await p.evaluate(() => document.querySelectorAll('.wl-mod, .toast, .wn-card, .cel-fx, .cel-card').forEach(m => m.remove())).catch(() => {}); }
   const E = {
     t: () => t,
     frames, caps,
@@ -65,6 +65,8 @@ function engine(p, dir) {
       for (let i = 1; i <= text.length; i += 2) { await loc.fill(text.slice(0, i)); push(await shot(), 0.09); }
       await loc.fill(text); push(await shot(), 0.4);
     },
+    // صفحة كاملة (رابط نسبي من BASE)
+    async open(u, ms = 1500) { await p.goto(BASE + u); await p.waitForTimeout(ms); await clean(); },
     async eval(fn, arg) { return p.evaluate(fn, arg).catch(() => null); },
     async cap(text, fn) { const a = t; await fn(); caps.push({ text, a, b: t }); },
     page: p,
@@ -77,7 +79,7 @@ function engine(p, dir) {
   const b = await chromium.launch();
   const c = await b.newContext({ viewport: { width: 390, height: 720 }, deviceScaleFactor: 2, serviceWorkers: 'block', isMobile: true, hasTouch: true, locale: 'ar-MA' });
   await c.addInitScript(() => {
-    try { localStorage.setItem('w777_guide_hide', '1'); } catch (e) { /* */ }
+    try { Object.assign(localStorage, { w777_guide_hide: '1', w777_guide_seen: '1', w777_open_sound: '0', w777_agent_voice: '0', w777_tip_media: '1', w777_lang_auto: '1' }); } catch (e) { /* */ }
     addEventListener('DOMContentLoaded', () => {
       const s = document.createElement('style');
       s.textContent = `.tt-tap{position:fixed;z-index:2147483647;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;pointer-events:none;
@@ -94,7 +96,7 @@ function engine(p, dir) {
   await F.install(p);
   await p.goto(BASE); await p.waitForTimeout(1500);
   const sd = await p.$('#seed'); if (sd) { await sd.click(); await p.waitForTimeout(1500); }
-  await F.addPhotos(p, BASE);
+  await F.addPhotos(p, BASE); await F.seedExtras(p);
   let logged = false;
   for (const S of STAGES) {
     if (only.length && !only.includes(String(S.n))) { if (S.n === 1 && !logged) { logged = await F.login(p, BASE); } continue; }

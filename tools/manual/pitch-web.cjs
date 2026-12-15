@@ -8,13 +8,13 @@ const L = { ar: require('./pitch-content.cjs'), fr: require('./pitch-content-fr.
 const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const two = n => String(n).padStart(2, '0');
 const PDF = { ar: 'files/guide/malaf-taqdimi-majmouat-alwasset.pdf', fr: 'files/guide/dossier-presentation-groupe-alwasset-fr.pdf' };
-// v215: الكتالوج الشامل (53 خدمة) بجوج لغات
+// v215: الكتالوج الشامل (62 خدمة) بجوج لغات
 const CAT = { ar: 'files/guide/catalogue-khadamat-majmouat-alwasset.pdf', fr: 'files/guide/catalogue-services-groupe-alwasset-fr.pdf' };
 // نصوص الصفحة (زايدة على نصوص الملف)
 const W = {
-  ar: { title: 'تعرّف على تطبيق مجموعة الوسيط', desc: 'فريق عمل كامل فجيبك: 13 مهمة كيقوم بها التطبيق، وحلول لكل مهنة عقارية — بالصور.', join: '✅ سجّل فابور (6 أشهر)', pdf: '📄 حمّل الملف PDF', cat: '📚 الكتالوج الشامل (53 خدمة)', share: '📤 شارك الصفحة',
+  ar: { title: 'تعرّف على تطبيق مجموعة الوسيط', desc: 'فريق عمل كامل فجيبك: 13 مهمة كيقوم بها التطبيق، وحلول لكل مهنة عقارية — بالصور.', join: '✅ سجّل فابور (6 أشهر)', pdf: '📄 حمّل الملف PDF', cat: '📚 الكتالوج الشامل (62 خدمة)', share: '📤 شارك الصفحة',
     probs: 'المشكل والحل', team: 'الفريق اللي كيعوضو التطبيق', subs: 'حل لكل مشترك', start: 'كيفاش تبدا', toTop: 'فوق', shareMsg: '💼 تعرّف على تطبيق مجموعة الوسيط: فريق عمل كامل فجيبك' },
-  fr: { title: 'Découvrir l’application Groupe Al Wasset', desc: 'Une équipe complète dans votre poche : 13 postes assurés par l’application et des solutions pour chaque métier de l’immobilier — en images.', join: '✅ Inscription gratuite (6 mois)', pdf: '📄 Télécharger le PDF', cat: '📚 Catalogue complet (53 services)', share: '📤 Partager la page',
+  fr: { title: 'Découvrir l’application Groupe Al Wasset', desc: 'Une équipe complète dans votre poche : 13 postes assurés par l’application et des solutions pour chaque métier de l’immobilier — en images.', join: '✅ Inscription gratuite (6 mois)', pdf: '📄 Télécharger le PDF', cat: '📚 Catalogue complet (62 services)', share: '📤 Partager la page',
     probs: 'Le constat', team: 'L’équipe que l’application remplace', subs: 'Une solution par métier', start: 'Démarrer', toTop: 'Haut', shareMsg: '💼 Découvrez l’application Groupe Al Wasset : une équipe complète dans votre poche' },
 };
 // 1) الصور: webp عرض 420 (كافي للتيليفون والحاسوب)

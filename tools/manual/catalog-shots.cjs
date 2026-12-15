@@ -9,7 +9,7 @@ const UI = process.env.UI || ''; const XW = UI ? 1800 : 0;
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, serviceWorkers: 'block', isMobile: true, hasTouch: true });
   const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
-  await p.addInitScript(ui => { localStorage.w777_agent_voice = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_open_sound = '0'; if (ui) localStorage.w777_lang = ui; }, UI);
+  await p.addInitScript(ui => { localStorage.w777_agent_voice = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_open_sound = '0'; if (ui) localStorage.w777_lang = ui; }, UI);
   await p.route(UI ? /fonts\.googleapis|gstatic|unpkg|jsdelivr|cdnjs|tile\.|openstreetmap|vercel\.app/ : /googleapis|gstatic|unpkg|jsdelivr|cdnjs|tile\.|openstreetmap|vercel\.app/, r => r.abort()); await F.install(p);
   // مجموعات الشبكة (باش تبان اليد والأيقونات فالرئيسية)
   await p.route(/w777_agent_config/, r => r.fulfill({ json: [{ id: 1, name: 'منير', ai_enabled: true, wa_group: 'https://chat.whatsapp.com/x', tg_group: 'https://t.me/x', fb_group: 'https://facebook.com/groups/x' }] }));
@@ -30,7 +30,7 @@ const UI = process.env.UI || ''; const XW = UI ? 1800 : 0;
   const go = async (h, name, wait) => { await p.evaluate(h => { location.hash = h; window.scrollTo(0, 0); }, h); await shot(name, wait); };
   await p.goto(BASE); await p.waitForTimeout(1500);
   const sd = await p.$('#seed'); if (sd) { await sd.click(); await p.waitForTimeout(1500); }
-  await F.addPhotos(p, BASE); await F.login(p, BASE);
+  await F.addPhotos(p, BASE); await F.seedExtras(p); await F.login(p, BASE);
   // زبون كيقلب على شقة فمكناس (باش تبان بطاقة «زبون مناسب»)
   await p.evaluate(async () => { const now = new Date().toISOString();
     await window.W777_DB.saveRec('requests', { id: 'rq-cat', ref: 'R-0420', createdAt: now, updatedAt: now, status: 'new', transaction: 'sale', types: ['apartment'], city: 'مكناس', districts: ['حمرية'], budgetMin: 700000, budgetMax: 900000, bedrooms: 2, client: { name: 'سعيد المرابط', phone: '0622334455' } });
@@ -75,6 +75,25 @@ const UI = process.env.UI || ''; const XW = UI ? 1800 : 0;
   await go('#/terms', 'terms2', 1600);
   try { await p.evaluate(() => { const x = document.getElementById('tr-pay'); if (x) x.click(); }); await shot('pay-modal', 1200); } catch (e) { console.log('pay', e.message); }
   await p.evaluate(() => document.querySelectorAll('.modal-bg,.modal').forEach(m => m.remove()));
+  // v320: الخدمات الجديدة — اكتشف، ملف العقار، الصوت، المشاركة، الربط، التنزيلات، المنتجات، الفحص
+  await p.route(/\/rest\/v1\/w777_services/, r => r.fulfill({ json: [
+    { owner: 'o1', id: 's1', agency: 'لمسة ديكور', phone: '0600000112', city: 'مكناس', photos: ['o1/svc/s1/a.jpg'], updated_at: new Date().toISOString(), data: { ptype: 'خدمة', title: 'صباغة داخلية فاخرة', cat: 'صباغة', pmode: 'للمتر المربع (م²)', price: 40, delay: 3, warranty: 12 } },
+    { owner: 'o2', id: 's2', agency: 'زليج الأصالة', phone: '0600000113', city: 'فاس', photos: ['o2/svc/s2/a.jpg'], updated_at: new Date().toISOString(), data: { ptype: 'منتج', title: 'زليج بلدي يدوي', cat: 'زليج ورخام', pmode: 'من… إلى…', price: 250, price2: 450 } }] }));
+  await p.route(/\/storage\/v1\/object\/public\/w777-catalog\//, async r => r.fulfill({ body: require('fs').readFileSync(require('path').join(__dirname, '../../docs/bureau/game/img/salon.webp')), contentType: 'image/webp' }));
+  const top = async (sel, off = 90) => p.evaluate(([s, o]) => { const e = document.querySelector(s); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - o); }, [sel, off]);
+  await go('#/explore', 'explore', 1600);
+  const pid = await p.evaluate(async () => { const a = await window.W777_DB.all('properties'); return (a.find(x => x.type === 'villa' && (x.media || []).length) || a.find(x => (x.media || []).length) || a[0]).id; });
+  await go('#/property/' + pid, 'x', 2000); await top('.pck'); await shot('prop-check', 900);
+  await top('.vis-card, .vis-master'); await shot('prop-vis', 900);
+  try { await p.click('#p-poster'); await p.waitForTimeout(2400); await p.click('#pp-share'); await shot('share-sheet', 1500); } catch (e) { console.log('share', e.message); }
+  await p.keyboard.press('Escape').catch(() => {}); await p.evaluate(() => document.querySelectorAll('.modal-bg,.modal,.modal-back,.sheet-back').forEach(m => m.remove()));
+  await go('#/settings?s=office', 'x', 1800); await top('#ag-vmode-set, #ag-lang', 110); await shot('agent-voice', 900);
+  await go('#/settings?s=office&lk=1', 'x', 2000); await top('.lk', 120); await shot('links', 900);
+  await p.evaluate(async () => { const R = window.W777Share && window.W777Share.recorder; if (!R) return;
+    for (const [f, net] of [['villa', 'whatsapp'], ['salon', 'facebook'], ['pool', 'instagram']]) { const bl = await (await fetch('game/img/' + f + '.webp')).blob(); await R(new File([bl], f + '.webp', { type: 'image/webp' }), 'annonce-' + f + '.webp', net, 'annonce'); } });
+  await go('#/downloads', 'downloads', 1600);
+  await go('#/finishing', 'services', 2200);
+  await go('#/check', 'check', 3200);
   // 🌐 الصفحات العمومية
   for (const [u, n] of [[UI === 'fr' ? 'decouvrir.html?lang=fr' : 'decouvrir.html', 'pub-decouvrir'], ['catalog.html', 'pub-catalog'], ['stays.html', 'pub-stays'], ['join.html', 'pub-join'], ['game.html', 'pub-wasla']]) { await p.goto(BASE + u); await shot(n, 2000); }
   await b.close();

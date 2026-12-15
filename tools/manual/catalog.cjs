@@ -102,10 +102,10 @@ h1,h2,h3,h4,p{margin:0}
 .rs em{font-style:normal;font-size:8pt;font-weight:900;color:#fff;background:#111;border-radius:99px;padding:.6mm 2.6mm;white-space:nowrap}
 /* الفهرس */
 .toc{columns:2;column-gap:7mm;margin-top:5mm}
-.toc .tg{break-inside:avoid;margin-bottom:4mm}
+.toc .tg{break-inside:avoid;margin-bottom:3mm}
 .toc .tg h4{font-size:11pt;font-weight:900;display:flex;align-items:center;gap:2mm;padding-bottom:1mm;border-bottom:1.2px solid #111;margin-bottom:1.4mm}
 .toc .tg h4 i{font-style:normal;color:#fff;border-radius:1.6mm;padding:0 1.8mm;font-size:8.6pt}
-.toc .row{display:flex;align-items:baseline;gap:1.6mm;font-size:9.2pt;line-height:1.75}
+.toc .row{display:flex;align-items:baseline;gap:1.6mm;font-size:9.2pt;line-height:1.6}
 .toc .row .d{flex:1;border-bottom:1px dotted #bbb;transform:translateY(-1mm)}
 .toc .row .n{font-weight:900;color:#c8102e;font-size:9pt}
 /* فاصل المرحلة */
