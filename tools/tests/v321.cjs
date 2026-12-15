@@ -8,7 +8,7 @@ const BASE = 'http://localhost:8777/bureau/'; const DOCS = path.join(__dirname, 
   imgs.forEach(x => { if (!fs.existsSync(path.join(DOCS, 'guide/fr', x + '.webp'))) bad.push('missing guide/fr/' + x); });
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const errs = [];
   const run = async (lang, block) => {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push(e.message));
+    const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(l => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; if (l) localStorage.w777_lang = l; }, lang);
     await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort()); await F.install(p);
     if (block) await p.route(new RegExp('guide/fr/' + block), r => r.fulfill({ status: 404, body: '' }));
