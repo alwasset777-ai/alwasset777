@@ -806,7 +806,7 @@
      البوابة كتخدم فالموقع؛ فجهاز التطوير (localhost) غير بـ ?gate=1 (للاختبارات). الحماية الحقيقية فالخادم (w777_can_use / w777_not_stopped). */
   try { if (/[?&]gate=1/.test(location.search)) sessionStorage.setItem('w777_gate', '1'); } catch (e) { /* */ }
   const gateOn = () => { if (EMBED || DB.isDemo) return false; if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return true; try { return /^(1|visit)$/.test(sessionStorage.getItem('w777_gate') || ''); } catch (e) { return false; } };
-  const PUBLIC_ROUTES = ['terms', 'check', 'qr'];
+  const PUBLIC_ROUTES = ['terms', 'check', 'qr', 'ask']; // 🛎️ v325: «طلب خدمة» حتى بلا حساب
   const MEMBER_FREE = ['game', 'guide', 'learn']; // 👤 v242: «آخر» من بعد الفترة المجانية بلا اشتراك
   let MY = null; // { admin, staff, member, ok, email }
   const myReset = () => { MY = null; try { localStorage.removeItem('w777_my'); } catch (e) { /* */ } };
@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v324'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v325'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1645,6 +1645,7 @@
     else if (a === 'voices') { nav = 'settings'; viewVoices(); }
     else if (a === 'calc') { nav = 'calc'; viewCalc(query); }
     else if (a === 'market') { nav = 'market'; await viewMarket(query); }
+    else if (a === 'ask') { nav = 'ask'; await viewAsk(query); }
     else if (a === 'game') { nav = 'game'; await viewGame(b); }
     else if (a === 'ad-maker') { nav = 'ad-maker'; viewAdMaker(query); }
     else if (a === 'map') { nav = 'map'; await viewMap(query); }
@@ -1973,7 +1974,7 @@
     return `--p:${p.toFixed(3)};--gh:${h};--c:hsl(${h} 100% 55%)`;
   }
   async function viewHome() {
-    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0); setTimeout(homeUpd, 0);
+    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0); setTimeout(homeUpd, 0); setTimeout(homeSreq, 0);
     const avail = S.props.filter(p => p.status === 'available');
     const open = S.reqs.filter(openReq);
     // أول فتح: الصفحة كتبان فورا، والفرص كتتحسب فالخلفية ومن بعد كتتعرض
@@ -1991,7 +1992,7 @@
     const saleValue = avail.filter(p => p.transaction === 'sale').reduce((s, p) => s + (num(p.priceMax) || num(p.priceMin) || 0), 0);
     const todayAppts = S.appts.filter(a => a.status === 'planned' && a.date === today()).sort((x, y) => (x.time || '').localeCompare(y.time || ''));
 
-    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main"><div id="home-upd"></div>` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
+    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main"><div id="home-upd"></div><div id="home-sreq"></div>` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
       <div class="hero">
         <div class="hero-marq"><span>${S.role === 'agency' ? esc(myAgencyName()) : esc(String(S.settings.officeName || '').replace(/^مكتب الوسيط/, 'مجموعة الوسيط').replace(/\s*777/g, '')).replace(/الوسيط/, '<b class="r777">الوسيط</b>')} — قاعدة بيانات المكتب بين يديك، حتى بدون إنترنت — مع الوسيط حلّك بسيط ✨</span></div>
         <div id="home-flags" class="flag-band hidden"></div>
@@ -5950,7 +5951,7 @@
       }
       case 'open_page': {
         const pg = a.page, ref = a.ref;
-        const map = { calc: '#/calc', market: '#/market', community: '#/news', explore: '#/explore', voices: '#/voices', downloads: '#/downloads', catalog: '#/catalog', works: '#/works', home: '#/', properties: '#/properties', requests: '#/requests', appointments: '#/appointments', matching: '#/matching', agencies: '#/agencies', brokers: '#/brokers', contractors: '#/contractors', finishing: '#/finishing', projects: '#/projects', events: '#/events', news: '#/news', donations: '#/donations', disputes: '#/disputes', contracts: '#/contracts', learn: '#/learn', guide: '#/guide', search: '#/search', stays: '#/stays', investors: '#/investors', notaries: '#/notaries', associations: '#/associations', terms: '#/terms', ownership: '#/ownership', estimate: '#/estimate', settings: '#/settings', new_property: '#/property/new', new_request: '#/request/new', new_appointment: '#/appointment/new', rentals: '#/rentals', finance: '#/finance', report: '#/report', loan: '#/loan', map: '#/map', ad_maker: '#/ad-maker', messages: '#/inbox', tamwil: '#/tamwil', game: '#/game', stories: '#/' };
+        const map = { ask: '#/ask', calc: '#/calc', market: '#/market', community: '#/news', explore: '#/explore', voices: '#/voices', downloads: '#/downloads', catalog: '#/catalog', works: '#/works', home: '#/', properties: '#/properties', requests: '#/requests', appointments: '#/appointments', matching: '#/matching', agencies: '#/agencies', brokers: '#/brokers', contractors: '#/contractors', finishing: '#/finishing', projects: '#/projects', events: '#/events', news: '#/news', donations: '#/donations', disputes: '#/disputes', contracts: '#/contracts', learn: '#/learn', guide: '#/guide', search: '#/search', stays: '#/stays', investors: '#/investors', notaries: '#/notaries', associations: '#/associations', terms: '#/terms', ownership: '#/ownership', estimate: '#/estimate', settings: '#/settings', new_property: '#/property/new', new_request: '#/request/new', new_appointment: '#/appointment/new', rentals: '#/rentals', finance: '#/finance', report: '#/report', loan: '#/loan', map: '#/map', ad_maker: '#/ad-maker', messages: '#/inbox', tamwil: '#/tamwil', game: '#/game', stories: '#/' };
         if (pg === 'property') { const p = byRef(S.props, ref); if (!p) return { error: 'not found' }; location.hash = '#/property/' + p.id; }
         else if (pg === 'request') { const r = byRef(S.reqs, ref); if (!r) return { error: 'not found' }; location.hash = '#/request/' + r.id; }
         else if (pg === 'reels' || pg === 'project' || pg === 'post' || (pg === 'ad_maker' && ref)) {
@@ -8171,7 +8172,7 @@
     const C = ['#ff5a5f', '#4aa3ff', '#20c997', '#ffb02e', '#b39ddb', '#e84393'];
     const tiles = T.map((t, i) => hubTile('#/work/' + t.id + '/new', C[i % C.length], `<i class="emo">${t.ic}</i>`, t.t, ''));
     if (S.kind === 'investor') tiles.push(hubTile('#/investors', '#f4a62a', '<i class="emo">💼</i>', 'عرض استثمار', 'فالشبكة'), hubTile('#/property/new', '#ff5a5f', '<i class="emo"><img class="ico" src="icons/hub/add-property.webp?v=14" alt="" decoding="async"></i>', 'عقار للبيع', ''));
-    if (S.kind === 'member') tiles.push(hubTile('#/agencies', '#4aa3ff', '<i class="emo">🔍</i>', 'تصفح العقارات', 'ديال الوكالات'));
+    if (S.kind === 'member') tiles.push(hubTile('#/agencies', '#4aa3ff', '<i class="emo">🔍</i>', 'تصفح العقارات', 'ديال الوكالات'), hubTile('#/ask?t=new', '#d71920', '<i class="emo">🛎️</i>', 'طلب خدمة', 'صباغ، مقاول، موثق…'));
     if (S.kind !== 'member') tiles.push(hubTile('#/appointment/new', '#20c997', '<i class="emo"><img class="ico" src="icons/hub/add-appointment.webp?v=14" alt="" decoding="async"></i>', 'موعد جديد', ''));
     tiles.push(hubTile('#/works', '#6c757d', '<i class="emo">📋</i>', 'ملفاتي', 'كل اللي سجلتي'));
     return tiles;
@@ -8492,7 +8493,7 @@
         ${cities.length > 1 ? fSelect('sc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], '', { noEmpty: true }) : ''}</div>
         ${wts.length > 1 ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-swt="">الكل</a>${wts.map(w => `<a class="chip" href="#" data-swt="${w}">${esc(WORK_TYPES[w].ptag)}</a>`).join('')}</div>` : ''}
         ${cats.length ? `<div class="chips" style="margin-top:10px"><a class="chip on" href="#" data-sct="">الكل</a>${cats.map(x => `<a class="chip" href="#" data-sct="${esc(x)}">${esc(x)}</a>`).join('')}</div>` : ''}</div>
-      <div class="svc-grid" id="svc-grid"></div>`;
+      <div class="svc-grid" id="svc-grid"></div>${SREQ_KINDS.includes(kind) && S.kind !== kind ? sreqCta(kind) : ''}`;
     let cat = '', wt = '';
     const card = (x, i) => { const d = x.data || {}, ph = (x.photos || [])[0];
       return `<a class="card svc-card" href="#" data-svc="${i}"><div class="svc-cv">${ph ? `<img src="${esc(svcImg(ph))}" alt="" loading="lazy">` : `<div class="ph">${(WORK_TYPES[d.wt] || {}).ic || K.ic}</div>`}${d.cat ? `<span class="badge">${esc(d.cat)}</span>` : ''}${d.ptype === 'منتج' ? '<span class="badge gold svc-pt">منتج</span>' : ''}${d.wt && WORK_TYPES[d.wt] && WORK_TYPES[d.wt].ptag ? `<span class="badge gold svc-pt">${esc(WORK_TYPES[d.wt].ptag)}</span>` : ''}</div>
@@ -8621,7 +8622,7 @@
     const cities = [...new Set(items.map(x => x.city).filter(Boolean))].sort();
     main().innerHTML = head + `<div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('mq', 'بحث', query.q || '', { ph: 'شقة، نافذة ألومنيوم، صباغة، موثق، مشروع…' })}
       ${cities.length > 1 ? fSelect('mc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], query.city || '', { noEmpty: true }) : ''}</div></div>
-      <div class="svc-grid" id="mk-grid"></div>
+      ${sreqCta(SREQ_KINDS.includes(tab) ? tab : '')}<div class="svc-grid" id="mk-grid"></div>
       <p class="muted" style="font-size:12.5px;margin-top:12px">🛍️ بغيتي تعرض حتى نتا؟ ${S.role ? '«➕ إضافة» فالرئيسية ← المنتج ولا الخدمة ديالك' : '<a href="#" data-demo-exit data-join>📝 اشترك مجاناً</a>'} — كيبان هنا للجميع.</p>`;
     const draw = () => {
       const tk = tokens(($('[name=mq]') || {}).value || ''), city = ($('[name=mc]') || {}).value || '';
@@ -8634,6 +8635,173 @@
     $('#mk-grid').addEventListener('click', e => { const a = e.target.closest('[data-mk]'); if (!a) return; e.preventDefault(); const x = svc[+a.dataset.mk]; if (x) svcModal(x, KINDS[x.kind], null); });
     draw();
   }
+  /* ============================================================
+     🛎️ v325: «طلب خدمة» — الزبون (حتى بلا حساب) كيطلب حرفة فمدينة ← كيوصل للمهنيين ديال هاد الحرفة
+     الرقم ديال الزبون ما كيبانش فاللائحة: كيتعطى غير للمهني اللي ضغط «تواصل» (كيتسجل)، 5 مهنيين على الأكثر، 15 يوم
+     ============================================================ */
+  const SREQ_KINDS = ['finishing', 'contractor', 'notary'];
+  const SREQ_KLBL = { finishing: '🎨 تشطيب (صباغة، زليج، نجارة…)', contractor: '🏗️ بناء ومقاولة', notary: '🖋️ موثق' };
+  const SREQ_URG = [['now', '⚡ مستعجل'], ['week', '📅 هاد السيمانة'], ['month', '🗓️ هاد الشهر'], ['flex', '🕊️ ماشي مزروب']];
+  const SREQ_ST = { open: ['🟢 مفتوح', 'green'], full: ['✅ تواصلو معاك 5 مهنيين', 'gold'], closed: ['✔ مسدود', 'gray'] };
+  const sreqMineL = () => { try { const a = JSON.parse(localStorage.getItem('w777_sreq_mine') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.t).slice(0, 30) : []; } catch (e) { return []; } };
+  const sreqPro = () => S.role === 'admin' || SREQ_KINDS.includes(S.kind);
+  async function sreqRpc(fn, args) {
+    const Sy = window.W777_SYNC, body = JSON.stringify(args || {});
+    if (Sy && Sy.isOn && Sy.isOn() && Sy.request) {
+      const r = await Sy.request('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      return r.json();
+    }
+    const c = Sy && Sy.defaults && Sy.defaults(); if (!c || !c.url || !c.key) throw new Error('config');
+    const r = await fetch(c.url + '/rest/v1/rpc/' + fn, { method: 'POST', credentials: 'omit', headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json' }, body });
+    const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { /* */ }
+    if (!r.ok) throw new Error((j && (j.message || j.error)) || 'HTTP ' + r.status);
+    return j;
+  }
+  const sreqAgo = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 60000)); return m < 60 ? `قبل ${fmt(m || 1)} د` : m < 1440 ? `قبل ${fmt(Math.round(m / 60))} س` : `قبل ${fmt(Math.round(m / 1440))} يوم`; };
+  const sreqWa = (ph, txt) => 'https://wa.me/' + waPhone(ph) + '?text=' + encodeURIComponent(txt);
+  async function viewAsk(query) {
+    const pro = sreqPro() && syOn();
+    const tabs = pro ? [['', '📥 طلبات الزبناء'], ['new', '✍️ طلب جديد'], ['mine', '📋 طلباتي']] : [['', '✍️ طلب جديد'], ['mine', '📋 طلباتي']];
+    const tab = tabs.some(x => x[0] === (query.t || '')) ? (query.t || '') : '';
+    const head = `<div class="page-head"><div><h1>🛎️ طلب خدمة</h1><div class="sub">قول شنو بغيتي ← الطلب كيوصل للمهنيين ديال الحرفة فمدينتك ولمكتب الوسيط. فابور، بلا حساب.</div></div></div>
+      <nav class="chips sreq-tabs" aria-label="طلب خدمة">${tabs.map(([k, l]) => `<a class="chip${k === tab ? ' on' : ''}" href="#/ask${k ? '?t=' + k : ''}">${l}</a>`).join('')}</nav>`;
+    if (pro && tab === '') return sreqInbox(head, query);
+    if (tab === 'mine') return sreqMine(head);
+    return sreqForm(head, query);
+  }
+  function sreqForm(head, query) {
+    const ag = (syOn() && S.agency) || {};
+    let last = {}; try { last = JSON.parse(localStorage.getItem('w777_sreq_me') || '{}') || {}; } catch (e) { /* */ }
+    const k0 = SREQ_KINDS.includes(query.k) ? query.k : 'finishing';
+    const catOpts = k => KINDS[k].sv.map(x => ({ v: x, l: x }));
+    main().innerHTML = head + `<form class="card card-pad form sreq-form" id="sreq-f">
+      <div class="sreq-kinds" role="radiogroup" aria-label="شنو الخدمة؟">${SREQ_KINDS.map(k => `<label class="sreq-k${k === k0 ? ' on' : ''}"><input type="radio" name="kind" value="${k}"${k === k0 ? ' checked' : ''}><span>${esc(SREQ_KLBL[k])}</span></label>`).join('')}</div>
+      <div class="form-grid">
+        <div id="sreq-cat">${fSelect('cat', 'الحرفة / النوع', catOpts(k0), query.c || '', { empty: '— كلشي / ما عرفتش —' })}</div>
+        ${fInput('city', 'المدينة', query.city || last.city || ag.city || '', { req: 1, list: 'dl-cities', ph: 'مكناس، فاس، الرباط…' })}
+        ${fText('details', 'شنو بغيتي بالضبط؟', '', { ph: 'مثال: صباغة شقة 3 بيوت + صالون، 90 م²، الحيوط مقشرين شوية' })}
+        ${fInput('budget', 'الميزانية التقريبية (اختياري)', '', { money: true })}
+        ${fSelect('urgency', 'إمتى؟', SREQ_URG.map(([v, l]) => ({ v, l })), 'week', { noEmpty: true })}
+        ${fInput('name', 'سميتك', last.name || ag.name || '', { req: 1 })}
+        ${fInput('phone', 'رقم الهاتف / واتساب', last.phone || ag.phone || '', { req: 1, type: 'tel', ph: '06… ولا +33…' })}
+      </div>
+      <datalist id="dl-cities">${Object.values(CITY).map(c => `<option value="${esc(c.n)}">`).join('')}</datalist>
+      <p class="muted sreq-note">🔒 الرقم ديالك ما كيبانش للعموم: كيتعطى غير للمهني اللي غادي يتواصل معاك (5 على الأكثر)، والطلب كيتسد بوحدو من بعد 15 يوم.</p>
+      <div class="btn-row"><button class="btn gold" type="submit" id="sreq-send">🛎️ صيفط الطلب</button></div>
+    </form><div id="sreq-done"></div>`;
+    const f = $('#sreq-f');
+    f.addEventListener('change', e => {
+      if (e.target.name !== 'kind') return;
+      $$('.sreq-k', f).forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+      $('#sreq-cat').innerHTML = fSelect('cat', 'الحرفة / النوع', catOpts(e.target.value), '', { empty: '— كلشي / ما عرفتش —' });
+    });
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const v = collect(f), bt = $('#sreq-send');
+      if (String(v.details || '').trim().length < 5) { toast('✍️ كتب شنو بغيتي بالضبط'); return; }
+      if (!/^\+?[0-9]{9,15}$/.test(String(v.phone || '').replace(/[^0-9+]/g, ''))) { toast('📞 رقم الهاتف ماشي صحيح'); return; }
+      bt.disabled = true; bt.textContent = '⏳ كيتصيفط…';
+      try {
+        const r = await sreqRpc('w777_sreq_submit', { p_kind: v.kind, p_cat: v.cat || null, p_city: String(v.city || '').trim(), p_details: v.details, p_budget: num(v.budget) || null, p_urgency: v.urgency, p_name: String(v.name || '').trim(), p_phone: v.phone });
+        try {
+          const mine = sreqMineL(); mine.unshift({ id: r.id, t: r.token }); localStorage.setItem('w777_sreq_mine', JSON.stringify(mine.slice(0, 30)));
+          localStorage.setItem('w777_sreq_me', JSON.stringify({ name: v.name, phone: v.phone, city: v.city }));
+        } catch (e2) { /* */ }
+        const nc = +r.city_providers || 0, n = +r.providers || 0;
+        f.hidden = true;
+        $('#sreq-done').innerHTML = `<div class="card card-pad sreq-ok"><div class="big">✅</div><h3>طلبك وصل!</h3>
+          <p>${nc ? `كاين <b>${fmt(nc)}</b> مهني ديال هاد الحرفة ف${esc(v.city)}` : n ? `ما كاينش باقي مهني مسجّل ف${esc(v.city)}، ولكن كاين <b>${fmt(n)}</b> فمدن أخرى` : 'المهنيين ديال هاد الحرفة باقي كيتسجلو'} — ومكتب الوسيط كيشوف الطلب حتى هو.</p>
+          <p class="muted">غادي يعيطو ليك ولا يصيفطو ليك فواتساب. تقدر تشوف شكون تواصل معاك فـ«📋 طلباتي».</p>
+          <div class="btn-row" style="justify-content:center"><a class="btn gold" href="#/ask?t=mine">📋 طلباتي</a><a class="btn" href="#/ask?t=new&k=${esc(v.kind)}">✍️ طلب آخر</a></div></div>`;
+      } catch (err) {
+        bt.disabled = false; bt.textContent = '🛎️ صيفط الطلب';
+        toast(/fetch|network|config/i.test(String(err && err.message)) ? '📴 ما كاينش الإنترنت — عاود' : '⚠️ ' + String((err && err.message) || err).slice(0, 140));
+      }
+    };
+  }
+  async function sreqMine(head) {
+    main().innerHTML = head + '<div class="card empty">جاري التحميل…</div>';
+    let list = [];
+    try { list = await sreqRpc('w777_sreq_status', { p_items: sreqMineL() }); } catch (e) { if (location.hash.split('?')[0] !== '#/ask') return; main().innerHTML = head + netErr(e); return; }
+    if (location.hash.split('?')[0] !== '#/ask') return;
+    list = Array.isArray(list) ? list : [];
+    const tok = Object.fromEntries(sreqMineL().map(x => [x.id, x.t]));
+    main().innerHTML = head + (list.length ? `<div class="sreq-list">${list.map(s => {
+      const st = SREQ_ST[s.status] || SREQ_ST.open, pros = s.pros || [], dead = new Date(s.expires_at) < new Date();
+      return `<div class="card card-pad sreq-card"><div class="sreq-top"><b>${esc(KINDS[s.kind] ? KINDS[s.kind].ic : '🛎️')} ${esc(s.cat || (KINDS[s.kind] || {}).one || '')} · ${esc(s.city)}</b><span class="badge ${dead ? 'gray' : st[1]}">${dead ? '⌛ سالا' : st[0]}</span></div>
+        <p class="sreq-det">${esc(s.details)}</p><small class="muted">${sreqAgo(s.created_at)} · 👷 تواصلو معاك: ${fmt(+s.takes || 0)} من 5</small>
+        ${pros.length ? `<div class="sreq-pros">${pros.map(p => `<div class="sreq-pro"><span>👷 ${esc(p.name || 'مهني')}</span>${p.phone ? `<a class="btn sm" href="${telLink(p.phone)}">📞</a><a class="btn sm" target="_blank" rel="noopener" href="${esc(sreqWa(p.phone, 'السلام، بخصوص طلب الخدمة ديالي فتطبيق مجموعة الوسيط: ' + (s.cat || '') + ' ف' + s.city))}">💬</a>` : ''}</div>`).join('')}</div>` : ''}
+        ${s.status === 'open' && !dead ? `<div class="btn-row"><button class="btn sm" type="button" data-sr-close="${esc(s.id)}" data-t="${esc(tok[s.id] || '')}">✔ لقيت — سدّ الطلب</button></div>` : ''}</div>`;
+    }).join('')}</div>` : `<div class="card empty"><div class="big">🛎️</div><h3>ما عندك حتى طلب</h3><p class="muted">صيفط طلب ← المهنيين ديال الحرفة فمدينتك كيتواصلو معاك.</p><a class="btn gold" href="#/ask?t=new">✍️ طلب جديد</a></div>`);
+    $$('[data-sr-close]').forEach(b => b.onclick = async () => {
+      if (!confirm('نسدّو هاد الطلب؟ المهنيين ما بقاوش يشوفوه.')) return;
+      try { await sreqRpc('w777_sreq_close', { p_id: b.dataset.srClose, p_token: b.dataset.t || null }); toast('✔ تسدّ الطلب'); sreqMine(head); } catch (e) { toast('⚠️ ' + String(e.message || e).slice(0, 120)); }
+    });
+  }
+  async function sreqInbox(head, query) {
+    main().innerHTML = head + '<div class="card empty">جاري التحميل…</div>';
+    let list = [], stats = null;
+    try {
+      [list, stats] = await Promise.all([sreqRpc('w777_sreq_inbox', {}), S.role === 'admin' ? sreqRpc('w777_sreq_stats', {}).catch(() => null) : null]);
+    } catch (e) { if (location.hash.split('?')[0] !== '#/ask') return; main().innerHTML = head + netErr(e); return; }
+    if (location.hash.split('?')[0] !== '#/ask') return;
+    list = Array.isArray(list) ? list : [];
+    try { localStorage.setItem('w777_sreq_seen', String(Date.now())); } catch (e) { /* */ }
+    const myCity = String((S.agency && S.agency.city) || '').trim();
+    const cities = [...new Set(list.map(x => x.city).filter(Boolean))].sort();
+    const cats = [...new Set(list.map(x => x.cat).filter(Boolean))].sort();
+    main().innerHTML = head + `${stats ? `<div class="card card-pad sreq-stats">📊 الطلبات: هاد السيمانة <b>${fmt(stats.week || 0)}</b> · هاد الشهر <b>${fmt(stats.month || 0)}</b> · تواصلو معاهم <b>${fmt(stats.taken || 0)}</b> · مفتوحين دابا <b>${fmt(stats.open || 0)}</b></div>` : ''}
+      <div class="card card-pad" style="margin-bottom:12px"><form id="sri-f" class="form-grid">
+        ${fSelect('city', 'المدينة', [{ v: '', l: 'كل المدن' }, ...cities.map(x => ({ v: x, l: x }))], query.city || (cities.includes(myCity) ? myCity : ''), { noEmpty: true })}
+        ${cats.length > 1 ? fSelect('cat', 'الحرفة', [{ v: '', l: 'الكل' }, ...cats.map(x => ({ v: x, l: x }))], '', { noEmpty: true }) : ''}
+      </form><small class="muted">🔒 الرقم كيبان غير ملي تضغط «📞 تواصل» (كيتسجل)، وكل طلب كيوصل لـ5 مهنيين على الأكثر.</small></div>
+      <div class="sreq-list" id="sri-l"></div>`;
+    const draw = () => {
+      const v = collect($('#sri-f'));
+      const res = list.filter(x => (!v.city || x.city === v.city) && (!v.cat || x.cat === v.cat));
+      $('#sri-l').innerHTML = res.map(s => {
+        const urg = (SREQ_URG.find(u => u[0] === s.urgency) || SREQ_URG[3])[1];
+        return `<div class="card card-pad sreq-card${s.mine ? ' mine' : ''}" data-sr="${esc(s.id)}"><div class="sreq-top"><b>${esc(KINDS[s.kind] ? KINDS[s.kind].ic : '🛎️')} ${esc(s.cat || (KINDS[s.kind] || {}).one || '')} · ${esc(s.city)}</b><span class="badge ${s.urgency === 'now' ? 'red' : 'blue'}">${urg}</span></div>
+          <p class="sreq-det">${esc(s.details)}</p>
+          <small class="muted">👤 ${esc(s.first_name || 'زبون')} · ${sreqAgo(s.created_at)}${+s.budget ? ' · 💰 ' + fmt(+s.budget) + ' درهم' : ''} · 👷 ${fmt(+s.takes || 0)} من 5</small>
+          <div class="sreq-act" data-sra="${esc(s.id)}">${s.mine ? '<button class="btn sm gold" type="button" data-take>📞 الرقم ديالو</button>' : s.status === 'open' ? '<button class="btn sm gold" type="button" data-take>📞 تواصل مع الزبون</button>' : '<span class="muted">✅ تكمّل</span>'}</div></div>`;
+      }).join('') || `<div class="card empty"><div class="big">📥</div><h3>${list.length ? 'ما كاين والو فهاد المدينة' : 'ما كاين حتى طلب دابا'}</h3><p class="muted">ملي يطلب شي زبون ${esc((KINDS[S.kind] || {}).one || 'مهني')}، الطلب كيبان هنا.</p></div>`;
+    };
+    $$('#sri-f select').forEach(el => el.addEventListener('change', draw));
+    $('#sri-l').addEventListener('click', async e => {
+      const b = e.target.closest('[data-take]'); if (!b) return;
+      const box = b.closest('[data-sra]'), id = box.dataset.sra, s = list.find(x => x.id === id);
+      b.disabled = true;
+      try {
+        const r = await sreqRpc('w777_sreq_take', { p_id: id });
+        if (s && !s.mine) { s.mine = true; s.takes = +r.takes || (+s.takes || 0) + 1; }
+        const me = (S.agency && S.agency.name) || 'مهني من مجموعة الوسيط';
+        const msg = `السلام ${r.name || ''}، معاك ${me} من تطبيق مجموعة الوسيط. شفت الطلب ديالك (${(s && (s.cat || s.details.slice(0, 40))) || ''} ف${(s && s.city) || ''}) وأنا موجود باش نخدمك. إمتى نقدرو نتكلمو؟`;
+        box.innerHTML = `<b dir="ltr" class="sreq-ph">${esc(r.phone)}</b> <span>${esc(r.name || '')}</span>
+          <a class="btn sm" href="${telLink(r.phone)}">📞 عيّط</a><a class="btn sm gold" target="_blank" rel="noopener" href="${esc(sreqWa(r.phone, msg))}">💬 واتساب</a>`;
+      } catch (err) { b.disabled = false; toast('⚠️ ' + String((err && err.message) || err).slice(0, 140)); }
+    });
+    draw();
+  }
+  // 🛎️ الرئيسية ديال المهني: شحال من طلب جديد من آخر مرة (مرة فـ5 دقايق على الأكثر)
+  async function homeSreq() {
+    const box = $('#home-sreq'); if (!box) return;
+    if (!syOn() || !SREQ_KINDS.includes(S.kind) || DB.isDemo) { box.innerHTML = ''; return; }
+    let n = 0;
+    try {
+      const c = JSON.parse(sessionStorage.getItem('w777_sreq_n') || 'null');
+      if (c && Date.now() - c.at < 300000) n = c.n;
+      else {
+        const seen = +localStorage.getItem('w777_sreq_seen') || 0, l = await sreqRpc('w777_sreq_inbox', {});
+        n = (Array.isArray(l) ? l : []).filter(x => !x.mine && x.status === 'open' && new Date(x.created_at) > seen).length;
+        sessionStorage.setItem('w777_sreq_n', JSON.stringify({ n, at: Date.now() }));
+      }
+    } catch (e) { /* ماشي ضروري */ }
+    if (!box.isConnected) return;
+    box.innerHTML = n ? `<a class="card card-pad sreq-home" href="#/ask">🛎️ <b>${fmt(n)}</b> ${n === 1 ? 'طلب خدمة جديد' : 'طلبات خدمة جداد'} ديال الزبناء فحرفتك ← شوف وتواصل</a>` : '';
+  }
+  // بطاقة «ما لقيتيش؟ صيفط طلب» (صفحات الخدمات والسوق)
+  const sreqCta = k => `<a class="card card-pad sreq-cta" href="#/ask?t=new${k ? '&k=' + k : ''}"><span class="big">🛎️</span><span><b>ما لقيتيش اللي بغيتي؟</b><small>صيفط «طلب خدمة» ← المهنيين ديال الحرفة فمدينتك كيتواصلو معاك (فابور)</small></span></a>`;
   // 🧮 v280: حاسبة مصاريف الشراء فصفحة الموثقين (ownCalc ديال «مراحل تملك العقار»)
   function feesModal() {
     modal(`<h3>🧮 حاسبة مصاريف الشراء</h3><form id="fm-c" class="form-grid">
@@ -13291,6 +13459,7 @@
       ['🧮', 'الحاسبات والسوق', [
         ['🧮', 'الحاسبات', 'الأرض والبناء، تكلفة البناء، المواد، الصباغة، الزليج، المردودية، تكلفة الوحدة + الأدلة', '#/calc'],
         ['🛒', 'السوق', 'كل العروض ديال الشبكة فبلاصة وحدة: عقارات، منتجات، خدمات، فرص، مشاريع', '#/market'],
+        ['🛎️', 'طلب خدمة', 'الزبون كيطلب صباغ، مقاول ولا موثق فمدينتو ← الطلب كيوصل للمهنيين ديال الحرفة (حتى بلا حساب)', '#/ask'],
       ]],
       ['⚙️', 'إعدادات مخبّية', [
         ['🎧', 'جرّب الأصوات', '6 أصوات طبيعية (رجال ونساء) بالفصحى والدارجة والفرنسية والإنجليزية + صوت الجهاز', '#/voices'],
@@ -14060,6 +14229,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v325: ['🛎️ «طلب خدمة»: أي زبون (حتى بلا حساب) يطلب صباغ، مقاول ولا موثق فمدينتو ← الطلب كيوصل للمهنيين ديال الحرفة', '📥 المهنيين: «طلبات الزبناء» فحرفتكم + تنبيه فالرئيسية — الرقم كيبان ملي تضغط «تواصل» (5 مهنيين على الأكثر لكل طلب)'],
     v324: ['🧠 منير جديد: كيجاوب على أي سؤال (حتى خارج التطبيق) وكيفرّق بين سؤال عام وخدمة فالتطبيق', '🧮 «الحاسبات»: البناء، المواد، الصباغة، الزليج، المردودية، تكلفة الوحدة + الأدلة', '🛒 «السوق»: كل العروض ديال الشبكة فصفحة وحدة', '🎨 التشطيب: خانات خاصة بكل تخصص (ألومنيوم، نجارة، زليج…)', '🧹 تطبيق أخف: الصفحات المتشابهة تجمعو بتبويبات'],
     v323: ['🎧 «جرّب الأصوات» (الإعدادات ← 🤖 منير، ولا «🧭 اكتشف»): 6 أصوات رجال ونساء بالفصحى والدارجة والفرنسية والإنجليزية — سمع وعلّم ❤️ على اللي عجبك'],
     v322: ['📞 مكالمة مباشرة مع منير: ضغط «📞» فلوحة منير وهضر معاه بصوتك، كيجاوبك فالحين بصوت طبيعي', '✋ إلا هضرتي فوسط الجواب كيسكت ويسمعك', '📝 الكلام ديال المكالمة كيتكتب فالمحادثة'],
