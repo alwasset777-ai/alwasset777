@@ -2299,3 +2299,138 @@ begin
 end $$;
 revoke execute on function public.w777_live_stats() from public, anon;
 grant execute on function public.w777_live_stats() to authenticated;
+
+-- ============================================================
+-- (v325) 🛎️ طلب خدمة: الزبون (حتى بلا حساب) كيطلب حرفة فمدينة ← كيوصل للمهنيين ديال هاد الحرفة
+-- الرقم ديال الزبون ما كيبانش فاللائحة: كيتعطى غير للمهني اللي ضغط «تواصل» (كيتسجل)، 5 مهنيين على الأكثر، 15 يوم
+-- ============================================================
+create table if not exists public.w777_svc_req (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('contractor', 'finishing', 'notary')),
+  cat text check (char_length(cat) <= 60), city text not null check (char_length(city) between 2 and 60),
+  details text not null check (char_length(details) between 5 and 800), budget numeric check (budget is null or budget between 0 and 100000000),
+  urgency text not null default 'flex' check (urgency in ('now', 'week', 'month', 'flex')),
+  name text not null check (char_length(name) between 2 and 60), phone text not null check (phone ~ '^\+?[0-9]{9,15}$'),
+  requester uuid references auth.users(id) on delete set null, token text not null,
+  status text not null default 'open' check (status in ('open', 'full', 'closed')), takes int not null default 0,
+  created_at timestamptz not null default now(), expires_at timestamptz not null default now() + interval '15 days');
+create index if not exists w777_sr_kind on public.w777_svc_req(kind, created_at desc);
+create index if not exists w777_sr_phone on public.w777_svc_req(phone, created_at desc);
+create index if not exists w777_sr_req on public.w777_svc_req(requester) where requester is not null;
+alter table public.w777_svc_req enable row level security;
+revoke all on public.w777_svc_req from anon, authenticated;
+create table if not exists public.w777_svc_req_take (
+  req uuid not null references public.w777_svc_req(id) on delete cascade,
+  uid uuid not null references auth.users(id) on delete cascade, at timestamptz not null default now(), primary key (req, uid));
+create index if not exists w777_srt_uid on public.w777_svc_req_take(uid, at desc);
+alter table public.w777_svc_req_take enable row level security;
+revoke all on public.w777_svc_req_take from anon, authenticated;
+
+-- 1) الزبون كيصيفط الطلب (حتى الزوار)
+create or replace function public.w777_sreq_submit(p_kind text, p_cat text, p_city text, p_details text, p_budget numeric,
+  p_urgency text, p_name text, p_phone text) returns json language plpgsql security definer set search_path = public as $$
+declare ph text := regexp_replace(coalesce(p_phone, ''), '[^0-9+]', '', 'g'); r w777_svc_req; n int; nc int;
+begin
+  if p_kind not in ('contractor', 'finishing', 'notary') then raise exception 'نوع الخدمة غير معروف'; end if;
+  if ph !~ '^\+?[0-9]{9,15}$' then raise exception 'رقم الهاتف غير صحيح'; end if;
+  if char_length(trim(coalesce(p_details, ''))) < 5 then raise exception 'اكتب شنو بغيتي بالضبط'; end if;
+  if (select count(*) from w777_svc_req where phone = ph and created_at > now() - interval '1 day') >= 3 then
+    raise exception 'وصلتي للحد: 3 طلبات فاليوم لنفس الرقم'; end if;
+  if auth.uid() is not null and (select count(*) from w777_svc_req where requester = auth.uid() and created_at > now() - interval '1 day') >= 10 then
+    raise exception 'بزاف ديال الطلبات اليوم'; end if;
+  if (select count(*) from w777_svc_req where created_at > now() - interval '1 hour') >= 300 then
+    raise exception 'ضغط كبير دابا، عاود من بعد شوية'; end if;
+  delete from w777_svc_req where created_at < now() - interval '60 days';
+  insert into w777_svc_req (kind, cat, city, details, budget, urgency, name, phone, requester, token)
+  values (p_kind, nullif(left(trim(coalesce(p_cat, '')), 60), ''), left(trim(p_city), 60), left(trim(p_details), 800),
+    case when p_budget > 0 then least(p_budget, 100000000) end,
+    case when p_urgency in ('now', 'week', 'month', 'flex') then p_urgency else 'flex' end,
+    left(trim(p_name), 60), ph, auth.uid(), replace(gen_random_uuid()::text, '-', ''))
+  returning * into r;
+  select count(*) filter (where a.city is not null and lower(trim(a.city)) = lower(trim(p_city))), count(*) into nc, n
+    from w777_agencies a where a.kind = p_kind and a.active and w777_sub_ok(a)
+      and (coalesce(a.phone, '') <> '' or a.self_signup or a.terms_at is not null); -- بلا الحسابات الفارغة بالرموز
+  return json_build_object('id', r.id, 'token', r.token, 'city_providers', nc, 'providers', n, 'expires_at', r.expires_at);
+end $$;
+
+-- 2) المهني: الطلبات ديال الحرفة ديالو (بلا الهاتف، والاسم الأول فقط)
+create or replace function public.w777_sreq_inbox() returns json language plpgsql stable security definer set search_path = public as $$
+declare k text; adm boolean := w777_is_admin();
+begin
+  if not w777_can_use() then return '[]'::json; end if;
+  select a.kind into k from w777_agencies a where a.uid = auth.uid();
+  if not adm and coalesce(k, '') not in ('contractor', 'finishing', 'notary') then return '[]'::json; end if;
+  return coalesce((select json_agg(x order by x.created_at desc) from (
+    select s.id, s.kind, s.cat, s.city, s.details, s.budget, s.urgency, split_part(s.name, ' ', 1) as first_name,
+      s.created_at, s.expires_at, s.takes, s.status, (t.uid is not null) as mine
+    from w777_svc_req s left join w777_svc_req_take t on t.req = s.id and t.uid = auth.uid()
+    where (adm or s.kind = k) and s.expires_at > now() and (s.status = 'open' or t.uid is not null or adm)
+    order by s.created_at desc limit 200) x), '[]'::json);
+end $$;
+
+-- 3) المهني كيضغط «تواصل» ← الرقم (كيتسجل، 5 مهنيين على الأكثر، 40 فاليوم لكل مهني)
+create or replace function public.w777_sreq_take(p_id uuid) returns json language plpgsql security definer set search_path = public as $$
+declare s w777_svc_req; k text; adm boolean := w777_is_admin();
+begin
+  if not w777_can_use() then raise exception 'الحساب موقوف'; end if;
+  select a.kind into k from w777_agencies a where a.uid = auth.uid();
+  select * into s from w777_svc_req where id = p_id for update;
+  if s.id is null or s.expires_at < now() then raise exception 'الطلب ما بقاش موجود'; end if;
+  if not adm and s.kind <> coalesce(k, '') then raise exception 'هاد الطلب ماشي لحرفتك'; end if;
+  if exists (select 1 from w777_svc_req_take where req = p_id and uid = auth.uid()) or adm then
+    return json_build_object('name', s.name, 'phone', s.phone, 'takes', s.takes); end if;
+  if s.status <> 'open' then raise exception 'هاد الطلب تكمّل (تواصلو معاه 5 مهنيين ولا تسدّ)'; end if;
+  if (select count(*) from w777_svc_req_take where uid = auth.uid() and at > now() - interval '1 day') >= 40 then
+    raise exception 'وصلتي للحد ديال اليوم (40 طلب)'; end if;
+  insert into w777_svc_req_take (req, uid) values (p_id, auth.uid());
+  update w777_svc_req set takes = takes + 1, status = case when takes + 1 >= 5 then 'full' else status end where id = p_id;
+  return json_build_object('name', s.name, 'phone', s.phone, 'takes', s.takes + 1);
+end $$;
+
+-- 4) الزبون كيشوف حالة طلباتو (بالحساب ولا بالرمز اللي تحفظ فالجهاز) + شكون تواصل معاه
+create or replace function public.w777_sreq_status(p_items jsonb) returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if jsonb_typeof(coalesce(p_items, '[]'::jsonb)) <> 'array' or jsonb_array_length(coalesce(p_items, '[]'::jsonb)) > 30 then return '[]'::json; end if;
+  return coalesce((select json_agg(x order by x.created_at desc) from (
+    select s.id, s.kind, s.cat, s.city, s.details, s.status, s.takes, s.created_at, s.expires_at,
+      coalesce((select json_agg(json_build_object('name', a.name, 'phone', a.phone, 'at', t.at) order by t.at)
+        from w777_svc_req_take t join w777_agencies a on a.uid = t.uid where t.req = s.id), '[]'::json) as pros
+    from w777_svc_req s
+    where (auth.uid() is not null and s.requester = auth.uid())
+       or exists (select 1 from jsonb_array_elements(coalesce(p_items, '[]'::jsonb)) e
+                  where (e->>'id') = s.id::text and (e->>'t') = s.token)
+    order by s.created_at desc limit 30) x), '[]'::json);
+end $$;
+
+-- 5) الزبون كيسدّ الطلب (لقا اللي بغا) ولا المدير
+create or replace function public.w777_sreq_close(p_id uuid, p_token text) returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update w777_svc_req set status = 'closed'
+   where id = p_id and (w777_is_admin() or (auth.uid() is not null and requester = auth.uid()) or (p_token is not null and token = p_token));
+  return found;
+end $$;
+
+-- 6) المدير: الأرقام (بلا أسماء)
+create or replace function public.w777_sreq_stats() returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not w777_is_admin() then raise exception 'admin'; end if;
+  return (select json_build_object(
+    'week', count(*) filter (where created_at > now() - interval '7 days'),
+    'month', count(*) filter (where created_at > now() - interval '30 days'),
+    'taken', count(*) filter (where takes > 0 and created_at > now() - interval '30 days'),
+    'open', count(*) filter (where status = 'open' and expires_at > now()),
+    'by_kind', (select json_object_agg(kind, n) from (select kind, count(*) n from w777_svc_req where created_at > now() - interval '30 days' group by kind) q))
+    from w777_svc_req);
+end $$;
+
+revoke all on function public.w777_sreq_submit(text, text, text, text, numeric, text, text, text) from public;
+revoke all on function public.w777_sreq_inbox() from public;
+revoke all on function public.w777_sreq_take(uuid) from public;
+revoke all on function public.w777_sreq_status(jsonb) from public;
+revoke all on function public.w777_sreq_close(uuid, text) from public;
+revoke all on function public.w777_sreq_stats() from public;
+grant execute on function public.w777_sreq_submit(text, text, text, text, numeric, text, text, text) to anon, authenticated;
+grant execute on function public.w777_sreq_status(jsonb) to anon, authenticated;
+grant execute on function public.w777_sreq_close(uuid, text) to anon, authenticated;
+grant execute on function public.w777_sreq_inbox(), public.w777_sreq_take(uuid), public.w777_sreq_stats() to authenticated;
+revoke all on function public.w777_sreq_inbox(), public.w777_sreq_take(uuid), public.w777_sreq_stats() from anon;

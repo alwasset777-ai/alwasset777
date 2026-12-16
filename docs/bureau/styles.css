@@ -2890,3 +2890,28 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .ag-adv summary { padding: 6px 0; }
 /* R8: الألعاب ما بقاوش فالرئيسية (باقيين فـ«التعلم») */
 .grp-strip .grp-game { display: none; }
+
+/* 🛎️ v325: «طلب خدمة» */
+.sreq-tabs { margin: 0 0 12px; }
+.sreq-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.sreq-k { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 54px; padding: 8px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); cursor: pointer; font-weight: 700; font-size: 14px; line-height: 1.35; }
+.sreq-k input { position: absolute; opacity: 0; pointer-events: none; }
+.sreq-k.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--surface)); color: var(--gold); }
+.sreq-note { font-size: 12.5px; margin: 10px 0; }
+.sreq-ok { text-align: center; }
+.sreq-ok .big, .sreq-cta .big { font-size: 34px; }
+.sreq-list { display: grid; gap: 10px; }
+.sreq-card .sreq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sreq-card.mine { border-inline-start: 4px solid var(--green); }
+.sreq-det { margin: 8px 0 6px; white-space: pre-line; overflow-wrap: anywhere; }
+.sreq-act, .sreq-pro { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.sreq-ph { font-size: 17px; letter-spacing: .5px; }
+.sreq-pros { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.sreq-pro { margin-top: 0; }
+.sreq-pro span { flex: 1; min-width: 0; font-weight: 600; }
+.sreq-cta { display: flex; align-items: center; gap: 12px; margin: 12px 0; color: inherit; text-decoration: none; border: 1.5px dashed var(--gold); }
+.sreq-cta b { display: block; }
+.sreq-cta small { color: var(--muted); }
+.sreq-home { display: block; margin: 0 0 12px; color: inherit; text-decoration: none; border-inline-start: 4px solid var(--gold); font-size: 14.5px; }
+.sreq-stats { margin-bottom: 12px; font-size: 14px; }
+@media (max-width: 520px) { .sreq-kinds { grid-template-columns: 1fr; } .sreq-k { min-height: 44px; } }
