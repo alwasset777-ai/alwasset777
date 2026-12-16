@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v322'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v324'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1579,8 +1579,26 @@
     } catch (e) { toast('الرابط سالا ولا تستعمل — طلب كود جديد', 5000); }
   }
 
+  // 🧹 v324: الصفحات المتشابهة كتجمعو بتبويبات فوقهم (المجتمع، التمويل، الاستثمار) بلاصة خانات متفرقة فالقوائم
+  const TAB_GROUPS = [
+    [['#/news', '📰 الأخبار'], ['#/events', '🎪 المناسبات'], ['#/donations', '🤲 الهبة'], ['#/disputes', '⚖️ النزاعات']],
+    [['#/tamwil', '🏦 جهات التمويل'], ['#/loan', '🧮 حساب القرض']],
+    [['#/investors', '💼 المستثمرون'], ['#/projects', '🚀 المشاريع']],
+  ];
+  function groupTabs() {
+    const m = main(); if (!m) return;
+    const h = '#/' + ((location.hash || '#/').replace(/^#\/?/, '').split(/[?/]/)[0] || '');
+    const G = TAB_GROUPS.find(g => g.some(([u]) => u === h));
+    const old = m.querySelector(':scope > .grp-tabs'); if (old && (!G || old.dataset.h !== h)) old.remove();
+    if (!G || m.querySelector(':scope > .grp-tabs')) return;
+    const nav = document.createElement('nav'); nav.className = 'grp-tabs chips'; nav.dataset.h = h; nav.setAttribute('aria-label', 'أقسام');
+    nav.innerHTML = G.map(([u, l]) => `<a class="chip${u === h ? ' on' : ''}" href="${u}"${u === h ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+    m.prepend(nav);
+  }
+  let gtObs = null;
+  function groupTabsWatch() { const m = main(); if (!m || gtObs) return; gtObs = new MutationObserver(() => { if (!m.querySelector(':scope > .grp-tabs')) groupTabs(); }); gtObs.observe(m, { childList: true }); }
   async function route() {
-    try { const r = await routeRun(); celebrateCheck(); return r; } catch (e) {
+    try { const r = await routeRun(); groupTabs(); groupTabsWatch(); celebrateCheck(); return r; } catch (e) {
       logErr(e, 'route ' + (location.hash.split('?')[0] || '#/'));
       if (window.W777_SYNC.isExpired && window.W777_SYNC.isExpired(e)) return;
       const m = main(); if (m) m.innerHTML = `<div class="card empty"><div class="big">⚠️</div><h3>هاد الصفحة ما تحلّاتش</h3>
@@ -1624,6 +1642,9 @@
     else if (a === 'catalog') { nav = 'catalog'; viewCatalog(); }
     else if (a === 'downloads') { nav = 'downloads'; await viewDownloads(query); }
     else if (a === 'explore') { nav = 'explore'; viewExplore(); }
+    else if (a === 'voices') { nav = 'settings'; viewVoices(); }
+    else if (a === 'calc') { nav = 'calc'; viewCalc(query); }
+    else if (a === 'market') { nav = 'market'; await viewMarket(query); }
     else if (a === 'game') { nav = 'game'; await viewGame(b); }
     else if (a === 'ad-maker') { nav = 'ad-maker'; viewAdMaker(query); }
     else if (a === 'map') { nav = 'map'; await viewMap(query); }
@@ -1807,12 +1828,9 @@
       svc: ['🧰 خدمات المجموعة', [ // الترتيب والسميات اللي اختارهم المدير
         // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 3 فكل سطر، من اليمين لليسار)
         // (v266) صور الدوائر الجديدة ديال المدير (icons/hub/svc-*.webp)
-        hubPic('#/guide', 'guide', 'تعلم استعمال التطبيق', 'دروس بالصور'), hubPic('#/learn', 'svc-academy', 'أكاديمية مجموعة الوسيط', '7 وحدات + شهادة', '#b8860b'), hubPic('#/news', 'svc-news', 'الأخبار العقارية', 'المغرب والعالم', HUB_C.news),
-        hubPic('#/matching', 'svc-matching', 'المطابقة الذكية', 'طلب ↔ عقار'), hubPic('#/rentals', 'svc-rentals', 'تدبير الكراء', 'الكاريين والتوصيلات'), hubPic('#/estimate', 'svc-estimate', 'مقارنة الأسعار', 'درهم/م²'),
-        hubPic('#/loan', 'svc-loan', 'حساب القرض', 'القسط الشهري'), hubPic('#/projects', 'svc-projects', 'عرض المشاريع', 'البحث عن تمويل', HUB_C.projects), hubPic('#/stays', 'svc-stays', 'الحجز الفوري', 'مفروش وعطل', HUB_C.stays),
-        hubPic('#/events', 'svc-events', 'المناسبات العقارية', 'معارض وصالونات', HUB_C.events), hubPic('#/finance', 'svc-finance', 'المداخيل والمصاريف', 'حسابات المكتب'), hubPic('#/map', 'svc-map', 'الخريطة العقارية', 'العقارات'),
-        hubPic('#/donations', 'svc-donations', 'الهبة', 'سقف لكل عائلة', HUB_C.donations), hubPic('#/disputes', 'svc-disputes', 'نزاعات وحلول', 'الحل القانوني', HUB_C.disputes), hubPic('#/terms', 'svc-terms', 'قانون التطبيق', 'شروط الاشتراك', HUB_C.terms),
-        hubPic('#/contracts', 'svc-contracts', 'طباعة العقود', 'نماذج جاهزة للطبع')]], // v275: الدائرة الجديدة بطلب المدير
+        // 🧹 v324 (موافقة المدير على المراجعة): القرض ← «التمويل»، المشاريع ← «المستثمرون»، المناسبات/الهبة/النزاعات ← «الأخبار والمجتمع» (تبويبات فوق الصفحات)؛ + الحاسبات والسوق
+        hubPic('#/guide', 'guide', 'تعلم استعمال التطبيق', 'دروس بالصور'), hubPic('#/learn', 'svc-academy', 'أكاديمية مجموعة الوسيط', '7 وحدات + شهادة', '#b8860b'), hubPic('#/news', 'svc-news', 'الأخبار والمجتمع', 'المغرب والعالم', HUB_C.news), hubPic('#/matching', 'svc-matching', 'المطابقة الذكية', 'طلب ↔ عقار'), hubPic('#/rentals', 'svc-rentals', 'تدبير الكراء', 'الكاريين والتوصيلات'), hubPic('#/estimate', 'svc-estimate', 'مقارنة الأسعار', 'درهم/م²'), hubPic('#/stays', 'svc-stays', 'الحجز الفوري', 'مفروش وعطل', HUB_C.stays), hubPic('#/finance', 'svc-finance', 'المداخيل والمصاريف', 'حسابات المكتب'), hubPic('#/map', 'svc-map', 'الخريطة العقارية', 'العقارات'), hubPic('#/terms', 'svc-terms', 'قانون التطبيق', 'شروط الاشتراك', HUB_C.terms), hubPic('#/contracts', 'svc-contracts', 'طباعة العقود', 'نماذج جاهزة للطبع'),
+        hubTile('#/calc', '#0f766e', '<i class="emo">🧮</i>', 'الحاسبات', 'البناء، التشطيب، المردودية'), hubTile('#/market', '#d71920', '<i class="emo">🛒</i>', 'السوق', 'كل العروض فبلاصة وحدة')]],
       // 👤➕ v234: دائرة «مشترك جديد» مع الدوائر السبعة: المدير ← نافذة الإضافة (واتساب، QR)؛ المشترك ← شاشة QR بالكود ديالو باش يدعي شي واحد
       // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 2 فكل سطر، من اليمين لليسار): مشترك جديد، الوكالات / الوسطاء، الموثقون / المقاولات، التشطيب / المستثمرون، الجمعيات
       net: ['✦ مجموعة الوسيط', ['new', 'agencies', 'brokers', 'notaries', 'contractors', 'finishing', 'investors', 'associations'].map(r => r !== 'new' ? hubImg(r, null, 'net-' + r) // (v268) صور المدير الجداد icons/hub/net-*.webp
@@ -1982,12 +2000,6 @@
           ${hubRow('net', 'icons/logo.png', 'مجموعة الوسيط')}
         </div>
         ${inNetwork() ? groupsCard(false) : ''}
-      </div>
-      <div class="hstats">
-        <div class="hst" style="${gauge(avail.length, 200)}"><i class="hneedle" aria-hidden="true"></i>${odo(avail.length)}<b>عقار متاح</b></div>
-        <div class="hst" style="${gauge(open.length, 60)}"><i class="hneedle" aria-hidden="true"></i>${odo(open.length)}<b>طلب مفتوح</b></div>
-        <div class="hst" style="${gauge(cold ? 0 : strong, 60)}"><i class="hneedle" aria-hidden="true"></i>${cold ? '<span class="hnum">…</span>' : odo(strong)}<b>مطابقة قوية</b></div>
-        <div class="hst" style="${gauge(saleValue / 1e7, 300)}"><i class="hneedle" aria-hidden="true"></i>${saleValue ? odo(saleCompact(saleValue).n) : '<span class="hnum">—</span>'}<b>${saleValue ? saleCompact(saleValue).u : 'سنتيم'}</b></div>
       </div>
       ${weekCard()}
       ${officeAlerts()}
@@ -5365,7 +5377,7 @@
   async function agCall(onText) {
     const Sy = window.W777_SYNC;
     const lastQ = [...AG.history].reverse().find(agIsQ);
-    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), socials: agSocials(), speech_style: agSpeech().style || undefined, slogan: AG_SLOGAN, avail: agAvail(), book: agBook() };
+    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', page: location.hash || '#/', snap: agSnap(), agent_name: agName(), kind: S.role === 'admin' ? 'agency' : S.kind || undefined, socials: agSocials(), speech_style: agSpeech().style || undefined, slogan: AG_SLOGAN, avail: agAvail(), book: agBook() };
     if (lastQ && AG_HOWTO.test(agQText(lastQ))) { const h = agGuide(agQText(lastQ), 2); if (h.length) ctx.help = h; }
     if (/^#\/learn/.test(location.hash || '')) ctx.help = ['أنت في «أكاديمية مجموعة الوسيط»: أجب بالعربية الفصحى السليمة فقط، واعتمد على نصوص الدروس التالية كما هي دون تغيير المعلومات.', ...agAcad(lastQ ? agQText(lastQ) : '')];
     const res = await Sy.request('/functions/v1/w777-agent', {
@@ -5938,7 +5950,7 @@
       }
       case 'open_page': {
         const pg = a.page, ref = a.ref;
-        const map = { home: '#/', properties: '#/properties', requests: '#/requests', appointments: '#/appointments', matching: '#/matching', agencies: '#/agencies', brokers: '#/brokers', contractors: '#/contractors', finishing: '#/finishing', projects: '#/projects', events: '#/events', news: '#/news', donations: '#/donations', disputes: '#/disputes', contracts: '#/contracts', learn: '#/learn', guide: '#/guide', search: '#/search', stays: '#/stays', investors: '#/investors', notaries: '#/notaries', associations: '#/associations', terms: '#/terms', ownership: '#/ownership', estimate: '#/estimate', settings: '#/settings', new_property: '#/property/new', new_request: '#/request/new', new_appointment: '#/appointment/new', rentals: '#/rentals', finance: '#/finance', report: '#/report', loan: '#/loan', map: '#/map', ad_maker: '#/ad-maker', messages: '#/inbox', tamwil: '#/tamwil', game: '#/game', stories: '#/' };
+        const map = { calc: '#/calc', market: '#/market', community: '#/news', explore: '#/explore', voices: '#/voices', downloads: '#/downloads', catalog: '#/catalog', works: '#/works', home: '#/', properties: '#/properties', requests: '#/requests', appointments: '#/appointments', matching: '#/matching', agencies: '#/agencies', brokers: '#/brokers', contractors: '#/contractors', finishing: '#/finishing', projects: '#/projects', events: '#/events', news: '#/news', donations: '#/donations', disputes: '#/disputes', contracts: '#/contracts', learn: '#/learn', guide: '#/guide', search: '#/search', stays: '#/stays', investors: '#/investors', notaries: '#/notaries', associations: '#/associations', terms: '#/terms', ownership: '#/ownership', estimate: '#/estimate', settings: '#/settings', new_property: '#/property/new', new_request: '#/request/new', new_appointment: '#/appointment/new', rentals: '#/rentals', finance: '#/finance', report: '#/report', loan: '#/loan', map: '#/map', ad_maker: '#/ad-maker', messages: '#/inbox', tamwil: '#/tamwil', game: '#/game', stories: '#/' };
         if (pg === 'property') { const p = byRef(S.props, ref); if (!p) return { error: 'not found' }; location.hash = '#/property/' + p.id; }
         else if (pg === 'request') { const r = byRef(S.reqs, ref); if (!r) return { error: 'not found' }; location.hash = '#/request/' + r.id; }
         else if (pg === 'reels' || pg === 'project' || pg === 'post' || (pg === 'ad_maker' && ref)) {
@@ -6001,11 +6013,9 @@
           ${AG.my && AG.my.photo ? `<button class="btn sm" id="ag-my-face">🎯 مكان الفم والعينين${AG.my.face ? ' ✓' : ''}</button>` : ''}
           ${agMine() ? '<button class="btn sm" id="ag-my-reset">↺ رجّع الوكيل الأصلي</button>' : ''}</div>
         <p class="muted" style="font-size:12.5px;margin-bottom:0">الصورة والاسم اللي ختاريتي كيبانو غير عندك (فكل الأجهزة ديالك)، وما كيبدلو والو عند باقي المشتركين.</p></div>` : ''}
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>🎚️ حركة الفم ملي كيتكلم</b>
-        <span class="chips" id="ag-mouth-set">${[['calm', 'هادئة'], ['normal', 'عادية'], ['lively', 'حيوية']].map(([k, l]) => `<button type="button" class="chip${agMouthK() === k ? ' on' : ''}" data-mouth="${k}">${l}</button>`).join('')}</span></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px" id="ag-vmode-box"><b>🔊 صوت منير</b>
         <span class="chips" id="ag-vmode-set">${[['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']].map(([k, l]) => `<button type="button" class="chip${agVoiceMode() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
-        <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button>
+        <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button><a class="btn sm gold" href="#/voices">🎧 جرّب الأصوات</a>
         <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
         <details style="flex-basis:100%"><summary class="muted" style="cursor:pointer">📥 كيفاش تنزّل الصوت العربي المحسّن (فابور)</summary>
           <ol style="margin:6px 0;padding-inline-start:20px;font-size:13.5px;line-height:1.8">
@@ -6013,10 +6023,14 @@
             <li><b>الماك:</b> إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← «إدارة الأصوات…» ← العربية ← Majed (Enhanced / Premium) ← من بعد سدّ Safari وعاود حلّو.</li>
             <li><b>أندرويد:</b> Play ← «Speech Services by Google» ← إعدادات «تحويل النص إلى كلام» ← العربية ← نزّل الصوت.</li>
           </ol></details></div>
+      <details class="ag-adv" id="ag-adv" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">⚙️ إعدادات متقدمة: حركة الفم، طريقة كلامك، التشكيل</summary>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>🎚️ حركة الفم ملي كيتكلم</b>
+        <span class="chips" id="ag-mouth-set">${[['calm', 'هادئة'], ['normal', 'عادية'], ['lively', 'حيوية']].map(([k, l]) => `<button type="button" class="chip${agMouthK() === k ? ' on' : ''}" data-mouth="${k}">${l}</button>`).join('')}</span></div>
       ${agMyVoiceBox()}
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>👨‍🏫 الفصحى المشكولة</b>
         <span class="chips" id="ag-tash-set">${AG_TASH.map(([k, l]) => `<button type="button" class="chip${agTashK() === k ? ' on' : ''}" data-tash="${k}">${l}</button>`).join('')}</span>
         <small class="muted" style="flex-basis:100%">منير كيكتب بالحركات (الفتحة، الضمة، الكسرة…) باش القراءة والصوت يكونو صحاح — غير ملي اللغة هي العربية الفصحى.</small></div>
+      </details>
       <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><b>🌐 لغة المساعد</b>
         <select id="ag-lang-set" style="flex:1;max-width:220px">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
       ${isAdmin ? `<div class="btn-row" style="margin-top:12px">
@@ -7884,8 +7898,6 @@
           <div class="gd-bar"><span style="width:${pct}%"></span></div>
           <small>${pct}% · ${L.filter(l => done.has(l.n)).length} / ${L.length} درس</small>
           <div class="btn-row" style="margin-top:12px">${next ? `<a class="btn gold" href="#/guide/${next.n}">▶ ${done.size ? 'كمّل' : 'ابدأ'}: ${esc(next.t)}</a>` : '<span class="badge green">🏆 كمّلتي كل الدروس — مبروك!</span>'}
-            <a class="btn" href="files/guide/dalil-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>📘 الدليل الشامل PDF</a>
-            <button class="btn" type="button" data-share-pdf="dalil">📤 شارك الدليل</button>
             <a class="btn gold" href="files/guide/catalogue-khadamat-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>📚 الكتالوج الشامل PDF</a>
             <button class="btn" type="button" data-share-pdf="catalog">📤 شارك الكتالوج</button>
             <a class="btn" href="files/guide/malaf-taqdimi-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>💼 الملف التقديمي PDF</a>
@@ -7960,7 +7972,7 @@
     contractor: { ar: 'شركات المقاولات', one: 'شركة مقاولات', ic: '🏗️', route: 'contractors', def: /^مقاولة \d+$/,
       sv: ['بناء فيلات وعمارات', 'أشغال كبرى', 'تجزئة وتهيئة', 'ترميم', 'هندسة مدنية', 'طرق وقنوات', 'بناء مفتاح فاليد'] },
     finishing: { ar: 'شركات التشطيب', one: 'شركة تشطيب', ic: '🎨', route: 'finishing', def: /^تشطيب \d+$/,
-      sv: ['صباغة', 'زليج ورخام', 'جبس وPlaco', 'نجارة', 'ألومنيوم', 'كهرباء', 'ترصيص', 'تكييف', 'ديكور داخلي', 'مطابخ'] },
+      sv: ['صباغة', 'زليج ورخام', 'جبس وPlaco', 'نجارة', 'ألومنيوم', 'كهرباء', 'ترصيص', 'تكييف', 'ديكور داخلي', 'مطابخ', 'حديد فورجي', 'زجاج', 'باركي وأرضيات', 'عزل ومانع التسرب'] },
     investor: { ar: 'المستثمرون', one: 'مستثمر', ic: '💼', route: 'investors', def: /^مستثمر \d+$/,
       sv: ['سكني', 'تجاري', 'سياحي / فندقي', 'أراضي وتجزئات', 'فلاحي', 'صناعي / مستودعات', 'مكاتب', 'ترميم وإعادة البيع'] },
     notary: { ar: 'الموثقون', one: 'موثق', ic: '🖋️', route: 'notaries', def: /^موثق \d+$/,
@@ -8029,6 +8041,26 @@
       WF('desc', 'الوصف', 'area', { ph: dph }), ...(o.extra || []), WF('status', 'الحالة', 'status'),
       WF('delay', o.delayLbl || 'مدة الإنجاز (يوم)', 'num', { more: 1 }), ...(o.noWarranty ? [] : [WF('warranty', 'الضمان (شهر)', 'num', { more: 1 })]),
       WF('zone', 'المدن اللي كتخدم فيها', 'text', { more: 1, ph: 'مثلا: مكناس، فاس، إفران' }), ...(prod ? [WF('brand', 'الماركة / المصدر (للمنتج)', 'text', { more: 1 })] : [])] });
+  // 🎨 v324: خانات خاصة بكل تخصص ديال التشطيب (when = الأصناف اللي كتبان معاهم) — كتتنشر مع المنتج وكتبان فالنافذة
+  const TRADE_F = [
+    WF('al_item', 'نوع المنتج', 'select', { opts: ['نافذة', 'باب', 'باب منزلق (Coulissant)', 'واجهة زجاجية', 'درابزين', 'مطبخ ألومنيوم', 'أخرى'], when: ['ألومنيوم'] }),
+    WF('al_series', 'السلسلة / البروفيل', 'text', { ph: 'مثلا: Série 40', when: ['ألومنيوم'] }),
+    WF('wd_item', 'نوع المنتج', 'select', { opts: ['باب', 'مكتب', 'مطبخ', 'دولاب / دريسينغ', 'سرير', 'طاولة', 'سقف خشبي', 'نافذة خشبية', 'أخرى'], when: ['نجارة'] }),
+    WF('wood', 'نوع الخشب', 'select', { opts: ['الأرز', 'الزان (Hêtre)', 'البلوط (Chêne)', 'الصنوبر', 'MDF', 'خشب مضغوط (Agglo)', 'أخرى'], when: ['نجارة', 'مطابخ'] }),
+    WF('tl_item', 'النوع', 'select', { opts: ['زليج بلدي فاسي', 'زليج تطواني', 'رخام', 'سيراميك', 'بورسلان (Grès)', 'تادلاكت', 'أخرى'], when: ['زليج ورخام'] }),
+    WF('pt_item', 'نوع الصباغة', 'select', { opts: ['داخلية', 'خارجية', 'ديكوراتيف', 'عازلة للماء', 'للحديد والخشب'], when: ['صباغة'] }),
+    WF('coats', 'عدد الطبقات', 'num', { when: ['صباغة'] }),
+    WF('gp_item', 'النوع', 'select', { opts: ['سقف معلق', 'ديكور جبس مغربي', 'جدار Placo', 'إنارة مدمجة', 'أخرى'], when: ['جبس وPlaco'] }),
+    WF('fe_item', 'نوع المنتج', 'select', { opts: ['باب', 'حماية الشراجم', 'درابزين', 'بوابة', 'أخرى'], when: ['حديد فورجي'] }),
+    WF('el_item', 'نوع الخدمة', 'select', { opts: ['تركيب كامل', 'إصلاح', 'لوحة كهربائية', 'إنارة', 'كاميرات وأنظمة'], when: ['كهرباء'] }),
+    WF('pl_item', 'نوع الخدمة', 'select', { opts: ['تركيب كامل', 'إصلاح', 'سخان الماء', 'الصرف الصحي', 'الأدوات الصحية'], when: ['ترصيص'] }),
+    WF('btu', 'القوة (BTU)', 'text', { ph: 'مثلا: 12000 BTU', when: ['تكييف'] }),
+    WF('kt_len', 'طول المطبخ (م)', 'num', { when: ['مطابخ'] }),
+    WF('glass', 'الزجاج', 'select', { opts: ['زجاج عادي', 'زجاج مزدوج (عازل)', 'زجاج مقوّى', 'بلا زجاج'], when: ['ألومنيوم', 'زجاج'] }),
+    WF('lay', 'الوضع', 'select', { opts: ['مع الوضع', 'بلا الوضع (المنتج فقط)'], when: ['زليج ورخام', 'باركي وأرضيات'] }),
+    WF('dims', 'القياس', 'text', { ph: 'مثلا: 120×140 سم', when: ['ألومنيوم', 'نجارة', 'مطابخ', 'حديد فورجي', 'زجاج'] }),
+    WF('color', 'اللون', 'text', { when: ['ألومنيوم', 'نجارة', 'مطابخ', 'حديد فورجي', 'صباغة', 'جبس وPlaco'] }),
+  ];
   const BTP_CLASS = ['غير مصنفة', 'الصنف 5', 'الصنف 4', 'الصنف 3', 'الصنف 2', 'الصنف 1', 'الصنف الاستثنائي (S)'];
   const WORK_TYPES = {
     // 🏗️ شركات المقاولات
@@ -8051,7 +8083,7 @@
     c_lead: wkLead(['بناء فيلا', 'بناء عمارة', 'ترميم', 'زيادة طابق', 'تجزئة', 'مفتاح فاليد'], ['contractor']),
     // 🎨 شركات التشطيب
     // 🛍️ v278: «منتج / خدمة» — كيتنشر فـ«المنتجات والخدمات» للمشتركين والزوار (w777_services) إلا ما كانش «🔒 خاص بيا»
-    f_prod: svcType(['finishing'], '🛍️', 'منتج / خدمة', 'المنتجات والخدمات', KINDS.finishing.sv, 'مثلا: صباغة داخلية — جودة عالية', 'شنو كيدخل فالخدمة، المواد، الجودة، الألوان…', true),
+    f_prod: svcType(['finishing'], '🛍️', 'منتج / خدمة', 'المنتجات والخدمات', KINDS.finishing.sv, 'مثلا: نافذة ألومنيوم منزلقة — زجاج مزدوج', 'شنو كيدخل فالخدمة، المواد، الجودة، الألوان…', true, { extra: TRADE_F }),
     f_site: { ic: '🎨', t: 'ورش تشطيب', tp: 'الأوراش', kinds: ['finishing'], st: WK_SITE_ST, head: x => x.title || x.client, calc: wkLeft,
       fields: [WF('title', 'اسم الورش', 'text', { ph: 'مثلا: شقة السيدة… — حمرية' }), ...WK_CLIENT, WF('city', 'المدينة', 'city'), WF('address', 'العنوان / الحي'),
         WF('ptype', 'نوع العقار', 'select', { opts: ['شقة', 'فيلا', 'دار', 'رياض', 'محل تجاري', 'مكتب'] }), WF('works', 'الأشغال', 'multi', { opts: KINDS.finishing.sv }),
@@ -8157,7 +8189,10 @@
       + (S.kind !== 'member' ? '<a href="#/appointment/new">📅 موعد جديد</a>' : '<a href="#/agencies">🔍 تصفح العقارات</a>') + '<a href="#/works">📋 ملفاتي</a><a href="#" data-act="story">📸 ستوري جديد (نص ولا صورة)</a>';
   }
   const wkVal = (f, x) => { const v = x[f.k]; if (v == null || v === '' || (Array.isArray(v) && !v.length)) return ''; if (f.t === 'money') return wkM(v); if (f.t === 'pct') return v + '%'; if (f.t === 'date') return dAr(v); return Array.isArray(v) ? v.join('، ') : String(v); };
-  function wkField(T, f, x) {
+  // 🎨 v324: الخانة اللي عندها «when» كتبان غير ملي الصنف مناسب (wkWhen)
+  function wkField(T, f, x) { return f.when ? `<div class="wk-when" data-when="${esc(f.when.join('|'))}">${wkField0(T, f, x)}</div>` : wkField0(T, f, x); }
+  function wkWhen(form) { const c = (form.elements.cat || {}).value || ''; $$('.wk-when', form).forEach(el => { el.hidden = !el.dataset.when.split('|').includes(c); }); }
+  function wkField0(T, f, x) {
     const v = x[f.k] != null ? x[f.k] : (f.def === 'today' ? today() : f.def != null ? f.def : '');
     const o = { req: f.req, ph: f.ph, cls: f.t === 'area' || f.t === 'multi' ? 'full' : '' };
     if (f.t === 'money') return fInput(f.k, f.l, v, Object.assign(o, { money: true }));
@@ -8253,9 +8288,9 @@
         <div id="wk-calc">${wkCalcHtml(T, x)}</div>${T.pub ? svcExtras(x, T.pub === 'cert' || T.noPh) : ''}
         <div class="btn-row" style="margin-top:14px"><button class="btn gold" id="wk-save" type="button">${ic('check', 18)} حفظ</button>
           ${ex ? `<button class="btn" id="wk-print" type="button">🖨️ طباعة / PDF</button>${x.phone ? `<a class="btn wa" id="wk-wa" target="_blank" rel="noopener" href="#">${ic('wa', 16)} واتساب</a>` : ''}${T.office ? '<button class="btn" id="wk-office" type="button">📤 صيفطو لمكتب الوسيط</button>' : ''}<button class="btn danger" id="wk-del" type="button">${ic('trash', 16)} مسح</button>` : ''}</div></form>`;
-    const form = $('#wkf'); bindMoney(form); bindMore(form);
+    const form = $('#wkf'); bindMoney(form); bindMore(form); wkWhen(form); form.addEventListener('change', () => wkWhen(form));
     const iid = x.id || uid(), svc = T.pub ? bindSvcExtras(x, iid) : null; // v278: الصور + «خاص بيا»
-    const val = () => { const v = collect(form); T.fields.forEach(f => { if (f.t === 'multi' && !Array.isArray(v[f.k])) v[f.k] = []; if (f.t === 'num' || f.t === 'pct') v[f.k] = v[f.k] === '' || v[f.k] == null ? '' : num(v[f.k]); }); return v; };
+    const val = () => { const v = collect(form); T.fields.forEach(f => { if (f.when && !f.when.includes(v.cat)) delete v[f.k]; }); T.fields.forEach(f => { if (f.t === 'multi' && !Array.isArray(v[f.k])) v[f.k] = []; if (f.t === 'num' || f.t === 'pct') v[f.k] = v[f.k] === '' || v[f.k] == null ? '' : num(v[f.k]); }); return v; };
     const recalc = () => { $('#wk-calc').innerHTML = wkCalcHtml(T, val()); };
     form.addEventListener('input', recalc); form.addEventListener('change', recalc);
     const txt = it => `${T.ic} ${T.t}\n` + T.fields.map(f => { const s = wkVal(f, it); return s && f.t !== 'area' ? `• ${f.l}: ${s}` : ''; }).filter(Boolean).join('\n') + (T.calc ? '\n' + T.calc(it).map(([l, v]) => `• ${l}: ${v}`).join('\n') : '');
@@ -8366,7 +8401,6 @@
     const tabs = [];
     if (K.priv && S.role !== 'admin' && S.kind !== kind) { location.hash = '#/agencies'; return; }
     if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
-    if (kind === 'investor') tabs.push(['', '💼 فرص الاستثمار']);
     if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
     if (SV) tabs.unshift(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : kind === 'association' ? '🏘️ المشاريع والحاجات' : '🛍️ المنتجات والخدمات']);
     if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
@@ -8476,6 +8510,130 @@
     const cb = $('#svc-calc'); if (cb) cb.onclick = feesModal;
     draw();
   }
+  /* 🧮 v324: «الحاسبات» (#/calc) — حسابات كل مهنة فصفحة وحدة (فالجهاز، بلا إنترنت، بلا قاعدة البيانات):
+     الأرض والبناء (COS/CUS)، تكلفة البناء، المواد، الصباغة، الزليج، المردودية، تكلفة الوحدة (الجمعيات)، مصاريف الشراء + الأدلة المهنية.
+     كل نتيجة: «📤 واتساب» و«📋 نسخ». الأرقام تقديرية ومكتوب عليها ذلك. */
+  const CALC_TABS = [
+    ['land', '🏗️ الأرض والبناء'], ['cost', '💰 تكلفة البناء'], ['mat', '🧱 المواد'], ['paint', '🎨 الصباغة'], ['tiles', '🔲 الزليج'],
+    ['yield', '📈 المردودية'], ['assoc', '🏘️ تكلفة الوحدة'], ['fees', '🧾 مصاريف الشراء'], ['guides', '📘 الأدلة'],
+  ];
+  const CALC_DEF = { contractor: 'land', finishing: 'paint', investor: 'yield', association: 'assoc', notary: 'fees' };
+  const CALC_LEVELS = [['eco', 'اقتصادي', 2600, 3300], ['mid', 'متوسط', 3500, 4600], ['high', 'راقي', 5000, 7500]];
+  const CALC_FORMS = {
+    land: { f: [['land', 'مساحة الأرض (م²)', 300], ['cos', 'نسبة الاستغلال COS (%)', 60], ['floors', 'عدد الطوابق (مع الأرضي)', 3], ['cus', 'معامل الاستعمال CUS (اختياري)', '']],
+      note: 'الأرقام الرسمية (COS، CUS، العلو) كتلقاها فـ«تصميم التهيئة» ولا «المعلومات التعميرية» ديال الجماعة.',
+      run: v => { const foot = v.land * v.cos / 100, byFloors = foot * v.floors, byCus = v.cus > 0 ? v.land * v.cus : Infinity, tot = Math.min(byFloors, byCus);
+        return [['المساحة المبنية فكل طابق', foot, 'م²'], ['المساحة المبنية الإجمالية', tot, 'م²'], ...(v.cus > 0 ? [[byCus < byFloors ? '⚠️ الحد ديال CUS هو اللي كيحكم' : 'الحد ديال الطوابق هو اللي كيحكم', '', '']] : []), ['المساحة الخضراء / الفناء', v.land - foot, 'م²']]; } },
+    cost: { f: [['area', 'المساحة المبنية (م²)', 360], ['lvl', 'المستوى', 'mid', CALC_LEVELS.map(x => [x[0], x[1] + ' (' + fmtRaw(x[2]) + '–' + fmtRaw(x[3]) + ' درهم/م²)'])]],
+      note: 'تقدير عام لثمن البناء فالمغرب (الهيكل + التشطيب، بلا ثمن الأرض). الثمن الحقيقي من عرض المقاول والدراسات.',
+      run: v => { const L = CALC_LEVELS.find(x => x[0] === v.lvl) || CALC_LEVELS[1], lo = v.area * L[2], hi = v.area * L[3], mid = (lo + hi) / 2;
+        return [['المجموع (من)', lo, 'درهم'], ['المجموع (حتى)', hi, 'درهم'], ['الدراسات والرخص ~5%', mid * 0.05, 'درهم'], ['الأساسات والهيكل ~40%', mid * 0.4, 'درهم'], ['البناء والشبكات ~25%', mid * 0.25, 'درهم'], ['التشطيب ~30%', mid * 0.3, 'درهم']]; } },
+    mat: { f: [['area', 'المساحة المبنية (م²)', 200]],
+      note: 'كميات تقريبية لهيكل عادي (R+1 / R+2) بالخرسانة المسلحة والياجور. الكميات الدقيقة من مكتب الدراسات.',
+      run: v => [['الخرسانة', v.area * 0.32, 'م³'], ['الحديد', v.area * 35, 'كلغ'], ['الإسمنت (خنشة 50 كلغ)', v.area * 2.6, 'خنشة'], ['الرملة', v.area * 0.38, 'م³'], ['الگرافيط (الحصى)', v.area * 0.3, 'م³'], ['الياجور', v.area * 45, 'حبة']] },
+    paint: { f: [['l', 'طول البيت (م)', 4], ['w', 'عرض البيت (م)', 3.5], ['h', 'العلو (م)', 2.8], ['open', 'مساحة البيبان والشراجم (م²)', 3], ['ceil', 'زيد السقف؟ (1 = نعم، 0 = لا)', 1], ['coats', 'عدد الطبقات', 2], ['cov', 'التغطية (م² للتر فطبقة)', 10], ['pl', 'ثمن اللتر (درهم، اختياري)', '']],
+      run: v => { const walls = Math.max(0, 2 * (v.l + v.w) * v.h - v.open), surf = walls + (v.ceil ? v.l * v.w : 0), lit = surf * v.coats / (v.cov || 10);
+        return [['مساحة الحيوط', walls, 'م²'], ['المساحة اللي غادي تتصبغ', surf, 'م²'], ['الصباغة اللازمة', lit * 1.05, 'لتر'], ...(v.pl > 0 ? [['ثمن الصباغة', lit * 1.05 * v.pl, 'درهم']] : [])]; } },
+    tiles: { f: [['area', 'المساحة (م²)', 40], ['waste', 'الضياع (%) — زليج بلدي 15، سيراميك 10', 10], ['box', 'مساحة الكرطونة (م²)', 1.44], ['pm', 'ثمن المتر (درهم، اختياري)', ''], ['lay', 'ثمن الوضع للمتر (درهم، اختياري)', '']],
+      run: v => { const need = v.area * (1 + v.waste / 100), boxes = v.box > 0 ? Math.ceil(need / v.box) : 0;
+        return [['المساحة مع الضياع', need, 'م²'], ...(boxes ? [['عدد الكراطن', boxes, 'كرطونة']] : []), ...(v.pm > 0 ? [['ثمن الزليج', (boxes ? boxes * v.box : need) * v.pm, 'درهم']] : []), ...(v.lay > 0 ? [['ثمن الوضع', v.area * v.lay, 'درهم']] : []), ...(v.pm > 0 || v.lay > 0 ? [['المجموع', (boxes ? boxes * v.box : need) * (v.pm || 0) + v.area * (v.lay || 0), 'درهم']] : [])]; } },
+    yield: { f: [['price', 'ثمن الشراء (درهم)', 900000], ['fees', 'مصاريف الشراء (%) — التسجيل والمحافظة والموثق', 7], ['works', 'الإصلاحات والتجهيز (درهم)', 0], ['rent', 'الكراء الشهري (درهم)', 4500], ['vac', 'الشهور الخاوية فالعام', 1], ['ch', 'المصاريف فالعام: السانديك، الضريبة، الصيانة (درهم)', 4000]],
+      note: 'المردودية الصافية قبل الضريبة على الدخل. قارنها مع فوائد البنك والمخاطر.',
+      run: v => { const cost = v.price * (1 + v.fees / 100) + v.works, gross = v.rent * 12, net = v.rent * (12 - v.vac) - v.ch;
+        return [['التكلفة الكاملة', cost, 'درهم'], ['المردودية الخامة', cost ? gross / cost * 100 : 0, '%'], ['الدخل الصافي فالعام', net, 'درهم'], ['المردودية الصافية', cost ? net / cost * 100 : 0, '%'], ['مدة الاسترجاع', net > 0 ? cost / net : 0, 'عام']]; } },
+    assoc: { f: [['land', 'ثمن الأرض (درهم)', 3000000], ['built', 'المساحة المبنية الكلية (م²)', 2400], ['pm', 'ثمن البناء للمتر (درهم)', 3200], ['fees', 'الدراسات، الرخص، التجهيز، التوثيق (%)', 12], ['units', 'عدد الوحدات (الشقق/البقع)', 24], ['market', 'ثمن الوحدة فالسوق (درهم، اختياري)', '']],
+      note: 'تكلفة الوحدة = (الأرض + البناء + المصاريف) ÷ عدد الوحدات. الفرق مع السوق هو الربح ديال الأعضاء.',
+      run: v => { const works = v.built * v.pm, tot = (v.land + works) * (1 + v.fees / 100), unit = v.units ? tot / v.units : 0;
+        return [['تكلفة البناء', works, 'درهم'], ['التكلفة الإجمالية', tot, 'درهم'], ['تكلفة الوحدة', unit, 'درهم'], ...(v.market > 0 ? [['التوفير على كل عضو', v.market - unit, 'درهم'], ['التوفير', (v.market - unit) / v.market * 100, '%']] : [])]; } },
+  };
+  const CALC_GUIDES = [
+    ['🏗️ رخصة البناء (منصة «رخص»)', ['المعلومات التعميرية ديال الأرض من الجماعة (COS، العلو، الارتدادات).', 'التصميم المعماري عند مهندس معماري مسجل فالهيئة + الدراسات التقنية (الخرسانة، الشبكات).', 'إيداع الملف إلكترونياً فمنصة «رخص» (rokhas.ma): شهادة الملكية، التصاميم، التزام المهندس، الرسوم.', 'دراسة الملف من الشباك الوحيد (الجماعة، الوكالة الحضرية، الوقاية المدنية…) ← الرخصة.', 'فتح الورش + لوحة الورش + تتبع المهندس، ومن بعد «رخصة السكن» ولا «شهادة المطابقة» فالآخر.']],
+    ['💼 دليل المستثمر', ['احسب المردودية الصافية (ماشي غير الخامة) وقارنها مع المخاطر.', 'مصاريف الشراء ~6–7% (التسجيل 4%، المحافظة 1.5%، الموثق والتنابر).', 'الضريبة على الربح العقاري ملي تبيع (20% على الربح الصافي، مع حد أدنى حسب الثمن)، والضريبة على مداخيل الكراء.', 'ميثاق الاستثمار: منح الدولة للمشاريع الكبيرة والمناطق الأولوية عبر المراكز الجهوية للاستثمار.', 'المغاربة المقيمين بالخارج والأجانب: الشراء مسموح، والتحويل بالعملة الصعبة عبر البنك كيسهّل إعادة التحويل من بعد.']],
+    ['🖋️ وثائق الموثق حسب العقد', ['البيع: البطاقات الوطنية، شهادة الملكية حديثة، شهادة الإبراء الضريبي، شهادة السانديك، الرسم العقاري، طريقة الأداء.', 'الوعد بالبيع (41.25): نفس الوثائق + التسبيق ومدة الوعد والشروط الواقفة (القرض…).', 'الهبة: البطاقات، شهادة الملكية، صلة القرابة (الإعفاء ولا التخفيض فالتسجيل بين الأصول والفروع).', 'الإراثة: رسم الإراثة عند العدول، شهادة الوفاة، شهادة الملكية، ومن بعد التقييد فالمحافظة.', 'الرهن (القرض): عقد القرض من البنك، شهادة الملكية، التأمين، ويتقيد الرهن فالرسم العقاري.']],
+  ];
+  function viewCalc(query) {
+    const t = CALC_TABS.some(x => x[0] === query.t) ? query.t : CALC_DEF[S.kind] || 'yield';
+    const head = `<div class="page-head"><div><h1>🧮 الحاسبات</h1><div class="sub">حسابات البناء، التشطيب، الاستثمار، الجمعيات والشراء — فالجهاز، فابور</div></div></div>
+      <nav class="chips calc-tabs" aria-label="الحاسبات">${CALC_TABS.map(([k, l]) => `<a class="chip${k === t ? ' on' : ''}" href="#/calc?t=${k}"${k === t ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+    if (t === 'guides') {
+      main().innerHTML = head + `<div class="calc-guides">${CALC_GUIDES.map(([h, l]) => `<section class="card card-pad"><h3 class="section-title">${h}</h3><ol>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>`).join('')}
+        <p class="muted" style="font-size:12.5px">معلومات عامة ماشي استشارة قانونية — فالحالات المعقدة سول موثق ولا محامي ولا مهندس.</p></div>`;
+      return;
+    }
+    if (t === 'fees') {
+      main().innerHTML = head + `<div class="card card-pad"><p>مصاريف الشراء ديال المشتري (التسجيل، المحافظة العقارية، أتعاب الموثق، التنابر) بنفس الحساب ديال «مراحل تملك العقار».</p>
+        <div class="btn-row"><button class="btn gold" type="button" id="calc-fees">🧾 احسب مصاريف الشراء</button><a class="btn" href="#/ownership">🏠 مراحل تملك العقار</a><a class="btn" href="#/loan">🧮 حساب القرض</a></div></div>`;
+      $('#calc-fees').onclick = feesModal; return;
+    }
+    const D = CALC_FORMS[t];
+    const saved = (() => { try { return JSON.parse(localStorage.getItem('w777_calc_' + t) || '{}') || {}; } catch (e) { return {}; } })();
+    main().innerHTML = head + `<div class="calc-wrap"><form class="card card-pad form" id="calc-f"><div class="form-grid">${D.f.map(([k, l, d, opts]) => opts
+      ? fSelect(k, l, opts.map(([v, x]) => ({ v, l: x })), saved[k] != null ? saved[k] : d, { noEmpty: true })
+      : fInput(k, l, saved[k] != null ? saved[k] : d, { type: 'number', attrs: 'step="any" min="0" inputmode="decimal"' })).join('')}</div>
+      ${D.note ? `<p class="muted" style="font-size:12.5px;margin:10px 0 0">💡 ${esc(D.note)}</p>` : ''}</form>
+      <div class="card card-pad calc-res"><div id="calc-out"></div><div class="btn-row" style="margin-top:12px"><a class="btn wa" id="calc-wa" target="_blank" rel="noopener" href="#">${ic('wa', 16)} واتساب</a><button class="btn" type="button" id="calc-copy">📋 نسخ</button></div></div></div>`;
+    const form = $('#calc-f'); form.addEventListener('submit', e => e.preventDefault());
+    const vals = () => { const o = {}; D.f.forEach(([k, , , opts]) => { const el = form.elements[k]; o[k] = opts ? el.value : num(el.value) || 0; }); return o; };
+    const fmtV = (n, u) => n === '' ? '' : (u === '%' ? (Math.round(n * 10) / 10).toLocaleString('fr-FR').replace(/\s/g, ' ') : u === 'عام' ? (Math.round(n * 10) / 10).toString().replace('.', ',') : fmtRaw(Math.round(n))) + (u ? ' ' + u : '');
+    let txt = '';
+    const draw = () => {
+      const v = vals(); try { localStorage.setItem('w777_calc_' + t, JSON.stringify(v)); } catch (e) { /* */ }
+      const rows = D.run(v);
+      $('#calc-out').innerHTML = `<h3 class="section-title">${CALC_TABS.find(x => x[0] === t)[1]}</h3><div class="calc-rows">${rows.map(([l, n, u]) => `<div class="calc-row${n === '' ? ' calc-note' : ''}"><span>${esc(l)}</span>${n === '' ? '' : `<b dir="ltr">${esc(fmtV(n, u))}</b>`}</div>`).join('')}</div>`;
+      txt = CALC_TABS.find(x => x[0] === t)[1] + ' — تطبيق مجموعة الوسيط\n' + D.f.map(([k, l, , opts]) => `• ${l}: ${opts ? (opts.find(o => o[0] === v[k]) || [, v[k]])[1] : fmtRaw(v[k])}`).join('\n') + '\n\n' + rows.map(([l, n, u]) => n === '' ? l : `✅ ${l}: ${fmtV(n, u)}`).join('\n') + (D.note ? '\n\n(' + D.note + ')' : '');
+      $('#calc-wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+    };
+    form.addEventListener('input', draw); form.addEventListener('change', draw);
+    $('#calc-copy').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('📋 تنسخ'); } catch (e) { toast('ما تنسخش'); } };
+    draw();
+  }
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { CALC_FORMS });
+
+  /* 🛒 v324: «السوق» (#/market) — كل العروض ديال الشبكة فبلاصة وحدة، حتى للزوار: العقارات المعروضة فالكتالوج العمومي (بلا معلومات المالك)
+     + منتجات التشطيب، خدمات البناء، خدمات التوثيق، فرص الاستثمار، مشاريع الجمعيات (w777_services). نفس الصلاحيات العمومية اللي كاينين. */
+  const MK_TABS = [['', '🛒 الكل'], ['prop', '🏠 العقارات'], ['finishing', '🎨 التشطيب'], ['contractor', '🏗️ البناء'], ['notary', '🖋️ التوثيق'], ['investor', '💼 الاستثمار'], ['association', '🏘️ الجمعيات']];
+  async function viewMarket(query) {
+    const c = window.W777_SYNC && window.W777_SYNC.defaults();
+    const tab = MK_TABS.some(x => x[0] === (query.t || '')) ? (query.t || '') : '';
+    const head = `<div class="page-head"><div><h1>🛒 السوق</h1><div class="sub">كل العروض ديال مجموعة الوسيط: عقارات، منتجات، خدمات، فرص ومشاريع</div></div></div>
+      <nav class="chips mk-tabs" aria-label="السوق">${MK_TABS.map(([k, l]) => `<a class="chip${k === tab ? ' on' : ''}" href="#/market${k ? '?t=' + k : ''}">${l}</a>`).join('')}</nav>`;
+    main().innerHTML = head + '<div class="card empty">جاري التحميل…</div>';
+    let svc = [], cat = [], ows = [];
+    try {
+      if (!c || !c.url || !c.key) throw new Error('config');
+      const H = { apikey: c.key, Authorization: 'Bearer ' + c.key };
+      const get = q => fetch(c.url + '/rest/v1/' + q, { headers: H }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      [svc, cat, ows] = await Promise.all([
+        tab === 'prop' ? [] : get(`w777_services?deleted=eq.false${tab ? '&kind=eq.' + encodeURIComponent(tab) : ''}&select=owner,id,kind,agency,phone,city,data,photos,updated_at&order=updated_at.desc&limit=400`),
+        tab && tab !== 'prop' ? [] : get('w777_catalog?deleted=eq.false&select=id,owner,data,photos,updated_at&order=updated_at.desc&limit=300'),
+        tab && tab !== 'prop' ? [] : get('w777_catalog_owner?select=owner,name,phone,city').catch(() => [])]);
+    } catch (e) { if (location.hash.split('?')[0] !== '#/market') return; main().innerHTML = head + netErr(e); return; }
+    if (location.hash.split('?')[0] !== '#/market') return;
+    svc = (svc || []).filter(x => !(x.data || {}).isCert && KINDS[x.kind]);
+    const own = Object.fromEntries((ows || []).map(o => [o.owner, o]));
+    const items = [
+      ...(cat || []).map(r => { const d = r.data || {}, o = own[r.owner] || {}, pr = num(d.priceMax) || num(d.priceMin);
+        return { t: 'prop', at: r.updated_at, title: d.title || [typeAr(d.type), d.district].filter(Boolean).join(' — '), city: d.city || o.city || '', who: o.name || 'مجموعة الوسيط',
+          price: pr ? fmtRaw(pr) + ' درهم' + (/rent|seasonal/.test(d.transaction || '') ? ' / الشهر' : '') : 'الثمن عند الاتصال', ph: (r.photos || [])[0], ic: '🏠', href: appBase() + 'catalog.html?o=' + encodeURIComponent(r.owner) + '#p=' + encodeURIComponent(r.id), tag: trxAr(d.transaction) || '' }; }),
+      ...svc.map((x, i) => { const d = x.data || {}, K = KINDS[x.kind];
+        return { t: x.kind, at: x.updated_at, title: d.title || '', city: x.city || '', who: x.agency || K.one, price: svcPrice(d), ph: (x.photos || [])[0], ic: (WORK_TYPES[d.wt] || {}).ic || K.ic, svc: i, tag: d.cat || K.ar }; }),
+    ].sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    const cities = [...new Set(items.map(x => x.city).filter(Boolean))].sort();
+    main().innerHTML = head + `<div class="card card-pad" style="margin-bottom:12px"><div class="form-grid">${fInput('mq', 'بحث', query.q || '', { ph: 'شقة، نافذة ألومنيوم، صباغة، موثق، مشروع…' })}
+      ${cities.length > 1 ? fSelect('mc', 'المدينة', [{ v: '', l: 'الكل' }, ...cities.map(x => ({ v: x, l: x }))], query.city || '', { noEmpty: true }) : ''}</div></div>
+      <div class="svc-grid" id="mk-grid"></div>
+      <p class="muted" style="font-size:12.5px;margin-top:12px">🛍️ بغيتي تعرض حتى نتا؟ ${S.role ? '«➕ إضافة» فالرئيسية ← المنتج ولا الخدمة ديالك' : '<a href="#" data-demo-exit data-join>📝 اشترك مجاناً</a>'} — كيبان هنا للجميع.</p>`;
+    const draw = () => {
+      const tk = tokens(($('[name=mq]') || {}).value || ''), city = ($('[name=mc]') || {}).value || '';
+      const res = items.filter(x => (!city || x.city === city) && (!tk.length || hit(norm([x.title, x.city, x.who, x.tag, x.price].join(' ')), tk)));
+      $('#mk-grid').innerHTML = res.map((x, i) => `<a class="card svc-card" ${x.href ? `href="${esc(x.href)}" target="_blank" rel="noopener"` : `href="#" data-mk="${x.svc}"`}><div class="svc-cv">${x.ph ? `<img src="${esc(svcImg(x.ph))}" alt="" loading="lazy">` : `<div class="ph">${x.ic}</div>`}${x.tag ? `<span class="svc-tag">${esc(x.tag)}</span>` : ''}</div>
+        <div class="svc-b"><div class="prop-price">${esc(x.price)}</div><b>${esc(x.title)}</b><small class="muted">${x.ic} ${esc(x.who)}${x.city ? ' · ' + esc(x.city) : ''}</small></div></a>`).join('')
+        || `<div class="card empty" style="grid-column:1/-1"><div class="big">🛒</div><h3>${items.length ? 'ما كاين والو بهاد البحث' : 'السوق باقي خاوي فهاد القسم'}</h3><p class="muted">كل مشترك يقدر يعرض المنتجات والخدمات ديالو من «➕ إضافة».</p></div>`;
+    };
+    $('[name=mq]').addEventListener('input', draw); const mc = $('[name=mc]'); if (mc) mc.addEventListener('change', draw);
+    $('#mk-grid').addEventListener('click', e => { const a = e.target.closest('[data-mk]'); if (!a) return; e.preventDefault(); const x = svc[+a.dataset.mk]; if (x) svcModal(x, KINDS[x.kind], null); });
+    draw();
+  }
   // 🧮 v280: حاسبة مصاريف الشراء فصفحة الموثقين (ownCalc ديال «مراحل تملك العقار»)
   function feesModal() {
     modal(`<h3>🧮 حاسبة مصاريف الشراء</h3><form id="fm-c" class="form-grid">
@@ -8496,6 +8654,7 @@
       ${ph.length ? `<div class="svc-gal">${ph.map(f => `<img src="${esc(svcImg(f))}" alt="" loading="lazy">`).join('')}</div>` : ''}
       <div class="prop-price" style="margin:10px 0 4px">${esc(svcPrice(d))}</div>
       <div class="muted" style="font-size:13.5px">${[d.wt && WORK_TYPES[d.wt] ? WORK_TYPES[d.wt].ptag : '', d.ptype, d.cat, d.mode, d.need, d.yield ? '📈 ' + d.yield + '%' : '', d.units ? '🏠 ' + d.units + ' وحدة' : '', d.members ? '👥 ' + d.members + ' عضو' : '', d.land ? '🌍 الأرض: ' + d.land : '', d.landArea ? '📐 ' + d.landArea + ' م²' : '', d.stage ? '🚧 المرحلة: ' + d.stage : '', d.open ? (d.open === 'مفتوح' ? '✅ التسجيل مفتوح' : '⛔ التسجيل مسدود') : '', d.delay ? '⏱️ ' + d.delay + (d.wt === 'i_opp' ? ' شهر' : ' يوم') : '', d.warranty ? '🛡️ ضمان ' + d.warranty + ' شهر' : '', d.zone ? '📍 ' + d.zone : '', d.brand ? '🏷️ ' + d.brand : ''].filter(Boolean).map(esc).join(' · ')}</div>
+      ${(spec => spec.length ? `<div class="svc-spec">${spec.map(([l, v]) => `<span><small>${esc(l)}</small> ${esc(v)}</span>`).join('')}</div>` : '')(((WORK_TYPES[d.wt] || {}).fields || []).filter(f => f.when && f.when.includes(d.cat) && d[f.k] !== '' && d[f.k] != null).map(f => [f.l, d[f.k]]))}
       ${d.desc ? `<p style="white-space:pre-wrap;margin:10px 0">${esc(d.desc)}</p>` : ''}
       ${d.docs ? `<div class="svc-docs"><b>📄 الوثائق المطلوبة</b><p>${esc(d.docs)}</p></div>` : ''}
       <div class="card card-pad" style="margin-top:10px"><b>${esc(x.agency || K.one)}</b>${x.city ? ` <small class="muted">· ${esc(x.city)}</small>` : ''}
@@ -8693,7 +8852,7 @@
       <h4 style="margin:16px 0 6px">2️⃣ ولا يسكاني هاد الرمز قدامك</h4>
       <div class="am-qr" id="am-qr" role="img" aria-label="QR التسجيل"></div>
       <div class="btn-row" style="justify-content:center;margin-top:8px"><button class="btn sm" id="am-link" type="button">🔗 نسخ رابط التسجيل</button></div>
-      <details style="margin-top:14px"${K.priv ? ' hidden' : ''}><summary class="muted" style="cursor:pointer">🗝️ حسابات بالرموز (الطريقة القديمة)</summary><p class="muted" style="font-size:12.5px">ما بقاتش ضرورية: التسجيل بالإيميل أسهل وآمن.</p><button class="btn sm" id="am-old" type="button">➕ زيد حسابات بالرموز</button></details>
+      <details style="margin-top:14px" hidden><summary class="muted" style="cursor:pointer">🗝️ حسابات بالرموز (الطريقة القديمة)</summary><p class="muted" style="font-size:12.5px">ما بقاتش ضرورية: التسجيل بالإيميل أسهل وآمن.</p><button class="btn sm" id="am-old" type="button">➕ زيد حسابات بالرموز</button></details>
       <div class="btn-row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-close>إغلاق</button></div>`, async (m, close) => {
       const msg = () => inviteMsg({ name: ($('[name=am-name]', m).value || '').trim(), kind });
       $$('.am-kinds a', m).forEach(x => x.addEventListener('click', () => close())); // فئة أخرى ← النافذة ديالها (ما تبقاش جوج فوق بعض)
@@ -13129,7 +13288,12 @@
         ['🧠', 'تحدي الأكاديمية', 'فـ«صح ولا غلط»: 10 أسئلة من الاختبارات', '#/game'],
         ['📘', 'دليل التطبيق', 'الشروحات، الملفات PDF، والرابط الخاص ديالك', '#/guide'],
       ]],
+      ['🧮', 'الحاسبات والسوق', [
+        ['🧮', 'الحاسبات', 'الأرض والبناء، تكلفة البناء، المواد، الصباغة، الزليج، المردودية، تكلفة الوحدة + الأدلة', '#/calc'],
+        ['🛒', 'السوق', 'كل العروض ديال الشبكة فبلاصة وحدة: عقارات، منتجات، خدمات، فرص، مشاريع', '#/market'],
+      ]],
       ['⚙️', 'إعدادات مخبّية', [
+        ['🎧', 'جرّب الأصوات', '6 أصوات طبيعية (رجال ونساء) بالفصحى والدارجة والفرنسية والإنجليزية + صوت الجهاز', '#/voices'],
         ['🤖', 'منير: الصوت، الفم، التشكيل', 'اللغة (الفصحى/الدارجة)، حركة الفم، الفصحى المشكولة، الصورة', '#/settings?s=office'],
         ['🔐', 'نسخة احتياطية مشفّرة', 'ملف .w777 بكلمة سر — حتى ملي يضيع التيليفون', '#/settings?s=data'],
         ['📥', 'الاستعمال بلا إنترنت', 'حفظ كل شي فالجهاز باش يخدم بلا شبكة', '#/settings?s=data'],
@@ -13164,6 +13328,95 @@
       <div class="xp-wrap">${G.map(([ic, t, list]) => `<section class="card card-pad xp-g"><h3 class="section-title">${ic} ${esc(t)}</h3><div class="xp-list">${list.map(([i, ti, d, href, ext, act]) =>
         `<a class="xp-it" ${act === 'tour' ? 'href="#" data-tour' : `href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}`}><span class="xp-ic">${i}</span><span class="xp-t"><b>${esc(ti)}</b><small>${esc(d)}</small></span><span class="xp-go">${ext ? '↗' : '‹'}</span></a>`).join('')}</div></section>`).join('')}</div>`;
   }
+  /* 🎧 v323: «جرّب الأصوات» — 6 أصوات طبيعية (Gemini: 3 رجال + 3 نساء) × 4 لغات + صوت الجهاز للمقارنة.
+     المرحلة أ: غير السماع (بلا حفظ فالحساب وبلا تبديل فقاعدة البيانات). كل عينة كتجي مرة وحدة من الخادم (w777-agent ← tts بالصوت واللغة)
+     وكتتحفظ فهاد الجهاز (cache «w777-vt1») ← المرة الجاية فالحين. ❤️ «عجبني» كيتحفظ فالجهاز (localStorage w777_vt_like) باش نختارو فالمرحلة ب. */
+  const VT_VOICES = [['Charon', 'هادئ وواضح', 'm'], ['Orus', 'قوي وثابت', 'm'], ['Iapetus', 'صافي', 'm'], ['Kore', 'ثابت', 'f'], ['Aoede', 'خفيف', 'f'], ['Leda', 'دافئ', 'f']];
+  const VT_LANGS = [
+    ['ar', 'الفصحى', 'ar-MA', 'مرحبًا، أنا منير، مساعدك في مجموعة الوسيط. لديك اليوم موعدان، ووجدتُ لك شقةً جديدةً في حي المنزه بسبعمائة ألف درهم.'],
+    ['darija', 'الدارجة', 'ar-MA', 'السلام، أنا منير ديال مجموعة الوسيط. عندك اليوم جوج مواعيد، ولقيت ليك واحد الشقة زوينة فالمنزه بسبعين مليون.'],
+    ['fr', 'Français', 'fr-FR', 'Bonjour, je suis Mounir, votre assistant du Groupe Al Wasset. Vous avez deux rendez-vous aujourd’hui, et j’ai trouvé un bel appartement au Menzeh à sept cent mille dirhams.'],
+    ['en', 'English', 'en-US', 'Hello, I’m Mounir, your Al Wasset Group assistant. You have two appointments today, and I found a lovely flat in Menzeh for seven hundred thousand dirhams.'],
+  ];
+  const VT_C = 'w777-vt1', vtKey = (v, l) => 'https://w777.vt/' + v + '/' + l;
+  const vtLikes = () => { try { return JSON.parse(localStorage.getItem('w777_vt_like') || '[]') || []; } catch (e) { return []; } };
+  let vtSrc = null, vtBtn = null;
+  function vtStop() {
+    if (vtSrc) { try { vtSrc.onended = null; vtSrc.stop(); } catch (e) { /* */ } vtSrc = null; }
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* */ }
+    if (vtBtn) { vtBtn.classList.remove('on', 'wait'); vtBtn = null; }
+  }
+  async function vtAudio(voice, lang, text) {
+    const k = vtKey(voice, lang);
+    try { const c = await caches.open(VT_C), hit = await c.match(k); if (hit) return await hit.arrayBuffer(); } catch (e) { /* */ }
+    const Sy = window.W777_SYNC;
+    if (!Sy || !Sy.isOn()) throw new Error('login');
+    const res = await Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tts: text, lang, voice, raw: false }) });
+    if (!/audio/.test(res.headers.get('content-type') || '')) throw new Error('tts');
+    const ab = await res.arrayBuffer();
+    try { const c = await caches.open(VT_C); await c.put(k, new Response(ab.slice(0), { headers: { 'Content-Type': 'audio/wav' } })); } catch (e) { /* */ }
+    return ab;
+  }
+  async function vtPlay(btn) {
+    const same = vtBtn === btn; vtStop(); if (same) return; // نفس الزر ← وقف
+    const voice = btn.dataset.v, L = VT_LANGS.find(x => x[0] === btn.dataset.l); if (!L) return;
+    vtBtn = btn; btn.classList.add('on');
+    const st = $('#vt-st');
+    if (voice === 'device') {
+      // صوت الجهاز: أحسن صوت ديال هاد اللغة فهاد التيليفون/الحاسوب
+      const v = window.speechSynthesis && agVoice(L[2]);
+      if (!v) { vtStop(); if (st) st.textContent = `⚠️ ما كاينش صوت ${L[1]} فهاد الجهاز.`; return; }
+      const u = new SpeechSynthesisUtterance(L[3]); u.voice = v; u.lang = v.lang; u.rate = 0.98;
+      u.onend = u.onerror = () => { if (vtBtn === btn) vtStop(); };
+      if (st) st.textContent = `📱 صوت الجهاز: ${v.name}`;
+      speechSynthesis.speak(u); return;
+    }
+    btn.classList.add('wait'); if (st) st.textContent = '⏳ كنجيب العينة…';
+    try {
+      const ab = await vtAudio(voice, L[0], L[3]);
+      if (vtBtn !== btn) return;
+      const c = agAudio(); if (!c) throw new Error('audio');
+      const buf = await new Promise((ok, ko) => { const r = c.decodeAudioData(ab.slice(0), ok, ko); if (r && r.then) r.then(ok, ko); });
+      if (vtBtn !== btn) return;
+      btn.classList.remove('wait');
+      const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.onended = () => { if (vtBtn === btn) vtStop(); }; s.start(0); vtSrc = s;
+      if (st) st.textContent = `🔊 ${voice} · ${L[1]}`;
+    } catch (e) {
+      vtStop();
+      const m = String((e && e.message) || e);
+      if (st) st.textContent = m === 'login' ? '🔑 خاص الإنترنت والدخول بالحساب باش تسمع الأصوات الطبيعية.'
+        : /quota|429|busy/i.test(m) ? '⏳ الحصة المجانية ديال الأصوات الطبيعية سالات دابا — عاود من بعد شوية (العينات اللي سمعتي باقيين محفوظين).'
+        : '⏳ ما وصلاتش العينة — غالباً الحصة المجانية ديال الأصوات الطبيعية سالات دابا. عاود من بعد شوية (العينات اللي سمعتي باقيين محفوظين).';
+    }
+  }
+  async function viewVoices() {
+    vtStop();
+    main().innerHTML = '<div class="loading">⏳</div>';
+    await Promise.race([agLoadCfg().catch(() => null), new Promise(r => setTimeout(r, 2500))]); // الصوت الحالي ديال منير (من السحابة)
+    if (location.hash.split('?')[0] !== '#/voices') return;
+    const likes = vtLikes(), cur = (agSpeech().voice || 'Charon');
+    let have = new Set();
+    try { const c = await caches.open(VT_C); have = new Set((await c.keys()).map(r => r.url)); } catch (e) { /* */ }
+    const btns = v => VT_LANGS.map(([l, t]) => `<button type="button" class="vt-b${v !== 'device' && have.has(vtKey(v, l)) ? ' got' : ''}" data-v="${v}" data-l="${l}">▶️ ${t}</button>`).join('');
+    main().innerHTML = `<div class="page-head"><div><h1>🎧 جرّب الأصوات</h1><div class="sub">سمع كل صوت بالفصحى والدارجة والفرنسية والإنجليزية، وعلّم ❤️ على اللي عجبوك</div></div><a class="btn sm" href="#/settings?s=office">← الإعدادات</a></div>
+      <p class="vt-st muted" id="vt-st" aria-live="polite">ضغط على أي لغة تحت الصوت باش تسمعو. الضغطة الثانية كتوقف.</p>
+      <div class="vt-grid">${VT_VOICES.map(([v, d, g]) => `<section class="card vt-card${v === cur ? ' cur' : ''}"><div class="vt-h"><span class="vt-ic">${g === 'f' ? '👩' : '👨'}</span><b dir="ltr">${v}</b><small>${g === 'f' ? 'صوت نسائي' : 'صوت رجالي'} · ${d}</small>
+          <button type="button" class="vt-like${likes.includes(v) ? ' on' : ''}" data-like="${v}" aria-label="عجبني" title="عجبني">${likes.includes(v) ? '❤️' : '🤍'}</button></div>
+          ${v === cur ? '<span class="badge green vt-cur">⭐ صوت منير دابا</span>' : ''}<div class="vt-bs">${btns(v)}</div></section>`).join('')}
+        <section class="card vt-card vt-dev"><div class="vt-h"><span class="vt-ic">📱</span><b>صوت الجهاز</b><small>اللي فهاد التيليفون ولا الحاسوب (فابور وفالحين، كيتبدل من جهاز لآخر)</small></div><div class="vt-bs">${btns('device')}</div></section></div>
+      <div class="card card-pad vt-note"><b>💡 باش تعرف:</b>
+        <ul><li>الأصوات الطبيعية (Gemini) كتجي من الإنترنت: أول مرة كتاخد 2–8 ثواني، ومن بعد كتتحفظ فهاد الجهاز (✓ على الزر).</li>
+          <li>نفس الصوت كيهضر بالأربع لغات. فـ<b>الدارجة</b> النطق مقبول ولكن ماشي مغربي 100% — سمع وقرر.</li>
+          <li>صوت الجهاز كيقرا الدارجة بحال الفصحى (ماشي طبيعي)، وفالآيفون غالباً كاين غير صوت رجالي بالعربية.</li>
+          <li>هادي غير صفحة التجربة: ما كيتبدل والو فمنير. ملي تختار (❤️)، المرحلة الجاية كتخلي كل مشترك يختار صوتو ويتحفظ فالحساب ديالو.</li></ul></div>`;
+    $$('.vt-b').forEach(b => b.onclick = () => { agUnlockTTS(); vtPlay(b).then(() => { if (b.dataset.v !== 'device') caches.open(VT_C).then(c => c.match(vtKey(b.dataset.v, b.dataset.l))).then(h => { if (h) b.classList.add('got'); }).catch(() => {}); }); });
+    $$('.vt-like').forEach(b => b.onclick = () => {
+      const v = b.dataset.like, L = vtLikes(), on = !L.includes(v), nx = on ? [...L, v] : L.filter(x => x !== v);
+      try { localStorage.setItem('w777_vt_like', JSON.stringify(nx)); } catch (e) { /* */ }
+      b.classList.toggle('on', on); b.textContent = on ? '❤️' : '🤍'; if (on) toast('❤️ ' + v + ' — تحفظ فهاد الجهاز');
+    });
+  }
+  window.addEventListener('hashchange', () => { if (!/^#\/voices/.test(location.hash)) vtStop(); });
   // 🌐 v286: صفحة «الكتالوج» (من القائمة الجانبية ولا من صفحة العقار): الرابط العمومي + زر لكل عقار متاح
   /* 📥 v299: «التنزيلات» — كل صورة / فيديو / ملف تحمّل ولا تشارك (لوحة «شارك»، «تحميل» ديال الملصق…) كيتحفظ فهاد الجهاز
      (IndexedDB منفصلة `w777_downloads`، ما كتتزامنش) ← صفحة #/downloads: الصور / الفيديو / الملفات ← الشبكة ← الأحدث أولاً */
@@ -13807,6 +14060,8 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v324: ['🧠 منير جديد: كيجاوب على أي سؤال (حتى خارج التطبيق) وكيفرّق بين سؤال عام وخدمة فالتطبيق', '🧮 «الحاسبات»: البناء، المواد، الصباغة، الزليج، المردودية، تكلفة الوحدة + الأدلة', '🛒 «السوق»: كل العروض ديال الشبكة فصفحة وحدة', '🎨 التشطيب: خانات خاصة بكل تخصص (ألومنيوم، نجارة، زليج…)', '🧹 تطبيق أخف: الصفحات المتشابهة تجمعو بتبويبات'],
+    v323: ['🎧 «جرّب الأصوات» (الإعدادات ← 🤖 منير، ولا «🧭 اكتشف»): 6 أصوات رجال ونساء بالفصحى والدارجة والفرنسية والإنجليزية — سمع وعلّم ❤️ على اللي عجبك'],
     v322: ['📞 مكالمة مباشرة مع منير: ضغط «📞» فلوحة منير وهضر معاه بصوتك، كيجاوبك فالحين بصوت طبيعي', '✋ إلا هضرتي فوسط الجواب كيسكت ويسمعك', '📝 الكلام ديال المكالمة كيتكتب فالمحادثة'],
     v321: ['🇫🇷 «دليل الاستعمال» بالفرنسية: ملي التطبيق بالفرنسية، صور الدروس كاملين كيبانو بالواجهة الفرنسية'],
     v320: ['🎓 «دليل الاستعمال» تجدّد: 73 درس بصور من النسخة الحالية (حتى الخدمات الجديدة: الزائر، الربط، التنزيلات، الفحص، ملفات المهن…)', '🎬 21 فيديو تعليمي جديد، والكتالوج الشامل ولا فيه 62 خدمة'],

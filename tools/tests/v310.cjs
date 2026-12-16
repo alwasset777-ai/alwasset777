@@ -47,6 +47,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
 
   // 2) «🎙️ طريقة كلامك» فالإعدادات
   await p.evaluate(() => { location.hash = '#/settings?s=office'; }); await p.waitForTimeout(1500);
+  await p.evaluate(() => { const d = document.getElementById('ag-adv'); if (d) d.open = true; }); await p.waitForTimeout(200);
   if (!(await p.$('#ag-myvoice'))) bad.push('no voice box');
   else {
     await p.click('#mv-rec'); await p.waitForTimeout(3500); await p.click('#mv-stop'); await p.waitForTimeout(2500);

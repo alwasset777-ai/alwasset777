@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 const SHOT = process.env.SHOT;
 // العنوان ← الصورة اللي خاصها تكون فالدائرة
-const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمية مجموعة الوسيط': 'svc-academy', 'الأخبار العقارية': 'svc-news', 'المطابقة الذكية': 'svc-matching',
+const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمية مجموعة الوسيط': 'svc-academy', 'الأخبار العقارية': 'svc-news', 'الأخبار والمجتمع': 'svc-news', 'المطابقة الذكية': 'svc-matching',
   'تدبير الكراء': 'svc-rentals', 'مقارنة الأسعار': 'svc-estimate', 'حساب القرض': 'svc-loan', 'عرض المشاريع': 'svc-projects', 'الحجز الفوري': 'svc-stays',
   'المناسبات العقارية': 'svc-events', 'المداخيل والمصاريف': 'svc-finance', 'الخريطة العقارية': 'svc-map', 'الهبة': 'svc-donations', 'نزاعات وحلول': 'svc-disputes', 'قانون التطبيق': 'svc-terms', 'طباعة العقود': 'svc-contracts' };
 (async () => {
@@ -14,8 +14,9 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
   await p.goto(BASE + '#/'); await p.waitForSelector('.hrow[data-hr=svc] .hub-tile'); await p.waitForTimeout(1500);
   const read = sel => p.$$eval(sel, a => a.map(t => { const i = t.querySelector('.hi > img'); return { l: t.querySelector('b').textContent, href: t.getAttribute('href'), src: i ? i.getAttribute('src') : '', w: i ? i.naturalWidth : 0, emo: !!t.querySelector('.emo') }; }));
   const check = (rows, where) => {
-    if (rows.length !== 16) bad.push(where + ' count ' + rows.length);
+    if (rows.length !== 13) bad.push(where + ' count ' + rows.length); // v324
     for (const r of rows) {
+      if (r.emo && /^(الحاسبات|السوق)$/.test(r.l)) continue; // v324: دوائر بالإيموجي
       const f = MAP[r.l]; if (!f) { bad.push(where + ' unknown ' + r.l); continue; }
       if (!r.src.includes('icons/hub/' + f + '.webp?v=14')) bad.push(where + ' wrong image ' + r.l + ' ' + r.src);
       if (r.w !== 256) bad.push(where + ' image not loaded ' + r.l + ' ' + r.w);
@@ -36,7 +37,7 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
   if (SHOT) await p.screenshot({ path: SHOT + '/modal.png' });
   // كل دائرة كتحل صفحتها (الروابط ما تبدلوش)
   const hrefs = modal.map(r => r.href);
-  for (const h of ['#/learn', '#/news', '#/stays', '#/events', '#/terms', '#/contracts']) if (!hrefs.includes(h)) bad.push('missing link ' + h);
+  for (const h of ['#/learn', '#/news', '#/stays', '#/calc', '#/terms', '#/contracts']) if (!hrefs.includes(h)) bad.push('missing link ' + h);
   await p.click('.modal .hub-menu .hub-tile[href="#/terms"]'); await p.waitForTimeout(1200);
   if (!/#\/terms/.test(p.url())) bad.push('terms tile did not open ' + p.url());
   // (v267) الكلمة بالأسود: فوسط كل صورة (0.3–0.62 من العلو) ما كاين حتى أحمر قوي، وكاين بزاف ديال الأسود

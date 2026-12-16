@@ -1,7 +1,7 @@
 // v308: صور القائمة الجانبية = نفس صور الرئيسية («مجموعة الوسيط» net-* و«خدمات المجموعة» svc-*)، محمّلة، 36px، وكتبدل مع اللغة
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 const SHOT = process.env.SHOT;
-const WANT = { agencies: 'net-agencies', brokers: 'net-brokers', contractors: 'net-contractors', finishing: 'net-finishing', investors: 'net-investors', notaries: 'net-notaries', associations: 'net-associations', stays: 'svc-stays', projects: 'svc-projects', events: 'svc-events', news: 'svc-news', donations: 'svc-donations', disputes: 'svc-disputes', rentals: 'svc-rentals', finance: 'svc-finance', loan: 'svc-loan', map: 'svc-map', learn: 'svc-academy', terms: 'svc-terms', guide: 'guide', matching: 'svc-matching', contracts: 'svc-contracts' };
+const WANT = { agencies: 'net-agencies', brokers: 'net-brokers', contractors: 'net-contractors', finishing: 'net-finishing', investors: 'net-investors', notaries: 'net-notaries', associations: 'net-associations', stays: 'svc-stays', news: 'svc-news', rentals: 'svc-rentals', finance: 'svc-finance', map: 'svc-map', learn: 'svc-academy', terms: 'svc-terms', guide: 'guide', matching: 'svc-matching', contracts: 'svc-contracts' };
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [];
   const c = await b.newContext({ viewport: { width: 1280, height: 1100 }, serviceWorkers: 'block' });
