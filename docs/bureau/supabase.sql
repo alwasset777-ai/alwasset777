@@ -2261,3 +2261,41 @@ grant execute on function public.w777_set_secret(text, text) to authenticated;
 
 -- v309: Claude بلا رصيد ← الحالة كتتحفظ 6 ساعات لكل نسخ الخادم (قبل كانت كتضيع وكيتعاود يتجرب مع كل رسالة)
 alter table public.w777_agent_config add column if not exists claude_off timestamptz;
+
+-- v322: 📞 المكالمة المباشرة مع منير (Gemini Live): عدّاد المكالمات فقط (بلا صوت، بلا محتوى، بلا أسماء)
+-- الحد: 20 مكالمة فالنهار لكل حساب (المدير بلا حد)؛ المحاولة بنموذج احتياطي (retry) ما كتتحسبش، غير خلال 90 ث من المكالمة و3 مرات على الأكثر
+create table if not exists public.w777_live_calls (id bigserial primary key, uid uuid not null, at timestamptz not null default now(), retries int not null default 0);
+create index if not exists w777_live_calls_uid_at on public.w777_live_calls (uid, at desc);
+alter table public.w777_live_calls enable row level security;
+revoke all on public.w777_live_calls from anon, authenticated;
+create or replace function public.w777_live_hit(u uuid, lim int, retry boolean default false) returns int language plpgsql security definer set search_path = public as $$
+declare c int; rid bigint; rn int;
+begin
+  perform pg_advisory_xact_lock(hashtext('w777_live:' || u::text));
+  if retry then
+    select id, retries into rid, rn from w777_live_calls where uid = u and at > now() - interval '90 seconds' order by at desc limit 1;
+    if rid is null or rn >= 3 then return -2; end if;
+    update w777_live_calls set retries = retries + 1 where id = rid;
+    select count(*) into c from w777_live_calls where uid = u and at >= current_date;
+    return c;
+  end if;
+  select count(*) into c from w777_live_calls where uid = u and at >= current_date;
+  if lim > 0 and c >= lim then return -1; end if;
+  insert into w777_live_calls(uid) values (u);
+  if random() < 0.05 then delete from w777_live_calls where at < now() - interval '90 days'; end if;
+  return c + 1;
+end $$;
+revoke execute on function public.w777_live_hit(uuid, int, boolean) from public, anon, authenticated;
+create or replace function public.w777_live_stats() returns json language plpgsql security definer set search_path = public as $$
+begin
+  if not w777_is_admin() then raise exception 'forbidden'; end if;
+  return (select json_build_object(
+    'today', count(*) filter (where at >= current_date),
+    'users_today', count(distinct uid) filter (where at >= current_date),
+    'week', count(*) filter (where at > now() - interval '7 days'),
+    'users_week', count(distinct uid) filter (where at > now() - interval '7 days'),
+    'month', count(*) filter (where at > now() - interval '30 days'),
+    'retries_week', coalesce(sum(retries) filter (where at > now() - interval '7 days'), 0)) from w777_live_calls);
+end $$;
+revoke execute on function public.w777_live_stats() from public, anon;
+grant execute on function public.w777_live_stats() to authenticated;

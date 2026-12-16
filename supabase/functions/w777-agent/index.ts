@@ -18,6 +18,13 @@ const MODEL = "claude-opus-5-5";
 // لعبة «وصلة العقار»: مساعد اللعبة (بلا أدوات) — حد يومي للزوار بلا حساب (لكل IP وللمجموع)
 const GAME_ANON_LIMIT = Number(Deno.env.get("W777_GAME_ANON_LIMIT") ?? "25");
 const GAME_ANON_GLOBAL = Number(Deno.env.get("W777_GAME_ANON_GLOBAL") ?? "1500");
+// 📞 v322: المكالمة المباشرة مع منير (Gemini Live) — رمز مؤقت (ephemeral token) مقفول على إعدادات السيرفر
+// النموذج من W777_LIVE_MODEL (والاحتياط W777_LIVE_MODELS مفصولين بفاصلة: ملي نموذج ما يتفتحش، التطبيق كيطلب اللي من بعدو)
+const LIVE_MODELS = [Deno.env.get("W777_LIVE_MODEL") || "gemini-3.1-flash-live-preview",
+  ...(Deno.env.get("W777_LIVE_MODELS") ?? "gemini-2.5-flash-native-audio-preview-09-2025,gemini-live-2.5-flash-preview").split(",").map((x) => x.trim()).filter(Boolean)]
+  .filter((x, i, a) => /^[a-z0-9.\-]{3,80}$/.test(x) && a.indexOf(x) === i);
+const LIVE_DAILY = Number(Deno.env.get("W777_LIVE_DAILY") ?? "20"); // مكالمات فالنهار لكل حساب (المدير بلا حد)
+const LIVE_MAX_SEC = Number(Deno.env.get("W777_LIVE_MAX_SEC") ?? "300"); // 5 دقايق للمكالمة
 
 // v314: اسم اللغة القصير (قفل اللغة فكل جواب)
 const LANG_NAME: Record<string, string> = { ar: "Modern Standard Arabic (الفصحى)", darija: "Moroccan Darija written in Arabic script (الدارجة المغربية)", fr: "French", en: "English",
@@ -220,6 +227,30 @@ function applyPron(text: string, pron: [string, string][] = []) {
   return text;
 }
 const GBASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+// 📞 v322: قواعد المكالمة الصوتية (كتغلب كل ما قبلها فـSYSTEM)
+function liveRules(lng: string, ctx: Record<string, unknown>) {
+  const bk = ctx.book && typeof ctx.book === "object" ? ctx.book as Blk : null;
+  const av = ctx.avail && typeof ctx.avail === "object" ? ctx.avail as Blk : null;
+  return [
+    "",
+    "=== LIVE VOICE CALL (these rules override everything above) ===",
+    `You are now in a real-time spoken voice call with the user. LANGUAGE LOCK: speak ONLY ${LANG_NAME[lng] ?? LANG_NAME.ar}${lng === "ar" ? " (eloquent Fusha, never Darija; understand Darija but answer in Fusha)" : ""}, even if the user switches language.`,
+    "NO TOOLS exist in this call: never say you are calling a tool, never output JSON, code, links or markdown. If the user asks you to add, change, delete, publish or open something, say briefly that it will be possible from the chat (the written conversation) after the call, and offer to keep helping by voice.",
+    "Talk like a warm, professional human on the phone: 1 to 3 short sentences per turn (about 40 words), answer the question in the first sentence with concrete facts, then stop and let the user speak. Never read long lists: give at most 3 items and say how many there are.",
+    "If the user interrupts you, stop and answer the new question. If you did not hear well, ask them to repeat in one short sentence.",
+    "Say prices and numbers naturally (e.g. «سبعمائة ألف درهم»), refs like W777-0012 as «العقار رقم 12».",
+    "NEVER invent office data: use only the live data below; if it is not there, say plainly that you don't have it.",
+    ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)}.` : "",
+    `Today is ${dayName(String(ctx.today ?? ""))}; tomorrow is ${dayName(String(ctx.today ?? ""), 1)}. Agency: ${String(ctx.agency ?? "").slice(0, 80)}. Role: ${String(ctx.role ?? "").slice(0, 20)}.`,
+    ctx.speech_style ? `The manager's standing notes on how you must speak: ${String(ctx.speech_style).slice(0, 400)}` : "",
+    ctx.snap ? `Live snapshot of the office: ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",
+    av && Array.isArray(av.list) ? `AVAILABLE PROPERTIES (${Number(av.total) || 0} available; row = [reference, type, sale/rent, city, district, price DH, area m², bedrooms]): ${JSON.stringify(av.list).slice(0, 9000)}` : "",
+    bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 5000)}` : "",
+    bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (row = [ref, client first name, types, sale/rent, city, districts, budget min, budget max, min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 5000)}` : "",
+    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS (row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 4000)}` : "",
+    lng === "ar" ? "Final reminder: Fusha only, short spoken sentences, correct number–noun agreement." : "",
+  ].filter(Boolean).join("\n");
+}
 // v318: اسم النهار (النموذج كان كيغلط: «غدًا يوم الإثنين» والغد ثلاثاء)
 function dayName(d: string, add = 0) {
   const t = Date.parse(d + "T12:00:00Z"); if (!t) return d;
@@ -601,7 +632,7 @@ Deno.serve(async (req) => {
   const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
-  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; voice?: string; sv?: number; raw?: boolean; game?: GameCtx; ping?: boolean; sample?: { prompt?: string; images?: string[] }; social?: { op?: string; image?: string; text?: string; targets?: string[] } };
+  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; voice?: string; sv?: number; raw?: boolean; game?: GameCtx; ping?: boolean; live_token?: boolean; try?: number; sample?: { prompt?: string; images?: string[] }; social?: { op?: string; image?: string; text?: string; targets?: string[] } };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   // تسخين: التطبيق كيصيفطها ملي كيتحل المساعد باش أول جواب يجي بسرعة
   if (body.ping) return json({ ok: true });
@@ -662,6 +693,56 @@ Deno.serve(async (req) => {
 
   if (!user) return json({ error: "auth" }, 401);
   if (!allowed) return json({ error: "forbidden" }, 403);
+
+  // 📞 v322: مكالمة مباشرة ← رمز مؤقت لمرة وحدة (المفتاح ديال Gemini ما كيخرجش من السيرفر أبداً)
+  if (body.live_token) {
+    if (!geminiKey) return json({ error: "no_key" }, 503);
+    const tryN = Math.max(0, Math.min(LIVE_MODELS.length - 1, Math.floor(Number(body.try ?? 0)) || 0));
+    const { data: adm } = await userDb.rpc("w777_is_admin");
+    const isAdm = adm === true;
+    // نفس الحصة ديال الرسائل + حد المكالمات (المحاولة بنموذج احتياطي ما كتتحسبش، غير خلال 90 ث من المكالمة)
+    if (!tryN) {
+      const { data: n } = await service.rpc("w777_agent_hit", { u: user.id, lim: DAILY_LIMIT });
+      if (n === -1) return json({ error: "quota", limit: DAILY_LIMIT }, 429);
+    }
+    const { data: c, error: ce } = await service.rpc("w777_live_hit", { u: user.id, lim: isAdm ? 0 : LIVE_DAILY, retry: tryN > 0 });
+    if (ce) return json({ error: "server" }, 500);
+    if (c === -1) return json({ error: "live_quota", limit: LIVE_DAILY }, 429);
+    if (c === -2) return json({ error: "retry" }, 400);
+    if (!SPEECH || Date.now() - SPEECH.at > 60000) {
+      const { data } = await service.from("w777_agent_config").select("speech").eq("id", 1).maybeSingle();
+      SPEECH = { at: Date.now(), v: (data?.speech ?? {}) as Speech };
+    }
+    const lng = LANGS[String(body.lang ?? "ar")] ? String(body.lang ?? "ar") : "ar";
+    const voice = SPEECH.v.voice && TTS_VOICES.has(SPEECH.v.voice) ? SPEECH.v.voice : TTS_VOICE;
+    const model = LIVE_MODELS[tryN];
+    const now = Date.now();
+    const setup = {
+      model: "models/" + model,
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+      systemInstruction: { parts: [{ text: `${SYSTEM}\n\nReply in ${LANGS[lng]}${liveRules(lng, (body.ctx ?? {}) as Record<string, unknown>)}` }] },
+      inputAudioTranscription: {},
+      outputAudioTranscription: {},
+    };
+    try {
+      // بلا fieldMask ← الإعدادات كاملة كتجي من الرمز (setup ديال المتصفح كيتجاهل): النموذج، الصوت، التعليمات، الكتابة
+      const r = await fetch("https://generativelanguage.googleapis.com/v1alpha/auth_tokens", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ uses: 1, expireTime: new Date(now + 10 * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: setup }),
+      });
+      if (!r.ok) {
+        const msg = (await r.text()).replace(/AIza[\w-]+/g, "…").slice(0, 300);
+        console.error("live_token", r.status, msg);
+        return json({ error: r.status === 429 ? "busy" : "live", status: r.status, message: msg }, r.status === 429 ? 429 : 502);
+      }
+      const d = await r.json();
+      if (typeof d?.name !== "string" || !d.name) return json({ error: "live" }, 502);
+      return json({ token: d.name, model, try: tryN, more: tryN < LIVE_MODELS.length - 1, max_sec: LIVE_MAX_SEC, left: isAdm ? null : Math.max(0, LIVE_DAILY - Number(c)) });
+    } catch (e) {
+      console.error("live_token_err", String((e as Error).message ?? e).slice(0, 160));
+      return json({ error: "live" }, 502);
+    }
+  }
 
   // 🔗 v291: حالة الربط + النشر المباشر (تيليغرام، فيسبوك، إنستغرام) — المدير فقط، ما كيتحسبش فالحصة
   if (body.social && typeof body.social === "object") {

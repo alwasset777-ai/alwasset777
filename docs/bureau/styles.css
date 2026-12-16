@@ -2828,3 +2828,19 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 
 /* v320: زر مخبّي (hidden) ما يبانش حتى إلا عندو display ديال .btn — «طريقة كلامك» */
 .btn[hidden] { display: none !important; }
+
+/* 📞 v322: المكالمة المباشرة مع منير (Gemini Live) */
+.agent-panel .ag-callb { background: #16a34a; color: #fff; border-radius: 50%; }
+.agent-panel .ag-callb.on { background: #d71920; animation: lv-ring 1.1s ease-in-out infinite; }
+.ag-callbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #111111; color: #fff; font-size: 13.5px; }
+.ag-callbar.hidden { display: none; }
+.ag-callbar b { flex: 1; font-weight: 700; min-width: 0; }
+.ag-callbar small { opacity: .85; font-variant-numeric: tabular-nums; }
+.ag-callbar small.warn { color: #fca5a5; opacity: 1; }
+.ag-callbar .lv-dot { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; background: #f59e0b; }
+.ag-callbar.live .lv-dot { background: #22c55e; animation: lv-pulse 1.2s ease-in-out infinite; }
+.ag-callbar .btn { background: #d71920; color: #fff; border: 0; }
+.agent-panel.in-call #ag-form, .agent-panel.in-call #ag-quick, .agent-panel.in-call #ag-attc, .agent-panel.in-call .ag-sugg { display: none; }
+@keyframes lv-pulse { 50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, .25); } }
+@keyframes lv-ring { 50% { box-shadow: 0 0 0 5px rgba(215, 25, 32, .3); } }
+@media (prefers-reduced-motion: reduce) { .agent-panel .ag-callb.on, .ag-callbar.live .lv-dot { animation: none; } }

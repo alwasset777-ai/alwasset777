@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v321'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v322'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1406,6 +1406,16 @@
   const devAr = ua => { ua = String(ua || ''); const v = (ua.match(/^ios(\d+)/) || [])[1];
     const d = /^ios/.test(ua) ? `📱 آيفون${v ? ' (iOS ' + v + ')' : ''}` : /^android/.test(ua) ? '🤖 أندرويد' : /^mac/.test(ua) ? '💻 ماك' : /^win/.test(ua) ? '🖥️ ويندوز' : '❔ جهاز آخر';
     return d + (/-pwa$/.test(ua) ? ' · التطبيق المثبّت' : ' · المتصفح'); };
+  // 📞 v322: عدّاد المكالمات المباشرة مع منير (أرقام فقط، بلا أسماء)
+  async function drawLiveStats() {
+    const box = $('#live-stats'), Sy = window.W777_SYNC; if (!box || S.role !== 'admin' || !Sy || !Sy.request) return;
+    let d = null;
+    try { const r = await Sy.request('/rest/v1/rpc/w777_live_stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); if (r.ok) d = await r.json(); } catch (e) { /* */ }
+    if (!box.isConnected || !d) return;
+    box.innerHTML = `<div class="card card-pad live-stats" style="margin-bottom:14px"><h3 class="section-title">📞 المكالمات المباشرة مع منير</h3>
+      <div class="kv kv-sm"><div><small>اليوم</small><b>${fmt(+d.today || 0)}</b><small>${fmt(+d.users_today || 0)} مشترك</small></div><div><small>آخر 7 أيام</small><b>${fmt(+d.week || 0)}</b><small>${fmt(+d.users_week || 0)} مشترك</small></div><div><small>آخر 30 يوم</small><b>${fmt(+d.month || 0)}</b></div></div>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">فابور عبر Gemini Live · الحد: 20 مكالمة فالنهار لكل مشترك (نتا بلا حد) و5 دقايق للمكالمة.${+d.retries_week ? ` · 🔁 ${fmt(+d.retries_week)} مرة تبدّل النموذج هاد السيمانة` : ''}</p></div>`;
+  }
   async function drawAppHealth() {
     const box = $('#app-health'), Sy = window.W777_SYNC; if (!box || S.role !== 'admin' || !Sy || !Sy.request) return;
     let rows = null;
@@ -4618,14 +4628,15 @@
     const tick = now => {
       if (!AG.open || !face.isConnected) return;
       let target = 0, wideT = 0;
-      if (AGV.src && AGV.an) {
-        // الصوت الطبيعي: قوة الصوت (RMS) + لون الصوت (الترددات العالية = فم ضيق)
-        AGV.an.getByteTimeDomainData(AGV.buf);
-        let sum = 0; for (let i = 0; i < AGV.buf.length; i++) { const v = (AGV.buf[i] - 128) / 128; sum += v * v; }
-        const rms = Math.sqrt(sum / AGV.buf.length);
+      if ((LV.on && LV.an && LV.srcs.length) || (AGV.src && AGV.an)) {
+        // الصوت الطبيعي (ولا 📞 v322 صوت المكالمة المباشرة): قوة الصوت (RMS) + لون الصوت (الترددات العالية = فم ضيق)
+        const AN = LV.on && LV.an && LV.srcs.length ? LV.an : AGV.an, BF = AN === LV.an ? LV.buf : AGV.buf;
+        AN.getByteTimeDomainData(BF);
+        let sum = 0; for (let i = 0; i < BF.length; i++) { const v = (BF[i] - 128) / 128; sum += v * v; }
+        const rms = Math.sqrt(sum / BF.length);
         target = Math.sqrt(Math.max(0, Math.min(1, (rms - 0.012) * 5.2))) * 0.92;
-        if (!fbuf || fbuf.length !== AGV.an.frequencyBinCount) fbuf = new Uint8Array(AGV.an.frequencyBinCount);
-        AGV.an.getByteFrequencyData(fbuf);
+        if (!fbuf || fbuf.length !== AN.frequencyBinCount) fbuf = new Uint8Array(AN.frequencyBinCount);
+        AN.getByteFrequencyData(fbuf);
         let lo = 0, hi = 0; const n = fbuf.length, cut = n >> 3;
         for (let i = 1; i < n >> 1; i++) { if (i < cut) lo += fbuf[i]; else hi += fbuf[i]; }
         wideT = lo + hi > 0 ? Math.max(-1, Math.min(1, (hi / (lo + hi) - 0.35) * 3)) : 0;
@@ -4698,6 +4709,169 @@
     };
     agRaf = requestAnimationFrame(tick);
   }
+  // ==================== 📞 v322: مكالمة مباشرة مع منير (Gemini Live، فابور) ====================
+  // الخادم (w777-agent ← live_token) كيعطي رمز مؤقت لمرة وحدة، مقفول على النموذج والصوت والتعليمات ديال السيرفر ←
+  // WebSocket مباشر لـGoogle. مفتاح Gemini ما كيوصلش للمتصفح أبداً. الميكرو PCM 16kHz (live-worklet.js)، والصوت الخارج 24kHz.
+  const LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained';
+  const LV = { on: false, ws: null, ctx: null, stream: null, node: null, mute: null, srcN: null, an: null, buf: null, play: 0, srcs: [], t0: 0, timer: null, max: 300, me: null, bot: null, ready: false, model: '', more: false, tryN: 0, rq: 0 };
+  const lvOk = () => !!(window.WebSocket && (window.AudioContext || window.webkitAudioContext) && window.AudioWorkletNode && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const LV_MSG = { // [الفصحى، الدارجة]
+    browser: ['متصفحك لا يدعم المكالمة المباشرة. سأكمل معك بالكتابة والصوت العادي.', 'المتصفح ديالك ما كيدعمش المكالمة المباشرة. نكملو بالكتابة والصوت العادي.'],
+    mic: ['لم أتمكّن من استعمال الميكروفون. اسمح للتطبيق باستعماله من إعدادات المتصفح، ثم أعد المحاولة.', 'ما قدرتش نستعمل الميكرو. سمح للتطبيق يستعملو من إعدادات المتصفح وعاود.'],
+    login: ['المكالمة المباشرة تحتاج إلى الدخول بحسابك وإلى تفعيل المساعد الذكي.', 'المكالمة المباشرة كتحتاج تدخل بالحساب ديالك والوكيل الذكي يكون مشعول.'],
+    quota: ['بلغتَ حدّ المكالمات المباشرة لهذا اليوم. يمكنك متابعة الحديث معي بالكتابة.', 'وصلتي للحد ديال المكالمات ديال اليوم. نكملو بالكتابة.'],
+    busy: ['خدمة المكالمات المجانية مشغولة الآن. أعد المحاولة بعد دقيقة، أو تابع معي بالكتابة.', 'خدمة المكالمات الفابور مشغولة دابا. عاود من بعد دقيقة، ولا نكملو بالكتابة.'],
+    net: ['انقطع الاتصال بالإنترنت. تابع معي بالكتابة أو أعد الاتصال.', 'تقطع الإنترنت. نكملو بالكتابة ولا عاود عيّط.'],
+    server: ['تعذّر بدء المكالمة الآن. تابع معي بالكتابة، وسأكون في الخدمة.', 'ما قدرتش نبدا المكالمة دابا. نكملو بالكتابة، أنا هنا.'],
+    time: ['انتهت مدة المكالمة (خمس دقائق). يمكنك الاتصال من جديد أو متابعة الحديث بالكتابة.', 'سالات مدة المكالمة (5 دقايق). عاود عيّط ولا نكملو بالكتابة.'],
+    ended: ['انتهت المكالمة. يمكنك متابعة الحديث معي بالكتابة.', 'سالات المكالمة. نكملو بالكتابة.'],
+  };
+  const lvTxt = k => (LV_MSG[k] || LV_MSG.server)[agLang() === 'darija' ? 1 : 0];
+  function lvUi(st) {
+    const p = $('#agent-panel'); if (!p) return;
+    p.classList.toggle('in-call', !!st);
+    const bar = $('#ag-callbar', p), b = $('#ag-call-btn', p), dz = agLang() === 'darija';
+    if (b) { b.classList.toggle('on', !!st); b.title = st ? (dz ? 'سالي المكالمة' : 'إنهاء المكالمة') : (dz ? '📞 عيّط على منير' : '📞 مكالمة مباشرة مع منير'); }
+    if (!bar) return;
+    bar.classList.toggle('hidden', !st); bar.classList.toggle('live', st === 'live');
+    const t = $('#lv-st', bar); if (t) t.textContent = st === 'live' ? (dz ? '🟢 فالمكالمة' : '🟢 في المكالمة') : (dz ? 'كنتاصل بمنير…' : 'جارٍ الاتصال بمنير…');
+  }
+  function lvTime() {
+    const el = $('#lv-time'), sec = LV.t0 ? Math.floor((Date.now() - LV.t0) / 1000) : 0, f = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+    if (el) { el.textContent = f(sec) + ' / ' + f(LV.max); el.classList.toggle('warn', LV.max - sec <= 30); }
+    if (LV.ready && sec >= LV.max) lvFail('time');
+  }
+  const lvPaint = () => { if (!LV.rq) LV.rq = requestAnimationFrame(() => { LV.rq = 0; if (AG.open) agRender(); }); };
+  function lvText(who, t) {
+    if (!t) return;
+    const k = who === 'me' ? 'me' : 'bot';
+    if (!LV[k]) { LV[k] = { who, text: '', call: true }; AG.view.push(LV[k]); }
+    LV[k].text = (LV[k].text + t).replace(/\s+/g, ' ').replace(/^\s+/, '');
+    AG.talked = true; lvPaint();
+  }
+  // آخر الدور: الكتابة ديال الجوج كتدخل للمحادثة (منير العادي كيكمل بيها من بعد المكالمة)
+  function lvTurn() {
+    const me = LV.me && LV.me.text.trim(), bot = LV.bot && LV.bot.text.trim();
+    if (me && bot) { AG.history.push({ role: 'user', content: me }, { role: 'assistant', content: [{ type: 'text', text: bot }] }); LV.me = null; LV.bot = null; }
+    else if (bot) LV.bot = null; // جواب بلا سؤال مكتوب (التحية) ← كيبقى فالشاشة فقط
+  }
+  function lvFlush() { LV.srcs.forEach(x => { try { x.onended = null; x.stop(); } catch (e) { /* */ } }); LV.srcs = []; LV.play = 0; agStage(false); }
+  function lvPlay(b64, mime) {
+    const c = LV.ctx; if (!c || !b64) return;
+    const rate = +((/rate=(\d+)/.exec(mime || '') || [])[1]) || 24000;
+    const bin = atob(b64), n = bin.length >> 1, f = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; f[i] = v / 32768; }
+    if (!n) return;
+    const buf = c.createBuffer(1, n, rate); buf.getChannelData(0).set(f);
+    const src = c.createBufferSource(); src.buffer = buf; src.connect(LV.an);
+    // القطع كيتصفّو وحدة من بعد وحدة بلا فراغ (بلا تقطيع)، مع هامش صغير فبداية كل جواب
+    const now = c.currentTime; if (LV.play < now + 0.02) LV.play = now + 0.08;
+    src.start(LV.play); LV.play += buf.duration; LV.srcs.push(src);
+    src.onended = () => { LV.srcs = LV.srcs.filter(x => x !== src); if (!LV.srcs.length) agStage(false); };
+    agStage(true);
+  }
+  function lvB64(ab) { const u = new Uint8Array(ab); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  function lvMsg(m) {
+    if (m.setupComplete) {
+      LV.ready = true; LV.t0 = Date.now(); lvUi('live'); lvTime();
+      clearInterval(LV.timer); LV.timer = setInterval(lvTime, 1000);
+      if (LV.node) LV.node.port.onmessage = e => { const ws = LV.ws; if (ws && ws.readyState === 1 && LV.ready) ws.send(JSON.stringify({ realtimeInput: { audio: { data: lvB64(e.data), mimeType: 'audio/pcm;rate=16000' } } })); };
+      return;
+    }
+    const sc = m.serverContent;
+    if (sc) {
+      // المستعمل هضر فوسط الجواب ← منير كيسكت فالحين
+      if (sc.interrupted) { lvFlush(); if (LV.bot) LV.bot.text = LV.bot.text.trim() + '…'; }
+      if (sc.inputTranscription && sc.inputTranscription.text) lvText('me', sc.inputTranscription.text);
+      if (sc.outputTranscription && sc.outputTranscription.text) lvText('bot', sc.outputTranscription.text);
+      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(pt => { if (pt.inlineData && /^audio\//.test(pt.inlineData.mimeType || 'audio/pcm')) lvPlay(pt.inlineData.data, pt.inlineData.mimeType); });
+      if (sc.turnComplete || sc.interrupted) lvTurn();
+    }
+    if (m.goAway) setTimeout(() => { if (LV.on) lvFail('ended'); }, 1500);
+  }
+  async function lvToken() {
+    const Sy = window.W777_SYNC;
+    const ctx = { today: today(), agency: S.role === 'agency' ? myAgencyName() : S.settings.officeName, role: S.role || 'office', agent_name: agName(), speech_style: agSpeech().style || undefined, snap: agSnap(), avail: agAvail(), book: agBook() };
+    const res = await Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ live_token: true, lang: agLang(), try: LV.tryN, ctx }) });
+    return res.json();
+  }
+  function lvOpen(token) {
+    const ws = new WebSocket(LIVE_WS + '?access_token=' + encodeURIComponent(token));
+    LV.ws = ws; LV.ready = false;
+    // الإعدادات كاملة مقفولة فالرمز (السيرفر) ← هنا غير اسم النموذج
+    ws.onopen = () => { try { ws.send(JSON.stringify({ setup: { model: 'models/' + LV.model } })); } catch (e) { /* */ } };
+    ws.onmessage = async ev => {
+      let t = ev.data;
+      if (typeof t !== 'string') { try { t = t.text ? await t.text() : new TextDecoder().decode(t); } catch (e) { return; } }
+      let m; try { m = JSON.parse(t); } catch (e) { return; }
+      if (LV.ws === ws) lvMsg(m);
+    };
+    ws.onclose = ev => {
+      if (LV.ws !== ws) return; LV.ws = null;
+      if (!LV.on) return;
+      const why = String(ev.reason || '');
+      // النموذج ما تفتحش ← النموذج الاحتياطي (مرة لكل واحد)
+      if (!LV.ready && LV.more && LV.tryN < 3 && !/quota|exceed|exhaust|429/i.test(why)) { LV.tryN++; lvConnect(); return; }
+      lvFail(/quota|exceed|exhaust|429|rate/i.test(why) ? 'busy' : LV.ready ? (ev.code === 1000 ? 'ended' : navigator.onLine === false ? 'net' : 'server') : navigator.onLine === false ? 'net' : 'server', 'ws ' + ev.code + ' ' + why.slice(0, 160));
+    };
+  }
+  async function lvConnect() {
+    let j;
+    try { j = await lvToken(); }
+    catch (e) {
+      const m = String((e && e.message) || e);
+      return lvFail(/live_quota|quota/.test(m) ? 'quota' : /busy/.test(m) ? 'busy' : /auth|forbidden|SESSION_EXPIRED/i.test(m) ? 'login' : /fetch|network|timeout|load failed/i.test(m) || navigator.onLine === false ? 'net' : 'server', 'token ' + m.slice(0, 160));
+    }
+    if (!LV.on) return;
+    if (!j || !j.token) return lvFail('server', 'token empty');
+    LV.model = j.model || ''; LV.more = !!j.more; LV.max = Math.max(30, Math.min(900, +j.max_sec || 300));
+    lvOpen(j.token);
+  }
+  async function lvStart() {
+    if (LV.on) return lvEnd();
+    const Sy = window.W777_SYNC;
+    if (!agAI() || !Sy || !Sy.request || !(Sy.uid && Sy.uid())) return lvFail('login');
+    if (!lvOk()) return lvFail('browser');
+    agHush(); if (agRec) { try { agRec.abort(); } catch (e) { /* */ } agRec = null; }
+    LV.on = true; LV.tryN = 0; LV.me = null; LV.bot = null; LV.t0 = 0; lvUi('connecting');
+    try { LV.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+    catch (e) { return lvFail('mic', String(e && e.name)); }
+    if (!LV.on) return lvEnd();
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { /* */ }
+      LV.ctx = new C(); if (LV.ctx.state !== 'running') LV.ctx.resume().catch(() => {});
+      await LV.ctx.audioWorklet.addModule('live-worklet.js?v=322');
+      LV.srcN = LV.ctx.createMediaStreamSource(LV.stream);
+      LV.node = new AudioWorkletNode(LV.ctx, 'w777-mic');
+      LV.mute = LV.ctx.createGain(); LV.mute.gain.value = 0; // الميكرو ما كيخرجش فالسماعة
+      LV.srcN.connect(LV.node); LV.node.connect(LV.mute); LV.mute.connect(LV.ctx.destination);
+      LV.an = LV.ctx.createAnalyser(); LV.an.fftSize = 512; LV.an.smoothingTimeConstant = 0.35; LV.an.connect(LV.ctx.destination); LV.buf = new Uint8Array(LV.an.fftSize);
+    } catch (e) { return lvFail('browser', String(e && e.message).slice(0, 120)); }
+    if (!LV.on) return lvEnd();
+    await lvConnect();
+  }
+  function lvEnd() {
+    const was = LV.on; LV.on = false; LV.ready = false;
+    clearInterval(LV.timer); LV.timer = null;
+    const ws = LV.ws; LV.ws = null; if (ws) { try { ws.close(1000); } catch (e) { /* */ } }
+    lvFlush();
+    if (LV.node) { try { LV.node.port.onmessage = null; LV.node.disconnect(); } catch (e) { /* */ } }
+    if (LV.srcN) { try { LV.srcN.disconnect(); } catch (e) { /* */ } }
+    if (LV.stream) LV.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* */ } });
+    if (LV.ctx) { try { LV.ctx.close(); } catch (e) { /* */ } }
+    Object.assign(LV, { ctx: null, stream: null, node: null, mute: null, srcN: null, an: null, t0: 0 });
+    if (was) { lvTurn(); LV.me = null; LV.bot = null; }
+    lvUi(''); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
+  }
+  // أي مشكل ← رسالة بالعربية + رجوع أوتوماتيكي لمنير العادي (الكتابة والصوت العادي)
+  function lvFail(kind, detail) {
+    lvEnd();
+    const msg = lvTxt(kind);
+    toast('📞 ' + msg, 5000);
+    if (AG.open) { AG.view.push({ who: 'bot', text: msg }); agRender(); }
+    if (/^(server|busy|browser)$/.test(kind) && detail) logErr(new Error('live ' + kind + ': ' + detail), 'live', 'error');
+  }
   // ---------- الصورة 3D: كتميل مع الصبع/الفأرة ----------
   function agTilt(stage, card) {
     if (!stage || !card) return;
@@ -4752,7 +4926,7 @@
   function agClose() { if (history.state && history.state.ag) history.back(); else agHide(); }
   function agHide() {
     if (AG.open && AG.talked) toast('👋 ' + AG_SLOGAN, 3500); AG.talked = false;
-    agHush();
+    agHush(); if (LV.on) lvEnd(); // 📞 v322: سدّان اللوحة كيسالي المكالمة
     if (agRec) { try { agRec.abort(); } catch (e) { /* */ } agRec = null; } AG.open = false; const p = $('#agent-panel'); if (p) p.remove(); }
   // 📸 v207: حتى 25 صورة فمرة وحدة — كيبانو مصغّرين، و3 الأولين كيشوفهم منير، وكاملين كيتزادو للعقار ملي يتسجل
   const AG_PICS_MAX = 25;
@@ -4851,10 +5025,11 @@
        <div class="ag-head"><button class="ag-x ag-back" id="ag-back" title="رجوع للصفحة السابقة" aria-label="رجوع">${L.dir === 'rtl' ? '→' : '←'}</button><img id="agent-head-img" src="${agPhoto()}" alt="">
         <div class="grow"><b>${esc(agName())}</b><small>${agAI() ? 'AI' : '🆓 ' + esc(lx().limited.split(':')[0].split('：')[0])}</small></div>
         <select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select>
-        ${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button><button class="ag-x" id="ag-close">✕</button></div>
+        ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button><button class="ag-x" id="ag-close">✕</button></div>
       <div class="ag-stage" id="ag-stage">
         <div class="ag-3d" id="ag-3d"><i class="ag-halo"></i><div class="ag-face" id="ag-face"><img class="ag-base" src="${agPhoto()}" alt=""><i class="ag-mouth"></i><img class="ag-jaw" src="${agPhoto()}" alt=""><i class="ag-lid l"></i><i class="ag-lid r"></i><i class="ag-lens l"></i><i class="ag-lens r"></i><i class="ag-spark"></i></div><i class="ag-gloss"></i></div>
         <div class="ag-wave"><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="ag-callbar hidden" id="ag-callbar"><i class="lv-dot"></i><b id="lv-st"></b><small id="lv-time" dir="ltr"></small><button type="button" class="btn sm" id="lv-end">${agLang() === 'darija' ? 'سالي' : 'إنهاء'}</button></div>
       <div class="ag-body" id="ag-body"></div>
       <div class="ag-acts" id="ag-acts"></div>
       ${S.role ? (q => `<div class="ag-quick" id="ag-quick"><button type="button" data-q="prop">🏠 ${q[0]}</button><button type="button" data-q="req">👥 ${q[1]}</button><button type="button" data-q="appt">📅 ${q[2]}</button>${agSR() ? `<button type="button" data-q="voice" title="${q[4]}">🎤 ${q[3]}</button>` : ''}</div>`)(AG_QL[agLang()] || (/^(ar|darija)$/.test(agLang()) ? AG_QL.ar : AG_QL.en)) : ''}
@@ -4863,6 +5038,8 @@
     document.body.appendChild(p); agSetBg(p);
     $('#ag-close').onclick = agClose;
     $('#ag-back').onclick = agClose;
+    const cb = $('#ag-call-btn'); if (cb) cb.onclick = () => { lvStart(); };
+    $('#lv-end').onclick = () => { lvEnd(); agRender(); };
     $('#ag-new').onclick = () => { if (AG.busy) return; AG.history = []; AG.view = []; agRender(); };
     $('#ag-lang').onchange = e => { try { localStorage.setItem('w777_agent_lang', e.target.value); if (e.target.value !== 'auto') localStorage.setItem('w777_turn_lang', e.target.value); } catch (er) { /* */ } if (e.target.value !== 'auto') AG.turnLang = e.target.value; agHide(); agOpen(); AG.history = []; AG.view = []; agRender(); };
     const ta = $('#ag-text');
@@ -8482,8 +8659,8 @@
     const isReg = a => !!(a.self_signup || a.terms_at);
     const regAt = a => a.terms_at || a.created_at || null;
     const isNew = a => isReg(a) && regAt(a) && Date.now() - new Date(regAt(a)) < 7 * 864e5;
-    setTimeout(shareStats, 0); setTimeout(drawPayAdmin, 0); setTimeout(drawSecWatch, 0); setTimeout(drawAppHealth, 0);
-    main().innerHTML = head + seatBoard(ags) + '<div id="app-health"></div><div id="sec-watch"></div><div id="pay-admin"></div><div id="share-stats"></div>' + `
+    setTimeout(shareStats, 0); setTimeout(drawPayAdmin, 0); setTimeout(drawSecWatch, 0); setTimeout(drawAppHealth, 0); setTimeout(drawLiveStats, 0);
+    main().innerHTML = head + seatBoard(ags) + '<div id="app-health"></div><div id="live-stats"></div><div id="sec-watch"></div><div id="pay-admin"></div><div id="share-stats"></div>' + `
       <div class="card card-pad" style="margin-bottom:14px">
         <div class="kv kv-sm"><div><small>👥 المسجلين</small><b>${ags.filter(isReg).length}</b></div><div><small>🆕 هاد السيمانة</small><b>${ags.filter(isNew).length}</b></div>
           <div><small>🎁 فالمدة المجانية</small><b>${ags.filter(a => isReg(a) && subInfo(a).trial).length}</b></div><div><small>💳 خالصين</small><b>${ags.filter(a => isReg(a) && subInfo(a).ok && !subInfo(a).trial && !subInfo(a).free).length}</b></div>
@@ -8921,6 +9098,7 @@
   const TERMS_MORE = [
     ['صحة المعلومات', 'المشترك مسؤول على صحة المعلومات والصور اللي كينشر (10 صور لكل عقار)، وعلى حصوله على موافقة صاحب العقار.'],
     ['السرية', 'معلومات المالك والزبناء كتبقى خاصة بالمشترك اللي زادها، وما كتبانش لباقي الأعضاء. يُمنع استعمال معلومات الشبكة خارج إطار التعاون المهني.'],
+    ['المكالمات مع منير', 'المكالمة المباشرة مع منير (زر «📞») كتدوز عبر Google Gemini: الصوت ديالك كيتصيفط لـGoogle باش يتفهم ويتجاوب فالحين، وما كيتسجلش عندنا. غير الكتابة ديال المكالمة كتبقى فالمحادثة فهاد الجهاز.'],
     ['التعاون والعمولة', 'العمولة كتتقسم بين الأطراف حسب الاتفاق المسبق بيناتهم، ومكتب الوسيط 777 كيبقى مرجع فحالة الخلاف (خانة «النزاعات»).'],
     ['حسن السلوك', 'يُمنع نشر عقارات وهمية، أثمنة مضللة، ولا أي محتوى مخالف للقانون. يحق لمكتب الوسيط 777 إيقاف أي حساب مخالف.'],
     ['الحساب', 'الرمز وكلمة السر شخصيين. المشترك مسؤول على كل استعمال للحساب ديالو.'],
@@ -13629,6 +13807,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v322: ['📞 مكالمة مباشرة مع منير: ضغط «📞» فلوحة منير وهضر معاه بصوتك، كيجاوبك فالحين بصوت طبيعي', '✋ إلا هضرتي فوسط الجواب كيسكت ويسمعك', '📝 الكلام ديال المكالمة كيتكتب فالمحادثة'],
     v321: ['🇫🇷 «دليل الاستعمال» بالفرنسية: ملي التطبيق بالفرنسية، صور الدروس كاملين كيبانو بالواجهة الفرنسية'],
     v320: ['🎓 «دليل الاستعمال» تجدّد: 73 درس بصور من النسخة الحالية (حتى الخدمات الجديدة: الزائر، الربط، التنزيلات، الفحص، ملفات المهن…)', '🎬 21 فيديو تعليمي جديد، والكتالوج الشامل ولا فيه 62 خدمة'],
     v319: ['🌍 منير ولا كيهضر بجميع لغات التطبيق (19 لغة): الإسبانية، الإيطالية، الألمانية، الهولندية، البرتغالية، الدنماركية، الروسية، الصينية، الكورية، الهندية، الأردية، البنجابية، الفارسية، العبرية والأمازيغية', '🔤 «تلقائي» كيعرف اللغة من الكتابة، وملي تبدل لغة التطبيق منير كيتبعها'],
