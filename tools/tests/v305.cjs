@@ -11,7 +11,9 @@ const LANGS = ['fr', 'en', 'es', 'it', 'de', 'nl', 'pt-PT', 'da', 'ru', 'zh-CN',
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort()); await F.install(p);
   await p.route(/\/rest\/v1\/w777_agent_config/, r => r.fulfill({ json: [{ id: 1, name: 'منير', ai_enabled: true, socials: {}, wa_group: 'https://chat.whatsapp.com/AbCdEfGhIjK123', tg_group: 'https://t.me/x', fb_group: 'https://www.facebook.com/groups/x' }] }));
-  await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE); await p.evaluate(() => { location.hash = '#/'; }); await p.waitForTimeout(2500);
+  await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE);
+  await p.evaluate(async () => { const t = new Date().toISOString(); await W777_DB.saveRec('properties', { id: 'g1', ref: 'W777-0101', type: 'apartment', transaction: 'sale', status: 'available', city: 'مكناس', priceMax: 500000, createdAt: t, updatedAt: t }); await W777_TEST.loadAll(); location.hash = '#/x'; }); await p.waitForTimeout(500);
+  await p.evaluate(() => { location.hash = '#/'; }); await p.waitForTimeout(2500);
 
   // 3) العدادات: الرقم أحمر، القوس أسود ← أحمر، الإطار أبيض
   const g = await p.$$eval('.hst', a => a.map(x => { const n = x.querySelector('.hnum'); const bf = getComputedStyle(x, '::before').backgroundImage; return { n: n ? getComputedStyle(n).color : '', bg: getComputedStyle(x).backgroundColor, arc: /rgb\(17, 17, 17\)/.test(bf) && /rgb\(215, 25, 32\)/.test(bf) }; }));

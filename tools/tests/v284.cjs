@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.goto(BASE); await F.login(p, BASE);
   // 1) الإعدادات: 3 اختيارات، الافتراضي «في الأكاديمية»
   let found = false;
-  for (const s of ['app', 'office', 'data', 'security']) { await p.goto(BASE + '#/settings?s=' + s); await p.waitForTimeout(1200); if (await p.isVisible('#ag-tash-set').catch(() => false)) { found = true; break; } }
+  for (const s of ['app', 'office', 'data', 'security']) { await p.goto(BASE + '#/settings?s=' + s); await p.waitForTimeout(1200); await p.evaluate(() => { const d = document.getElementById('ag-adv'); if (d) d.open = true; }); if (await p.isVisible('#ag-tash-set').catch(() => false)) { found = true; break; } }
   if (!found) bad.push('no setting');
   else {
     if (await p.$$eval('#ag-tash-set [data-tash]', a => a.length) !== 3) bad.push('3 chips');
@@ -30,7 +30,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   if (await ask('#/learn', 'ما هو الرسم العقاري؟') !== true) bad.push('learn not tashkeel');
   if (await ask('#/properties', 'كم عقارًا عندي؟') !== false) bad.push('props should be false');
   // 3) «في كل مكان» ← true فالعقارات
-  if (found) { await p.goto(BASE + '#/settings?s=app'); await p.waitForTimeout(300); for (const s of ['app', 'office', 'data', 'security']) { await p.goto(BASE + '#/settings?s=' + s); await p.waitForTimeout(900); if (await p.isVisible('#ag-tash-set').catch(() => false)) break; }
+  if (found) { await p.goto(BASE + '#/settings?s=app'); await p.waitForTimeout(300); for (const s of ['app', 'office', 'data', 'security']) { await p.goto(BASE + '#/settings?s=' + s); await p.waitForTimeout(900); await p.evaluate(() => { const d = document.getElementById('ag-adv'); if (d) d.open = true; }); if (await p.isVisible('#ag-tash-set').catch(() => false)) break; }
     await p.click('#ag-tash-set [data-tash="all"]'); await p.waitForTimeout(300);
     if (await p.evaluate(() => localStorage.w777_tashkeel) !== 'all') bad.push('all not saved'); }
   if (await ask('#/properties', 'كم عقارًا عندي؟') !== true) bad.push('all: props not tashkeel');

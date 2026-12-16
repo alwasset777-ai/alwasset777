@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE); await p.waitForTimeout(1200);
   // الإعداد
   let found = false;
-  for (const s of ['app', 'office', 'data', 'security']) { await p.goto(BASE + '#/settings?s=' + s); await p.waitForTimeout(1200); if (await p.isVisible('#ag-mouth-set').catch(() => false)) { found = true; break; } }
+  for (const s of ['app', 'office', 'data', 'security']) { await p.goto(BASE + '#/settings?s=' + s); await p.waitForTimeout(1200); await p.evaluate(() => { const d = document.getElementById('ag-adv'); if (d) d.open = true; }); if (await p.isVisible('#ag-mouth-set').catch(() => false)) { found = true; break; } }
   if (!found) bad.push('no mouth setting');
   else {
     if (await p.$$eval('#ag-mouth-set [data-mouth]', a => a.length) !== 3) bad.push('3 chips');
