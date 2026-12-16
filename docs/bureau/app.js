@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v322'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v323'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1624,6 +1624,7 @@
     else if (a === 'catalog') { nav = 'catalog'; viewCatalog(); }
     else if (a === 'downloads') { nav = 'downloads'; await viewDownloads(query); }
     else if (a === 'explore') { nav = 'explore'; viewExplore(); }
+    else if (a === 'voices') { nav = 'settings'; viewVoices(); }
     else if (a === 'game') { nav = 'game'; await viewGame(b); }
     else if (a === 'ad-maker') { nav = 'ad-maker'; viewAdMaker(query); }
     else if (a === 'map') { nav = 'map'; await viewMap(query); }
@@ -6005,7 +6006,7 @@
         <span class="chips" id="ag-mouth-set">${[['calm', 'هادئة'], ['normal', 'عادية'], ['lively', 'حيوية']].map(([k, l]) => `<button type="button" class="chip${agMouthK() === k ? ' on' : ''}" data-mouth="${k}">${l}</button>`).join('')}</span></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px" id="ag-vmode-box"><b>🔊 صوت منير</b>
         <span class="chips" id="ag-vmode-set">${[['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']].map(([k, l]) => `<button type="button" class="chip${agVoiceMode() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
-        <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button>
+        <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button><a class="btn sm gold" href="#/voices">🎧 جرّب الأصوات</a>
         <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
         <details style="flex-basis:100%"><summary class="muted" style="cursor:pointer">📥 كيفاش تنزّل الصوت العربي المحسّن (فابور)</summary>
           <ol style="margin:6px 0;padding-inline-start:20px;font-size:13.5px;line-height:1.8">
@@ -13130,6 +13131,7 @@
         ['📘', 'دليل التطبيق', 'الشروحات، الملفات PDF، والرابط الخاص ديالك', '#/guide'],
       ]],
       ['⚙️', 'إعدادات مخبّية', [
+        ['🎧', 'جرّب الأصوات', '6 أصوات طبيعية (رجال ونساء) بالفصحى والدارجة والفرنسية والإنجليزية + صوت الجهاز', '#/voices'],
         ['🤖', 'منير: الصوت، الفم، التشكيل', 'اللغة (الفصحى/الدارجة)، حركة الفم، الفصحى المشكولة، الصورة', '#/settings?s=office'],
         ['🔐', 'نسخة احتياطية مشفّرة', 'ملف .w777 بكلمة سر — حتى ملي يضيع التيليفون', '#/settings?s=data'],
         ['📥', 'الاستعمال بلا إنترنت', 'حفظ كل شي فالجهاز باش يخدم بلا شبكة', '#/settings?s=data'],
@@ -13164,6 +13166,95 @@
       <div class="xp-wrap">${G.map(([ic, t, list]) => `<section class="card card-pad xp-g"><h3 class="section-title">${ic} ${esc(t)}</h3><div class="xp-list">${list.map(([i, ti, d, href, ext, act]) =>
         `<a class="xp-it" ${act === 'tour' ? 'href="#" data-tour' : `href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}`}><span class="xp-ic">${i}</span><span class="xp-t"><b>${esc(ti)}</b><small>${esc(d)}</small></span><span class="xp-go">${ext ? '↗' : '‹'}</span></a>`).join('')}</div></section>`).join('')}</div>`;
   }
+  /* 🎧 v323: «جرّب الأصوات» — 6 أصوات طبيعية (Gemini: 3 رجال + 3 نساء) × 4 لغات + صوت الجهاز للمقارنة.
+     المرحلة أ: غير السماع (بلا حفظ فالحساب وبلا تبديل فقاعدة البيانات). كل عينة كتجي مرة وحدة من الخادم (w777-agent ← tts بالصوت واللغة)
+     وكتتحفظ فهاد الجهاز (cache «w777-vt1») ← المرة الجاية فالحين. ❤️ «عجبني» كيتحفظ فالجهاز (localStorage w777_vt_like) باش نختارو فالمرحلة ب. */
+  const VT_VOICES = [['Charon', 'هادئ وواضح', 'm'], ['Orus', 'قوي وثابت', 'm'], ['Iapetus', 'صافي', 'm'], ['Kore', 'ثابت', 'f'], ['Aoede', 'خفيف', 'f'], ['Leda', 'دافئ', 'f']];
+  const VT_LANGS = [
+    ['ar', 'الفصحى', 'ar-MA', 'مرحبًا، أنا منير، مساعدك في مجموعة الوسيط. لديك اليوم موعدان، ووجدتُ لك شقةً جديدةً في حي المنزه بسبعمائة ألف درهم.'],
+    ['darija', 'الدارجة', 'ar-MA', 'السلام، أنا منير ديال مجموعة الوسيط. عندك اليوم جوج مواعيد، ولقيت ليك واحد الشقة زوينة فالمنزه بسبعين مليون.'],
+    ['fr', 'Français', 'fr-FR', 'Bonjour, je suis Mounir, votre assistant du Groupe Al Wasset. Vous avez deux rendez-vous aujourd’hui, et j’ai trouvé un bel appartement au Menzeh à sept cent mille dirhams.'],
+    ['en', 'English', 'en-US', 'Hello, I’m Mounir, your Al Wasset Group assistant. You have two appointments today, and I found a lovely flat in Menzeh for seven hundred thousand dirhams.'],
+  ];
+  const VT_C = 'w777-vt1', vtKey = (v, l) => 'https://w777.vt/' + v + '/' + l;
+  const vtLikes = () => { try { return JSON.parse(localStorage.getItem('w777_vt_like') || '[]') || []; } catch (e) { return []; } };
+  let vtSrc = null, vtBtn = null;
+  function vtStop() {
+    if (vtSrc) { try { vtSrc.onended = null; vtSrc.stop(); } catch (e) { /* */ } vtSrc = null; }
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* */ }
+    if (vtBtn) { vtBtn.classList.remove('on', 'wait'); vtBtn = null; }
+  }
+  async function vtAudio(voice, lang, text) {
+    const k = vtKey(voice, lang);
+    try { const c = await caches.open(VT_C), hit = await c.match(k); if (hit) return await hit.arrayBuffer(); } catch (e) { /* */ }
+    const Sy = window.W777_SYNC;
+    if (!Sy || !Sy.isOn()) throw new Error('login');
+    const res = await Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tts: text, lang, voice, raw: false }) });
+    if (!/audio/.test(res.headers.get('content-type') || '')) throw new Error('tts');
+    const ab = await res.arrayBuffer();
+    try { const c = await caches.open(VT_C); await c.put(k, new Response(ab.slice(0), { headers: { 'Content-Type': 'audio/wav' } })); } catch (e) { /* */ }
+    return ab;
+  }
+  async function vtPlay(btn) {
+    const same = vtBtn === btn; vtStop(); if (same) return; // نفس الزر ← وقف
+    const voice = btn.dataset.v, L = VT_LANGS.find(x => x[0] === btn.dataset.l); if (!L) return;
+    vtBtn = btn; btn.classList.add('on');
+    const st = $('#vt-st');
+    if (voice === 'device') {
+      // صوت الجهاز: أحسن صوت ديال هاد اللغة فهاد التيليفون/الحاسوب
+      const v = window.speechSynthesis && agVoice(L[2]);
+      if (!v) { vtStop(); if (st) st.textContent = `⚠️ ما كاينش صوت ${L[1]} فهاد الجهاز.`; return; }
+      const u = new SpeechSynthesisUtterance(L[3]); u.voice = v; u.lang = v.lang; u.rate = 0.98;
+      u.onend = u.onerror = () => { if (vtBtn === btn) vtStop(); };
+      if (st) st.textContent = `📱 صوت الجهاز: ${v.name}`;
+      speechSynthesis.speak(u); return;
+    }
+    btn.classList.add('wait'); if (st) st.textContent = '⏳ كنجيب العينة…';
+    try {
+      const ab = await vtAudio(voice, L[0], L[3]);
+      if (vtBtn !== btn) return;
+      const c = agAudio(); if (!c) throw new Error('audio');
+      const buf = await new Promise((ok, ko) => { const r = c.decodeAudioData(ab.slice(0), ok, ko); if (r && r.then) r.then(ok, ko); });
+      if (vtBtn !== btn) return;
+      btn.classList.remove('wait');
+      const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.onended = () => { if (vtBtn === btn) vtStop(); }; s.start(0); vtSrc = s;
+      if (st) st.textContent = `🔊 ${voice} · ${L[1]}`;
+    } catch (e) {
+      vtStop();
+      const m = String((e && e.message) || e);
+      if (st) st.textContent = m === 'login' ? '🔑 خاص الإنترنت والدخول بالحساب باش تسمع الأصوات الطبيعية.'
+        : /quota|429|busy/i.test(m) ? '⏳ الحصة المجانية ديال الأصوات الطبيعية سالات دابا — عاود من بعد شوية (العينات اللي سمعتي باقيين محفوظين).'
+        : '⏳ ما وصلاتش العينة — غالباً الحصة المجانية ديال الأصوات الطبيعية سالات دابا. عاود من بعد شوية (العينات اللي سمعتي باقيين محفوظين).';
+    }
+  }
+  async function viewVoices() {
+    vtStop();
+    main().innerHTML = '<div class="loading">⏳</div>';
+    await Promise.race([agLoadCfg().catch(() => null), new Promise(r => setTimeout(r, 2500))]); // الصوت الحالي ديال منير (من السحابة)
+    if (location.hash.split('?')[0] !== '#/voices') return;
+    const likes = vtLikes(), cur = (agSpeech().voice || 'Charon');
+    let have = new Set();
+    try { const c = await caches.open(VT_C); have = new Set((await c.keys()).map(r => r.url)); } catch (e) { /* */ }
+    const btns = v => VT_LANGS.map(([l, t]) => `<button type="button" class="vt-b${v !== 'device' && have.has(vtKey(v, l)) ? ' got' : ''}" data-v="${v}" data-l="${l}">▶️ ${t}</button>`).join('');
+    main().innerHTML = `<div class="page-head"><div><h1>🎧 جرّب الأصوات</h1><div class="sub">سمع كل صوت بالفصحى والدارجة والفرنسية والإنجليزية، وعلّم ❤️ على اللي عجبوك</div></div><a class="btn sm" href="#/settings?s=office">← الإعدادات</a></div>
+      <p class="vt-st muted" id="vt-st" aria-live="polite">ضغط على أي لغة تحت الصوت باش تسمعو. الضغطة الثانية كتوقف.</p>
+      <div class="vt-grid">${VT_VOICES.map(([v, d, g]) => `<section class="card vt-card${v === cur ? ' cur' : ''}"><div class="vt-h"><span class="vt-ic">${g === 'f' ? '👩' : '👨'}</span><b dir="ltr">${v}</b><small>${g === 'f' ? 'صوت نسائي' : 'صوت رجالي'} · ${d}</small>
+          <button type="button" class="vt-like${likes.includes(v) ? ' on' : ''}" data-like="${v}" aria-label="عجبني" title="عجبني">${likes.includes(v) ? '❤️' : '🤍'}</button></div>
+          ${v === cur ? '<span class="badge green vt-cur">⭐ صوت منير دابا</span>' : ''}<div class="vt-bs">${btns(v)}</div></section>`).join('')}
+        <section class="card vt-card vt-dev"><div class="vt-h"><span class="vt-ic">📱</span><b>صوت الجهاز</b><small>اللي فهاد التيليفون ولا الحاسوب (فابور وفالحين، كيتبدل من جهاز لآخر)</small></div><div class="vt-bs">${btns('device')}</div></section></div>
+      <div class="card card-pad vt-note"><b>💡 باش تعرف:</b>
+        <ul><li>الأصوات الطبيعية (Gemini) كتجي من الإنترنت: أول مرة كتاخد 2–8 ثواني، ومن بعد كتتحفظ فهاد الجهاز (✓ على الزر).</li>
+          <li>نفس الصوت كيهضر بالأربع لغات. فـ<b>الدارجة</b> النطق مقبول ولكن ماشي مغربي 100% — سمع وقرر.</li>
+          <li>صوت الجهاز كيقرا الدارجة بحال الفصحى (ماشي طبيعي)، وفالآيفون غالباً كاين غير صوت رجالي بالعربية.</li>
+          <li>هادي غير صفحة التجربة: ما كيتبدل والو فمنير. ملي تختار (❤️)، المرحلة الجاية كتخلي كل مشترك يختار صوتو ويتحفظ فالحساب ديالو.</li></ul></div>`;
+    $$('.vt-b').forEach(b => b.onclick = () => { agUnlockTTS(); vtPlay(b).then(() => { if (b.dataset.v !== 'device') caches.open(VT_C).then(c => c.match(vtKey(b.dataset.v, b.dataset.l))).then(h => { if (h) b.classList.add('got'); }).catch(() => {}); }); });
+    $$('.vt-like').forEach(b => b.onclick = () => {
+      const v = b.dataset.like, L = vtLikes(), on = !L.includes(v), nx = on ? [...L, v] : L.filter(x => x !== v);
+      try { localStorage.setItem('w777_vt_like', JSON.stringify(nx)); } catch (e) { /* */ }
+      b.classList.toggle('on', on); b.textContent = on ? '❤️' : '🤍'; if (on) toast('❤️ ' + v + ' — تحفظ فهاد الجهاز');
+    });
+  }
+  window.addEventListener('hashchange', () => { if (!/^#\/voices/.test(location.hash)) vtStop(); });
   // 🌐 v286: صفحة «الكتالوج» (من القائمة الجانبية ولا من صفحة العقار): الرابط العمومي + زر لكل عقار متاح
   /* 📥 v299: «التنزيلات» — كل صورة / فيديو / ملف تحمّل ولا تشارك (لوحة «شارك»، «تحميل» ديال الملصق…) كيتحفظ فهاد الجهاز
      (IndexedDB منفصلة `w777_downloads`، ما كتتزامنش) ← صفحة #/downloads: الصور / الفيديو / الملفات ← الشبكة ← الأحدث أولاً */
@@ -13807,6 +13898,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v323: ['🎧 «جرّب الأصوات» (الإعدادات ← 🤖 منير، ولا «🧭 اكتشف»): 6 أصوات رجال ونساء بالفصحى والدارجة والفرنسية والإنجليزية — سمع وعلّم ❤️ على اللي عجبك'],
     v322: ['📞 مكالمة مباشرة مع منير: ضغط «📞» فلوحة منير وهضر معاه بصوتك، كيجاوبك فالحين بصوت طبيعي', '✋ إلا هضرتي فوسط الجواب كيسكت ويسمعك', '📝 الكلام ديال المكالمة كيتكتب فالمحادثة'],
     v321: ['🇫🇷 «دليل الاستعمال» بالفرنسية: ملي التطبيق بالفرنسية، صور الدروس كاملين كيبانو بالواجهة الفرنسية'],
     v320: ['🎓 «دليل الاستعمال» تجدّد: 73 درس بصور من النسخة الحالية (حتى الخدمات الجديدة: الزائر، الربط، التنزيلات، الفحص، ملفات المهن…)', '🎬 21 فيديو تعليمي جديد، والكتالوج الشامل ولا فيه 62 خدمة'],
