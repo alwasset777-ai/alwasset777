@@ -240,6 +240,7 @@ function liveRules(lng: string, ctx: Record<string, unknown>) {
     bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 5000)}` : "",
     bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (row = [ref, client first name, types, sale/rent, city, districts, budget min, budget max, min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 5000)}` : "",
     bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS (row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 4000)}` : "",
+    lng === "ar" ? "PRONUNCIATION (v326): pronounce every word in exact Classical/Modern Standard Arabic as if the text were fully vocalized: every short vowel, sukun, shadda and tanween; full case endings (إعراب) inside the sentence and pausal form (الوقف) only at real pauses; hamzat al-wasl and sun letters correctly (الشَّقَّة، الرِّبَاط); ة at a pause as «ـه», inside an iḍāfa as «ـتُ/ـتَ/ـتِ»; no Moroccan or Egyptian vowels or sounds (ق is qāf, ج is jīm, ث/ذ/ظ are interdental). Moroccan places: مِكْنَاس، فَاس، الرِّبَاط، مَرَّاكُش، حَمْرِيَّة، مَرْجَان." : "",
     lng === "ar" ? "Final reminder: Fusha only, short spoken sentences, correct number–noun agreement." : "",
   ].filter(Boolean).join("\n");
 }
@@ -257,11 +258,20 @@ Rules:
 - Get the vocalization of common real-estate words right: شَقَّة (not شِقَّة or شُقَّة), شَقَّتَانِ، شَقَّتَيْنِ, شُقَق، عَقَار، عَقَارَات، مُتَاحٌ، غُرْفَةُ نَوْمٍ، مِسَاحَة، الرَّسْمُ الْعَقَارِيُّ، مُوَثِّق، تَحْفِيظ، كِرَاء، بَيْع، دِرْهَم، مِتْر مُرَبَّع، مَوْعِد، زِيَارَة، زَبُون/زَبَائِن، وَكَالَة، الْوَسِيط.
 - Moroccan places: مِكْنَاس، فَاس، الرِّبَاط، الدَّارُ الْبَيْضَاءُ، مَرَّاكُش، طَنْجَة، أَكَادِير، إِفْرَان، حَمْرِيَّة، مَرْجَان، الْمَنْزَه، بَرْج مُولَايْ عُمَر، سِيدِي بُوزَكْرِي، وِسْلَان، الزَّيْتُون، بِنِي مْحَمَّد. Names you do not know: vocalize the most common pronunciation, no case ending on foreign names.
 - Keep agreement right: the user/client is addressed as أنتَ (تُرِيدُ، تَرْغَبُ، لَكَ)، the speaker is أنا (أَسْتَطِيعُ).
+- Grammar must be exact Fusha (إعراب كامل): genitive after prepositions and in iḍāfa (فِي الْبَيْتِ، ثَمَنُ الشَّقَّةِ), accusative after إِنَّ / أَنَّ and كَانَ's predicate, subjunctive after أَنْ / لَنْ / كَيْ / لِـ (أَنْ تَزُورَ), jussive after لَمْ / لَا الناهية / لام الأمر (لَمْ يَصِلْ), indefinite tanween (عَقَارٌ، عَقَارًا، عَقَارٍ) and tanween fath with its alif, diptotes without tanween (مَسَاجِدُ، مَدَارِسَ، أَحْمَدُ), the five nouns (أَبُوكَ، ذُو), dual and sound plurals (مُتَاحَانِ، الْمُشْتَرِينَ، مُهَنْدِسُونَ).
+- Pronouns and particles: هَذَا، هَذِهِ، ذَلِكَ، الَّذِي، الَّتِي، الَّذِينَ، هُوَ، هِيَ، هُمْ، أَنْتَ، أَنْتُمْ، لَكَ، لَدَيْكَ، عِنْدَكَ، إِلَيْكَ، مِنْ، عَنْ، إِلَى، عَلَى، فِي، مَعَ، ثُمَّ، أَوْ، بَلْ، حَتَّى، لَكِنَّ، إِنْ، إِذَا، كَيْفَ، مَتَى، أَيْنَ، كَمْ، مَاذَا، لِمَاذَا. Hamza seats stay as written (سُؤَال، مَسْؤُول، شَيْء، جَزَاء).
+- Before a pause (comma, full stop, question mark, end of text) still write the full case ending; the voice decides the pause.
+- Number words are fully vocalized with agreement (ثَلَاثُ غُرَفٍ، ثَلَاثَةُ عُقُودٍ، أَحَدَ عَشَرَ مِتْرًا، مِائَتَا أَلْفِ دِرْهَمٍ); digits stay digits.
 - Words that already carry correct diacritics keep them.
 - Do NOT change, add, remove or reorder any letter, word, digit, Latin text, emoji or punctuation. Output ONLY the diacritized text.`;
 // القياس (14 دجنبر): 3.1-flash-lite بهاد التعليمات = 238/239 حركة صحيحة فـ1.2–1.8 ث؛ نماذج flash الكبار «مشغولين» (503) فالمستوى المجاني
 const TASH_MODELS: [string, Blk][] = [["gemini-3.1-flash-lite", { thinkingLevel: "minimal" }], ["gemini-flash-lite-latest", null], ["gemini-3.5-flash-lite", { thinkingLevel: "minimal" }]];
 const TASH_CACHE = new Map<string, string>();
+// v326: النص «مشكول» غير إلا 85% من الكلمات العربية فيها التشكيل (قبل: حركة وحدة كانت كتكفي ← الجملة كاملة كتتقرا بلا تشكيل)
+function mostlyVoweled(t: string) {
+  const W = t.match(/[\u0621-\u064A\u064B-\u0652\u0670]+/g) ?? []; if (!W.length) return true;
+  return W.filter((w) => /[\u064B-\u0652]/.test(w)).length / W.length >= 0.85;
+}
 let TASH_LAST = "";
 async function tashkeelStrong(key: string, text: string, only?: string) {
   if (!/[\u0621-\u064A]/.test(text) || text.length > 1500) return text;
@@ -491,7 +501,7 @@ function wav(pcm: Uint8Array, rate: number) {
 // بلا تعليمات قبل النص: نموذج الصوت كان أحياناً كيقرا الجملة الإنجليزية بصوت عالي قبل الدارجة
 // v293: تعليمات النطق للصوت (Gemini TTS كيفهم «كيفاش يقرا» قبل النص): الفصحى بنطق سليم وإعراب، بلا تقطيع
 const TTS_STYLE: Record<string, string> = {
-  ar: "Read the following Arabic text aloud in fluent, eloquent Modern Standard Arabic (الفصحى), with correct classical pronunciation, clear letters (ق، ض، ظ، ث، ذ) and proper case endings where natural (follow the diacritics exactly when present), like a calm and confident professional Arab news anchor: warm, smooth, natural flowing pace, no robotic pauses, never a dialect accent. ",
+  ar: "Read the following Arabic text aloud in fluent, eloquent Modern Standard Arabic (الفصحى), with correct classical pronunciation, clear letters (ق، ض، ظ، ث، ذ) and full case endings: the text is fully vocalized — pronounce EVERY diacritic exactly as written (fatha, damma, kasra, sukun, shadda, tanween), never drop or change a vowel, pause only at punctuation, like a calm and confident professional Arab news anchor: warm, smooth, natural flowing pace, no robotic pauses, never a dialect accent. ",
   darija: "Read the following text aloud in natural, warm Moroccan Darija, like a friendly real-estate agent from Meknès, smooth and fluent. ",
 };
 let TTS_LAST = ""; // v309: آخر نموذج صوت ربح + الوقت (للتشخيص فقط)
@@ -830,7 +840,7 @@ Deno.serve(async (req) => {
       SPEECH = { at: Date.now(), v: (data?.speech ?? {}) as Speech };
     }
     const sp = SPEECH.v;
-    if (lng === "ar" && sp.precise !== false && body.raw !== true) text = /[\u064B-\u0652]/.test(text) ? text : await tashkeelStrong(geminiKey, text); // v317
+    if (lng === "ar" && sp.precise !== false && body.raw !== true && !mostlyVoweled(text)) text = await tashkeelStrong(geminiKey, text); // v317 + v326: حتى إلا كانت فيها شي حركات (الأرقام، التحية)
     if (body.raw !== true) text = applyPron(text, sp.pron);
     const voice = typeof body.voice === "string" && TTS_VOICES.has(body.voice) ? body.voice : sp.voice && TTS_VOICES.has(sp.voice) ? sp.voice : TTS_VOICE;
     try {

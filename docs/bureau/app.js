@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v325'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v326'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4071,9 +4071,27 @@
   const agTashK = () => { let v = 'learn'; try { v = localStorage.getItem('w777_tashkeel') || 'learn'; } catch (e) { /* */ } return AG_TASH.some(x => x[0] === v) ? v : 'learn'; };
   const agTash = () => { const k = agTashK(); return agLang() === 'ar' && (k === 'all' || (k === 'learn' && /^#\/learn/.test(location.hash || ''))); };
   // 🗣️ v317: صوت الجهاز (ماجد…) كيغلط ملي النص بلا تشكيل ← كل جملة كتمشي «للمشكِّل» فالخادم (نموذج مخصّص بتعليمات دقيقة، 99% صحيح فالقياس) قبل ما تتقرا
-  const agSayTash = () => agLang() === 'ar' && !AGV.ext && agVoiceMode() !== 'cloud';
-  const AG_TK_KEY = 'w777_tk1', AG_TK = new Map();
-  try { (JSON.parse(localStorage.getItem(AG_TK_KEY) || '[]') || []).forEach(([a, b]) => AG_TK.set(a, b)); } catch (e) { /* */ }
+  // v326: حتى منير فاللعبة (الفصحى) كيدوز من المشكِّل
+  const agSayTash = () => (AGV.ext || agLang() === 'ar') && agVoiceMode() !== 'cloud'; // اللعبة ديما بالفصحى (v265)
+  const AG_TK_KEY = 'w777_tk2', AG_TK = new Map(); // v326: tk2 = تعليمات المشكِّل الجديدة (القديم كيتنسى)
+  try { localStorage.removeItem('w777_tk1'); (JSON.parse(localStorage.getItem(AG_TK_KEY) || '[]') || []).forEach(([a, b]) => AG_TK.set(a, b)); } catch (e) { /* */ }
+  /* 🗣️ v326: «قاموس الكلمات المشكولة» فالجهاز — إلا المشكِّل تعطّل، الجملة ما كتتقراش بلا تشكيل:
+     كل كلمة معروفة كتاخد الشكل ديالها بالوقف (بلا حركة الإعراب فالآخر = نطق صحيح ديما)، والكلمات كتتزاد من كل جواب مشكول */
+  const AG_TW_KEY = 'w777_tkw1', AG_TW = new Map(), AG_HX = /[\u064B-\u0652\u0670]/g, AG_H1 = /[\u064B-\u0652\u0670]/;
+  const AG_TW_SEED = ['شَقَّة', 'شَقَّتَان', 'شُقَق', 'عَقَار', 'عَقَارَات', 'الْعَقَار', 'الْعَقَارَات', 'مُتَاح', 'مُتَاحَة', 'لِلْبَيْع', 'لِلْكِرَاء', 'بَيْع', 'كِرَاء', 'مَوْعِد', 'مَوْعِدَان', 'مَوَاعِيد', 'زَبُون', 'زَبُونَان', 'زَبَائِن', 'الزَّبُون', 'دِرْهَم', 'مِسَاحَة', 'مِسَاحَتُهَا', 'غُرْفَة', 'غُرَف', 'غُرْفَتَان', 'حَيّ', 'حَيِّ', 'مَدِينَة', 'مِكْنَاس', 'بِمِكْنَاس', 'فَاس', 'الرِّبَاط', 'طَنْجَة', 'مَرَّاكُش', 'أَكَادِير', 'حَمْرِيَّة', 'مَرْجَان', 'الْمَنْزَه', 'ثَمَن', 'ثَمَنُهَا', 'الْيَوْم', 'غَدًا', 'صَبَاحًا', 'مَسَاءً', 'فِي', 'مِنْ', 'إِلَى', 'عَلَى', 'مَعَ', 'هَلْ', 'لَدَيْكَ', 'عِنْدَكَ', 'أَنَا', 'أَنْتَ', 'هَذَا', 'هَذِهِ', 'الَّذِي', 'الَّتِي', 'أَيْضًا', 'نَعَمْ', 'لَا', 'شُكْرًا', 'مُنِير', 'الْوَسِيط', 'مَجْمُوعَة', 'مَكْتَب', 'وَكَالَة', 'فِيلَا', 'أَرْض', 'بُقْعَة', 'مَحَلّ', 'تِجَارِيّ', 'طَلَب', 'طَلَبَات', 'زِيَارَة', 'مُوَثِّق', 'الرَّسْم', 'عَقْد', 'قَرْض', 'كِرَاء', 'شَهْرِيًّا', 'مِتْر', 'مُرَبَّع', 'أَلْف', 'مِلْيُون', 'تُرِيدُ', 'يُمْكِنُكَ', 'أَسْتَطِيعُ', 'مُسَاعَدَتَكَ'];
+  const agPausal = w => w.replace(/[\u064B-\u0650\u0652]+$/u, '').replace(/([\u0621-\u064A])\u0651[\u064B-\u0650]+$/u, '$1\u0651'); // بلا حركة الآخر (الوقف)
+  const agTwAdd = (w, keep) => { const b = w.replace(AG_HX, ''); if (b.length < 2 || !/^[\u0621-\u064A]+$/.test(b) || !AG_H1.test(w)) return; if (!keep && AG_TW.has(b)) AG_TW.delete(b); AG_TW.set(b, agPausal(w)); };
+  AG_TW_SEED.forEach(w => agTwAdd(w, true));
+  try { (JSON.parse(localStorage.getItem(AG_TW_KEY) || '[]') || []).forEach(([a, b]) => AG_TW.set(a, b)); } catch (e) { /* */ }
+  function agTwLearn(plain, tash) {
+    const a = String(plain).replace(AG_HX, '').split(/\s+/), b = String(tash).split(/\s+/);
+    if (a.length !== b.length) return;
+    b.forEach((w, i) => { const x = w.replace(/^[^\u0621-\u064A]+|[^\u0621-\u064A\u064B-\u0652\u0670]+$/gu, ''); if (x.replace(AG_HX, '') === a[i].replace(/^[^\u0621-\u064A]+|[^\u0621-\u064A]+$/gu, '')) agTwAdd(x); });
+    while (AG_TW.size > 2500) AG_TW.delete(AG_TW.keys().next().value);
+    try { localStorage.setItem(AG_TW_KEY, JSON.stringify([...AG_TW].slice(-2500))); } catch (e) { /* */ }
+  }
+  // الجملة بلا تشكيل ← كل كلمة معروفة كتاخد الشكل ديالها (الكلمات اللي فيها التشكيل أصلاً كيبقاو)
+  const agTashLocal = t => String(t).replace(/[\u0621-\u064A\u064B-\u0652\u0670]+/gu, w => (AG_H1.test(w) ? w : AG_TW.get(w) || w));
   function agTashFetch(t) {
     const k = String(t || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/\s+/g, ' ').trim();
     if (!k || !/[\u0621-\u064A]/.test(k)) return Promise.resolve(t);
@@ -4083,6 +4101,7 @@
       .then(r => r.json()).then(j => {
         if (!j || !j.ok || !j.text) return t;
         AG_TK.set(k, j.text); while (AG_TK.size > 300) AG_TK.delete(AG_TK.keys().next().value);
+        try { agTwLearn(k, j.text); } catch (e) { /* */ }
         try { if (k.length < 400) localStorage.setItem(AG_TK_KEY, JSON.stringify([...AG_TK].filter(([a]) => a.length < 400).slice(-300))); } catch (e) { /* */ }
         return j.text;
       }).catch(() => t);
@@ -4187,7 +4206,8 @@
     // 🎙️ v302: الجملة كتبدا بجملة مسجّلة بصوت المدير ← التسجيلة، والباقي بالصوت العادي
     const ph = agPhraseOf(txt);
     if (ph) { AGV.q.push({ txt: ph.p.text, gen, rec: true, audio: agRecBuf(ph.p) }); txt = ph.rest; if (!txt || /^[\d\s.,:-]*$/.test(txt)) { if (!AGV.playing) agPlayNext(); return; } }
-    const item = { txt, gen, t0: performance.now(), lim: !AGV.q.length && !AGV.playing ? 3200 : 4500 }; // v317: أقصى انتظار للتشكيل (القياس: 1–4 ث)
+    // v317/v326: أقصى انتظار للتشكيل (القياس: 1–4 ث): الأولى 3.5 ث (اللعبة 1.6)، الباقي 8 ث (كيتحضّرو وهو كيتكلم)؛ من بعد ← «قاموس الكلمات» ماشي بلا تشكيل
+    const item = { txt, gen, t0: performance.now(), lim: !AGV.q.length && !AGV.playing ? (AGV.ext ? 1600 : 3500) : 8000 };
     if (agSayTash() && /[\u0621-\u064A]/.test(txt)) item.tk = agTashFetch(txt); // v317
     item.audio = agCloudOK() && AGV.synthGen !== gen ? agFetchVoice(txt).catch(() => null) : Promise.resolve(null);
     AGV.q.push(item);
@@ -4241,6 +4261,7 @@
     if (!agTTS()) { if (/^(ar|darija)$/.test(agLang())) agVoiceTip('novoice'); agPlayNext(); return; }
     let say = it.txt;
     if (it.tk) { say = await Promise.race([it.tk, new Promise(r => setTimeout(() => r(it.txt), Math.max(300, (it.lim || 2400) - (performance.now() - it.t0))))]); if (it.gen !== AGV.gen) return; } // v317: الجملة المشكولة
+    if (agSayTash() && /[\u0621-\u064A]/.test(say)) say = agTashLocal(say); // v326: الكلمات اللي بقاو بلا تشكيل (المشكِّل تعطّل ولا تأخر) ← من القاموس
     const tag = agLang() === 'ber' ? 'ber' : AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(say)); // v302: ذاكرة النطق حتى فصوت الجهاز
     u.lang = tag; const v = agVoice(tag); if (v) u.voice = v;
     if (!v && speechSynthesis.getVoices().length) { if (/^(ar|darija)$/.test(agLang())) agVoiceTip('novoice'); /* v319: لغة بلا صوت فالجهاز (الأمازيغية…) ← الكتابة فقط */ agStage(false); AGV.playing = false; AGV.q = []; return; }
@@ -14229,6 +14250,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v326: ['🗣️ منير كينطق بالفصحى الصحيحة: كل جملة كتتشكّل كاملة (الإعراب، الشدة، التنوين) قبل ما يقراها', '📚 إلا تأخر التشكيل، الكلمات المعروفة كتتقرا بشكلها الصحيح (قاموس فالجهاز كيكبر مع كل جواب)', '🎮 حتى فاللعبة والمكالمة المباشرة: نفس النطق الفصيح'],
     v325: ['🛎️ «طلب خدمة»: أي زبون (حتى بلا حساب) يطلب صباغ، مقاول ولا موثق فمدينتو ← الطلب كيوصل للمهنيين ديال الحرفة', '📥 المهنيين: «طلبات الزبناء» فحرفتكم + تنبيه فالرئيسية — الرقم كيبان ملي تضغط «تواصل» (5 مهنيين على الأكثر لكل طلب)'],
     v324: ['🧠 منير جديد: كيجاوب على أي سؤال (حتى خارج التطبيق) وكيفرّق بين سؤال عام وخدمة فالتطبيق', '🧮 «الحاسبات»: البناء، المواد، الصباغة، الزليج، المردودية، تكلفة الوحدة + الأدلة', '🛒 «السوق»: كل العروض ديال الشبكة فصفحة وحدة', '🎨 التشطيب: خانات خاصة بكل تخصص (ألومنيوم، نجارة، زليج…)', '🧹 تطبيق أخف: الصفحات المتشابهة تجمعو بتبويبات'],
     v323: ['🎧 «جرّب الأصوات» (الإعدادات ← 🤖 منير، ولا «🧭 اكتشف»): 6 أصوات رجال ونساء بالفصحى والدارجة والفرنسية والإنجليزية — سمع وعلّم ❤️ على اللي عجبك'],
