@@ -75,7 +75,9 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.route(/\/functions\/v1\/w777-agent/, r => { const d = JSON.parse(r.request().postData() || '{}'); if (d.messages) sent = d; return r.fulfill({ json: { text: 'مرحبا' } }); });
   await p.click('.agent-fab'); await p.waitForTimeout(900);
   const hi = await p.textContent('#agent-panel');
-  if (!/^\s*مع الوسيط حلّك بسيط/.test((await p.$$eval('#agent-panel .ag-msg, #agent-panel .msg, #agent-panel [class*=bot]', a => (a[0] || {}).textContent || '')) || '') && !/مع الوسيط حلّك بسيط/.test(hi || '')) bad.push('greeting slogan');
+  // الشدة كتتحيد من العرض (v316: التشكيل غير للصوت) ← «حلك» ولا «حلّك»
+  if (!/^\s*مع الوسيط حلّ?ك بسيط/.test((await p.$$eval('#agent-panel .ag-msg, #agent-panel .msg, #agent-panel [class*=bot]', a => (a[0] || {}).textContent || '')) || '') && !/مع الوسيط حلّ?ك بسيط/.test(hi || '')) bad.push('greeting slogan');
+  if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } // v329: «بوحدو» ← ✍️
   await p.fill('#ag-text', 'شكرا'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500);
   if (!sent || !sent.ctx || sent.ctx.slogan !== 'مع الوسيط حلّك بسيط') bad.push('ctx slogan ' + JSON.stringify(sent && sent.ctx && sent.ctx.slogan));
   await p.evaluate(() => { const b = document.querySelector('#agent-panel [data-ag-close], #agent-panel .ag-x, #ag-close'); if (b) b.click(); });

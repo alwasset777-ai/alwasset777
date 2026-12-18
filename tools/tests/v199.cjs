@@ -10,6 +10,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.route(/rest\/v1\/w777_agent_config/, r => r.fulfill({ json: [{ name: 'منير', photo: null, ai_enabled: true }] }));
   await p.route(/rest\/v1\/rpc\/w777_agent_face/, r => r.fulfill({ json: [] }));
   await p.route(/functions\/v1\/w777-agent/, r => { const bd = JSON.parse(r.request().postData() || '{}'); if (bd.ping || bd.tts !== undefined) return r.fulfill({ json: { ok: true } });
+    if (typeof bd.tashkeel_text === 'string') return r.fulfill({ json: { ok: true, text: bd.tashkeel_text } }); // v317: المشكِّل ماشي سؤال
     sent.push(bd); r.fulfill({ json: { content: [{ type: 'text', text: 'الوكيل العقاري هو الوسيط بين المالك والمشتري.' }], stop_reason: 'end_turn' } }); });
   await p.goto(BASE); await F.login(p, BASE);
   // 1) خدمات المجموعة ← دائرة الأكاديمية
@@ -25,6 +26,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   // 3) فالدرس: الفصحى + نص الدرس
   await p.evaluate(() => { location.hash = '#/learn/M1/0'; }); await p.waitForTimeout(1500);
   await p.click('#agent-fab'); await p.waitForTimeout(700);
+  if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } // v329: «بوحدو» ← ✍️
   await p.fill('#ag-text', 'شنو هو دور الوكيل العقاري؟'); await p.evaluate(() => document.getElementById('ag-form').requestSubmit());
   for (let i = 0; i < 20 && !sent.length; i++) await p.waitForTimeout(300);
   const s0 = sent[0] || {}, help = JSON.stringify((s0.ctx || {}).help || []);
@@ -33,6 +35,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.evaluate(() => { location.hash = '#/properties'; }); await p.waitForTimeout(1200);
   sent.length = 0;
   if (!(await p.$('#ag-text'))) { await p.click('#agent-fab'); await p.waitForTimeout(600); }
+  if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } // v329: «بوحدو» ← ✍️
   await p.fill('#ag-text', 'شحال من عقار عندي؟'); await p.evaluate(() => document.getElementById('ag-form').requestSubmit());
   for (let i = 0; i < 20 && !sent.length; i++) await p.waitForTimeout(300);
   const s1 = sent[0] || {};
