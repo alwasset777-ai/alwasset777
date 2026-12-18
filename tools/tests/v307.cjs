@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [];
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
-  await c.addInitScript(() => {
+  await c.addInitScript(() => { localStorage.w777_man = '0';
     try { localStorage.w777_agent_voice = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_open_sound = '0'; } catch (e) { /* */ }
   });
   const fakeAC = () => {

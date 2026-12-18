@@ -21,7 +21,7 @@ const SHOT = process.env.S || '';
   const c = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await c.newPage(); const errs = []; const bad = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_agent_cfg = JSON.stringify({ name: 'منير', ai_enabled: true }); });
+  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_agent_voice = '0'; localStorage.w777_agent_cfg = JSON.stringify({ name: 'منير', ai_enabled: true }); });
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg|cloudflare/, r => r.abort()); await F.install(p);
   await p.goto(BASE); await p.waitForTimeout(1500);
   const sd = await p.$('#seed'); if (sd) { await sd.click(); await p.waitForTimeout(1500); }

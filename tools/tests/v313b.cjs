@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], out = {}, errs = [];
   const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage();
   p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => {
+  await p.addInitScript(() => { localStorage.w777_man = '0';
     localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1';
     // ميكروفون مزيف: كيعطي «سلام منير» ومن بعد كيبقى ساكت بلا ما يسالي (بحال Safari)
     class FakeSR { start() { setTimeout(() => this.onresult && this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: 'سلام منير' }], { isFinal: false })] }), 300); }

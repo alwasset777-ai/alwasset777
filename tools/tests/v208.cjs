@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage();
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage(); await p.addInitScript(() => { localStorage.w777_man = '0'; });
   const bad = [], errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route(/googleapis|gstatic/, r => r.abort()); await F.install(p);
   let step = 0, sent = [];

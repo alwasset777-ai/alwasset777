@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const F=require('../tuto/fake.cjs');const BASE='http://localhost:8777/bureau/';
 (async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});const p=await b.newPage({viewport:{width:1200,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));let results=null;
-await p.addInitScript(()=>{localStorage.w777_agent_cfg=JSON.stringify({name:'منير',ai_enabled:true});localStorage.w777_agent_voice='0';});
+await p.addInitScript(()=>{ localStorage.w777_man = '0';localStorage.w777_agent_cfg=JSON.stringify({name:'منير',ai_enabled:true});localStorage.w777_agent_voice='0';});
 await p.route(/googleapis|gstatic|vercel\.app/,r=>r.abort());await F.install(p);
 await p.route(/functions\/v1\/w777-agent/,async r=>{const bd=JSON.parse(r.request().postData()||'{}');if(bd.ping||bd.tts!==undefined)return r.fulfill({json:{ok:true}});
   const last=(bd.messages||[]).slice(-1)[0];

@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const bad = [], errs = [];
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', permissions: ['microphone'] });
-  await c.addInitScript(() => {
+  await c.addInitScript(() => { localStorage.w777_man = '0';
     try { localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_agent_voice = '1'; } catch (e) { /* */ }
     const V = [{ name: 'Majed (Enhanced)', lang: 'ar-001', localService: true }];
     window.__utt = [];
