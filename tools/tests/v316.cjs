@@ -56,7 +56,7 @@ let ANSWER = ANS;
   const conv = await p.evaluate(async () => { window.__utt = []; window.W777_VOICE.start(); window.W777_VOICE.feed('الثمن بين 600 000 - 750 000 DH والمردودية 6,5% وكل 1,250,000 للعقار و5 DH و8 م². '); window.W777_VOICE.flush(); await new Promise(r => setTimeout(r, 400)); window.W777_VOICE.stop(); return window.__utt.join(' '); });
   out.conv = conv;
   if (!/600000 إِلَى 750000 دِرْهَمٍ/.test(conv)) bad.push('range/DH ' + conv);
-  if (!/6 فاصِلَة 5 فِي الْمِائَةِ/.test(conv)) bad.push('decimal/% ' + conv);
+  if (!/6 فَ?اصِلَة 5 فِي ال?ْمِائَةِ/.test(conv.replace(/اَلْ/g, 'الْ'))) bad.push('decimal/% ' + conv);
   if (!/1250000/.test(conv)) bad.push('comma thousands ' + conv);
   if (!/5 دَرَاهِمَ/.test(conv) || !/8 أَمْتَارٍ مُرَبَّعَةٍ/.test(conv)) bad.push('count forms ' + conv);
   // 3) «الفصحى المشكولة» فكل مكان ← التشكيل كيبان فالشاشة ومصحّح بالمشكِّل
@@ -66,7 +66,8 @@ let ANSWER = ANS;
   // 3b) المشكِّل بطيء (5 ث) ← الصوت ما كيتسناش أكثر من ~3.2 ث (كيقرا بلا تشكيل)
   await p.evaluate(() => { localStorage.w777_tashkeel = 'learn'; }); tkDelay = 5000; ANSWER = 'توجد في فاس فيلا جميلة بثمن 3 200 000 درهم. هل تريد صورها؟ ';
   r = await ask('هل لديكم فيلا في فاس؟', 4600);
-  if (!/توجد في فاس/.test(r.said)) bad.push('slow diacritizer blocked the voice ' + r.said.slice(-80));
+  if (!/توجد فَ?ي فَ?اس/.test(r.said)) // v326: الكلمات المعروفة كتاخد التشكيل من القاموس
+    bad.push('slow diacritizer blocked the voice ' + r.said.slice(-80));
   tkDelay = 0; ANSWER = ANS;
   await p.evaluate(() => { localStorage.w777_tashkeel = 'learn'; });
   // 4) الصوت مطفي ← بلا تشكيل

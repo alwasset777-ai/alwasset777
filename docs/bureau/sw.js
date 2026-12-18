@@ -1,5 +1,5 @@
 /* Service Worker — تشغيل التطبيق بدون إنترنت */
-const CACHE = 'w777-bureau-v325';
+const CACHE = 'w777-bureau-v327';
 // صور عقارات الشبكة (روابط موقّعة من التخزين السحابي): ذاكرة خاصة كتبقى بين التحديثات
 const IMG = 'w777-img-v1', IMG_MAX = 1500;
 // الأصوات المحفوظة ديال المساعد (w777-tts) كتبقى حتى هي بين التحديثات
@@ -90,13 +90,21 @@ self.addEventListener('fetch', e => {
     return;
   }
   // ملفات التطبيق والصور: من الذاكرة فورا (فتح سريع)، والتحديث كيتجاب فالخلفية للمرة الجاية.
+  // v327: نسخة من الذاكرة خاسرة (Safari ديال الماك: الملف كاين ولكن ما كيتقراش ← «?» فالصور وapp.js ما خدامش والصفحة خاوية)
+  // ← كنقراوها قبل؛ إلا ما تقراتش ولا خاوية ← كتتمسح وكنجيبوها من الخادم
+  const fromNet = () => fetch(req, { cache: 'reload' }).then(res => { save(res); return res; });
+  const sound = hit => hit.blob().then(b => {
+    if (!b.size && hit.status === 200) throw new Error('empty');
+    return new Response(b, { status: hit.status, statusText: hit.statusText, headers: hit.headers });
+  });
+  const heal = () => caches.open(CACHE).then(c => c.delete(req, { ignoreSearch: appPage })).catch(() => {}).then(fromNet).catch(offline);
   e.respondWith(caches.match(req, { ignoreSearch: appPage }).then(hit => {
     // v287: ملفات النسخة (SHELL) ثابتة حتى للنسخة الجاية — التحديث فالخلفية كان كيكتب فوقها app.js القديم من ذاكرة الخادم (CDN)
-    if (hit && inShell) return hit;
+    if (hit && inShell) return sound(hit).catch(heal);
     const net = fetch(req, { cache: 'no-cache' }).then(res => { save(res); return res; });
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    if (hit) { e.waitUntil(net.catch(() => {})); return sound(hit).catch(() => net.catch(offline)); }
     return net.catch(offline);
-  }));
+  }).catch(() => fromNet().catch(offline)));
 });
 
 // v241: الصفحة كتسول على النسخة ديال هاد الـ Service Worker، و«skip» كيشعل النسخة الجديدة دغيا
