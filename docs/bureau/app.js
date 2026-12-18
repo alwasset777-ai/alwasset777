@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v328'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v329'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4013,6 +4013,10 @@
   const agName = () => (AG.my && AG.my.name) || (AG.cfg && AG.cfg.name) || 'مساعد مجموعة الوسيط';
   const AG_MOUNIR = 'icons/agent-mounir.webp?v=2';
   const agPhoto = () => (AG.my && AG.my.photo) || (AG.cfg && AG.cfg.photo) || AG_MOUNIR;
+  // 🕴️ v329: منير الأصلي ← شخص كامل ببدلة أنيقة: الراس مقطوع من الخلفية (نفس القياس 600×600 باش الفم والعينين فبلاصتهم) + البدلة SVG فوقو
+  const AG_CUT = 'icons/agent-mounir-cut.webp?v=1', AG_SUIT = 'icons/agent-suit.svg?v=1';
+  const agPerson = () => /agent-mounir\.webp/.test(agPhoto());
+  const agFacePic = () => (agPerson() ? AG_CUT : agPhoto());
   function agPaintButton() {
     const b = $('#agent-fab'); if (!b) return;
     b.innerHTML = `<img src="${agPhoto()}" alt=""><b class="ag-shine"></b><i></i>`; // 😎 v247: لمعة كتدوز على منير
@@ -4021,7 +4025,9 @@
     const p = $('#agent-panel');
     if (p) {
       p.style.setProperty('--ag-photo', `url("${agPhoto().replace(/"/g, '%22')}")`);
-      $$('#ag-3d img, .ag-msg.bot img', p).forEach(i => { i.src = agPhoto(); });
+      $$('.ag-msg.bot img', p).forEach(i => { i.src = agPhoto(); });
+      $$('#ag-3d .ag-face img', p).forEach(i => { i.src = agFacePic(); });
+      const a3 = $('#ag-3d', p); if (a3) a3.classList.toggle('ag-person', agPerson());
       agFaceVars();
     }
   }
@@ -4921,7 +4927,7 @@
     const reset = () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); };
     stage.addEventListener('pointermove', e => move(e.clientX, e.clientY));
     stage.addEventListener('pointerleave', reset);
-    stage.addEventListener('click', () => stage.classList.toggle('mini'));
+    stage.addEventListener('click', () => { if (AG.txt) stage.classList.toggle('mini'); }); // v329: «بوحدو» منير كيبقى كبير
   }
   // ---------- الميكروفون (التعرف على الصوت ديال المتصفح — فابور) ----------
   const agSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -5062,11 +5068,16 @@
     p.innerHTML = `
        <div class="ag-head"><button class="ag-x ag-back" id="ag-back" title="رجوع للصفحة السابقة" aria-label="رجوع">${L.dir === 'rtl' ? '→' : '←'}</button><img id="agent-head-img" src="${agPhoto()}" alt="">
         <div class="grow"><b>${esc(agName())}</b><small>${agAI() ? 'AI' : '🆓 ' + esc(lx().limited.split(':')[0].split('：')[0])}</small></div>
-        <select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select>
-        ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button><button class="ag-x" id="ag-close">✕</button></div>
+        <button class="ag-x" id="ag-close">✕</button></div>
       <div class="ag-stage" id="ag-stage">
-        <div class="ag-3d" id="ag-3d"><i class="ag-halo"></i><div class="ag-face" id="ag-face"><img class="ag-base" src="${agPhoto()}" alt=""><i class="ag-mouth"></i><img class="ag-jaw" src="${agPhoto()}" alt=""><i class="ag-lid l"></i><i class="ag-lid r"></i><i class="ag-lens l"></i><i class="ag-lens r"></i><i class="ag-spark"></i></div><i class="ag-gloss"></i></div>
+        <div class="ag-3d${agPerson() ? ' ag-person' : ''}" id="ag-3d"><i class="ag-halo"></i><div class="ag-face" id="ag-face"><img class="ag-base" src="${agFacePic()}" alt=""><i class="ag-mouth"></i><img class="ag-jaw" src="${agFacePic()}" alt=""><i class="ag-lid l"></i><i class="ag-lid r"></i><i class="ag-lens l"></i><i class="ag-lens r"></i><i class="ag-spark"></i></div><img class="ag-suit" src="${AG_SUIT}" alt="" aria-hidden="true"><i class="ag-gloss"></i></div>
+        <div class="ag-think" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="ag-wave"><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="ag-ctl" id="ag-ctl">
+        ${agSR() ? `<button type="button" class="ag-talk" id="ag-talk" aria-label="🎤 ${esc(agLang() === 'darija' ? 'هضر معايا' : 'تحدّث معي')}">${agMicSvg}<b>${esc(agLang() === 'darija' ? 'هضر معايا' : agLang() === 'fr' ? 'Parlez-moi' : agLang() === 'en' ? 'Talk to me' : 'تحدّث معي')}</b></button>` : ''}
+        <button type="button" class="ag-x ag-wr" id="ag-write" aria-pressed="false" title="✍️">✍️</button>
+        ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button>
+        <select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></div>
       <div class="ag-callbar hidden" id="ag-callbar"><i class="lv-dot"></i><b id="lv-st"></b><small id="lv-time" dir="ltr"></small><button type="button" class="btn sm" id="lv-end">${agLang() === 'darija' ? 'سالي' : 'إنهاء'}</button></div>
       <div class="ag-body" id="ag-body"></div>
       <div class="ag-acts" id="ag-acts"></div>
@@ -5127,13 +5138,16 @@
     agAttShow();
     agPing();
     const mic = $('#ag-mic'); if (mic) mic.onclick = () => { agUnlockTTS(); agHush(); agListen(); };
+    const talk = $('#ag-talk'); if (talk) talk.onclick = () => { agUnlockTTS(); agHush(); agListen(undefined, talk); };
+    $('#ag-write').onclick = () => agTxt(!AG.txt, true);
+    agTxt(!agSoloOK());
     const vb = $('#ag-voice');
-    if (vb) vb.onclick = () => { const on = !agVoiceOn(); try { localStorage.setItem('w777_agent_voice', on ? '1' : '0'); } catch (e) { /* */ } vb.textContent = on ? '🔊' : '🔇'; if (!on) agHush(); };
+    if (vb) vb.onclick = () => { const on = !agVoiceOn(); try { localStorage.setItem('w777_agent_voice', on ? '1' : '0'); } catch (e) { /* */ } vb.textContent = on ? '🔊' : '🔇'; if (!on) { agHush(); agTxt(true); } }; // بلا صوت ← الكتابة
     agTilt($('#ag-stage'), $('#ag-3d'));
     agFaceVars(); agAnimate();
     agLoadCfg(); // ديما آخر صورة واسم حطهم المدير
     agRender();
-    setTimeout(() => ta.focus(), 50);
+    if (AG.txt) setTimeout(() => ta.focus(), 50);
     // التحية بالصوت مرة فكل جلسة (كتتخبى، المرة الجاية كتخرج فالحين)
     if (!AG.view.length && !agGreeted && agVoiceOn()) { agGreeted = 1; setTimeout(() => { if (AG.open && !AG.view.length) agSpeak(agAI() ? t.hi : lx().hi); }, 250); }
   }
@@ -5296,6 +5310,18 @@
     try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (e) { /* */ }
     agMood('prize', '🏆', 4200);
   }
+  // 🕴️ v329: «منير بوحدو» ← غير الشخصية والأزرار تحتها (ملي كيتكلم). نافذة الكتابة كتبان بـ«✍️»، ولا ملي منير كيكتب شي حاجة (بطاقات، روابط، لائحة)، ولا الصوت مطفي.
+  function agTxt(on, focus) {
+    const p = $('#agent-panel'); if (!p) return; AG.txt = !!on;
+    p.classList.toggle('ag-solo', !AG.txt); p.classList.toggle('ag-txtm', AG.txt);
+    const w = $('#ag-write'), dz = agLang() === 'darija';
+    if (w) { w.setAttribute('aria-pressed', String(AG.txt)); w.textContent = AG.txt ? '🕴️' : '✍️'; w.title = AG.txt ? (dz ? 'رجع لمنير' : 'العودة إلى منير') : (dz ? 'كتب' : 'الكتابة'); w.setAttribute('aria-label', w.title); }
+    if (AG.txt) { const b = $('#ag-body'); if (b) b.scrollTop = b.scrollHeight; if (focus) setTimeout(() => { const ta = $('#ag-text'); if (ta) ta.focus(); }, 60); }
+  }
+  const agSoloOK = () => !!(agSR() && agTTS() && agVoiceOn());
+  // منير «كيكتب»: بطاقات، روابط، عقد، لائحة (- • 1.)، رابط، ولا جواب طويل بزاف للسمع
+  const AG_WRITES = /class="ag-(card|more|flags|price|match|ct)|<a |<table|<ul|<ol/;
+  const agWrites = m => AG_WRITES.test(m.html || agMsgHtml(m)) || /^\s*([-•*▪]|\d+[.)-])\s/m.test(m.text || '') || /https?:\/\//.test(m.text || '') || String(m.text || '').length > 420;
   function agRender() {
     const body = $('#ag-body'); if (!body) return;
     const t = agT();
@@ -5315,6 +5341,10 @@
       $$('button', acts).forEach(b => b.onclick = () => { agUnlockTTS(); AG.view.push({ who: 'me', text: b.textContent }); agLocal(b.textContent, b.dataset.k); });
     }
     body.scrollTop = body.scrollHeight;
+    const pn = $('#agent-panel'); if (pn) pn.classList.toggle('is-busy', !!AG.busy);
+    // منير «كتب» شي حاجة ما كتتقراش غير بالصوت ← نافذة الكتابة كتبان
+    const last = AG.view[AG.view.length - 1];
+    if (!AG.txt && last && last.who === 'bot' && (!agVoiceOn() || agWrites(last))) agTxt(true);
   }
   // صورة حية على المكتب كتتصيفط مع كل سؤال: الأرقام والمواعيد ديال اليوم بلا ما يحتاج المساعد يسول الأدوات
   // ⚡ v315: العقارات المتاحة (حتى 150، الأحدث أولاً) كسطور قصيرة [المرجع، النوع، العملية، المدينة، الحي، الثمن، المساحة، الغرف] — بلا المالك ولا الهاتف ولا الملاحظات
@@ -14246,6 +14276,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v329: ['🕴️ منير ولا شخص كامل ببدلة أنيقة (الجاكيطة، الكرافاطة الحمراء، المنديل)', '🎙️ ملي كيتكلم كيبان غير هو؛ الكتابة كتبان بزر «✍️» ولا ملي كيكتب ليك شي لائحة ولا روابط', '🎛️ الأزرار (اللغة، المكالمة، الصوت، محادثة جديدة) ولاو تحت الشخصية'],
     v328: ['🧰 «خدمات المجموعة» رجعات بحال ما بغيتي: حساب القرض، عرض المشاريع، المناسبات، الهبة والنزاعات فبلايصهم + الحاسبات والسوق', '🔊 «صوت المساعد»: إعدادات الصوت ولات أبسط', '🗝️ «حسابات بالرموز» رجعات فالإدارة'],
     v327: ['🛟 التطبيق كيصلّح راسو بوحدو إلا تخسرات الذاكرة ديالو فالجهاز (الصفحة الخاوية والصور «?» فالماك)'],
     v326: ['🗣️ منير كينطق بالفصحى الصحيحة: كل جملة كتتشكّل كاملة (الإعراب، الشدة، التنوين) قبل ما يقراها', '📚 إلا تأخر التشكيل، الكلمات المعروفة كتتقرا بشكلها الصحيح (قاموس فالجهاز كيكبر مع كل جواب)', '🎮 حتى فاللعبة والمكالمة المباشرة: نفس النطق الفصيح'],

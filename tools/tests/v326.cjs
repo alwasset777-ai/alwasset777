@@ -43,7 +43,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE); await p.evaluate(() => { location.hash = '#/'; }); await p.waitForTimeout(1500);
   const ask = async (q, a) => {
     ANSWER = a; tkn = 0; await p.evaluate(() => { window.__utt = []; });
-    if (!(await p.$('#ag-text:visible'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); }
+    if (!(await p.$('#ag-text:visible'))) { if (!(await p.$('#agent-panel'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); } if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } } // v329: «بوحدو» ← ✍️ كتحل الكتابة
     await p.fill('#ag-text', q); await p.press('#ag-text', 'Enter'); await p.waitForTimeout(2600);
     return p.evaluate(() => window.__utt.join(' | '));
   };

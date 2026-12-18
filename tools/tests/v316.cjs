@@ -34,7 +34,7 @@ let ANSWER = ANS;
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE); await p.evaluate(() => { location.hash = '#/'; }); await p.waitForTimeout(1500);
   const ask = async (q, wait) => {
     body = null; tkn = 0; await p.evaluate(() => { window.__utt = []; });
-    if (!(await p.$('#ag-text:visible'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); }
+    if (!(await p.$('#ag-text:visible'))) { if (!(await p.$('#agent-panel'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); } if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } } // v329: «بوحدو» ← ✍️ كتحل الكتابة
     await p.fill('#ag-text', q); await p.press('#ag-text', 'Enter'); await p.waitForTimeout(wait || 1800);
     const shown = await p.evaluate(() => { const ms = [...document.querySelectorAll('#ag-body .ag-msg, #ag-body [class*="bot"]')]; return ms.length ? ms[ms.length - 1].textContent : document.querySelector('#ag-body').textContent; });
     return { body, shown, tkn, said: await p.evaluate(() => window.__utt.join(' | ')) };

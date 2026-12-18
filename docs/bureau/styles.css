@@ -2915,3 +2915,38 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .sreq-home { display: block; margin: 0 0 12px; color: inherit; text-decoration: none; border-inline-start: 4px solid var(--gold); font-size: 14.5px; }
 .sreq-stats { margin-bottom: 12px; font-size: 14px; }
 @media (max-width: 520px) { .sreq-kinds { grid-template-columns: 1fr; } .sreq-k { min-height: 44px; } }
+
+/* 🕴️ v329: منير شخص كامل ببدلة أنيقة + «بوحدو» (ملي كيتكلم كيبان غير هو) + الأزرار تحت الشخصية.
+   الكتابة (المحادثة + الخانة) كتبان غير بـ«✍️» ولا ملي منير كيكتب شي حاجة (.ag-txtm). */
+.agent-panel > .ag-head { order: 0; } .agent-panel > .ag-stage { order: 1; } .agent-panel > .ag-callbar { order: 2; } .agent-panel > .ag-ctl { order: 3; }
+.agent-panel > .ag-quick { order: 4; } .agent-panel > .ag-body { order: 5; } .agent-panel > .ag-acts { order: 6; } .agent-panel > .ag-attc { order: 7; } .agent-panel > .ag-input { order: 8; }
+.ag-ctl { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; background: linear-gradient(135deg, #000, #2a0a10); color: #fff; border-bottom: 1px solid #000; }
+.ag-ctl .ag-x { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.1); display: inline-grid; place-items: center; padding: 0; font-size: 17px; }
+.ag-ctl .ag-x[aria-pressed="true"] { background: var(--gold); color: #111; }
+.ag-ctl select { background: #1d1d1d; color: #fff; border: 1px solid #444; border-radius: 10px; padding: 7px 6px; font: inherit; font-size: 12.5px; max-width: 150px; min-height: 38px; }
+.ag-talk { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; border: 0; border-radius: 999px; padding: 0 16px; cursor: pointer;
+  background: linear-gradient(180deg, #ef2b33, #a30f15); color: #fff; font: 800 14px/1 'Tajawal', system-ui, sans-serif; box-shadow: 0 4px 14px rgba(215,25,32,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+.ag-talk svg { width: 18px; height: 18px; }
+.ag-talk.on { background: linear-gradient(180deg, #16a34a, #0d7a35); box-shadow: 0 0 0 4px rgba(22,163,74,.3), 0 4px 14px rgba(22,163,74,.45); }
+/* «بوحدو»: بلا محادثة ولا خانة الكتابة، والشخصية كتعمّر اللوحة */
+.agent-panel.ag-solo > .ag-body, .agent-panel.ag-solo > .ag-acts, .agent-panel.ag-solo > .ag-attc, .agent-panel.ag-solo > .ag-input { display: none !important; }
+.agent-panel.ag-solo > .ag-stage { flex: 1 1 0; height: auto; min-height: 170px; place-items: end center; }
+.agent-panel.ag-txtm > .ag-stage { height: 168px; place-items: end center; }
+.agent-panel.ag-txtm > .ag-stage.mini { height: 84px; }
+/* الشخص: الراس (نفس الوجه الحي ديال قبل) + البدلة SVG فوقو */
+.ag-3d.ag-person { width: auto; height: 97%; aspect-ratio: 1020 / 1180; border-radius: 0; box-shadow: none !important; background: none; transform-origin: 50% 100%;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+.ag-3d.ag-person .ag-face { inset: auto; left: 20.588%; top: 0; width: 58.824%; height: 50.847%; border-radius: 0; overflow: visible; background: none; transform: none; }
+.ag-3d.ag-person .ag-suit { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+.ag-3d.ag-person .ag-halo, .ag-3d.ag-person .ag-gloss { display: none; }
+.ag-3d:not(.ag-person) .ag-suit { display: none; }
+.ag-stage.talk .ag-3d.ag-person { box-shadow: none !important; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(212,160,23,.6)); }
+.ag-stage.mini .ag-3d.ag-person { width: auto; height: 97%; }
+@media (max-height: 640px) { .ag-3d.ag-person { width: auto; height: 97%; } }
+/* كيفكّر: نقاط فوق راسو */
+.ag-think { position: absolute; z-index: 3; top: 10px; left: 50%; translate: -50% 0; display: none; gap: 5px; padding: 8px 12px; border-radius: 16px; background: rgba(255,255,255,.94); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.agent-panel.is-busy .ag-think { display: flex; }
+.ag-think span { width: 7px; height: 7px; border-radius: 50%; background: #d71920; animation: ag-think 1s ease-in-out infinite; }
+.ag-think span:nth-child(2) { animation-delay: .15s; } .ag-think span:nth-child(3) { animation-delay: .3s; }
+@keyframes ag-think { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ag-think span { animation: none; opacity: .8; } }
