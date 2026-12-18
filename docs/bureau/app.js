@@ -886,7 +886,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v327'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v328'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1051,7 +1051,6 @@
   const SHARE_PDF = {
     catalog: ['files/guide/catalogue-khadamat-majmouat-alwasset.pdf', 'الكتالوج الشامل — تطبيق مجموعة الوسيط', '📚 الكتالوج الشامل ديال تطبيق مجموعة الوسيط: 62 خدمة ف9 مراحل، كل خدمة بالصورة وشنو هي وكيفاش كتخدم والفائدة ديالها.'],
     malaf: ['files/guide/malaf-taqdimi-majmouat-alwasset.pdf', 'الملف التقديمي — تطبيق مجموعة الوسيط', '💼 تعرّف على تطبيق مجموعة الوسيط: فريق عمل كامل فجيبك (المميزات والحلول لكل مهنة، بالصور).'],
-    dalil: ['files/guide/dalil-majmouat-alwasset.pdf', 'الدليل الشامل — تطبيق مجموعة الوسيط', '📘 الدليل الشامل ديال تطبيق مجموعة الوسيط: كل خدمة خطوة بخطوة بالصور.'],
     catalog_fr: ['files/guide/catalogue-services-groupe-alwasset-fr.pdf', 'Catalogue complet — Application Groupe Al Wasset', '📚 Le catalogue complet de l’application Groupe Al Wasset : 62 services en 9 étapes, chacun en image avec ce que c’est, comment ça marche et ce que vous y gagnez.', 'fr'],
     malaf_fr: ['files/guide/dossier-presentation-groupe-alwasset-fr.pdf', 'Dossier de présentation — Groupe Al Wasset', '💼 Découvrez l’application Groupe Al Wasset : une équipe complète dans votre poche (services et solutions par métier, en images).', 'fr'],
   };
@@ -1829,8 +1828,13 @@
       svc: ['🧰 خدمات المجموعة', [ // الترتيب والسميات اللي اختارهم المدير
         // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 3 فكل سطر، من اليمين لليسار)
         // (v266) صور الدوائر الجديدة ديال المدير (icons/hub/svc-*.webp)
-        // 🧹 v324 (موافقة المدير على المراجعة): القرض ← «التمويل»، المشاريع ← «المستثمرون»، المناسبات/الهبة/النزاعات ← «الأخبار والمجتمع» (تبويبات فوق الصفحات)؛ + الحاسبات والسوق
-        hubPic('#/guide', 'guide', 'تعلم استعمال التطبيق', 'دروس بالصور'), hubPic('#/learn', 'svc-academy', 'أكاديمية مجموعة الوسيط', '7 وحدات + شهادة', '#b8860b'), hubPic('#/news', 'svc-news', 'الأخبار والمجتمع', 'المغرب والعالم', HUB_C.news), hubPic('#/matching', 'svc-matching', 'المطابقة الذكية', 'طلب ↔ عقار'), hubPic('#/rentals', 'svc-rentals', 'تدبير الكراء', 'الكاريين والتوصيلات'), hubPic('#/estimate', 'svc-estimate', 'مقارنة الأسعار', 'درهم/م²'), hubPic('#/stays', 'svc-stays', 'الحجز الفوري', 'مفروش وعطل', HUB_C.stays), hubPic('#/finance', 'svc-finance', 'المداخيل والمصاريف', 'حسابات المكتب'), hubPic('#/map', 'svc-map', 'الخريطة العقارية', 'العقارات'), hubPic('#/terms', 'svc-terms', 'قانون التطبيق', 'شروط الاشتراك', HUB_C.terms), hubPic('#/contracts', 'svc-contracts', 'طباعة العقود', 'نماذج جاهزة للطبع'),
+        // v328 (اختيارات المدير فالمراجعة: R4/R5/R9 «نخليوه»): القرض، المشاريع، المناسبات، الهبة والنزاعات رجعو لبلايصهم (ترتيب v253)؛ + الحاسبات والسوق
+        hubPic('#/guide', 'guide', 'تعلم استعمال التطبيق', 'دروس بالصور'), hubPic('#/learn', 'svc-academy', 'أكاديمية مجموعة الوسيط', '7 وحدات + شهادة', '#b8860b'), hubPic('#/news', 'svc-news', 'الأخبار العقارية', 'المغرب والعالم', HUB_C.news),
+        hubPic('#/matching', 'svc-matching', 'المطابقة الذكية', 'طلب ↔ عقار'), hubPic('#/rentals', 'svc-rentals', 'تدبير الكراء', 'الكاريين والتوصيلات'), hubPic('#/estimate', 'svc-estimate', 'مقارنة الأسعار', 'درهم/م²'),
+        hubPic('#/loan', 'svc-loan', 'حساب القرض', 'القسط الشهري'), hubPic('#/projects', 'svc-projects', 'عرض المشاريع', 'البحث عن تمويل', HUB_C.projects), hubPic('#/stays', 'svc-stays', 'الحجز الفوري', 'مفروش وعطل', HUB_C.stays),
+        hubPic('#/events', 'svc-events', 'المناسبات العقارية', 'معارض وصالونات', HUB_C.events), hubPic('#/finance', 'svc-finance', 'المداخيل والمصاريف', 'حسابات المكتب'), hubPic('#/map', 'svc-map', 'الخريطة العقارية', 'العقارات'),
+        hubPic('#/donations', 'svc-donations', 'الهبة', 'سقف لكل عائلة', HUB_C.donations), hubPic('#/disputes', 'svc-disputes', 'نزاعات وحلول', 'الحل القانوني', HUB_C.disputes), hubPic('#/terms', 'svc-terms', 'قانون التطبيق', 'شروط الاشتراك', HUB_C.terms),
+        hubPic('#/contracts', 'svc-contracts', 'طباعة العقود', 'نماذج جاهزة للطبع'),
         hubTile('#/calc', '#0f766e', '<i class="emo">🧮</i>', 'الحاسبات', 'البناء، التشطيب، المردودية'), hubTile('#/market', '#d71920', '<i class="emo">🛒</i>', 'السوق', 'كل العروض فبلاصة وحدة')]],
       // 👤➕ v234: دائرة «مشترك جديد» مع الدوائر السبعة: المدير ← نافذة الإضافة (واتساب، QR)؛ المشترك ← شاشة QR بالكود ديالو باش يدعي شي واحد
       // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 2 فكل سطر، من اليمين لليسار): مشترك جديد، الوكالات / الوسطاء، الموثقون / المقاولات، التشطيب / المستثمرون، الجمعيات
@@ -6035,7 +6039,7 @@
           ${AG.my && AG.my.photo ? `<button class="btn sm" id="ag-my-face">🎯 مكان الفم والعينين${AG.my.face ? ' ✓' : ''}</button>` : ''}
           ${agMine() ? '<button class="btn sm" id="ag-my-reset">↺ رجّع الوكيل الأصلي</button>' : ''}</div>
         <p class="muted" style="font-size:12.5px;margin-bottom:0">الصورة والاسم اللي ختاريتي كيبانو غير عندك (فكل الأجهزة ديالك)، وما كيبدلو والو عند باقي المشتركين.</p></div>` : ''}
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px" id="ag-vmode-box"><b>🔊 صوت منير</b>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px" id="ag-vmode-box"><b>🔊 صوت المساعد</b>
         <span class="chips" id="ag-vmode-set">${[['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']].map(([k, l]) => `<button type="button" class="chip${agVoiceMode() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
         <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button><a class="btn sm gold" href="#/voices">🎧 جرّب الأصوات</a>
         <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
@@ -6045,21 +6049,13 @@
             <li><b>الماك:</b> إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← «إدارة الأصوات…» ← العربية ← Majed (Enhanced / Premium) ← من بعد سدّ Safari وعاود حلّو.</li>
             <li><b>أندرويد:</b> Play ← «Speech Services by Google» ← إعدادات «تحويل النص إلى كلام» ← العربية ← نزّل الصوت.</li>
           </ol></details></div>
-      <details class="ag-adv" id="ag-adv" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">⚙️ إعدادات متقدمة: حركة الفم، طريقة كلامك، التشكيل</summary>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>🎚️ حركة الفم ملي كيتكلم</b>
-        <span class="chips" id="ag-mouth-set">${[['calm', 'هادئة'], ['normal', 'عادية'], ['lively', 'حيوية']].map(([k, l]) => `<button type="button" class="chip${agMouthK() === k ? ' on' : ''}" data-mouth="${k}">${l}</button>`).join('')}</span></div>
-      ${agMyVoiceBox()}
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><b>👨‍🏫 الفصحى المشكولة</b>
-        <span class="chips" id="ag-tash-set">${AG_TASH.map(([k, l]) => `<button type="button" class="chip${agTashK() === k ? ' on' : ''}" data-tash="${k}">${l}</button>`).join('')}</span>
-        <small class="muted" style="flex-basis:100%">منير كيكتب بالحركات (الفتحة، الضمة، الكسرة…) باش القراءة والصوت يكونو صحاح — غير ملي اللغة هي العربية الفصحى.</small></div>
-      </details>
+      <!-- v328 (R10 «نلغيوه»): إعدادات الصوت المتقدمة (حركة الفم، طريقة كلامك، الفصحى المشكولة) تحيدات من الإعدادات — القيم الافتراضية كتبقى خدامة -->
       <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><b>🌐 لغة المساعد</b>
         <select id="ag-lang-set" style="flex:1;max-width:220px">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
       ${isAdmin ? `<div class="btn-row" style="margin-top:12px">
         <label class="btn gold sm">${ic('camera', 15)} بدّل الصورة<input type="file" id="ag-photo" accept="image/*" hidden></label>
         <button class="btn sm" id="ag-rename">${ic('edit', 15)} بدّل الاسم</button>
         <button class="btn sm" id="ag-face-set">🎯 مكان الفم والعينين${AG.cfg && AG.cfg.face ? ' ✓' : ''}</button>
-        <button class="btn sm" id="ag-speech">🗣️ صوت منير وذاكرة النطق${(agSpeech().pron || []).length ? ' (' + agSpeech().pron.length + ')' : ''}</button>
         <button class="btn sm" id="ag-ai">${agAI() ? '🟢 الوكيل الذكي (AI) مشعول — طفيه' : '⚪ الوضع البسيط — شعل الوكيل الذكي (AI)'}</button></div>
         <p class="muted" style="font-size:12.5px">الصورة والاسم كيبانو لجميع الوكالات. غير نتا (المدير) اللي يقدر يبدلهم.</p>
         ${agKeyRow('gemini', '🔑 مفتاح Gemini (فابور)', 'AIza…', 'https://aistudio.google.com/app/apikey', 'aistudio.google.com', 'Get API key → Create API key')}
@@ -6375,7 +6371,8 @@
       } catch (er) { toast('تعذر: ' + er.message, 4000); }
     };
     const fs = $('#ag-face-set'); if (fs) fs.onclick = () => agFaceCalib(save);
-    const spb = $('#ag-speech'); if (spb) { spb.onclick = () => speechModal(); if (/[?&]sp=1/.test(location.hash)) setTimeout(() => { if (spb.isConnected) speechModal(); }, 300); }
+    // v328: الزر تحيد من الإعدادات (R10)، ولكن «ذاكرة النطق» باقية بالرابط ?sp=1 (المدير) وبمنير (learn_speech)
+    const card0 = $('#agent-card'); if (card0 && S.role === 'admin' && /[?&]sp=1/.test(location.hash)) setTimeout(() => { if (card0.isConnected) speechModal(); }, 300);
     const ai = $('#ag-ai');
     if (ai) ai.onclick = async () => {
       if (!agAI() && !(await confirmBox('الوكيل الذكي كيحتاج مفتاح محفوظ: Gemini (فابور) ولا Claude (مدفوع). نشعلو؟', 'شعل', false))) return;
@@ -9041,7 +9038,7 @@
       <h4 style="margin:16px 0 6px">2️⃣ ولا يسكاني هاد الرمز قدامك</h4>
       <div class="am-qr" id="am-qr" role="img" aria-label="QR التسجيل"></div>
       <div class="btn-row" style="justify-content:center;margin-top:8px"><button class="btn sm" id="am-link" type="button">🔗 نسخ رابط التسجيل</button></div>
-      <details style="margin-top:14px" hidden><summary class="muted" style="cursor:pointer">🗝️ حسابات بالرموز (الطريقة القديمة)</summary><p class="muted" style="font-size:12.5px">ما بقاتش ضرورية: التسجيل بالإيميل أسهل وآمن.</p><button class="btn sm" id="am-old" type="button">➕ زيد حسابات بالرموز</button></details>
+      <details style="margin-top:14px"${K.priv ? ' hidden' : ''}><summary class="muted" style="cursor:pointer">🗝️ حسابات بالرموز (الطريقة القديمة)</summary><p class="muted" style="font-size:12.5px">ما بقاتش ضرورية: التسجيل بالإيميل أسهل وآمن.</p><button class="btn sm" id="am-old" type="button">➕ زيد حسابات بالرموز</button></details>
       <div class="btn-row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-close>إغلاق</button></div>`, async (m, close) => {
       const msg = () => inviteMsg({ name: ($('[name=am-name]', m).value || '').trim(), kind });
       $$('.am-kinds a', m).forEach(x => x.addEventListener('click', () => close())); // فئة أخرى ← النافذة ديالها (ما تبقاش جوج فوق بعض)
@@ -13506,7 +13503,6 @@
     if (admin) G.splice(1, 0, ['🔑', 'المدير فقط', [
       ['👥', 'الإدارة', 'المسجلين، الدعوات، الأداءات، المكافآت، الروابط', '#/agencies/manage'],
       ['🔗', 'الربط: الحسابات والشبكات', 'كلود، واتساب، فيسبوك، إنستغرام، تيليغرام، تيك توك، سناب، لينكدإن، X + النشر المباشر', '#/settings?s=office&lk=1'],
-      ['🗣️', 'صوت منير وذاكرة النطق', 'اختار الصوت، علّمو كيفاش ينطق الكلمات، وسجّل جمل بصوتك', '#/settings?s=office&sp=1'],
       ['🩺', 'صحة التطبيق والأمان', 'الأخطاء، النسخ عند المشتركين، مراقبة الأمان (فـ«الإدارة»)', '#/agencies/manage'],
       ['📊', 'تقدم الفريق فالأكاديمية', 'شكون قرا وشكون نجح', '#/learn/team'],
     ]]);
@@ -14250,6 +14246,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v328: ['🧰 «خدمات المجموعة» رجعات بحال ما بغيتي: حساب القرض، عرض المشاريع، المناسبات، الهبة والنزاعات فبلايصهم + الحاسبات والسوق', '🔊 «صوت المساعد»: إعدادات الصوت ولات أبسط', '🗝️ «حسابات بالرموز» رجعات فالإدارة'],
     v327: ['🛟 التطبيق كيصلّح راسو بوحدو إلا تخسرات الذاكرة ديالو فالجهاز (الصفحة الخاوية والصور «?» فالماك)'],
     v326: ['🗣️ منير كينطق بالفصحى الصحيحة: كل جملة كتتشكّل كاملة (الإعراب، الشدة، التنوين) قبل ما يقراها', '📚 إلا تأخر التشكيل، الكلمات المعروفة كتتقرا بشكلها الصحيح (قاموس فالجهاز كيكبر مع كل جواب)', '🎮 حتى فاللعبة والمكالمة المباشرة: نفس النطق الفصيح'],
     v325: ['🛎️ «طلب خدمة»: أي زبون (حتى بلا حساب) يطلب صباغ، مقاول ولا موثق فمدينتو ← الطلب كيوصل للمهنيين ديال الحرفة', '📥 المهنيين: «طلبات الزبناء» فحرفتكم + تنبيه فالرئيسية — الرقم كيبان ملي تضغط «تواصل» (5 مهنيين على الأكثر لكل طلب)'],

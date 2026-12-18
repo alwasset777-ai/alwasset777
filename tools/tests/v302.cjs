@@ -74,6 +74,7 @@ const wav = () => { const n = 4800, b = Buffer.alloc(44 + n * 2); b.write('RIFF'
 
   // 6) «اكتشف التطبيق» فيه الخانة
   await p.evaluate(() => { location.hash = '#/explore'; }); await p.waitForTimeout(900);
-  if (!(await p.$('a[href="#/settings?s=office&sp=1"]'))) bad.push('explore link');
+  // v328 (R10 «نلغيوه»): الخانة تحيدات من «اكتشف»، الرابط ?sp=1 باقي للمدير
+  if (await p.$('a[href="#/settings?s=office&sp=1"]')) bad.push('explore link should be removed (v328)');
   console.log(JSON.stringify({ bad, errs })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();

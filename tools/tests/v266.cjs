@@ -14,7 +14,7 @@ const MAP = { 'تعلم استعمال التطبيق': 'guide', 'أكاديمي
   await p.goto(BASE + '#/'); await p.waitForSelector('.hrow[data-hr=svc] .hub-tile'); await p.waitForTimeout(1500);
   const read = sel => p.$$eval(sel, a => a.map(t => { const i = t.querySelector('.hi > img'); return { l: t.querySelector('b').textContent, href: t.getAttribute('href'), src: i ? i.getAttribute('src') : '', w: i ? i.naturalWidth : 0, emo: !!t.querySelector('.emo') }; }));
   const check = (rows, where) => {
-    if (rows.length !== 13) bad.push(where + ' count ' + rows.length); // v324
+    if (rows.length !== 18) bad.push(where + ' count ' + rows.length); // v328: الدوائر رجعو (R4/R5/R9) + الحاسبات والسوق
     for (const r of rows) {
       if (r.emo && /^(الحاسبات|السوق)$/.test(r.l)) continue; // v324: دوائر بالإيموجي
       const f = MAP[r.l]; if (!f) { bad.push(where + ' unknown ' + r.l); continue; }
