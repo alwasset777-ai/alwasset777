@@ -30,10 +30,11 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.evaluate(() => { sessionStorage.w777_gate = '1'; location.hash = '#/'; }); await p.reload(); await p.waitForTimeout(2500);
   const svc = await p.$$eval('.hrow[data-hr=svc] .hub-tile', a => a.map(x => x.getAttribute('href')));
   out.svc = svc.length;
-  if (svc.length !== 13 || !svc.includes('#/calc') || !svc.includes('#/market')) bad.push('svc row ' + svc.join(','));
-  for (const h of ['#/loan', '#/projects', '#/events', '#/donations', '#/disputes']) if (svc.includes(h)) bad.push('svc still has ' + h);
+  // v328: اختيارات المدير (R4/R5/R9 «نخليوه») ← الدوائر رجعو لبلايصهم، والتبويبات باقيين
+  if (svc.length !== 18 || !svc.includes('#/calc') || !svc.includes('#/market')) bad.push('svc row ' + svc.join(','));
+  for (const h of ['#/loan', '#/projects', '#/events', '#/donations', '#/disputes']) if (!svc.includes(h)) bad.push('svc missing ' + h);
   const side = await p.$$eval('.sidenav a', a => a.map(x => x.getAttribute('href')));
-  for (const h of ['#/loan', '#/projects', '#/events', '#/donations', '#/disputes']) if (side.includes(h)) bad.push('sidenav still has ' + h);
+  for (const h of ['#/loan', '#/projects', '#/events', '#/donations', '#/disputes']) if (!side.includes(h)) bad.push('sidenav missing ' + h);
   for (const h of ['#/calc', '#/market', '#/news', '#/tamwil']) if (!side.includes(h)) bad.push('sidenav missing ' + h);
   // التبويبات
   const tabsOf = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(1200); return p.$$eval('#main > .grp-tabs a', a => a.map(x => x.getAttribute('href') + (x.classList.contains('on') ? '*' : ''))); };
@@ -77,7 +78,8 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   if (out.al.join() !== 'true,false,false,true' || out.wd.join() !== 'false,true,false,true' || out.pt.join() !== 'false,false,true,false') bad.push('when ' + JSON.stringify([out.al, out.wd, out.pt]));
   // إعدادات الصوت المتقدمة
   await p.evaluate(() => { location.hash = '#/settings?s=office'; }); await p.waitForTimeout(1500);
-  const adv = await p.evaluate(() => { const d = document.querySelector('#ag-adv'); return d && !d.open && !!d.querySelector('#ag-mouth-set') && !!document.querySelector('#ag-vmode-set:not(#ag-adv *)'); });
+  // v328 (R10 «نلغيوه»): الإعدادات المتقدمة تحيدات، «صوت المساعد» باقي
+  const adv = await p.evaluate(() => !document.querySelector('#ag-adv') && !document.querySelector('#ag-mouth-set') && !document.querySelector('#ag-speech') && !!document.querySelector('#ag-vmode-set'));
   if (!adv) bad.push('voice adv');
   console.log(JSON.stringify({ bad, out, errs })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();

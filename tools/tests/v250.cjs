@@ -11,8 +11,9 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   // الإعداد
   let found = false;
   for (const s of ['app', 'office', 'data', 'security']) { await p.goto(BASE + '#/settings?s=' + s); await p.waitForTimeout(1200); await p.evaluate(() => { const d = document.getElementById('ag-adv'); if (d) d.open = true; }); if (await p.isVisible('#ag-mouth-set').catch(() => false)) { found = true; break; } }
-  if (!found) bad.push('no mouth setting');
-  else {
+  // v328 (R10 «نلغيوه»): خانة حركة الفم تحيدات من الإعدادات — الافتراضي «عادية» كيبقى
+  if (found) bad.push('mouth setting should be removed (v328)');
+  else if (false) {
     if (await p.$$eval('#ag-mouth-set [data-mouth]', a => a.length) !== 3) bad.push('3 chips');
     if (!(await p.$('#ag-mouth-set [data-mouth="normal"].on'))) bad.push('default normal');
     await p.click('#ag-mouth-set [data-mouth="lively"]'); await p.waitForTimeout(300);
