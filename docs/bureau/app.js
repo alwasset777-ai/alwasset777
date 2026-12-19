@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v331'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v332'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -8571,17 +8571,22 @@
   async function viewNetKind(kind, parts, query) {
     const K = KINDS[kind], SV = SVC_KINDS.includes(kind);
     // 🛍️ v278: المنتجات والخدمات كتبان حتى للزوار (بلا حساب)
+    // 📍 v332: الموثقون ← أول حاجة لائحة كل الموثقين فالمغرب من الأقرب (حتى للزوار)
+    if (kind === 'notary' && (!parts[1] || parts[1] === 'near')) return viewNotaryNear(K, query);
+    if (kind === 'notary' && parts[1] === 'svc' && !syOn()) return viewServices(kind, secHead(K.ic, K.ar, '', ntNearTabs(K), 'svc', K.route), query);
     if (SV && (!parts[1] || parts[1] === 'svc') && (EMBED || !window.W777_SYNC || !window.W777_SYNC.isOn())) return viewServices(kind, `<div class="page-head"><h1>${K.ic} ${esc(K.ar)}</h1></div>`, query);
     if (!await netGate(K.ar, K.ic, kind === 'agency')) return;
     if (kind === 'agency' && parts[1] === 'p') return viewNetProp(parts[2], decodeURIComponent(parts[3] || ''));
-    const tabs = [];
     if (K.priv && S.role !== 'admin' && S.kind !== kind) { location.hash = '#/agencies'; return; }
+    const tabs = kind === 'notary' ? ntNearTabs(K) : []; // v332: الموثقون كيبداو بـ«📍 كل الموثقين»
+    if (kind !== 'notary') {
     if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
     if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
     if (SV) tabs.unshift(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : kind === 'association' ? '🏘️ المشاريع والحاجات' : '🛍️ المنتجات والخدمات']);
     if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
     if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
     else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
+    }
     const tab = pickTab(tabs, parts[1] || (SV && kind === 'investor' ? 'svc' : ''), kind === 'notary' && S.kind === 'notary' ? 'inbox' : SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
     const sub = kind === 'investor' ? 'المستثمرون كيحطّو الميزانية ديالهم (تمويل، شراكة، شراء ولا كراء طويل) وكيزيدو العقارات ديالهم فـ «العقارات».'
       : kind === 'notary' ? 'كل موثق كيتقترح أوتوماتيكيا مع العقارات القريبة ليه، وكيوصلو الاستشارات وطلبات توثيق العقود مباشرة.'
@@ -8595,6 +8600,93 @@
     if (tab === 'all' || tab === 'inbox' || tab === 'sent') return viewNotaryReqs(head, tab);
     if (kind === 'investor') return viewInvest(head, query);
     return viewNetProps(head, query);
+  }
+
+  // 📍 v332: «كل الموثقين فالمغرب» — الدليل الرسمي (CNONM، notaires-data.js) مرتبين من الأقرب: بالـ GPS ولا بالمدينة
+  function ntNearTabs(K) {
+    const tabs = [['near', '📍 كل الموثقين'], ['svc', '🛍️ المنتجات والخدمات']];
+    if (syOn()) {
+      tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
+      tabs.push(['dir', '📇 المشتركين']);
+      if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']); else if (S.kind === 'notary') tabs.push(['me', K.ic + ' حسابي']);
+    }
+    return tabs;
+  }
+  const NT_PAGE = 60;
+  async function viewNotaryNear(K, query) {
+    const head = secHead(K.ic, K.ar, 'كل الموثقين فالمغرب من الدليل الرسمي، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
+    main().innerHTML = head + '<div class="card card-pad muted">⏳ كيتحمّل دليل الموثقين…</div>';
+    if (!window.W777_NOTARIES) { try { await loadScript('notaries-data.js'); } catch (e) { /* الرسالة لتحت */ } }
+    const DB = window.W777_NOTARIES;
+    if (!DB || !$('#main .page-head')) { if (!DB) main().innerHTML = head + netErr(new Error('Failed to fetch')); return; }
+    const C = DB.cities, cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar'));
+    const L = DB.list.map((x, i) => ({ i, name: x[0], ck: x[1], tel: x[2], addr: x[3], mail: x[4], g: [x[5], x[6]], exact: !!x[7] }));
+    // نقطة البداية: الموقع (GPS) ديال هاد الجلسة، ولا المدينة المختارة، ولا مدينة الحساب
+    const byAr = s => { const n = norm(s || ''); return n ? cityKeys.find(k => norm(C[k][0]) === n || norm(k) === n) || '' : ''; };
+    let pos = null; try { pos = JSON.parse(sessionStorage.getItem('w777_nt_pos') || 'null'); } catch (e) { /* */ }
+    let city = query.city ? byAr(decodeURIComponent(query.city)) : '';
+    if (!city) { try { city = localStorage.getItem('w777_nt_city') || ''; } catch (e) { /* */ } }
+    if (!C[city]) city = byAr((S.agency && S.agency.city) || S.settings.officeCity || '');
+    let shown = NT_PAGE;
+    main().innerHTML = head + `
+      <div class="card card-pad nt-bar">
+        <div class="btn-row"><button class="btn gold" id="nt-gps" type="button">📍 استعمل موقعي (الأقرب ليا)</button><span class="muted" id="nt-from"></span></div>
+        <form id="nt-f" class="form-grid" style="margin-top:10px">
+          ${fSelect('city', 'المدينة', [{ v: '', l: '🇲🇦 كل المدن' }, ...cityKeys.map(k => ({ v: k, l: C[k][0] }))], city, { noEmpty: true })}
+          ${fInput('q', 'بحث', '', { ph: 'الاسم، الحي، الشارع…' })}
+        </form>
+        <p class="muted nt-src" style="margin:8px 0 0">📜 ${DB.n} موثق · المصدر: <a href="${esc(DB.src)}" target="_blank" rel="noopener">دليل الهيئة الوطنية للموثقين بالمغرب</a> (${esc(DB.at)})</p>
+      </div>
+      <div class="nt-list" id="nt-list"></div>
+      <div class="btn-row" style="justify-content:center;margin:12px 0"><button class="btn" id="nt-more" type="button" hidden>⬇️ عرض المزيد</button></div>`;
+    const mapUrl = n => n.exact ? `https://www.google.com/maps/dir/?api=1&destination=${n.g[0]},${n.g[1]}`
+      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`Notaire ${n.name}, ${n.addr}, ${n.ck.replace(/\b\w/g, c => c.toUpperCase())}, Maroc`);
+    const mob = t => /^(\+?212|0)\s*[67]/.test(String(t || '').trim());
+    const card = n => {
+      const km = n.km;
+      return `<div class="card nt-card" data-i="${n.i}">
+        <div class="nt-top"><div class="nt-ic">📜</div><div class="grow"><b>الموثق(ة) ${esc(n.name)}</b>
+          <small class="muted">📍 ${esc(C[n.ck][0])}${n.addr ? ' — ' + esc(n.addr) : ''}</small></div>
+          ${km != null ? `<div class="nt-km" title="${n.exact && pos ? 'المسافة بالضبط' : 'المسافة تقريبية (وسط المدينة)'}"><b>${kmTxt(km)}</b><small>${n.exact && pos ? 'منك' : 'تقريباً'}</small></div>` : ''}</div>
+        <div class="btn-row">
+          ${n.tel ? `<a class="btn sm" href="${telLink(n.tel)}">${ic('phone', 15)} <span dir="ltr">${esc(n.tel.replace(/\s+/g, '\u00a0'))}</span></a>` : ''}
+          <a class="btn sm gold" target="_blank" rel="noopener" href="${mapUrl(n)}">🗺️ الطريق فالخريطة</a>
+          ${n.tel && mob(n.tel) ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(n.tel)}">${ic('wa', 15)} واتساب</a>` : ''}
+          ${n.mail ? `<a class="btn sm" href="mailto:${esc(n.mail)}">✉️ إيميل</a>` : ''}
+        </div></div>`;
+    };
+    const draw = () => {
+      if (!$('#nt-list')) return;
+      const v = collect($('#nt-f'));
+      city = v.city || '';
+      try { localStorage.setItem('w777_nt_city', city); } catch (e) { /* */ }
+      const from = pos ? [pos.lat, pos.lng] : city ? [C[city][1], C[city][2]] : null;
+      $('#nt-from').textContent = pos ? '✓ مرتبين من الأقرب لموقعك' : city ? `مرتبين من الأقرب لوسط ${C[city][0]}` : 'اختار المدينة ولا ضغط «استعمل موقعي» باش يترتبو من الأقرب';
+      const t = tokens(v.q || '');
+      let res = L.filter(n => !t.length || hit(norm([n.name, n.addr, n.ck, C[n.ck][0], n.tel].join(' ')), t));
+      // GPS ← كل المغرب من الأقرب؛ المدينة ← غير الموثقين ديالها (والقريبين إلا كانو قلال)
+      if (!pos && city) { const inC = res.filter(n => n.ck === city); res = inC.length >= 5 || t.length ? (t.length ? res : inC) : res; }
+      res.forEach(n => { n.km = from ? kmBetween(from, n.g) : null; });
+      res.sort((a, b) => from ? a.km - b.km : C[a.ck][0].localeCompare(C[b.ck][0], 'ar') || a.name.localeCompare(b.name));
+      $('#nt-list').innerHTML = `<p class="muted" style="margin:4px 2px 10px">${res.length} موثق</p>` + (res.slice(0, shown).map(card).join('') || '<div class="card empty">ما كاين حتى موثق بهاد البحث</div>');
+      $('#nt-more').hidden = res.length <= shown;
+    };
+    $('#nt-more').onclick = () => { shown += NT_PAGE; draw(); };
+    $$('#nt-f input, #nt-f select').forEach(el => el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { shown = NT_PAGE; if (el.name === 'city') { pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } } draw(); }));
+    $('#nt-f').onsubmit = e => e.preventDefault();
+    const gps = (quiet) => {
+      if (!navigator.geolocation) { if (!quiet) toast('تحديد الموقع غير مدعوم فهاد الجهاز'); return; }
+      if (!quiet) $('#nt-from').textContent = '⏳ جاري تحديد الموقع…';
+      navigator.geolocation.getCurrentPosition(p => {
+        pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        try { sessionStorage.setItem('w777_nt_pos', JSON.stringify(pos)); } catch (e) { /* */ }
+        shown = NT_PAGE; draw();
+      }, () => { if (!quiet && $('#nt-from')) $('#nt-from').textContent = 'تعذّر تحديد الموقع — اختار المدينة'; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+    };
+    $('#nt-gps').onclick = () => gps(false);
+    draw();
+    // إلا كان الإذن معطى من قبل ← الموقع أوتوماتيكيا (بلا سؤال)
+    if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(true); }).catch(() => { /* */ });
   }
 
   async function viewNetProps(head, query) {
@@ -14403,6 +14495,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v332: ['📜 «الموثقون» ولات كتبدا بلائحة كل الموثقين فالمغرب (1759 من الدليل الرسمي)، مرتبين من الأقرب ليك', '📍 «استعمل موقعي» ولا اختار المدينة ← المسافة مع كل موثق، وزر «🗺️ الطريق فالخريطة»، والهاتف والإيميل'],
     v331: ['🧹 سطر «مجموعة الوسيط» فالرئيسية ولا بلا «مشترك جديد» و«المستثمرون» (باقيين فالنافذة والقائمة الجانبية)'],
     v330: ['🔊 منير كيسلّم عليك بالصوت من أول لمسة فالتطبيق (مرة فالنهار)، وملي تضغط على راسو', '⚡ كيبدا يهضر أسرع (أقل من ثانية ونص)', '🧍 الجسم 3D أوضح: ضوء استوديو، ثوب البدلة، وكيدور شوية مع الوجه'],
     v329: ['🧍 منير ولا إنسان ثلاثي الأبعاد واقف حدا التطبيق: من الراس حتى الصباط، ببدلة أنيقة وكرافاطة حمراء', '🙌 كيتحرك حسب الحالة: كيشرح بيديه، كيعلّم ويشير فالأكاديمية، كيفكّر، كيسمع، كيسلّم، وكيمد يدو «ها هي» ملي كيعطيك الكتابة', '✍️ نافذة الكتابة غير بزر «✍️» ولا ملي كيكتب ليك لائحة؛ الأزرار فمستطيل صغير تحت رجليه، و«⤵» كيخبّيه (راس دائري ← ضغطة وكيرجع)'],

@@ -46,7 +46,7 @@ const ROWS = [
       if (/w777_catalog/.test(u)) return r.fulfill({ json: [] });
       return r.fulfill({ status: 204, body: '' }); });
     await p.goto(BASE + '?gate=visit'); await p.waitForSelector('#demo-bar'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { location.hash = '#/notaries'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
+    await p.evaluate(() => { location.hash = '#/notaries/svc'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
     const cards = await p.$$eval('.svc-card', a => a.map(x => x.textContent));
     if (cards.length !== 2 || !/1% من ثمن العقد/.test(cards[0]) || !/4\D?000 درهم/.test(cards[1])) bad.push('cards ' + cards.map(c => c.slice(0, 80)).join(' | '));
     await p.click('.svc-card'); await p.waitForSelector('.modal .svc-docs').catch(() => bad.push('no docs in modal'));
