@@ -10,7 +10,7 @@ const SHOT = process.env.SHOT;
     const c = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); const p = await c.newPage(); let reply = 'مرحبًا.';
     p.on('pageerror', e => errs.push(tag + ': ' + e.message));
     await p.addInitScript(() => { localStorage.w777_agent_voice = '1'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_fusha = '1';
-      window.speechSynthesis && (window.speechSynthesis.speak = u => { setTimeout(() => u.onend && u.onend(), 900); });
+      window.__spk = []; window.speechSynthesis && (window.speechSynthesis.speak = u => { window.__spk.push(u.text); setTimeout(() => u.onend && u.onend(), 900); });
       if (!window.webkitSpeechRecognition) window.webkitSpeechRecognition = function () { this.start = () => {}; this.stop = () => {}; }; });
     await p.route(/googleapis|gstatic|vercel\.app|unpkg/, r => r.abort()); await F.install(p);
     await p.route(/rest\/v1\/w777_agent_config/, r => r.fulfill({ json: [{ name: 'منير', photo: null, ai_enabled: true }] }));
@@ -46,6 +46,11 @@ const SHOT = process.env.SHOT;
     // الراس بالقياس: أقل من ربع طول الإنسان
     if (!(st.faceH > 10 && st.faceH < st.manH / 4)) bad.push(tag + ' head size ' + st.faceH + '/' + st.manH);
     if (SHOT) await p.screenshot({ path: SHOT + '-' + tag + '-1.png' });
+    // v330: أول لمسة فالتطبيق ← منير كيسلّم بالصوت (مرة فالنهار)
+    await p.mouse.click(w / 2, 200); await p.waitForTimeout(2500);
+    const hi = await p.evaluate(() => window.__spk.filter(x => x && x.trim()).join(' | '));
+    if (!/منير|Mounir/.test(hi.replace(/[\u064B-\u0652]/g, ''))) bad.push(tag + ' no voice greeting on first tap: ' + hi.slice(0, 80));
+    if (await p.evaluate(() => localStorage.w777_man_hi) !== await p.evaluate(() => new Date().toDateString())) bad.push(tag + ' greeting day not saved');
     // 2) الحركات حسب الحالة: كيهضر ← explain، فالأكاديمية ← teach، كيفكّر ← think
     const modes = await p.evaluate(async () => {
       const r = {}, wait = ms => new Promise(f => setTimeout(f, ms)), st = document.getElementById('ag-stage');

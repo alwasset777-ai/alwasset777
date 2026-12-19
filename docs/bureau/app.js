@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v329'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v330'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4291,7 +4291,7 @@
     const ph = agPhraseOf(txt);
     if (ph) { AGV.q.push({ txt: ph.p.text, gen, rec: true, audio: agRecBuf(ph.p) }); txt = ph.rest; if (!txt || /^[\d\s.,:-]*$/.test(txt)) { if (!AGV.playing) agPlayNext(); return; } }
     // v317/v326: أقصى انتظار للتشكيل (القياس: 1–4 ث): الأولى 3.5 ث (اللعبة 1.6)، الباقي 8 ث (كيتحضّرو وهو كيتكلم)؛ من بعد ← «قاموس الكلمات» ماشي بلا تشكيل
-    const item = { txt, gen, t0: performance.now(), lim: !AGV.q.length && !AGV.playing ? (AGV.ext ? 1600 : 3500) : 8000 };
+    const item = { txt, gen, t0: performance.now(), lim: !AGV.q.length && !AGV.playing ? (AGV.ext ? 1200 : 1500) : 3000 }; // v330: أسرع (القاموس كيكمّل الكلمات اللي بقاو بلا تشكيل)
     if (agSayTash() && /[\u0621-\u064A]/.test(txt)) item.tk = agTashFetch(txt); // v317
     item.audio = agCloudOK() && AGV.synthGen !== gen ? agFetchVoice(txt).catch(() => null) : Promise.resolve(null);
     AGV.q.push(item);
@@ -5397,7 +5397,9 @@
   // 🧍 v329: منير 3D واقف — كنحمّلو three.js غير ملي كيبان (ماشي مع فتح التطبيق)؛ بلا WebGL ← الرسم (SVG) بنفس الحركات
   function manStart(p) {
     const box = $('#ag-3d', p), cv = $('canvas.mn-gl', p), face = $('#ag-face', p); if (!box || !cv) return;
-    box.onclick = () => { AG.waveUntil = Date.now() + 2200; }; // الضغط عليه ← كيسلّم
+    box.onclick = () => { AG.waveUntil = Date.now() + 2200; manHello(true); }; // الضغط عليه ← كيسلّم بالصوت
+    // 🔊 v330: أول لمسة فالتطبيق (مرة فالنهار) ← منير كيسلّم بالصوت (التيليفون كيمنع الصوت بلا لمسة)
+    if (!AG.manTap) { AG.manTap = () => { document.removeEventListener('pointerdown', AG.manTap, true); AG.manTap = null; setTimeout(() => manHello(false), 60); }; document.addEventListener('pointerdown', AG.manTap, true); }
     clearInterval(AG.manTick); AG.manTick = setInterval(manPose, 200); manPose();
     if (AG.man3d) { try { AG.man3d.dispose(); } catch (e) { /* */ } AG.man3d = null; }
     import('./man3d.js').then(m => {
@@ -5407,12 +5409,21 @@
         const S = 0.21 * h.px * 600 / 525; // الصورة 600: من الدقن (545) حتى فوق الشعر (20)
         // ⚠️ ماشي cssText: الوجه فيه متغيرات ديال الفم والعينين (--mx، --my…)
         const fs = face.style; fs.left = (h.cx - S / 2).toFixed(1) + 'px'; fs.top = (h.cy - S * 545 / 600).toFixed(1) + 'px'; fs.width = fs.height = S.toFixed(1) + 'px';
-        fs.transform = `rotate(${h.ang.toFixed(3)}rad)`; fs.transformOrigin = '50% 90.8%';
+        fs.transform = `perspective(420px) rotate(${h.ang.toFixed(3)}rad) rotateY(${((h.yaw || 0) * 0.6).toFixed(3)}rad)`; // v330: الوجه كيدور مع الجسم fs.transformOrigin = '50% 90.8%';
       } });
       box.classList.add('gl'); manPose();
     }).catch(e => { logErr(e, 'man3d', 'warn'); }); // بلا 3D ← الرسم كيبقى
   }
   // الحركة حسب الموقف: كيفكر (كيتسنى الجواب)، كيسمع (الميكرو)، «ها هي» (النافذة تحلات)، كيسلّم، كيعلّم (الأكاديمية/الدليل)، كيشرح (كيتكلم)، واقف
+  // 👋 v330: تحية منير بالصوت: الضغط على راسو ديما، وأول لمسة فالتطبيق مرة فالنهار
+  function manHello(force) {
+    if (!AG.man || !AG.open || !agVoiceOn() || AG.busy || agRec || $('#ag-stage.talk')) return;
+    const day = new Date().toDateString();
+    if (!force) { try { if (localStorage.getItem('w777_man_hi') === day) return; } catch (e) { /* */ } }
+    try { localStorage.setItem('w777_man_hi', day); } catch (e) { /* */ }
+    agUnlockTTS(); AG.waveUntil = Date.now() + 2600;
+    const t = agT(); agSpeak(agAI() ? t.hi : lx().hi);
+  }
   function manPose() {
     const p = $('#agent-panel'), st = $('#ag-stage'); if (!p || !AG.man || !st) { clearInterval(AG.manTick); return; }
     const now = Date.now(), talking = st.classList.contains('talk');
@@ -14392,6 +14403,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v330: ['🔊 منير كيسلّم عليك بالصوت من أول لمسة فالتطبيق (مرة فالنهار)، وملي تضغط على راسو', '⚡ كيبدا يهضر أسرع (أقل من ثانية ونص)', '🧍 الجسم 3D أوضح: ضوء استوديو، ثوب البدلة، وكيدور شوية مع الوجه'],
     v329: ['🧍 منير ولا إنسان ثلاثي الأبعاد واقف حدا التطبيق: من الراس حتى الصباط، ببدلة أنيقة وكرافاطة حمراء', '🙌 كيتحرك حسب الحالة: كيشرح بيديه، كيعلّم ويشير فالأكاديمية، كيفكّر، كيسمع، كيسلّم، وكيمد يدو «ها هي» ملي كيعطيك الكتابة', '✍️ نافذة الكتابة غير بزر «✍️» ولا ملي كيكتب ليك لائحة؛ الأزرار فمستطيل صغير تحت رجليه، و«⤵» كيخبّيه (راس دائري ← ضغطة وكيرجع)'],
     v328: ['🧰 «خدمات المجموعة» رجعات بحال ما بغيتي: حساب القرض، عرض المشاريع، المناسبات، الهبة والنزاعات فبلايصهم + الحاسبات والسوق', '🔊 «صوت المساعد»: إعدادات الصوت ولات أبسط', '🗝️ «حسابات بالرموز» رجعات فالإدارة'],
     v327: ['🛟 التطبيق كيصلّح راسو بوحدو إلا تخسرات الذاكرة ديالو فالجهاز (الصفحة الخاوية والصور «?» فالماك)'],
