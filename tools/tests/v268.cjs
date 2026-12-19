@@ -13,16 +13,17 @@ const ORDER = Object.keys(MAP);
   await p.goto(BASE + '#/'); await p.waitForSelector('.hrow[data-hr=net] .hub-tile'); await p.waitForTimeout(1500);
   const read = async sel => { await p.$$eval(sel + ' .hi > img', a => Promise.all(a.map(i => (i.loading = 'eager', i.decode().catch(() => {})))));
     return p.$$eval(sel, a => a.map(t => { const i = t.querySelector('.hi > img'); return { l: t.querySelector('b').textContent.replace(/ · \d+$/, ''), src: i ? i.getAttribute('src') : '', w: i ? i.naturalWidth : 0, ow: i ? i.offsetWidth : 0, emo: !!t.querySelector('.emo'), ring: !!t.querySelector('.nm-ring') }; })); };
-  const check = (rows, where) => {
-    if (rows.map(r => r.l).join('|') !== ORDER.join('|')) bad.push(where + ' order ' + rows.map(r => r.l).join('|'));
+  const check = (rows, where, ord = ORDER) => {
+    if (rows.map(r => r.l).join('|') !== ord.join('|')) bad.push(where + ' order ' + rows.map(r => r.l).join('|'));
     for (const r of rows) { const f = MAP[r.l];
       if (!r.src.includes('icons/hub/' + f + '.webp?v=' + (f === 'net-new' ? 15 : 14))) bad.push(where + ' wrong image ' + r.l + ' ' + r.src);
       if (r.w !== 256) bad.push(where + ' not loaded ' + r.l + ' ' + r.w);
       if (r.emo) bad.push(where + ' small icon ' + r.l); }
-    if (!rows[0] || !rows[0].ring) bad.push(where + ' new member pulse ring missing');
+    if (ord[0] === 'مشترك جديد' && (!rows[0] || !rows[0].ring)) bad.push(where + ' new member pulse ring missing');
     const ws = [...new Set(rows.map(r => r.ow))]; if (ws.length !== 1) bad.push(where + ' sizes ' + ws);
   };
-  check(await read('.hrow[data-hr=net] .hub-tile'), 'row');
+  // v331: سطر الرئيسية بلا «مشترك جديد» و«المستثمرون» (النافذة فيها الثمانية)
+  check(await read('.hrow[data-hr=net] .hub-tile'), 'row', ORDER.filter(l => l !== 'مشترك جديد' && l !== 'المستثمرون'));
   const counts = await p.$$eval('.hrow[data-hr=net] .hub-tile b', a => a.filter(x => / · \d+$/.test(x.textContent)).length);
   if (counts < 1) bad.push('member counts gone');
   if (SHOT) { await p.$eval('.hrow[data-hr=net]', e => e.scrollIntoView({ block: 'center' })); await p.screenshot({ path: SHOT + '/net-row.png' }); }
