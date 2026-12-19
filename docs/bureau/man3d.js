@@ -4,6 +4,7 @@
    الحالات: idle (واقف كيتنفس)، explain (كيشرح بيديه)، teach (المعلم: كيشير بالصبع)، present («ها هي»: كيقدّم بيدو للنافذة)،
    think (كيفكر: اليد تحت الدقن)، listen (كيسمع: مايل شوية)، wave (كيسلّم). */
 import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/three-room-env.js'; // v330: انعكاسات غرفة حقيقية (القماش، الصباط، الجلد)
 
 const C = { suit: 0x222a38, suitHi: 0x313b4d, shirt: 0xf3f5f8, tie: 0xc8102e, skin: 0xb9785a, shoe: 0x0c0c0e, sole: 0x2a1c14, button: 0x0f1218, square: 0xffffff };
 
@@ -11,21 +12,27 @@ export function createMan(canvas, opt = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 50);
   // الضوء: سماء + ضوء رئيسي من القدام فوق + ضوء من الخلف كيبيّن الحواشي (3D)
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x5a4a40, 1.15));
+  // v330: ضوء «استوديو» حقيقي (انعكاسات الغرفة) باش البدلة والجلد والصباط يبانو مجسّمين
+  try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.32; pm.dispose(); } catch (e) { /* */ }
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x5a4a40, 0.75));
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(-1.6, 3, 4); scene.add(key);
   const fill = new THREE.DirectionalLight(0xd8e4ff, 0.7); fill.position.set(2.5, 1.2, 2); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xfff1d6, 2.2); rim.position.set(0.5, 2.2, -3); scene.add(rim);
 
+  // v330: نسيج الصوف (twill مايل) — bump صغير كيبيّن الثوب
+  const wool = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const d = g.createImageData(128, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const v = 128 + 52 * Math.sin((x + y) * 0.9) + (Math.random() - 0.5) * 60; const i = (y * 128 + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); return t; })();
   const M = {
-    suit: new THREE.MeshPhysicalMaterial({ color: C.suit, roughness: 0.62, sheen: 0.8, sheenColor: new THREE.Color(0x6b7c9c), sheenRoughness: 0.45 }),
+    suit: new THREE.MeshPhysicalMaterial({ color: C.suit, roughness: 0.66, sheen: 0.85, sheenColor: new THREE.Color(0x6b7c9c), sheenRoughness: 0.42, bumpMap: wool, bumpScale: 0.35 }),
     lapel: new THREE.MeshPhysicalMaterial({ color: C.suitHi, roughness: 0.38, sheen: 0.6, sheenColor: new THREE.Color(0x8fa2c4), sheenRoughness: 0.3 }),
     shirt: new THREE.MeshStandardMaterial({ color: C.shirt, roughness: 0.55 }),
     tie: new THREE.MeshPhysicalMaterial({ color: C.tie, roughness: 0.32, sheen: 1, sheenColor: new THREE.Color(0xff6a6a), clearcoat: 0.3 }),
-    skin: new THREE.MeshStandardMaterial({ color: C.skin, roughness: 0.55 }),
+    skin: new THREE.MeshPhysicalMaterial({ color: C.skin, roughness: 0.5, sheen: 0.4, sheenColor: new THREE.Color(0xffc9a8), sheenRoughness: 0.6 }),
     shoe: new THREE.MeshPhysicalMaterial({ color: C.shoe, roughness: 0.18, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08 }),
     sole: new THREE.MeshStandardMaterial({ color: C.sole, roughness: 0.8 }),
     button: new THREE.MeshPhysicalMaterial({ color: C.button, roughness: 0.25, clearcoat: 1 }),
@@ -117,7 +124,7 @@ export function createMan(canvas, opt = {}) {
   // كل مفصل: هدف (x,y,z) + الحالي كيقرب ليه بنعومة
   const J = [];
   const joint = (o, base = [0, 0, 0]) => { const j = { o, base, t: [...base], c: [...base] }; J.push(j); return j; };
-  const jHips = joint(hips), jSpine = joint(spine), jChest = joint(chest), jNeck = joint(neck);
+  const jRoot = joint(root), jHips = joint(hips), jSpine = joint(spine), jChest = joint(chest), jNeck = joint(neck);
   const A = {}; for (const k of ['R', 'L']) A[k] = { wr: joint(arms[k].wr), f: arms[k].fingers.map(f => joint(f)),
     hand: new THREE.Vector3(), cur: new THREE.Vector3(), pole: new THREE.Vector3(), curPole: new THREE.Vector3() };
   // 🦾 IK بجوج عظام: كنعطيو بلاصة اليد (فإحداثيات الصدر) والكتف والكوع كيتحسبو بوحدهم — الحركة كتجي طبيعية
@@ -143,6 +150,8 @@ export function createMan(canvas, opt = {}) {
   // ملاحظة الاتجاهات: R (يمينو = يسار الشاشة): رفع للجنب z < 0؛ L: z > 0. للقدام x < 0. الكوع للقدام x < 0.
   function pose(t) {
     const a = t - since, br = S(t * 1.6) * 0.012;
+    // v330: الجسم كيدور شوية (3D): تمايل بطيء، ونحو النافذة ملي كيقدّم
+    set(jRoot, 0, S(t * 0.33) * 0.17 + (mode === 'present' ? 0.3 : mode === 'teach' ? -0.12 : 0), 0);
     // الأساس: واقف، كيتنفس، كيحوّل الوزن بشوية
     set(jHips, 0, S(t * 0.35) * 0.05, S(t * 0.5) * 0.018);
     set(jSpine, br, 0, -S(t * 0.5) * 0.012);
@@ -186,7 +195,7 @@ export function createMan(canvas, opt = {}) {
     if (talk && m === 'idle') set(jNeck, S(t * 5) * 0.025, 0, S(t * 1.3) * 0.03);
   }
   // ---------- الرسم ----------
-  const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+  const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
   let w = 0, h = 0, raf = 0, last = 0, t0 = performance.now(), alive = true, fps = opt.fps || 30;
   function size() {
     const r = canvas.getBoundingClientRect(); w = Math.max(10, r.width); h = Math.max(10, r.height);
@@ -214,7 +223,9 @@ export function createMan(canvas, opt = {}) {
     tmpV2.set(0, 0.3, 0); headAnchor.localToWorld(tmpV2); const top = tmpV2.project(cam);
     const cx = (chin.x + 1) / 2 * w, cy = (1 - chin.y) / 2 * h, tx = (top.x + 1) / 2 * w, ty = (1 - top.y) / 2 * h;
     const len = Math.hypot(tx - cx, ty - cy); // 0.3 م = من الدقن حتى فوق الشعر
-    return { cx, cy, px: len / 0.3, ang: Math.atan2(tx - cx, cy - ty) };
+    // v330: دوران الراس يمين/يسار (باش الوجه يدور معاه)
+    headAnchor.getWorldQuaternion(tmpQ); tmpV.set(0, 0, 1).applyQuaternion(tmpQ);
+    return { cx, cy, px: len / 0.3, ang: Math.atan2(tx - cx, cy - ty), yaw: Math.atan2(tmpV.x, tmpV.z) };
   }
   raf = requestAnimationFrame(frame);
   return {
