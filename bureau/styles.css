@@ -2915,3 +2915,90 @@ button.ios-sw { border: 0; padding: 0; display: inline-block; vertical-align: mi
 .sreq-home { display: block; margin: 0 0 12px; color: inherit; text-decoration: none; border-inline-start: 4px solid var(--gold); font-size: 14.5px; }
 .sreq-stats { margin-bottom: 12px; font-size: 14px; }
 @media (max-width: 520px) { .sreq-kinds { grid-template-columns: 1fr; } .sreq-k { min-height: 44px; } }
+
+/* 🧍 v329: منير إنسان 3D واقف حدا التطبيق (بلا لوحة): الجسم (man3d.js) + الوجه الحي فوقو، والمستطيل الصغير (الأزرار) تحت رجليه.
+   نافذة الكتابة (.ag-win) كتبان غير بـ«✍️» ولا ملي منير كيكتب شي حاجة (كيمد يدو «ها هي»). الصورة المخصصة ← اللوحة القديمة. */
+/* اللوحة القديمة: الغلاف ديال الكتابة ما كيبدل والو فالترتيب */
+.agent-panel:not(.ag-man) .ag-win { display: contents; }
+.agent-panel:not(.ag-man) .ag-win-h, .agent-panel:not(.ag-man) .ag-hide { display: none; }
+.agent-panel .ag-head { order: 0; } .agent-panel .ag-stage { order: 1; } .agent-panel .ag-callbar { order: 2; } .agent-panel .ag-ctl { order: 3; }
+.agent-panel .ag-quick { order: 4; } .agent-panel .ag-body { order: 5; } .agent-panel .ag-acts { order: 6; } .agent-panel .ag-attc { order: 7; } .agent-panel .ag-input { order: 8; }
+.ag-ctl { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; background: linear-gradient(135deg, #000, #2a0a10); color: #fff; border-bottom: 1px solid #000; }
+.ag-ctl .ag-x { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.1); display: inline-grid; place-items: center; padding: 0; font-size: 17px; }
+.ag-ctl .ag-x[aria-pressed="true"] { background: var(--gold); color: #111; }
+.ag-ctl select { background: #1d1d1d; color: #fff; border: 1px solid #444; border-radius: 10px; padding: 7px 6px; font: inherit; font-size: 12.5px; max-width: 150px; min-height: 38px; }
+.agent-panel:not(.ag-man) .ag-lw { font-size: 0; }
+.ag-talk { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; border: 0; border-radius: 999px; padding: 0 16px; cursor: pointer;
+  background: linear-gradient(180deg, #ef2b33, #a30f15); color: #fff; font: 800 14px/1 'Tajawal', system-ui, sans-serif; box-shadow: 0 4px 14px rgba(215,25,32,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+.ag-talk svg { width: 18px; height: 18px; }
+.ag-talk.on { background: linear-gradient(180deg, #16a34a, #0d7a35); box-shadow: 0 0 0 4px rgba(22,163,74,.3), 0 4px 14px rgba(22,163,74,.45); }
+.agent-panel.ag-solo .ag-body, .agent-panel.ag-solo .ag-acts, .agent-panel.ag-solo .ag-attc, .agent-panel.ag-solo .ag-input { display: none !important; }
+.agent-panel:not(.ag-man).ag-solo > .ag-stage { flex: 1 1 0; height: auto; min-height: 170px; }
+.agent-panel:not(.ag-man).ag-txtm > .ag-stage { height: 168px; }
+/* كيفكّر: نقاط فوق راسو */
+.ag-think { position: absolute; z-index: 3; top: 10px; left: 50%; translate: -50% 0; display: none; gap: 5px; padding: 7px 11px; border-radius: 16px; background: rgba(255,255,255,.94); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.agent-panel.is-busy .ag-think { display: flex; }
+.ag-think span { width: 7px; height: 7px; border-radius: 50%; background: #d71920; animation: ag-think 1s ease-in-out infinite; }
+.ag-think span:nth-child(2) { animation-delay: .15s; } .ag-think span:nth-child(3) { animation-delay: .3s; }
+@keyframes ag-think { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+/* ---- منير واقف ---- */
+.agent-panel.ag-man { --man-h: 270px; position: fixed; z-index: 60; inset-inline-end: 4px; inset-inline-start: auto; top: auto; bottom: calc(var(--nav-h) + var(--safe-b) + 4px);
+  width: 196px; height: auto; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+@media (min-width: 960px) { .agent-panel.ag-man { --man-h: 350px; inset-inline-end: 16px; bottom: 12px; width: 236px; } }
+.agent-panel.ag-man > * { pointer-events: auto; }
+.agent-panel.ag-man > .ag-head { display: none; }
+.agent-panel.ag-man > .ag-stage { width: 100%; height: var(--man-h); flex: none; background: none; border: 0; overflow: visible; display: flex; justify-content: center; align-items: flex-end; perspective: none; cursor: default; pointer-events: none; }
+.agent-panel.ag-man > .ag-stage::before, .agent-panel.ag-man > .ag-stage::after, .agent-panel.ag-man .ag-wave, .agent-panel.ag-man .ag-halo, .agent-panel.ag-man .ag-gloss { display: none; }
+.ag-man .ag-3d.ag-person { position: relative; height: 100%; width: auto; aspect-ratio: 1 / 2; border-radius: 0; box-shadow: none !important; background: none; transform: none !important; animation: none; pointer-events: none; }
+/* الجسم ما كيشدّش الضغطات (التطبيق اللي تحتو كيبقى خدام)؛ غير الراس: الضغط عليه ← كيسلّم */
+.ag-man .ag-3d.ag-person .ag-face { pointer-events: auto; cursor: pointer; }
+.ag-man .ag-3d canvas.mn-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ag-man .ag-3d:not(.gl) canvas.mn-gl, .ag-man .ag-3d.gl .mn-back, .ag-man .ag-3d.gl .mn-front { display: none; }
+.ag-man .mn-back, .ag-man .mn-front { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ag-man .ag-3d:not(.gl) { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+/* الوجه الحي: فالرسم (SVG) بالنسبة، وفالـ3D كيتحط بالبيكسل من man3d.js */
+.ag-man .ag-face { position: absolute; inset: auto; left: 33.5%; top: 0; width: 33%; height: auto; aspect-ratio: 1; border-radius: 0; overflow: visible; background: none; transform: none; z-index: 2; pointer-events: none; }
+.ag-man .ag-face img { -webkit-mask: radial-gradient(ellipse 47% 51% at 50% 47%, #000 84%, transparent 100%); mask: radial-gradient(ellipse 47% 51% at 50% 47%, #000 84%, transparent 100%); }
+.ag-man .ag-think { top: -30px; }
+.ag-man .mn-arm, .ag-man .mn-fore { transform-box: view-box; transition: transform .45s cubic-bezier(.3,.7,.3,1); }
+.ag-man .mn-aL { transform-origin: 56px 192px; } .ag-man .mn-fL { transform-origin: 48px 337px; } .ag-man .mn-aR { transform-origin: 244px 192px; } .ag-man .mn-fR { transform-origin: 252px 337px; }
+/* المستطيل الصغير تحت رجليه */
+.agent-panel.ag-man > .ag-ctl { width: 100%; margin-top: -2px; border-radius: 14px; padding: 5px 6px; gap: 3px; flex-wrap: nowrap; justify-content: space-between;
+  background: linear-gradient(135deg, rgba(10,10,12,.94), rgba(42,10,16,.94)); border: 1px solid rgba(212,160,23,.55); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.ag-man .ag-ctl .ag-x { width: 26px; height: 26px; font-size: 13.5px; flex: none; }
+.ag-man .ag-talk { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; justify-content: center; flex: none; }
+.ag-man .ag-talk b { display: none; } .ag-man .ag-talk svg { width: 16px; height: 16px; }
+.ag-man .ag-lw { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.1); font-size: 13.5px; flex: none; }
+.ag-man .ag-lw select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; padding: 0; }
+@media (min-width: 960px) { .ag-man .ag-ctl .ag-x, .ag-man .ag-lw { width: 29px; height: 29px; font-size: 15px; } .ag-man .ag-talk { width: 36px; height: 36px; } }
+.agent-panel.ag-man > .ag-callbar { width: 100%; border-radius: 12px; margin-top: 4px; }
+/* نافذة الكتابة */
+.agent-panel.ag-man > .ag-win { position: fixed; z-index: 61; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); color: var(--text);
+  border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.35);
+  inset-inline: 8px; top: auto; bottom: calc(var(--nav-h) + var(--safe-b) + var(--man-h) + 54px); height: min(440px, calc(100vh - var(--nav-h) - var(--safe-b) - var(--man-h) - 150px)); min-height: 230px;
+  transform-origin: 15% 100%; animation: mn-win .35s cubic-bezier(.2,.8,.3,1.2); }
+@media (min-width: 960px) { .agent-panel.ag-man > .ag-win { inset-inline-start: auto; inset-inline-end: 268px; bottom: 16px; width: 380px; height: min(620px, calc(100vh - 110px)); transform-origin: 0 100%; } }
+[dir=rtl] .agent-panel.ag-man > .ag-win { transform-origin: 85% 100%; }
+@keyframes mn-win { from { opacity: 0; transform: scale(.6) translateY(30px); } to { opacity: 1; transform: none; } }
+.agent-panel.ag-man.ag-solo > .ag-win { display: none !important; }
+.ag-win-h { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: linear-gradient(135deg, #000, #2a0a10); color: #fff; }
+.ag-win-h img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #fff; }
+.ag-win-h b { flex: 1; font-size: 14px; }
+.ag-man .ag-win .ag-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* السياقات اللي ما خاصوش يبان فيهم */
+body.in-game .agent-panel.ag-man, body.in-studio .agent-panel.ag-man { display: none !important; }
+@media (max-width: 959px) { body.on-form .agent-panel.ag-man { display: none !important; } }
+body.ag-man-on .agent-fab { display: none !important; }
+@media print { .agent-panel.ag-man { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ag-think span, .agent-panel.ag-man > .ag-win { animation: none; } }
+/* الرسم (بلا WebGL): نفس المواقف بالذراعين */
+.ag-man [data-pose="explain"] .mn-aR { transform: rotate(-16deg); } .ag-man [data-pose="explain"] .mn-fR { transform: rotate(128deg); } .ag-man [data-pose="explain"] .mn-aL { transform: rotate(6deg); } .ag-man [data-pose="explain"] .mn-fL { transform: rotate(-38deg); }
+.ag-man [data-pose="teach"] .mn-aR { transform: rotate(-125deg); } .ag-man [data-pose="teach"] .mn-fR { transform: rotate(-15deg); } .ag-man [data-pose="teach"] .mn-aL { transform: rotate(22deg); } .ag-man [data-pose="teach"] .mn-fL { transform: rotate(-62deg); }
+.ag-man [data-pose="present"] .mn-aL { transform: rotate(22deg); } .ag-man [data-pose="present"] .mn-fL { transform: rotate(58deg); } .ag-man [data-pose="present"] .mn-aR { transform: rotate(-12deg); } .ag-man [data-pose="present"] .mn-fR { transform: rotate(100deg); }
+.ag-man [data-pose="think"] .mn-aR { transform: rotate(-10deg); } .ag-man [data-pose="think"] .mn-fR { transform: rotate(140deg); } .ag-man [data-pose="think"] .mn-aL { transform: rotate(10deg); } .ag-man [data-pose="think"] .mn-fL { transform: rotate(-80deg); }
+.ag-man [data-pose="listen"] .mn-aR { transform: rotate(-8deg); } .ag-man [data-pose="listen"] .mn-fR { transform: rotate(105deg); } .ag-man [data-pose="listen"] .mn-aL { transform: rotate(8deg); } .ag-man [data-pose="listen"] .mn-fL { transform: rotate(-105deg); }
+.ag-man [data-pose="wave"] .mn-aR { transform: rotate(-140deg); } .ag-man [data-pose="wave"] .mn-fR { transform: rotate(-40deg); animation: mn-wv .5s ease-in-out infinite alternate; }
+@keyframes mn-wv { from { rotate: -10deg; } to { rotate: 25deg; } }
+/* 🧍 v329: منير الواقف فجهة ← زر «للفوق» كيمشي للجهة الأخرى باش ما يتغطاش بالأزرار ديالو */
+body.ag-man-on .to-top { left: auto; right: auto; margin-left: 0; inset-inline-start: 16px; }
