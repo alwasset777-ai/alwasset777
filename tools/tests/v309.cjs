@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [];
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
-  await c.addInitScript(() => {
+  await c.addInitScript(() => { localStorage.w777_man = '0';
     try { localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_agent_lang = 'ar'; } catch (e) { /* */ }
     // صوت جهاز مزيف: «Majed (Enhanced)» + صوت عادي
     const V = [{ name: 'Maged', lang: 'ar-SA', localService: true }, { name: 'Majed (Enhanced)', lang: 'ar-001', localService: true }, { name: 'Thomas', lang: 'fr-FR', localService: true }];
@@ -28,7 +28,8 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   // 2) «تلقائي» هو الافتراضي (حتى اللي كان مختار الفصحى قبل) ← الرسالة كتمشي بلغتها
   if ((await p.evaluate(() => localStorage.getItem('w777_agent_lang'))) !== 'auto') bad.push('auto default');
   await p.click('.agent-fab'); await p.waitForTimeout(700);
-  for (const q of ['شنو كاين اليوم؟', 'ما هي الوثائق اللازمة؟', 'Bonjour, combien pour un appartement ?']) { await p.fill('#ag-text', q); await p.keyboard.press('Enter'); await p.waitForTimeout(900); }
+  for (const q of ['شنو كاين اليوم؟', 'ما هي الوثائق اللازمة؟', 'Bonjour, combien pour un appartement ?']) { if (!(await p.$('#ag-text:visible'))) { if (!(await p.$('#agent-panel'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); } if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } } // v329: «بوحدو» ← ✍️ كتحل الكتابة
+    await p.fill('#ag-text', q); await p.keyboard.press('Enter'); await p.waitForTimeout(900); }
   if (sent.join() !== 'darija,ar,fr') bad.push('sent langs ' + sent);
   // 3) الصوت: صوت الجهاز المحسّن فالحين، بلا طلب للصوت الطبيعي
   const said = await p.evaluate(() => window.__said);

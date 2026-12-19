@@ -5,7 +5,7 @@ const R = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if (!
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [];
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; });
+  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; });
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p);
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE);
   await p.goto(BASE + '#/'); await p.waitForSelector('#home-flags .fl-item', { timeout: 10000 }).catch(() => bad.push('no flags')); await p.waitForTimeout(1200);

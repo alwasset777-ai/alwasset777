@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const F=require('../tuto/fake.cjs');const BASE='http://localhost:8777/bureau/';
 (async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));let results=null,calls=null;
-await p.addInitScript(()=>{localStorage.w777_agent_cfg=JSON.stringify({name:'منير',ai_enabled:true});localStorage.w777_agent_voice='0';});
+await p.addInitScript(()=>{ localStorage.w777_man = '0';localStorage.w777_agent_cfg=JSON.stringify({name:'منير',ai_enabled:true});localStorage.w777_agent_voice='0';});
 await p.route(/googleapis|gstatic|vercel\.app/,r=>r.abort());await F.install(p);
 await p.goto(BASE);await p.waitForTimeout(800);await F.login(p,BASE);
 await p.evaluate(async()=>{const db=await new Promise(res=>{const q=indexedDB.open('wasset777_bureau');q.onsuccess=()=>res(q.result);});const tx=db.transaction(['properties','requests'],'readwrite');const now=new Date().toISOString();

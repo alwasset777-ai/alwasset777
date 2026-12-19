@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage();
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage(); await p.addInitScript(() => { localStorage.w777_man = '0'; });
   const bad = [], errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route(/googleapis|gstatic/, r => r.abort()); await F.install(p);
   let step = 0, sent = [];
@@ -25,8 +25,9 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
     const bg = await p.evaluate(() => { const s = document.getElementById('ag-stage'); return s ? s.dataset.bg : null; });
     if (bg !== want) bad.push(`bg ${h}=${bg}`);
   }
-  const box = await p.evaluate(() => { const r = document.getElementById('agent-panel').getBoundingClientRect(), m = document.querySelector('.ag-3d').getBoundingClientRect(); return { w: r.width, h: r.height, a: m.width }; });
-  if (box.w > 321 || box.a > 128) bad.push('size ' + JSON.stringify(box));
+  const box = await p.evaluate(() => { const r = document.getElementById('agent-panel').getBoundingClientRect(), m = document.querySelector('.ag-3d').getBoundingClientRect(), st = document.getElementById('ag-stage').getBoundingClientRect(); return { w: r.width, h: r.height, a: m.width, person: !!document.querySelector('.ag-3d.ag-person'), fit: m.height <= st.height + 1 }; });
+  // v329: منير «شخص كامل» ← كيدخل فالمسرح (بلاصة الدائرة 125px)
+  if (box.w > 321 || (box.person ? !box.fit : box.a > 128)) bad.push('size ' + JSON.stringify(box));
   const vbtn = await p.$('#ag-quick [data-q=voice]');
   const hasSR = await p.evaluate(() => !!(window.SpeechRecognition || window.webkitSpeechRecognition));
   if (hasSR && !vbtn) bad.push('no voice btn');

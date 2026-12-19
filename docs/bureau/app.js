@@ -798,7 +798,8 @@
     const b = $('#btn-back'); if (b) b.classList.toggle('hidden', h === '#/');
   }
   function goBack() {
-    if (AG.open) { agClose(); return; }
+    if (AG.open && !AG.man) { agClose(); return; }
+    if (AG.open && AG.txt) { agTxt(false); return; } // 🧍 منير الواقف: «رجوع» كيسد غير نافذة الكتابة
     if (NAV.stack.length > 1) { NAV.stack.pop(); NAV.back = true; location.hash = NAV.stack[NAV.stack.length - 1]; }
     else location.hash = '#/';
   }
@@ -886,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v328'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v329'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4013,15 +4014,85 @@
   const agName = () => (AG.my && AG.my.name) || (AG.cfg && AG.cfg.name) || 'مساعد مجموعة الوسيط';
   const AG_MOUNIR = 'icons/agent-mounir.webp?v=2';
   const agPhoto = () => (AG.my && AG.my.photo) || (AG.cfg && AG.cfg.photo) || AG_MOUNIR;
+  // 🧍 v329: منير الأصلي ← إنسان واقف: الراس مقطوع من الخلفية (نفس القياس 600×600 باش الفم والعينين فبلاصتهم) فوق جسم 3D (man3d.js)
+  const AG_CUT = 'icons/agent-mounir-cut.webp?v=1';
+  const agPerson = () => /agent-mounir\.webp/.test(agPhoto());
+  // 🧍 v329: منير الواقف (w777_man = '0' ← اللوحة الكلاسيكية: للاختبارات القديمة)
+  const agManOn = () => { try { if (localStorage.getItem('w777_man') === '0') return false; } catch (e) { /* */ } return agPerson(); };
+  // 🧍 v329: منير إنسان واقف كامل (الصباط، السروال، البدلة، والراس بقياس الجسم ~1/6.5) — SVG بمفاصل (الكتف والكوع) باش يتحرك:
+  // الخلف (الرجلين، الصدر) ← الراس الحي (الفم والنظارات) ← القدام (الياقة والذراعين). viewBox 0 0 300 1000، الراس فـ x 67.5..232.5، y 0..165
+  const MN = {
+    suit: '#232831', suitHi: '#3a414d', suitLo: '#161a20', line: '#0c0e11', shirt: '#ffffff', shirtLo: '#dfe4ea', tie: '#d71920', tieLo: '#9e0f15',
+    skin: '#e0a582', skinLo: '#bf8562', shoe: '#121212', shoeHi: '#4a4a4a',
+  };
+  const MAN_BACK = `<svg class="mn-back" viewBox="0 0 300 1000" aria-hidden="true">
+  <defs>
+   <linearGradient id="mnJk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${MN.suitLo}"/><stop offset=".3" stop-color="${MN.suit}"/><stop offset=".55" stop-color="${MN.suitHi}"/><stop offset=".8" stop-color="${MN.suit}"/><stop offset="1" stop-color="${MN.suitLo}"/></linearGradient>
+   <linearGradient id="mnLeg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${MN.suitLo}"/><stop offset=".5" stop-color="${MN.suit}"/><stop offset="1" stop-color="${MN.suitLo}"/></linearGradient>
+   <linearGradient id="mnTie" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${MN.tieLo}"/><stop offset=".5" stop-color="${MN.tie}"/><stop offset="1" stop-color="${MN.tieLo}"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="992" rx="118" ry="9" fill="#000" opacity=".28"/>
+  <g class="mn-legs">
+   <path d="M90 520 L148 528 L143 930 L101 930 Z" fill="url(#mnLeg)" stroke="${MN.line}" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M152 528 L210 520 L199 930 L157 930 Z" fill="url(#mnLeg)" stroke="${MN.line}" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M120 560 L122 925 M180 560 L178 925" stroke="${MN.suitHi}" stroke-width="2.5" opacity=".7"/>
+   <path d="M96 930 C90 948 70 958 64 972 C62 984 78 990 100 990 L146 990 C150 976 148 950 145 930 Z" fill="${MN.shoe}" stroke="${MN.line}" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M204 930 C210 948 230 958 236 972 C238 984 222 990 200 990 L154 990 C150 976 152 950 155 930 Z" fill="${MN.shoe}" stroke="${MN.line}" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M76 970 C86 962 96 960 106 962 M224 970 C214 962 204 960 194 962" stroke="${MN.shoeHi}" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </g>
+  <g class="mn-torso">
+   <path d="M112 160 C90 166 60 172 46 186 C34 200 36 230 40 270 C44 330 56 400 62 460 C66 500 68 530 70 560 L150 572 L230 560 C232 530 234 500 238 460 C244 400 256 330 260 270 C264 230 266 200 254 186 C240 172 210 166 188 160 Z" fill="url(#mnJk)" stroke="${MN.line}" stroke-width="4.5" stroke-linejoin="round"/>
+   <path d="M126 162 L174 162 L162 245 L150 300 L138 245 Z" fill="${MN.shirt}" stroke="${MN.line}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M146 182 L154 182 L161 262 L150 288 L139 262 Z" fill="url(#mnTie)" stroke="#3a0306" stroke-width="2.5" stroke-linejoin="round"/>
+   <path d="M126 162 L108 166 C104 190 100 205 96 220 L80 214 L96 240 C112 262 130 282 149 302 C140 276 134 245 132 220 C130 200 128 180 126 162 Z" fill="${MN.suitHi}" stroke="${MN.line}" stroke-width="3.5" stroke-linejoin="round"/>
+   <path d="M174 162 L192 166 C196 190 200 205 204 220 L220 214 L204 240 C188 262 170 282 151 302 C160 276 166 245 168 220 C170 200 172 180 174 162 Z" fill="${MN.suitHi}" stroke="${MN.line}" stroke-width="3.5" stroke-linejoin="round"/>
+   <path d="M150 302 C151 380 151 470 151 566" stroke="${MN.line}" stroke-width="3.5" fill="none"/>
+   <circle cx="151" cy="330" r="5" fill="${MN.suitLo}" stroke="#5b626c" stroke-width="2"/><circle cx="151" cy="395" r="5" fill="${MN.suitLo}" stroke="#5b626c" stroke-width="2"/>
+   <path d="M188 250 L222 250" stroke="${MN.line}" stroke-width="3.5" stroke-linecap="round"/>
+   <path d="M192 250 L198 236 L204 246 L210 234 L218 250 Z" fill="#fff" stroke="${MN.line}" stroke-width="2"/><path d="M198 236 L204 246 L210 234 L208 249 L200 249 Z" fill="${MN.tie}"/>
+   <path d="M78 440 L118 444 M182 444 L222 440" stroke="${MN.line}" stroke-width="3.5" stroke-linecap="round"/>
+   <circle cx="100" cy="232" r="3.5" fill="#d4a017"/>
+  </g>
+  </svg>`;
+  // الذراع: عضد (الكم) + ساعد (الكم + الطرف الأبيض + اليد). القدام باش تبان فوق الصدر والراس ملي كيتحرك
+  const mnArm = (s) => { // s = 1 (يسار الشاشة) ولا -1 (يمين)
+    const X = s === 1 ? 0 : 300, m = v => s === 1 ? v : 300 - v;
+    const P = (pts) => pts.map(([x, y], i) => (i ? 'L' : 'M') + m(x) + ' ' + y).join(' ');
+    return `<g class="mn-arm mn-a${s === 1 ? 'L' : 'R'}">
+    <path d="M${m(44)} 188 C${m(31)} 225 ${m(28)} 280 ${m(30)} 340 L${m(66)} 340 C${m(70)} 285 ${m(74)} 235 ${m(80)} 196 Z" fill="url(#mnJk2)" stroke="${MN.line}" stroke-width="4" stroke-linejoin="round"/>
+    <g class="mn-fore mn-f${s === 1 ? 'L' : 'R'}">
+     <path d="M${m(30)} 334 C${m(29)} 380 ${m(30)} 430 ${m(32)} 476 L${m(64)} 476 C${m(66)} 430 ${m(67)} 380 ${m(66)} 334 Z" fill="url(#mnJk2)" stroke="${MN.line}" stroke-width="4" stroke-linejoin="round"/>
+     <path d="${P([[32, 472], [64, 472], [63, 486], [33, 486]])} Z" fill="${MN.shirt}" stroke="${MN.line}" stroke-width="3"/>
+     <path d="M${m(33)} 486 C${m(27)} 504 ${m(29)} 524 ${m(41)} 533 C${m(51)} 540 ${m(62)} 534 ${m(65)} 521 C${m(67)} 508 ${m(65)} 496 ${m(62)} 486 Z" fill="${MN.skin}" stroke="${MN.line}" stroke-width="3.5" stroke-linejoin="round"/>
+     <path d="M${m(57)} 498 C${m(63)} 502 ${m(63)} 512 ${m(57)} 516" fill="none" stroke="${MN.skinLo}" stroke-width="3" stroke-linecap="round"/>
+    </g></g>`;
+  };
+  const MAN_FRONT = `<svg class="mn-front" viewBox="0 0 300 1000" aria-hidden="true">
+  <defs><linearGradient id="mnJk2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${MN.suitLo}"/><stop offset=".5" stop-color="${MN.suitHi}"/><stop offset="1" stop-color="${MN.suitLo}"/></linearGradient>
+  <linearGradient id="mnTie2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${MN.tieLo}"/><stop offset=".5" stop-color="${MN.tie}"/><stop offset="1" stop-color="${MN.tieLo}"/></linearGradient></defs>
+  <g class="mn-collar">
+   <path d="M118 150 C130 158 170 158 182 150 L176 170 C165 176 135 176 124 170 Z" fill="${MN.shirt}" stroke="${MN.line}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M120 152 L148 164 L140 192 L114 170 Z" fill="${MN.shirt}" stroke="${MN.line}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M180 152 L152 164 L160 192 L186 170 Z" fill="${MN.shirt}" stroke="${MN.line}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M143 166 L157 166 L155 184 L145 184 Z" fill="url(#mnTie2)" stroke="#3a0306" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  ${mnArm(1)}${mnArm(-1)}
+  </svg>`;
+
+  const agFacePic = () => (agManOn() ? AG_CUT : agPhoto());
   function agPaintButton() {
     const b = $('#agent-fab'); if (!b) return;
     b.innerHTML = `<img src="${agPhoto()}" alt=""><b class="ag-shine"></b><i></i>`; // 😎 v247: لمعة كتدوز على منير
     const h = $('#agent-head-img'); if (h) h.src = agPhoto();
     // الصورة الجديدة كتبان حتى فالأفاتار 3D والخلفية ديال المحادثة
+    // صورة مخصصة جات من السحابة ومنير الواقف باين ← نرجعو للدائرة (والعكس كيتبدل ملي يتحل من جديد)
+    if (AG.open && AG.man && !agManOn()) { agHide(); return; }
     const p = $('#agent-panel');
     if (p) {
       p.style.setProperty('--ag-photo', `url("${agPhoto().replace(/"/g, '%22')}")`);
-      $$('#ag-3d img, .ag-msg.bot img', p).forEach(i => { i.src = agPhoto(); });
+      $$('.ag-msg.bot img', p).forEach(i => { i.src = agPhoto(); });
+      $$('#ag-3d .ag-face img', p).forEach(i => { i.src = agFacePic(); });
+      const a3 = $('#ag-3d', p); if (a3) a3.classList.toggle('ag-person', !!AG.man);
       agFaceVars();
     }
   }
@@ -4062,6 +4133,15 @@
     agPaintButton();
     b.onclick = () => (AG.open ? agClose() : agOpen());
     agLoadCfg();
+    // 🧍 v329: منير واقف حدا التطبيق من الأول (إلا ما خبّاهش المستعمل بـ«⤵») — بلا صوت وبلا ما يبدل التاريخ
+    // (من بعد الدخول للحساب حتى هو: كنشوفو كل 3 ث حتى يبان مرة)
+    const manAuto = () => { try {
+      if (AG.manShown) return clearInterval(AG.manAutoT);
+      const hidden = localStorage.getItem('w777_man_hide') === '1', can = syOn() || (window.W777_DB && window.W777_DB.isDemo);
+      if (hidden) { AG.manShown = 1; return; }
+      if (can && !AG.open && agManOn() && !document.body.classList.contains('in-game')) { AG.manShown = 1; agOpen({ boot: true }); }
+    } catch (e) { /* */ } };
+    setTimeout(manAuto, 1400); AG.manAutoT = setInterval(manAuto, 3000);
   }
   // ---------- الصوت ----------
   // 1) صوت طبيعي من Gemini (عبر السيرفر ديالنا) كيتقرا بـ Web Audio، والفم كيتبع قوة الصوت.
@@ -4921,7 +5001,7 @@
     const reset = () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); };
     stage.addEventListener('pointermove', e => move(e.clientX, e.clientY));
     stage.addEventListener('pointerleave', reset);
-    stage.addEventListener('click', () => stage.classList.toggle('mini'));
+    stage.addEventListener('click', () => { if (AG.txt) stage.classList.toggle('mini'); }); // v329: «بوحدو» منير كيبقى كبير
   }
   // ---------- الميكروفون (التعرف على الصوت ديال المتصفح — فابور) ----------
   const agSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -4965,7 +5045,9 @@
   function agHide() {
     if (AG.open && AG.talked) toast('👋 ' + AG_SLOGAN, 3500); AG.talked = false;
     agHush(); if (LV.on) lvEnd(); // 📞 v322: سدّان اللوحة كيسالي المكالمة
-    if (agRec) { try { agRec.abort(); } catch (e) { /* */ } agRec = null; } AG.open = false; const p = $('#agent-panel'); if (p) p.remove(); }
+    if (agRec) { try { agRec.abort(); } catch (e) { /* */ } agRec = null; } AG.open = false; const p = $('#agent-panel'); if (p) p.remove();
+    clearInterval(AG.manTick); if (AG.man3d) { try { AG.man3d.dispose(); } catch (e) { /* */ } AG.man3d = null; }
+    AG.man = false; document.body.classList.remove('ag-man-on'); }
   // 📸 v207: حتى 25 صورة فمرة وحدة — كيبانو مصغّرين، و3 الأولين كيشوفهم منير، وكاملين كيتزادو للعقار ملي يتسجل
   const AG_PICS_MAX = 25;
   AG.pics = [];
@@ -5051,23 +5133,32 @@
     if (st) { st.classList.toggle('bg-ico', !!(m && m[2] === 'i')); st.dataset.bg = m ? m[1] : 'home'; }
   }
   window.addEventListener('hashchange', () => { if (AG.open) agSetBg(); });
-  function agOpen() {
-    AG.open = true;
-    agUnlockTTS(); // الفتح كيكون بضغطة: كنشعلو الصوت من دابا باش أول جملة تخرج
-    if (!(history.state && history.state.ag)) { try { history.pushState({ ag: 1 }, ''); } catch (e) { /* */ } }
+  function agOpen(o) {
+    o = o || {};
+    AG.open = true; AG.man = agManOn(); if (AG.man) AG.txt = false; AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
+    try { localStorage.removeItem('w777_man_hide'); } catch (e) { /* */ }
+    if (!o.boot) agUnlockTTS(); // الفتح كيكون بضغطة: كنشعلو الصوت من دابا باش أول جملة تخرج
+    if (!AG.man && !(history.state && history.state.ag)) { try { history.pushState({ ag: 1 }, ''); } catch (e) { /* */ } }
     const t = agT(), L = AG_LANGS.find(x => x.id === agLang()) || AG_LANGS[0];
     const p = document.createElement('div');
-    p.id = 'agent-panel'; p.className = 'agent-panel'; p.dir = L.dir;
+    p.id = 'agent-panel'; p.className = 'agent-panel' + (AG.man ? ' ag-man' : ''); p.dir = L.dir;
+    document.body.classList.toggle('ag-man-on', AG.man);
     p.style.setProperty('--ag-photo', `url("${agPhoto().replace(/"/g, '%22')}")`);
     p.innerHTML = `
        <div class="ag-head"><button class="ag-x ag-back" id="ag-back" title="رجوع للصفحة السابقة" aria-label="رجوع">${L.dir === 'rtl' ? '→' : '←'}</button><img id="agent-head-img" src="${agPhoto()}" alt="">
         <div class="grow"><b>${esc(agName())}</b><small>${agAI() ? 'AI' : '🆓 ' + esc(lx().limited.split(':')[0].split('：')[0])}</small></div>
-        <select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select>
-        ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button><button class="ag-x" id="ag-close">✕</button></div>
+        <button class="ag-x" id="ag-close">✕</button></div>
       <div class="ag-stage" id="ag-stage">
-        <div class="ag-3d" id="ag-3d"><i class="ag-halo"></i><div class="ag-face" id="ag-face"><img class="ag-base" src="${agPhoto()}" alt=""><i class="ag-mouth"></i><img class="ag-jaw" src="${agPhoto()}" alt=""><i class="ag-lid l"></i><i class="ag-lid r"></i><i class="ag-lens l"></i><i class="ag-lens r"></i><i class="ag-spark"></i></div><i class="ag-gloss"></i></div>
+        <div class="ag-3d${AG.man ? ' ag-person' : ''}" id="ag-3d">${AG.man ? '<canvas class="mn-gl" aria-hidden="true"></canvas>' + MAN_BACK : '<i class="ag-halo"></i>'}<div class="ag-face" id="ag-face"><img class="ag-base" src="${agFacePic()}" alt=""><i class="ag-mouth"></i><img class="ag-jaw" src="${agFacePic()}" alt=""><i class="ag-lid l"></i><i class="ag-lid r"></i><i class="ag-lens l"></i><i class="ag-lens r"></i><i class="ag-spark"></i></div>${AG.man ? MAN_FRONT : '<i class="ag-gloss"></i>'}</div>
+        <div class="ag-think" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="ag-wave"><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="ag-ctl" id="ag-ctl">
+        ${agSR() ? `<button type="button" class="ag-talk" id="ag-talk" aria-label="🎤 ${esc(agLang() === 'darija' ? 'هضر معايا' : 'تحدّث معي')}">${agMicSvg}<b>${esc(agLang() === 'darija' ? 'هضر معايا' : agLang() === 'fr' ? 'Parlez-moi' : agLang() === 'en' ? 'Talk to me' : 'تحدّث معي')}</b></button>` : ''}
+        <button type="button" class="ag-x ag-wr" id="ag-write" aria-pressed="false" title="✍️">✍️</button>
+        ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button>
+        <span class="ag-lw" title="🌐">🌐<select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></span>${AG.man ? `<button type="button" class="ag-x ag-hide" id="ag-hide" title="${agLang() === 'darija' ? 'خبّي منير' : 'إخفاء منير'}" aria-label="⤵">⤵</button>` : ''}</div>
       <div class="ag-callbar hidden" id="ag-callbar"><i class="lv-dot"></i><b id="lv-st"></b><small id="lv-time" dir="ltr"></small><button type="button" class="btn sm" id="lv-end">${agLang() === 'darija' ? 'سالي' : 'إنهاء'}</button></div>
+      <div class="ag-win" id="ag-win"><div class="ag-win-h"><img src="${agPhoto()}" alt=""><b>${esc(agName())}</b><button type="button" class="ag-x" id="ag-win-x" aria-label="✕">✕</button></div>
       <div class="ag-body" id="ag-body"></div>
       <div class="ag-acts" id="ag-acts"></div>
       ${S.role ? (q => `<div class="ag-quick" id="ag-quick"><button type="button" data-q="prop">🏠 ${q[0]}</button><button type="button" data-q="req">👥 ${q[1]}</button><button type="button" data-q="appt">📅 ${q[2]}</button>${agSR() ? `<button type="button" data-q="voice" title="${q[4]}">🎤 ${q[3]}</button>` : ''}</div>`)(AG_QL[agLang()] || (/^(ar|darija)$/.test(agLang()) ? AG_QL.ar : AG_QL.en)) : ''}
@@ -5100,13 +5191,13 @@
       if (b.dataset.q === 'voice') { // 🎤 v208: كتقول معلومات العقار بصوتك ومنير كيكتبها وكيسجلها
         if (AG.busy) return; agUnlockTTS(); agHush();
         const ar = agLang() !== 'darija';
-        if (!agAI()) { toast(ar ? '🎤 التسجيل بالصوت يحتاج إلى المساعد الذكي — سأفتح لك الاستمارة.' : '🎤 التسجيل بالكلام كيحتاج الوكيل الذكي — غادي نحل ليك الاستمارة', 3500); agClose(); location.hash = '#/property/new'; return; }
+        if (!agAI()) { toast(ar ? '🎤 التسجيل بالصوت يحتاج إلى المساعد الذكي — سأفتح لك الاستمارة.' : '🎤 التسجيل بالكلام كيحتاج الوكيل الذكي — غادي نحل ليك الاستمارة', 3500); agAway(); location.hash = '#/property/new'; return; }
         if (!agRec) toast(ar ? '🎤 تحدّث: النوع، بيع أم إيجار، المدينة، الحي، الثمن، المساحة، الغرف، اسم المالك وهاتفه…' : '🎤 تكلم: النوع، بيع ولا كراء، المدينة، الحي، الثمن، المساحة، الغرف، اسم وهاتف المالك…', 5000);
         agListen(ar ? 'سجِّل هذا العقار من كلامي (إن نقصت معلومة ضرورية فاسألني عنها، ثم سجِّله بـ create_property' + (AG.pics.length ? ' مع الصور المرفقة' : '') + '): '
           : 'سجّل هاد العقار من الكلام ديالي (إلا كانت شي معلومة ضرورية ناقصة سولني عليها، ومن بعد سجّلو بـ create_property' + (AG.pics.length ? ' مع الصور المرفقة' : '') + '): ', b); return;
       }
       const q = AGQ[b.dataset.q]; if (!q || AG.busy) return; agUnlockTTS();
-      if (agAI()) agSend(agLang() === 'ar' ? AGQ_AR[b.dataset.q] : q[1]); else { agClose(); location.hash = q[0]; } });
+      if (agAI()) agSend(agLang() === 'ar' ? AGQ_AR[b.dataset.q] : q[1]); else { agAway(); location.hash = q[0]; } });
     const fi = $('#ag-file');
     $('#ag-att').onclick = () => fi.click();
     fi.onchange = async () => {
@@ -5127,15 +5218,21 @@
     agAttShow();
     agPing();
     const mic = $('#ag-mic'); if (mic) mic.onclick = () => { agUnlockTTS(); agHush(); agListen(); };
+    const talk = $('#ag-talk'); if (talk) talk.onclick = () => { agUnlockTTS(); agHush(); agListen(undefined, talk); };
+    $('#ag-write').onclick = () => agTxt(!AG.txt, true);
+    $('#ag-win-x').onclick = () => agTxt(false);
+    const hb = $('#ag-hide'); if (hb) hb.onclick = () => { try { localStorage.setItem('w777_man_hide', '1'); } catch (e) { /* */ } agHide(); };
+    agTxt(AG.man ? false : !agSoloOK()); // 🧍 منير الواقف: النافذة غير بـ«✍️» ولا ملي كيكتب
+    if (AG.man) { manStart(p); AG.waveUntil = Date.now() + 2600; } // 👋 كيسلّم ملي كيبان
     const vb = $('#ag-voice');
-    if (vb) vb.onclick = () => { const on = !agVoiceOn(); try { localStorage.setItem('w777_agent_voice', on ? '1' : '0'); } catch (e) { /* */ } vb.textContent = on ? '🔊' : '🔇'; if (!on) agHush(); };
+    if (vb) vb.onclick = () => { const on = !agVoiceOn(); try { localStorage.setItem('w777_agent_voice', on ? '1' : '0'); } catch (e) { /* */ } vb.textContent = on ? '🔊' : '🔇'; if (!on) { agHush(); agTxt(true); } }; // بلا صوت ← الكتابة
     agTilt($('#ag-stage'), $('#ag-3d'));
     agFaceVars(); agAnimate();
     agLoadCfg(); // ديما آخر صورة واسم حطهم المدير
     agRender();
-    setTimeout(() => ta.focus(), 50);
+    if (AG.txt && !o.boot) setTimeout(() => ta.focus(), 50);
     // التحية بالصوت مرة فكل جلسة (كتتخبى، المرة الجاية كتخرج فالحين)
-    if (!AG.view.length && !agGreeted && agVoiceOn()) { agGreeted = 1; setTimeout(() => { if (AG.open && !AG.view.length) agSpeak(agAI() ? t.hi : lx().hi); }, 250); }
+    if (!o.boot && !AG.view.length && !agGreeted && agVoiceOn()) { agGreeted = 1; setTimeout(() => { if (AG.open && !AG.view.length) agSpeak(agAI() ? t.hi : lx().hi); }, 250); }
   }
   // نص بسيط: **عريض** + سطور
   const agFmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
@@ -5296,6 +5393,49 @@
     try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (e) { /* */ }
     agMood('prize', '🏆', 4200);
   }
+  // 🕴️ v329: «منير بوحدو» ← غير الشخصية والأزرار تحتها (ملي كيتكلم). نافذة الكتابة كتبان بـ«✍️»، ولا ملي منير كيكتب شي حاجة (بطاقات، روابط، لائحة)، ولا الصوت مطفي.
+  // 🧍 v329: منير 3D واقف — كنحمّلو three.js غير ملي كيبان (ماشي مع فتح التطبيق)؛ بلا WebGL ← الرسم (SVG) بنفس الحركات
+  function manStart(p) {
+    const box = $('#ag-3d', p), cv = $('canvas.mn-gl', p), face = $('#ag-face', p); if (!box || !cv) return;
+    box.onclick = () => { AG.waveUntil = Date.now() + 2200; }; // الضغط عليه ← كيسلّم
+    clearInterval(AG.manTick); AG.manTick = setInterval(manPose, 200); manPose();
+    if (AG.man3d) { try { AG.man3d.dispose(); } catch (e) { /* */ } AG.man3d = null; }
+    import('./man3d.js').then(m => {
+      if (!box.isConnected) return;
+      const fps = document.body.classList.contains('lite') ? 24 : 30;
+      AG.man3d = m.createMan(cv, { fps, onHead: h => {
+        const S = 0.21 * h.px * 600 / 525; // الصورة 600: من الدقن (545) حتى فوق الشعر (20)
+        // ⚠️ ماشي cssText: الوجه فيه متغيرات ديال الفم والعينين (--mx، --my…)
+        const fs = face.style; fs.left = (h.cx - S / 2).toFixed(1) + 'px'; fs.top = (h.cy - S * 545 / 600).toFixed(1) + 'px'; fs.width = fs.height = S.toFixed(1) + 'px';
+        fs.transform = `rotate(${h.ang.toFixed(3)}rad)`; fs.transformOrigin = '50% 90.8%';
+      } });
+      box.classList.add('gl'); manPose();
+    }).catch(e => { logErr(e, 'man3d', 'warn'); }); // بلا 3D ← الرسم كيبقى
+  }
+  // الحركة حسب الموقف: كيفكر (كيتسنى الجواب)، كيسمع (الميكرو)، «ها هي» (النافذة تحلات)، كيسلّم، كيعلّم (الأكاديمية/الدليل)، كيشرح (كيتكلم)، واقف
+  function manPose() {
+    const p = $('#agent-panel'), st = $('#ag-stage'); if (!p || !AG.man || !st) { clearInterval(AG.manTick); return; }
+    const now = Date.now(), talking = st.classList.contains('talk');
+    const m = AG.busy ? 'think' : agRec ? 'listen' : (AG.giveUntil || 0) > now ? 'present' : (AG.waveUntil || 0) > now ? 'wave'
+      : talking ? (/^#\/(learn|guide)/.test(location.hash || '') ? 'teach' : 'explain') : 'idle';
+    st.dataset.pose = m;
+    if (AG.man3d) { AG.man3d.setMode(m); AG.man3d.setTalk(talking); }
+  }
+  // بلاصة «سدّ»: منير الواقف كيبقى، غير النافذة كتسد
+  function agAway() { if (AG.man) agTxt(false); else agClose(); }
+  function agTxt(on, focus) {
+    const p = $('#agent-panel'); if (!p) return;
+    if (on && !AG.txt && AG.man) AG.giveUntil = Date.now() + 2600; // 🤲 «ها هي»: كيمد يدو للنافذة
+    AG.txt = !!on;
+    p.classList.toggle('ag-solo', !AG.txt); p.classList.toggle('ag-txtm', AG.txt);
+    const w = $('#ag-write'), dz = agLang() === 'darija';
+    if (w) { w.setAttribute('aria-pressed', String(AG.txt)); w.textContent = AG.txt ? '🕴️' : '✍️'; w.title = AG.txt ? (dz ? 'رجع لمنير' : 'العودة إلى منير') : (dz ? 'كتب' : 'الكتابة'); w.setAttribute('aria-label', w.title); }
+    if (AG.txt) { const b = $('#ag-body'); if (b) b.scrollTop = b.scrollHeight; if (focus) setTimeout(() => { const ta = $('#ag-text'); if (ta) ta.focus(); }, 60); }
+  }
+  const agSoloOK = () => !!(agSR() && agTTS() && agVoiceOn());
+  // منير «كيكتب»: بطاقات، روابط، عقد، لائحة (- • 1.)، رابط، ولا جواب طويل بزاف للسمع
+  const AG_WRITES = /class="ag-(card|more|flags|price|match|ct)|<a |<table|<ul|<ol/;
+  const agWrites = m => AG_WRITES.test(m.html || agMsgHtml(m)) || /^\s*([-•*▪]|\d+[.)-])\s/m.test(m.text || '') || /https?:\/\//.test(m.text || '') || String(m.text || '').length > 420;
   function agRender() {
     const body = $('#ag-body'); if (!body) return;
     const t = agT();
@@ -5307,7 +5447,7 @@
       + (AG.busy && !AG.live ? `<div class="ag-msg bot"><img src="${agPhoto()}" alt=""><div class="ag-dots">${esc(t.think)}<span>.</span><span>.</span><span>.</span></div></div>` : '');
     $$('.ag-sugg button', body).forEach(b => b.onclick = () => { agUnlockTTS(); agSend(b.textContent); });
     $$('[data-ct]', body).forEach(b => b.onclick = () => agContractOut(b.dataset.ct, +b.dataset.i));
-    $$('a.ag-card, a.ag-more', body).forEach(a => a.addEventListener('click', () => { if (window.innerWidth < 960) agHide(); }));
+    $$('a.ag-card, a.ag-more', body).forEach(a => a.addEventListener('click', () => { if (window.innerWidth < 960) { if (AG.man) agTxt(false); else agHide(); } }));
     const acts = $('#ag-acts');
     if (acts) {
       acts.classList.toggle('hidden', agAI());
@@ -5315,6 +5455,12 @@
       $$('button', acts).forEach(b => b.onclick = () => { agUnlockTTS(); AG.view.push({ who: 'me', text: b.textContent }); agLocal(b.textContent, b.dataset.k); });
     }
     body.scrollTop = body.scrollHeight;
+    const pn = $('#agent-panel'); if (pn) pn.classList.toggle('is-busy', !!AG.busy);
+    // منير «كتب» شي حاجة ما كتتقراش غير بالصوت ← نافذة الكتابة كتبان
+    const last = AG.view[AG.view.length - 1];
+    // (غير رسالة جديدة: ملي كيتعاود يتحل منير ما نحلّوش النافذة على رسالة قديمة)
+    if (!AG.txt && last && last.who === 'bot' && last !== AG.seenLast && (!agVoiceOn() || agWrites(last))) agTxt(true);
+    AG.seenLast = last;
   }
   // صورة حية على المكتب كتتصيفط مع كل سؤال: الأرقام والمواعيد ديال اليوم بلا ما يحتاج المساعد يسول الأدوات
   // ⚡ v315: العقارات المتاحة (حتى 150، الأحدث أولاً) كسطور قصيرة [المرجع، النوع، العملية، المدينة، الحي، الثمن، المساحة، الغرف] — بلا المالك ولا الهاتف ولا الملاحظات
@@ -7973,7 +8119,7 @@
     const mark = () => { if (!done.has(l.n)) agMood('prize', null, 4200); done.add(l.n); gdSave(done); };
     $('#gd-ok').onclick = () => { mark(); location.hash = next ? '#/guide/' + next.n : '#/guide'; };
     const nx = $('#gd-next'); if (nx) nx.addEventListener('click', mark);
-    $('#gd-try').onclick = () => { mark(); if (l.go === 'agent') { location.hash = '#/'; setTimeout(() => { if (!AG.open) agOpen(); }, 300); } else location.hash = l.go; };
+    $('#gd-try').onclick = () => { mark(); if (l.go === 'agent') { location.hash = '#/'; setTimeout(() => { if (!AG.open) agOpen(); else if (AG.man) agTxt(true, true); }, 300); } else location.hash = l.go; };
     $$('[data-zoom]').forEach(im => im.onclick = () => modal(`<img src="${im.getAttribute('src')}" style="width:100%;max-width:420px;display:block;margin:auto;border-radius:16px">`));
   }
 
@@ -14205,7 +14351,7 @@
     if (syOn()) loadStaff().catch(() => {});
     window.addEventListener('hashchange', route);
     if (history.state && history.state.ag) { try { history.replaceState(null, ''); } catch (e) { /* */ } }
-    window.addEventListener('popstate', () => { if (AG.open && !(history.state && history.state.ag)) agHide(); });
+    window.addEventListener('popstate', () => { if (AG.open && !AG.man && !(history.state && history.state.ag)) agHide(); });
     const bb = $('#btn-back'); if (bb) bb.onclick = goBack;
     bootMark('route'); await route();
     bootOk = true;
@@ -14242,10 +14388,11 @@
   }
   // 🔄 v241: الإصلاح الأوتوماتيكي — إلا كانت نسخة جديدة فالخادم وهاد الجهاز باقي فالقديمة (حتى من بعد ما طلبنا التحديث)،
   // كنحيدو الـ Service Worker والذاكرة القديمة ونعاودو نحلو (البيانات فـ IndexedDB ما كتمسّش). مرة وحدة لكل نسخة، وماشي وسط الكتابة.
-  const busyEditing = () => /\/(new|edit)\b|^#\/work\//.test(location.hash) || !!document.querySelector('.modal-bg') || (typeof AG !== 'undefined' && AG.open);
+  const busyEditing = () => /\/(new|edit)\b|^#\/work\//.test(location.hash) || !!document.querySelector('.modal-bg') || (typeof AG !== 'undefined' && AG.open && (!AG.man || AG.txt || AG.busy || !!document.querySelector('#ag-stage.talk'))); // 🧍 منير الواقف واقف ديما: مشغول غير ملي كيكتب/كيهضر
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v329: ['🧍 منير ولا إنسان ثلاثي الأبعاد واقف حدا التطبيق: من الراس حتى الصباط، ببدلة أنيقة وكرافاطة حمراء', '🙌 كيتحرك حسب الحالة: كيشرح بيديه، كيعلّم ويشير فالأكاديمية، كيفكّر، كيسمع، كيسلّم، وكيمد يدو «ها هي» ملي كيعطيك الكتابة', '✍️ نافذة الكتابة غير بزر «✍️» ولا ملي كيكتب ليك لائحة؛ الأزرار فمستطيل صغير تحت رجليه، و«⤵» كيخبّيه (راس دائري ← ضغطة وكيرجع)'],
     v328: ['🧰 «خدمات المجموعة» رجعات بحال ما بغيتي: حساب القرض، عرض المشاريع، المناسبات، الهبة والنزاعات فبلايصهم + الحاسبات والسوق', '🔊 «صوت المساعد»: إعدادات الصوت ولات أبسط', '🗝️ «حسابات بالرموز» رجعات فالإدارة'],
     v327: ['🛟 التطبيق كيصلّح راسو بوحدو إلا تخسرات الذاكرة ديالو فالجهاز (الصفحة الخاوية والصور «?» فالماك)'],
     v326: ['🗣️ منير كينطق بالفصحى الصحيحة: كل جملة كتتشكّل كاملة (الإعراب، الشدة، التنوين) قبل ما يقراها', '📚 إلا تأخر التشكيل، الكلمات المعروفة كتتقرا بشكلها الصحيح (قاموس فالجهاز كيكبر مع كل جواب)', '🎮 حتى فاللعبة والمكالمة المباشرة: نفس النطق الفصيح'],

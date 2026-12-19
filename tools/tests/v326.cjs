@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   // 2) التطبيق
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
-  await c.addInitScript(() => {
+  await c.addInitScript(() => { localStorage.w777_man = '0';
     try { localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_agent_voice = '1'; localStorage.w777_lang_auto = '1'; localStorage.w777_agent_lang = 'ar'; } catch (e) { /* */ }
     const V = [{ name: 'Majed', lang: 'ar-001', localService: true }];
     window.__utt = [];
@@ -43,7 +43,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE); await p.evaluate(() => { location.hash = '#/'; }); await p.waitForTimeout(1500);
   const ask = async (q, a) => {
     ANSWER = a; tkn = 0; await p.evaluate(() => { window.__utt = []; });
-    if (!(await p.$('#ag-text:visible'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); }
+    if (!(await p.$('#ag-text:visible'))) { if (!(await p.$('#agent-panel'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); } if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } } // v329: «بوحدو» ← ✍️ كتحل الكتابة
     await p.fill('#ag-text', q); await p.press('#ag-text', 'Enter'); await p.waitForTimeout(2600);
     return p.evaluate(() => window.__utt.join(' | '));
   };

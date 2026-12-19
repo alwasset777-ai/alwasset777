@@ -15,7 +15,7 @@ function pcm(sec, hz = 220, rate = 24000) { // موجة صوتية 16-bit
   const p = await c.newPage();
   p.on('pageerror', e => errs.push(e.message));
   p.on('request', r => seen.push(r.url() + ' ' + (r.postData() || '')));
-  await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_agent_lang = 'ar'; });
+  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_agent_lang = 'ar'; });
   await p.route(/gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort()); await F.install(p);
   let mode = 'ok', toks = [], chat = [];
   await p.route(/functions\/v1\/w777-agent/, async r => {

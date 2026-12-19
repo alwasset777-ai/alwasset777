@@ -6,7 +6,7 @@ const SHOT = process.env.SHOT || '';
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1 });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); const bad = [];
-  await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; });
+  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_agent_voice = '0'; });
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p);
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE); await p.waitForTimeout(1500);
   const fab = await p.evaluate(() => { const f = document.querySelector('#agent-fab'); return f ? { img: (f.querySelector('img') || {}).src, shine: !!f.querySelector('.ag-shine'), anim: f.querySelector('.ag-shine') ? getComputedStyle(f.querySelector('.ag-shine'), '::before').animationName : '' } : null; });

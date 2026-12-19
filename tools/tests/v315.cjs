@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], out = {}, errs = [];
   const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage();
   p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; });
+  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; });
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort()); await F.install(p);
   let body = null;
   await p.route(/functions\/v1\/w777-agent/, async r => {
