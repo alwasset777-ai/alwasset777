@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" data-w777-csp content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' ; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>مختبر الوكيل 3D | مجموعة الوسيط</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" href="icons/icon-192.png?v=13" type="image/png">
+  <link rel="stylesheet" href="fonts.css">
+  <style>
+    /* المرحلة 1: صفحة تجربة منفصلة للإنسان 3D (TalkingHead) — ما كتمسّش التطبيق */
+    :root { --red: #d71920; --ink: #111; --mut: #6b6b6b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #ececec; color: var(--ink); font-family: 'Tajawal', system-ui, sans-serif; }
+    header { background: #111; color: #fff; border-bottom: 4px solid var(--red); padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+    header img { height: 34px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 12px 16px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; }
+    @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+    #stage { position: relative; height: min(78vh, 720px); border-radius: 18px; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 30%, #fff 0%, #e9e4dc 55%, #cfc6b8 100%); box-shadow: 0 8px 26px rgba(0,0,0,.12); }
+    #avatar { position: absolute; inset: 0; }
+    #load { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; color: var(--mut); }
+    .panel { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 12px; }
+    .panel h3 { margin: 0; font-size: 15px; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; padding: 8px 11px; background: #f2f2f2; cursor: pointer; }
+    button.on { background: var(--ink); color: #fff; }
+    button.go { background: var(--red); color: #fff; }
+    textarea, select { font: inherit; width: 100%; border: 1px solid #ddd; border-radius: 12px; padding: 8px; }
+    textarea { min-height: 70px; resize: vertical; }
+    #stats { font-size: 13px; color: var(--mut); line-height: 1.7; direction: rtl; }
+    #stats b { color: var(--ink); }
+    .note { font-size: 12.5px; color: var(--mut); }
+  </style>
+</head>
+<body>
+  <header><img src="icons/brand/logo-flat-white.webp" alt=""><b>مختبر الوكيل 3D — مجموعة الوسيط</b></header>
+  <main>
+    <div id="stage"><div id="avatar"></div><div id="load">⏳ كيتحمّل الإنسان 3D…</div></div>
+    <div class="panel">
+      <div><h3>🎭 الحالة</h3>
+        <div class="row" id="modes">
+          <button data-m="wave">👋 سلام</button>
+          <button data-m="explain">🗣️ شرح</button>
+          <button data-m="present">🫴 «ها هي»</button>
+          <button data-m="think">🤔 تفكير</button>
+          <button data-m="listen">👂 كيسمع</button>
+          <button data-m="ok">👌 تأكيد موعد</button>
+          <button data-m="welcome">🙏 ترحيب</button>
+        </div>
+      </div>
+      <div><h3>🎥 الكاميرا</h3>
+        <div class="row" id="views">
+          <button data-v="full" class="on">الجسم كامل</button>
+          <button data-v="mid">النص</button>
+          <button data-v="upper">الصدر</button>
+          <button data-v="head">الوجه</button>
+        </div>
+      </div>
+      <div><h3>🗣️ جرّب الكلام</h3>
+        <select id="lang">
+          <option value="ar">العربية الفصحى</option>
+          <option value="darija">الدارجة</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+        <textarea id="txt">مَرْحَبًا، أَنَا مُنِير، مُسَاعِدُكَ فِي مَجْمُوعَةِ الْوَسِيط. عِنْدَنَا شُقَّةٌ جَمِيلَةٌ فِي حَيِّ الْمَنْزَه.</textarea>
+        <div class="row"><button class="go" id="say">▶️ تكلّم</button><button id="stop">⏹️ وقّف</button></div>
+        <div class="note">الصوت هو صوت الجهاز؛ الفم كيتبع الحروف والتشكيل.</div>
+      </div>
+      <div id="stats"></div>
+      <div class="note">⚠️ نموذج مؤقت (امرأة من MakeHuman، رخصة CC0) غير باش نجرّبو المحرّك والفم والحركات. الرجل بالكوستيم كيجي فالمرحلة الجاية.</div>
+    </div>
+  </main>
+  <script type="module" src="avatar-lab.js"></script>
+</body>
+</html>
