@@ -19,10 +19,10 @@ const NET = ['مشترك جديد', 'الوكالات العقارية', 'الو
   if (n.ic.length < 5 || n.ic.some(x => x !== 29)) bad.push('icons not 29px ' + JSON.stringify(n.ic));
   // الترتيب + العدد فسطر الرئيسية
   const row = await p.$$eval('.hrow[data-hr=net] .hub-tile b', a => a.map(x => x.textContent));
-  if (row.map(t => t.replace(/ · \d+$/, '')).join('|') !== NET.join('|')) bad.push('net row order ' + JSON.stringify(row));
+  const NET_ROW = NET.filter(l => l !== 'مشترك جديد' && l !== 'المستثمرون'); // v331: سطر الرئيسية بلا هادو
+  if (row.map(t => t.replace(/ · \d+$/, '')).join('|') !== NET_ROW.join('|')) bad.push('net row order ' + JSON.stringify(row));
   if (!row.some(t => / · \d+$/.test(t))) bad.push('no counts ' + JSON.stringify(row));
-  if (/ · /.test(row[0])) bad.push('count on new member tile');
-  if (!(await p.$('.hrow[data-hr=net] .hub-newmem .nm-ring'))) bad.push('no pulse ring');
+  if (await p.$('.hrow[data-hr=net] .hub-newmem, .hrow[data-hr=net] .hub-tile[href="#/investors"]')) bad.push('row still has new member / investors');
   const svcRow = await p.$$eval('.hrow[data-hr=svc] .hub-tile b', a => a.map(x => x.textContent));
   if (svcRow.join('|') !== SVC.join('|')) bad.push('svc row order ' + JSON.stringify(svcRow));
   // النافذة: نفس الترتيب
