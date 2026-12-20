@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v336'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v337'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -8631,7 +8631,9 @@
     ['🌍 وسط إفريقيا', ['CM', 'TD', 'CF', 'GA', 'CG', 'CD', 'GQ', 'ST']],
     // v336: شرق وجنوب إفريقيا
     ['🌍 شرق إفريقيا', ['ET', 'ER', 'KE', 'UG', 'TZ', 'RW', 'BI', 'SS', 'SC', 'MU', 'MG']],
-    ['🌍 جنوب إفريقيا', ['ZA', 'NA', 'BW', 'ZW', 'ZM', 'MW', 'MZ', 'AO', 'LS', 'SZ']]];
+    ['🌍 جنوب إفريقيا', ['ZA', 'NA', 'BW', 'ZW', 'ZM', 'MW', 'MZ', 'AO', 'LS', 'SZ']],
+    // v337: الدول العربية فآسيا
+    ['🌙 الدول العربية فآسيا', ['SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'YE', 'JO', 'LB', 'SY', 'IQ', 'PS']]];
   const NT_CC = NT_GROUPS.flatMap(g => g[1]);
   const NT_CC_AR = { MA: 'المغرب', DZ: 'الجزائر', TN: 'تونس', LY: 'ليبيا', EG: 'مصر', MR: 'موريتانيا', SD: 'السودان', SO: 'الصومال', DJ: 'جيبوتي', KM: 'جزر القمر',
     SN: 'السنغال', ML: 'مالي', NE: 'النيجر', BF: 'بوركينا فاسو', CI: 'ساحل العاج', GN: 'غينيا', GW: 'غينيا بيساو', GM: 'غامبيا', SL: 'سيراليون', LR: 'ليبيريا',
@@ -8639,7 +8641,9 @@
     CG: 'الكونغو', CD: 'الكونغو الديمقراطية', GQ: 'غينيا الاستوائية', ST: 'ساو تومي وبرينسيب',
     ET: 'إثيوبيا', ER: 'إريتريا', KE: 'كينيا', UG: 'أوغندا', TZ: 'تنزانيا', RW: 'رواندا', BI: 'بوروندي', SS: 'جنوب السودان', SC: 'سيشل',
     MU: 'موريشيوس', MG: 'مدغشقر', ZA: 'جنوب إفريقيا', NA: 'ناميبيا', BW: 'بوتسوانا', ZW: 'زيمبابوي', ZM: 'زامبيا', MW: 'مالاوي', MZ: 'موزمبيق',
-    AO: 'أنغولا', LS: 'ليسوتو', SZ: 'إسواتيني' };
+    AO: 'أنغولا', LS: 'ليسوتو', SZ: 'إسواتيني',
+    SA: 'السعودية', AE: 'الإمارات', QA: 'قطر', KW: 'الكويت', BH: 'البحرين', OM: 'عُمان', YE: 'اليمن', JO: 'الأردن', LB: 'لبنان',
+    SY: 'سوريا', IQ: 'العراق', PS: 'فلسطين' };
   const ccFlag = cc => String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
   function ntCountry() {
     let cc = ''; try { cc = localStorage.getItem('w777_nt_cc') || ''; } catch (e) { /* */ }
@@ -8659,8 +8663,9 @@
     if (!window.W777_WORLD) { try { await loadScript('world-data.js'); } catch (e) { /* */ } }
     const W = window.W777_WORLD; if (!W) return null;
     const K = W.countries[cc], N = W.notaries[cc];
-    return { C: W.cities[cc] || {}, lat: K.lat, q: K.q, nq: K.nq, who: K.who, DB: N ? { n: N.n, list: N.list } : null,
-      latin: k => (W.cities[cc][k] && W.cities[cc][k][3]) || k, src: N ? { url: N.src, org: N.org, at: W.at } : null };
+    return { C: W.cities[cc] || {}, lat: K.lat, q: K.q, nq: K.nq, who: K.who, dir: K.dir || null, DB: N ? { n: N.n, list: N.list } : null,
+      // البحث بالعربية (الدول العربية) ← اسم المدينة بالعربية بلا اللي بين القوسين
+      latin: k => { const c = W.cities[cc][k]; return !c ? k : K.q === 'ar' ? c[0].replace(/\s*\(.*\)\s*/, '').replace(/^كيغالي - /, '') : c[3]; }, src: N ? { url: N.src, org: N.org, at: W.at } : null };
   }
   // الموقع (GPS) ← أقرب مدينة فكل الدول ← البلاد ديالها
   async function ntCountryOf(pos) {
@@ -8742,7 +8747,7 @@
     if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(true); }).catch(() => { /* */ });
   }
   async function viewNotaryNear(K, query) {
-    const head = () => secHead(K.ic, K.ar, 'الموثقين فـ54 دولة إفريقية من الدلائل الرسمية، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
+    const head = () => secHead(K.ic, K.ar, 'الموثقين فـ66 دولة (إفريقيا والدول العربية) من الدلائل الرسمية، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
     let cc = ntCountry();
     main().innerHTML = head(cc) + '<div class="card card-pad muted">⏳ كيتحمّل دليل الموثقين…</div>';
     let G = await ntGeo(cc);
@@ -8776,6 +8781,7 @@
       <div class="btn-row" style="justify-content:center;margin:12px 0"><button class="btn" id="nt-more" type="button" hidden>⬇️ عرض المزيد</button></div>`;
     const srcLine = () => {
       $('#nt-src').innerHTML = G.DB && G.src ? `📜 ${G.DB.n} ${cc === 'TN' ? 'عدل إشهاد' : 'موثق'} · المصدر: <a href="${esc(G.src.url)}" target="_blank" rel="noopener">${esc(G.src.org)}</a> (${esc(G.src.at)})`
+        : G.dir ? `📜 الدليل الرسمي: <a href="${esc(G.dir[0])}" target="_blank" rel="noopener">${esc(G.dir[1])}</a> — والخريطة كتعطيك القريبين منك.`
         : `ℹ️ ما لقيناش دليل رسمي مفتوح لـ${esc(G.who)} فـ${NT_CC_AR[cc]} — الزر تحت كيحل الخريطة بالقريبين منك.`;
     };
     const mapQ = n => `${G.nq} ${n.name}, ${n.addr}, ${G.latin(n.ck)}, ${G.lat}`;
@@ -8808,7 +8814,8 @@
       srcLine();
       if (!G.DB) {
         $('#nt-list').innerHTML = `<div class="card card-pad nt-none"><p>${ccFlag(cc)} <b>${esc(G.who)}</b> فـ${NT_CC_AR[cc]}${city ? ' — ' + esc(C[city][0]) : ''}</p>
-          <a class="btn gold" id="nt-gmap" target="_blank" rel="noopener" href="${gmapNear()}">🗺️ ${esc(G.who)} القريبين منك فالخريطة</a>
+          <div class="btn-row"><a class="btn gold" id="nt-gmap" target="_blank" rel="noopener" href="${gmapNear()}">🗺️ ${esc(G.who)} القريبين منك فالخريطة</a>
+          ${G.dir ? `<a class="btn" id="nt-dir" target="_blank" rel="noopener" href="${esc(G.dir[0])}">📜 الدليل الرسمي</a>` : ''}</div>
           <p class="muted" style="margin:10px 0 0">الخريطة كتعطيك الأسماء والهواتف والطريق. واش نتا موثق؟ <a href="./?gate=1">سجّل فالتطبيق مجاناً</a> باش تبان هنا.</p></div>`;
         $('#nt-more').hidden = true; return;
       }
@@ -14657,6 +14664,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v337: ['🌙 «الموثقون» و«القريبين مني» فالدول العربية فآسيا: السعودية، الإمارات، قطر، الكويت، البحرين، عُمان، اليمن، الأردن، لبنان، سوريا، العراق، فلسطين (66 دولة فالمجموع)', '📜 180 موثق خاص مرخّص فالبحرين (وزارة العدل)، وزر «الدليل الرسمي» للسعودية والإمارات والأردن وقطر والكويت وعُمان والعراق وفلسطين'],
     v336: ['🌍 «الموثقون» و«القريبين مني» ولاو فـ54 دولة — إفريقيا كاملة: زدنا 11 دولة ديال الشرق (كينيا، إثيوبيا، تنزانيا، رواندا، مدغشقر…) و10 ديال الجنوب (جنوب إفريقيا، زيمبابوي، أنغولا…)', '📜 دلائل رسمية جديدة: 1491 موثق فزيمبابوي، 823 فرواندا، 70 فموريشيوس، 67 فمدغشقر'],
     v335: ['🌍 «الموثقون» و«القريبين مني» ولاو فـ33 دولة إفريقية: زدنا 15 دولة ديال غرب إفريقيا و8 ديال الوسط (السنغال، ساحل العاج، نيجيريا، الكاميرون…)', '📜 دلائل رسمية جديدة: 178 موثق فساحل العاج، 98 فالسنغال، 81 فالطوغو، 58 فالنيجر، 45 فغينيا، 12 فإفريقيا الوسطى'],
     v334: ['🌍 الموثقين و«القريبين مني» ولاو فـ10 دول: المغرب، الجزائر، تونس، ليبيا، مصر، موريتانيا، السودان، الصومال، جيبوتي، جزر القمر — اختار البلاد ولا ضغط «استعمل موقعي»', '📜 دلائل رسمية جديدة: 1162 عدل إشهاد فتونس، 382 موثق فالصومال، 53 فجزر القمر'],
