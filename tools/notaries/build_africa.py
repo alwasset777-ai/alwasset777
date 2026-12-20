@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+# 🌍 v334: الدول العربية فإفريقيا (المرحلة 1) — المدن + الموثقين من الدلائل الرسمية (ما تبدلش docs/bureau/world-data.js باليد)
+# المدخل:
+#   tools/notaries/raw-africa1.json  ← الدلائل الرسمية: تونس (وزارة العدل، جدول عدول الإشهاد PDF)، الصومال (وزارة العدل، nootaayo.moj.gov.so)،
+#                                      جزر القمر (الغرفة الوطنية للموثقين، notairescomores.com)
+#   tools/notaries/cities-africa1.json ← المدن الكبرى (GeoNames عبر حزمة all-the-cities، CC-BY 4.0) — الأسماء العربية هنا فـ AR
+# المخرج: docs/bureau/world-data.js ← window.W777_WORLD = { countries, cities, notaries }
+import json, re, sys, pathlib, datetime
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+raw = json.load(open(ROOT / 'tools/notaries/raw-africa1.json'))
+top = json.load(open(ROOT / 'tools/notaries/cities-africa1.json'))
+
+# الدول: الاسم، الاسم اللاتيني (للبحث فالخريطة)، لغة البحث فـGoogle Maps، العلم، رمز الهاتف، وشنو كيوثّق العقود
+COUNTRIES = {
+  'MA': ['المغرب', 'Maroc', 'fr', '🇲🇦', '212', 'notaire'],
+  'DZ': ['الجزائر', 'Algérie', 'fr', '🇩🇿', '213', 'notaire'],
+  'TN': ['تونس', 'Tunisie', 'fr', '🇹🇳', '216', 'عدل إشهاد'],
+  'LY': ['ليبيا', 'Libya', 'ar', '🇱🇾', '218', 'محرر عقود'],
+  'EG': ['مصر', 'Egypt', 'ar', '🇪🇬', '20', 'مكتب الشهر العقاري والتوثيق'],
+  'MR': ['موريتانيا', 'Mauritanie', 'fr', '🇲🇷', '222', 'notaire'],
+  'SD': ['السودان', 'Sudan', 'ar', '🇸🇩', '249', 'محامي موثق'],
+  'SO': ['الصومال', 'Somalia', 'en', '🇸🇴', '252', 'notary public'],
+  'DJ': ['جيبوتي', 'Djibouti', 'fr', '🇩🇯', '253', 'notaire'],
+  'KM': ['جزر القمر', 'Comores', 'fr', '🇰🇲', '269', 'notaire'],
+}
+# كيفاش كيتسمى الموثق فكل دولة (كيبان فالصفحة)
+WHO = {'DZ': 'الموثقين', 'TN': 'عدول الإشهاد', 'LY': 'محرري العقود', 'EG': 'مكاتب الشهر العقاري والتوثيق', 'MR': 'الموثقين',
+       'SD': 'المحامين الموثقين', 'SO': 'الموثقين', 'DJ': 'الموثقين', 'KM': 'الموثقين'}
+
+# الأسماء العربية (GeoNames ← العربية). اللي ماشي هنا ما كيدخلش (الأحياء والضواحي محيّدين عمداً)
+AR = {
+ 'DZ': {'Algiers': 'الجزائر العاصمة', 'Boumerdas': 'بومرداس', 'Oran': 'وهران', 'Tébessa': 'تبسة', 'Constantine': 'قسنطينة', 'Biskra': 'بسكرة',
+        'Sétif': 'سطيف', 'Batna': 'باتنة', 'Annaba': 'عنابة', 'Sidi Bel Abbès': 'سيدي بلعباس', 'Blida': 'البليدة', 'Tiaret': 'تيارت',
+        'Chlef': 'الشلف', 'Bordj Bou Arreridj': 'برج بوعريريج', 'Bejaïa': 'بجاية', 'Skikda': 'سكيكدة', 'Souk Ahras': 'سوق أهراس', 'Djelfa': 'الجلفة',
+        'Mascara': 'معسكر', 'Jijel': 'جيجل', 'Médéa': 'المدية', 'Tizi Ouzou': 'تيزي وزو', 'Béchar': 'بشار', 'El Oued': 'الوادي', 'Tlemcen': 'تلمسان',
+        'Relizane': 'غليزان', 'Mostaganem': 'مستغانم', 'Ouargla': 'ورقلة', 'El Eulma': 'العلمة', 'Saïda': 'سعيدة', 'Guelma': 'قالمة',
+        'Aïn Oussera': 'عين وسارة', 'Khenchela': 'خنشلة', 'Laghouat': 'الأغواط', 'Aïn Beïda': 'عين البيضاء'},
+ 'TN': {'Tunis': 'تونس', 'Sfax': 'صفاقس', 'Sousse': 'سوسة', 'Kairouan': 'القيروان', 'Bizerte': 'بنزرت', 'Gabès': 'قابس', 'Ariana': 'أريانة',
+        'Kasserine': 'القصرين', 'Gafsa': 'قفصة', 'La Goulette': 'حلق الوادي', 'Zarzis': 'جرجيس', 'Ben Arous': 'بن عروس', 'Monastir': 'المنستير',
+        'Al Marsá': 'المرسى', 'Msaken': 'مساكن', 'Houmt El Souk': 'حومة السوق (جربة)', 'Tataouine': 'تطاوين', 'El Hamma': 'الحامة', 'Medenine': 'مدنين',
+        'Béja': 'باجة', 'Nabeul': 'نابل', 'Hammamet': 'الحمامات', 'Jendouba': 'جندوبة', 'El Kef': 'الكاف', 'Hammam-Lif': 'حمام الأنف',
+        'Menzel Bourguiba': 'منزل بورقيبة', 'Mahdia': 'المهدية', 'Radès': 'رادس', 'Manouba': 'منوبة', 'Grombalia': 'قرمبالية', 'Zaghouan': 'زغوان',
+        'Siliana': 'سليانة', 'Tozeur': 'توزر', 'Sidi Bouzid': 'سيدي بوزيد', 'Kebili': 'قبلي'},
+ 'LY': {'Tripoli': 'طرابلس', 'Benghazi': 'بنغازي', 'Mişrātah': 'مصراتة', 'Tarhuna': 'ترهونة', 'Al Khums': 'الخمس', 'Az Zāwīyah': 'الزاوية',
+        'Ajdabiya': 'أجدابيا', 'Al Ajaylat': 'العجيلات', 'Sabhā': 'سبها', 'Sirte': 'سرت', 'Tobruk': 'طبرق', 'Zliten': 'زليتن', 'Şabrātah': 'صبراتة',
+        'Tagiura': 'تاجوراء', 'Al Marj': 'المرج', 'Gharyan': 'غريان', 'Darnah': 'درنة', 'Al Bayḑā’': 'البيضاء'},
+ 'EG': {'Cairo': 'القاهرة', 'Alexandria': 'الإسكندرية', 'Giza': 'الجيزة', 'Port Said': 'بورسعيد', 'Suez': 'السويس', 'Al Maḩallah al Kubrá': 'المحلة الكبرى',
+        'Luxor': 'الأقصر', 'Asyūţ': 'أسيوط', 'Al Manşūrah': 'المنصورة', 'Tanda': 'طنطا', 'Al Fayyūm': 'الفيوم', 'Zagazig': 'الزقازيق',
+        'Ismailia': 'الإسماعيلية', 'Kafr ad Dawwār': 'كفر الدوار', 'Aswan': 'أسوان', 'Qinā': 'قنا', 'Ḩalwān': 'حلوان', 'Damanhūr': 'دمنهور',
+        'Al Minyā': 'المنيا', 'Sohag': 'سوهاج', 'New Cairo': 'القاهرة الجديدة', 'Banī Suwayf': 'بني سويف', 'Shibīn al Kawm': 'شبين الكوم',
+        'Banhā': 'بنها', 'Kafr ash Shaykh': 'كفر الشيخ', 'Mallawī': 'ملوي', 'Idfū': 'إدفو', 'Bilbays': 'بلبيس', 'Arish': 'العريش', 'Jirjā': 'جرجا',
+        'Disūq': 'دسوق', 'Qalyūb': 'قليوب', 'Akhmīm': 'أخميم'},
+ 'MR': {'Nouakchott': 'نواكشوط', 'Nouadhibou': 'نواذيبو', 'Néma': 'النعمة', 'Kaédi': 'كيهيدي', 'Rosso': 'روصو', 'Kiffa': 'كيفة',
+        'Zouerate': 'ازويرات', 'Atar': 'أطار', 'Sélibaby': 'سيليبابي'},
+ 'SD': {'Khartoum': 'الخرطوم', 'Omdurman': 'أم درمان', 'Nyala': 'نيالا', 'Port Sudan': 'بورتسودان', 'Kassala': 'كسلا', 'El Obeid': 'الأبيض',
+        'Al Qadarif': 'القضارف', 'Kosti': 'كوستي', 'Wad Medani': 'ود مدني', 'El Daein': 'الضعين', 'El Fasher': 'الفاشر', 'Singa': 'سنجة',
+        'Ad-Damazin': 'الدمازين', 'Geneina': 'الجنينة', 'Rabak': 'ربك', 'Sinnar': 'سنار', 'Atbara': 'عطبرة', 'An Nuhūd': 'النهود'},
+ 'SO': {'Mogadishu': 'مقديشو', 'Hargeysa': 'هرجيسا', 'Berbera': 'بربرة', 'Kismayo': 'كسمايو', 'Marka': 'مركة', 'Baidoa': 'بيدوا',
+        'Burao': 'برعو', 'Bosaso': 'بوصاصو', 'Afgooye': 'أفجوي', 'Gaalkacyo': 'جالكعيو', 'Laascaanood': 'لاسعانود', 'Garoowe': 'جروي',
+        'Beledweyne': 'بلدوين', 'Jawhar': 'جوهر', 'Jilib': 'جلب', 'Baardheere': 'بارديري', 'Ceerigaabo': 'عيرجابو', 'Luuq': 'لوق',
+        'Hobyo': 'هوبيو', 'Dhuusamarreeb': 'طوسمريب', 'Xuddur': 'حدر', 'Buulobarde': 'بولوبردي', 'Jalalaqsi': 'جلالقسي'},
+ 'DJ': {'Djibouti': 'جيبوتي', "'Ali Sabieh": 'علي صبيح', 'Tadjourah': 'تاجورة', 'Obock': 'أبخ', 'Dikhil': 'دخيل'},
+ 'KM': {'Moroni': 'موروني', 'Moutsamoudou': 'موتسامودو', 'Fomboni': 'فومبوني', 'Domoni': 'دوموني'},
+}
+# مدن ناقصة فـ GeoNames (إحداثيات وسط المدينة تقريبية) — الصومال: المقاطعات اللي فيها موثقين
+EXTRA = {
+ 'TN': {'Grombalia': [36.600, 10.500]},
+ 'SO': {'Balcad': [2.359, 45.386], 'Guriceel': [5.310, 45.880], 'Cadaado': [6.140, 46.620], 'Beled Hawo': [3.920, 41.870],
+        'Warsheekh': [2.300, 45.800], 'Diinsoor': [2.410, 42.980], 'Baraawe': [1.110, 44.030], 'Buuhoodle': [8.230, 46.330],
+        'Caabudwaaq': [6.140, 46.390], 'Raage Ceelle': [2.570, 45.980], 'Wanlaweyn': [2.619, 44.894], 'Qardho': [9.500, 49.090]},
+}
+AR['SO'].update({'Balcad': 'بلعد', 'Guriceel': 'جوريعيل', 'Cadaado': 'عدادو', 'Beled Hawo': 'بلد حاوو', 'Warsheekh': 'ورشيخ',
+                 'Diinsoor': 'دينسور', 'Baraawe': 'براوة', 'Buuhoodle': 'بوهودلي', 'Caabudwaaq': 'عابودواق', 'Raage Ceelle': 'راجي عيلي', 'Wanlaweyn': 'ونلوين', 'Qardho': 'قردو'})
+
+cities, keyOf = {}, {}
+for cc in COUNTRIES:
+    if cc == 'MA': continue  # المغرب: المدن ديال notaries-data.js (v332)
+    C = {}
+    for name, lat, lng, pop in top.get(cc, []):
+        if name in AR[cc]: C[name.lower()] = [AR[cc][name], lat, lng, name]
+    for name, (lat, lng) in EXTRA.get(cc, {}).items(): C.setdefault(name.lower(), [AR[cc][name], lat, lng, name])
+    miss = [n for n in AR[cc] if n.lower() not in C]
+    if miss: raise SystemExit(f'{cc}: مدن بلا إحداثيات: {miss}')
+    cities[cc] = dict(sorted(C.items(), key=lambda kv: kv[1][0]))
+    keyOf[cc] = {v[0]: k for k, v in C.items()}
+
+def intl(cc, d):
+    d = re.sub(r'\D', '', d or '')
+    code = COUNTRIES[cc][4]
+    if d.startswith('00'): d = d[2:]
+    if d.startswith(code) and len(d) > 9: d = d[len(code):]
+    d = d.lstrip('0')
+    if not d: return ''
+    # التجميع حسب البلاد: تونس 2-3-3، الصومال 2-3-4، جزر القمر 3-2-2
+    grp = {'TN': (2, 3, 3), 'SO': (2, 3, 4), 'KM': (3, 2, 2)}.get(cc, (2, 3, 3))
+    parts, i = [], 0
+    for n in grp:
+        if i < len(d): parts.append(d[i:i + n]); i += n
+    if i < len(d): parts.append(d[i:])
+    return '+' + code + ' ' + ' '.join(parts)
+MOBILE = {'TN': r'^[2459]', 'SO': r'^(6|7|90)', 'KM': r'^3'}
+def is_mob(cc, tel):
+    d = re.sub(r'\D', '', tel)[len(COUNTRIES[cc][4]):]
+    return bool(re.match(MOBILE[cc], d))
+
+notaries = {}
+# 🇹🇳 تونس — المحكمة ← المدينة، ولا المدينة المكتوبة فالعنوان إلا كانت معروفة
+TN_COURT = {'تونس': 'tunis', 'تونس2': 'tunis', 'تونس 2': 'tunis', 'أريانة': 'ariana', 'اريانة': 'ariana', 'بن عروس': 'ben arous', 'منوبة': 'manouba',
+            'بنزرت': 'bizerte', 'باجة': 'béja', 'قرمبالية': 'grombalia', 'نابل': 'nabeul', 'زغوان': 'zaghouan', 'الكاف': 'el kef', 'جندوبة': 'jendouba',
+            'سليانة': 'siliana', 'القصرين': 'kasserine', 'سوسة': 'sousse', 'سوسة2': 'sousse', 'القيروان': 'kairouan', 'القيراون': 'kairouan',
+            'المنستير': 'monastir', 'المهدية': 'mahdia', 'صفاقس1': 'sfax', 'صفاقس2': 'sfax', 'صفاقس 1': 'sfax', 'صفاقس 2': 'sfax', 'قفصة': 'gafsa',
+            'توزر': 'tozeur', 'سيدي بوزيد': 'sidi bouzid', 'قابس': 'gabès', 'قبلي': 'kebili', 'مدنين': 'medenine', 'تطاوين': 'tataouine'}
+tn_names = sorted(((v[0].split(' (')[0], k) for k, v in cities['TN'].items()), key=lambda x: -len(x[0]))
+L, seen = [], set()
+for r in raw['TN']['rows']:
+    ck = TN_COURT.get(r['court']) or TN_COURT.get(r['circ'].split(' و ')[0])
+    if not ck: raise SystemExit(f"TN: محكمة ما معروفاش: {r['court']} / {r['circ']}")
+    for nm, k in tn_names:
+        if re.search(r'(^|\s)' + re.escape(nm) + r'(\s|$)', r['addr']): ck = k; break
+    tels = [intl('TN', t) for t in r['tels'] if len(t) == 8]
+    mob = next((t for t in tels if is_mob('TN', t)), '')
+    key = (r['name'], tels[0] if tels else r['addr'])
+    if key in seen: continue
+    seen.add(key)
+    c = cities['TN'][ck]
+    L.append([r['name'], ck, tels[0] if tels else '', r['addr'], '', c[1], c[2], 0, mob])
+notaries['TN'] = {'src': raw['TN']['src'], 'org': 'وزارة العدل التونسية — جدول عدول الإشهاد', 'list': L}
+
+# 🇸🇴 الصومال — بنادر ← مقديشو، والباقي بالمقاطعة
+SO_D = {'balcad': 'balcad', 'baydhabo': 'baidoa', 'guriceel': 'guriceel', 'jowhar': 'jawhar', 'hobyo': 'hobyo', 'cadaado': 'cadaado',
+        'dhuusamareeb': 'dhuusamarreeb', 'dhusamareeb': 'dhuusamarreeb', 'gaalkacyo': 'gaalkacyo', 'beledweyne': 'beledweyne', 'beladweyne': 'beledweyne',
+        'baladweyne': 'beledweyne', 'boosaaso': 'bosaso', 'garoowe': 'garoowe', 'kismaayo': 'kismayo', 'buuloburdo': 'buulobarde', 'warsheekh': 'warsheekh',
+        'diinsoor': 'diinsoor', 'xudur': 'xuddur', 'baraawe': 'baraawe', 'caabudwaaq': 'caabudwaaq', 'cabudwaaq': 'caabudwaaq', 'beled-xaawo': 'beled hawo',
+        'buuhoodle': 'buuhoodle', 'raage-ceelle': 'raage ceelle', 'jalalaqsi': 'jalalaqsi', 'luuq': 'luuq', 'afgooye': 'afgooye', 'ceelasha': 'afgooye', 'sh/dhexe': 'jawhar', 'bandiirad': 'dhuusamarreeb', 'baxdo': 'dhuusamarreeb',
+        'gedo': 'luuq', 'wisil': 'hobyo', 'balanbale': 'caabudwaaq', 'wanlaweyn': 'wanlaweyn', 'qardho': 'qardho'}
+L = []
+for r in raw['SO']['rows']:
+    code, owner, office, tel, mail, state, dist = r[0], r[1], r[2], r[3], r[4], r[5], r[6]
+    if r[7] != 'Active': continue
+    office = re.sub(r'\s*Code:.*$', '', office).strip()
+    d = dist.lower()
+    ck = 'mogadishu' if 'banaadir' in state.lower() else next((v for k, v in SO_D.items() if k in d), None)
+    if not ck:
+        print('SO: مقاطعة بلا مدينة ← مقديشو:', state, dist); ck = 'mogadishu'
+    c = cities['SO'][ck]
+    t = intl('SO', tel)
+    L.append([f'{office} — {owner}' if office and office.lower() != owner.lower() else owner, ck, t, f'{dist}، {state.replace("Gobolka ", "")}', mail if '@' in mail else '',
+              c[1], c[2], 0, t if t and is_mob('SO', t) else ''])
+notaries['SO'] = {'src': raw['SO']['src'], 'org': 'وزارة العدل الصومالية — سجل الموثقين المعتمدين', 'list': L}
+
+# 🇰🇲 جزر القمر — الجزيرة ← المدينة الكبيرة
+L = []
+for r in raw['KM']['rows']:
+    name, rest = r[0], r[1:]
+    tel = next((x for x in rest if re.search(r'\d{3}', x) and '@' not in x), '')
+    mail = next((x for x in rest if '@' in x), '')
+    place = next((x for x in reversed(rest) if x not in (tel, mail)), '')
+    p = place.lower()
+    ck = 'fomboni' if ('moheli' in p or 'mohéli' in p) else 'moutsamoudou' if 'anjouan' in p else 'moroni'
+    c = cities['KM'][ck]
+    t = intl('KM', tel)
+    L.append([name.title(), ck, t, place, mail, c[1], c[2], 0, t if t and is_mob('KM', t) else ''])
+notaries['KM'] = {'src': raw['KM']['src'], 'org': 'الغرفة الوطنية للموثقين بجزر القمر', 'list': L}
+
+for cc, v in notaries.items():
+    v['list'].sort(key=lambda x: (cities[cc][x[1]][0], x[0])); v['n'] = len(v['list'])
+data = {'at': raw.get('at') or datetime.date.today().isoformat(),
+        'countries': {k: {'ar': v[0], 'lat': v[1], 'q': v[2], 'flag': v[3], 'code': v[4], 'nq': v[5], 'who': WHO.get(k, 'الموثقين')} for k, v in COUNTRIES.items()},
+        'cities': cities, 'notaries': notaries}
+js = ('// 🌍 v334: الدول العربية فإفريقيا — المدن والموثقين (مولّد بـ tools/notaries/build_africa.py — ما تبدلوش باليد)\n'
+      '// المصادر: وزارة العدل التونسية، وزارة العدل الصومالية، الغرفة الوطنية للموثقين بجزر القمر. المدن © GeoNames (CC-BY 4.0).\n'
+      'window.W777_WORLD = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+(ROOT / 'docs/bureau/world-data.js').write_text(js, encoding='utf-8')
+print({k: len(v) for k, v in cities.items()}, {k: v['n'] for k, v in notaries.items()}, f'{len(js.encode()) // 1024} KB')
