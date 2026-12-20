@@ -39,7 +39,7 @@ const ROWS = [
     if ((await p.$eval('#svc-priv', e => e.getAttribute('aria-checked'))) !== 'true') bad.push('old should default private');
     // الأعضاء ما عندهمش زر النشر
     await p.goto(BASE + '#/work/a_member/new'); await p.waitForSelector('#wkf'); if (await p.$('#svc-priv')) bad.push('member has publish switch');
-    await p.goto(BASE + '#/associations'); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('member: no cards'));
+    await p.goto(BASE + '#/associations/svc'); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('member: no cards'));
     await p.close();
   }
   {
@@ -51,7 +51,7 @@ const ROWS = [
       if (/w777_catalog/.test(u)) return r.fulfill({ json: [] });
       return r.fulfill({ status: 204, body: '' }); });
     await p.goto(BASE + '?gate=visit'); await p.waitForSelector('#demo-bar'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { location.hash = '#/associations'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
+    await p.evaluate(() => { location.hash = '#/associations/svc'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
     const cards = await p.$$eval('.svc-card', a => a.map(x => x.textContent));
     if (cards.length !== 2 || !/المساهمة: 180\D?000 درهم للعضو/.test(cards[0]) || !/مشروع سكني/.test(cards[0]) || !/الميزانية: 5\D?000\D?000/.test(cards[1]) || !/حاجة/.test(cards[1])) bad.push('cards ' + cards.map(c => c.slice(0, 90)).join(' | '));
     await p.click('.svc-card'); await p.waitForSelector('.modal');

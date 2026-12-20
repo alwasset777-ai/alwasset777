@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v332'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v333'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -8573,20 +8573,14 @@
     // 🛍️ v278: المنتجات والخدمات كتبان حتى للزوار (بلا حساب)
     // 📍 v332: الموثقون ← أول حاجة لائحة كل الموثقين فالمغرب من الأقرب (حتى للزوار)
     if (kind === 'notary' && (!parts[1] || parts[1] === 'near')) return viewNotaryNear(K, query);
-    if (kind === 'notary' && parts[1] === 'svc' && !syOn()) return viewServices(kind, secHead(K.ic, K.ar, '', ntNearTabs(K), 'svc', K.route), query);
+    // 📍 v333: التشطيب، المقاولات، الجمعيات ← «القريبين مني» حسب الحرفة (خريطة Google على المكان ديال المستعمل)
+    if (NEAR_Q[kind] && (!parts[1] || parts[1] === 'near')) return viewNearby(kind, K, query);
+    if ((kind === 'notary' || NEAR_Q[kind]) && parts[1] === 'svc' && !syOn()) return viewServices(kind, secHead(K.ic, K.ar, '', kindTabs(kind, K), 'svc', K.route), query);
     if (SV && (!parts[1] || parts[1] === 'svc') && (EMBED || !window.W777_SYNC || !window.W777_SYNC.isOn())) return viewServices(kind, `<div class="page-head"><h1>${K.ic} ${esc(K.ar)}</h1></div>`, query);
     if (!await netGate(K.ar, K.ic, kind === 'agency')) return;
     if (kind === 'agency' && parts[1] === 'p') return viewNetProp(parts[2], decodeURIComponent(parts[3] || ''));
     if (K.priv && S.role !== 'admin' && S.kind !== kind) { location.hash = '#/agencies'; return; }
-    const tabs = kind === 'notary' ? ntNearTabs(K) : []; // v332: الموثقون كيبداو بـ«📍 كل الموثقين»
-    if (kind !== 'notary') {
-    if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
-    if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
-    if (SV) tabs.unshift(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : kind === 'association' ? '🏘️ المشاريع والحاجات' : '🛍️ المنتجات والخدمات']);
-    if (!K.priv || S.role === 'admin') tabs.push(['dir', '📇 الدليل']);
-    if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
-    else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
-    }
+    const tabs = kindTabs(kind, K); // v332/v333: الموثقون والتشطيب والمقاولات والجمعيات كيبداو بـ«📍»
     const tab = pickTab(tabs, parts[1] || (SV && kind === 'investor' ? 'svc' : ''), kind === 'notary' && S.kind === 'notary' ? 'inbox' : SV ? 'svc' : kind === 'agency' || kind === 'investor' ? '' : K.priv && S.role !== 'admin' ? 'me' : 'dir');
     const sub = kind === 'investor' ? 'المستثمرون كيحطّو الميزانية ديالهم (تمويل، شراكة، شراء ولا كراء طويل) وكيزيدو العقارات ديالهم فـ «العقارات».'
       : kind === 'notary' ? 'كل موثق كيتقترح أوتوماتيكيا مع العقارات القريبة ليه، وكيوصلو الاستشارات وطلبات توثيق العقود مباشرة.'
@@ -8602,17 +8596,87 @@
     return viewNetProps(head, query);
   }
 
-  // 📍 v332: «كل الموثقين فالمغرب» — الدليل الرسمي (CNONM، notaires-data.js) مرتبين من الأقرب: بالـ GPS ولا بالمدينة
-  function ntNearTabs(K) {
-    const tabs = [['near', '📍 كل الموثقين'], ['svc', '🛍️ المنتجات والخدمات']];
-    if (syOn()) {
-      tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
-      tabs.push(['dir', '📇 المشتركين']);
-      if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']); else if (S.kind === 'notary') tabs.push(['me', K.ic + ' حسابي']);
-    }
+  // التبويبات ديال كل فئة (v332: الموثقون كيبداو بـ«📍 كل الموثقين»، v333: التشطيب/المقاولات/الجمعيات بـ«📍 القريبين مني»)
+  function kindTabs(kind, K) {
+    const SV = SVC_KINDS.includes(kind), tabs = [];
+    if (kind === 'notary') tabs.push(['near', '📍 كل الموثقين']);
+    else if (NEAR_Q[kind]) tabs.push(['near', '📍 القريبين مني']);
+    if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
+    if (SV) tabs.push(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : kind === 'association' ? '🏘️ المشاريع والحاجات' : '🛍️ المنتجات والخدمات']);
+    if (!syOn() && (kind === 'notary' || NEAR_Q[kind])) return tabs;
+    if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
+    if (!K.priv || S.role === 'admin') tabs.push(['dir', kind === 'notary' || NEAR_Q[kind] ? '📇 المشتركين' : '📇 الدليل']);
+    if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
+    else if (S.kind === kind) tabs.push(['me', K.ic + ' حسابي']);
     return tabs;
   }
+  const ntNearTabs = K => kindTabs('notary', K);
+  // 📍 v333: الحرف لكل فئة ← البحث فخريطة Google قريب من المستعمل (ما كنسخوش معلومات Google: الخريطة كتتحل عندهم)
+  const NEAR_Q = {
+    finishing: [['🪟', 'الألومنيوم', 'menuiserie aluminium'], ['🪚', 'النجارة (الخشب)', 'menuiserie bois'], ['🖌️', 'الصباغة', 'peintre bâtiment'],
+      ['🧱', 'الجبس والديكور', 'plâtrier décoration plafond'], ['🔲', 'الزليج والرخام', 'carrelage zellige marbre'], ['🚿', 'الترصيص (البلومبي)', 'plombier'],
+      ['💡', 'الكهرباء', 'électricien bâtiment'], ['⚒️', 'الحديد (الفيرونري)', 'ferronnerie'], ['🔍', 'الزجاج', 'vitrerie miroiterie'],
+      ['🪵', 'الباركي', 'parquet'], ['💧', 'العزل والتسرب', 'étanchéité isolation'], ['🍳', 'المطابخ', 'cuisine équipée'],
+      ['❄️', 'التكييف', 'climatisation'], ['🚪', 'الأبواب والنوافذ', 'portes fenêtres'], ['🏪', 'مواد البناء', 'matériaux de construction'], ['🛋️', 'الديكور الداخلي', 'décoration intérieure']],
+    contractor: [['🏗️', 'شركات البناء (BTP)', 'entreprise BTP construction'], ['🏠', 'بناء الفيلات والدور', 'construction villa'], ['🧰', 'أشغال التهيئة والترميم', 'rénovation travaux'],
+      ['🚧', 'الأشغال العمومية والطرق', 'travaux publics'], ['📐', 'المهندسين المعماريين', 'architecte'], ['🧮', 'مكاتب الدراسات', 'bureau d\'études BET'],
+      ['📏', 'المهندسين الطبوغرافيين', 'géomètre topographe'], ['🔬', 'مختبرات البناء', 'laboratoire BTP'], ['🚜', 'كراء آلات البناء', 'location engins chantier'], ['🏢', 'المنعشين العقاريين', 'promoteur immobilier']],
+    association: [['🏘️', 'الجمعيات والوداديات السكنية', 'amicale habitat'], ['🤝', 'التعاونيات السكنية', 'coopérative d\'habitat'], ['🏢', 'السانديك (اتحاد الملاك)', 'syndic copropriété'], ['🏗️', 'السكن الاقتصادي', 'logement économique']],
+  };
   const NT_PAGE = 60;
+  async function viewNearby(kind, K, query) {
+    const sub = kind === 'finishing' ? 'اختار الحرفة ← كتبان ليك المحلات والحرفيين القريبين منك فالخريطة، بالهاتف والطريق.'
+      : kind === 'contractor' ? 'اختار النوع ← كتبان ليك شركات البناء والمهندسين القريبين منك فالخريطة، بالهاتف والطريق.'
+        : 'الجمعيات والتعاونيات السكنية والسانديك القريبين منك فالخريطة.';
+    const head = secHead(K.ic, K.ar, sub, kindTabs(kind, K), 'near', K.route);
+    main().innerHTML = head + '<div class="card card-pad muted">⏳ …</div>';
+    if (!window.W777_NOTARIES) { try { await loadScript('notaries-data.js'); } catch (e) { /* المدن من الدليل؛ بلاها البحث بالاسم */ } }
+    if (!$('#main .page-head')) return;
+    const C = (window.W777_NOTARIES && window.W777_NOTARIES.cities) || {}, cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar'));
+    const byAr = s => { const n = norm(s || ''); return n ? cityKeys.find(k => norm(C[k][0]) === n || norm(k) === n) || '' : ''; };
+    let pos = null; try { pos = JSON.parse(sessionStorage.getItem('w777_nt_pos') || 'null'); } catch (e) { /* */ }
+    let city = ''; try { city = localStorage.getItem('w777_nt_city') || ''; } catch (e) { /* */ }
+    if (!C[city]) city = byAr((S.agency && S.agency.city) || S.settings.officeCity || '');
+    const Q = NEAR_Q[kind];
+    main().innerHTML = head + `
+      <div class="card card-pad nt-bar">
+        <div class="btn-row"><button class="btn gold" id="nb-gps" type="button">📍 استعمل موقعي (الأقرب ليا)</button><span class="muted" id="nb-from"></span></div>
+        <form id="nb-f" class="form-grid" style="margin-top:10px">
+          ${fSelect('city', 'المدينة', [{ v: '', l: '—' }, ...cityKeys.map(k => ({ v: k, l: C[k][0] }))], city, { noEmpty: true })}
+          ${fInput('q', 'ولا كتب شنو كتقلب', '', { ph: 'مثلاً: ألومنيوم، صباغ، فيلا…' })}
+        </form>
+      </div>
+      <div class="nb-grid" id="nb-grid">${Q.map((x, i) => `<a class="nb-t" data-i="${i}" target="_blank" rel="noopener" href="#"><span class="nb-ic">${x[0]}</span><b>${esc(x[1])}</b><small>🗺️ القريبين منك</small></a>`).join('')}</div>
+      <div class="btn-row" style="margin:12px 0"><a class="btn sm" href="#/${K.route}/svc">${kind === 'association' ? '🏘️ المشاريع والحاجات فالتطبيق' : '🛍️ المنتجات والخدمات ديال المشتركين'}</a><a class="btn sm" href="#/ask">🛎️ صيفط طلب ← يتصلو بيك</a></div>
+      <p class="muted nt-src">ℹ️ الخريطة كتتحل فـGoogle Maps: الأسماء، الهواتف، التقييمات والطريق ديما محيّنين. واش نتا ${esc(K.one)}؟ <a href="./?gate=1">سجّل فالتطبيق مجاناً</a> باش تبان هنا للمشتركين.</p>`;
+    const cap = k => k.replace(/\b\w/g, c => c.toUpperCase());
+    const url = q => pos ? `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${pos.lat.toFixed(5)},${pos.lng.toFixed(5)},14z`
+      : 'https://www.google.com/maps/search/' + encodeURIComponent(q + (city ? ' ' + cap(city) : '') + ' Maroc');
+    const draw = () => {
+      if (!$('#nb-grid')) return;
+      const v = collect($('#nb-f')); city = v.city || '';
+      try { localStorage.setItem('w777_nt_city', city); } catch (e) { /* */ }
+      $('#nb-from').textContent = pos ? '✓ قريب من موقعك' : city ? `فـ${C[city][0]} — ولا ضغط «استعمل موقعي» للأقرب بالضبط` : 'اختار المدينة ولا ضغط «استعمل موقعي»';
+      $$('#nb-grid .nb-t').forEach(a => { a.href = url(Q[+a.dataset.i][2]); });
+    };
+    $('#nb-f').onsubmit = e => {
+      e.preventDefault(); const q = (collect($('#nb-f')).q || '').trim();
+      if (q) window.open(url(q), '_blank', 'noopener');
+    };
+    $('#nb-f [name=city]').addEventListener('change', () => { pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } draw(); });
+    const gps = quiet => {
+      if (!navigator.geolocation) { if (!quiet) toast('تحديد الموقع غير مدعوم فهاد الجهاز'); return; }
+      if (!quiet) $('#nb-from').textContent = '⏳ جاري تحديد الموقع…';
+      navigator.geolocation.getCurrentPosition(p => {
+        pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        try { sessionStorage.setItem('w777_nt_pos', JSON.stringify(pos)); } catch (e) { /* */ }
+        draw();
+      }, () => { if (!quiet && $('#nb-from')) $('#nb-from').textContent = 'تعذّر تحديد الموقع — اختار المدينة'; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+    };
+    $('#nb-gps').onclick = () => gps(false);
+    draw();
+    if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(true); }).catch(() => { /* */ });
+  }
   async function viewNotaryNear(K, query) {
     const head = secHead(K.ic, K.ar, 'كل الموثقين فالمغرب من الدليل الرسمي، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
     main().innerHTML = head + '<div class="card card-pad muted">⏳ كيتحمّل دليل الموثقين…</div>';
@@ -14495,6 +14559,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v333: ['📍 «شركات التشطيب» و«المقاولات» و«الجمعيات السكنية» كيبداو بـ«القريبين مني»: اختار الحرفة (ألومنيوم، نجارة، صباغة، زليج…) ← كيبانو ليك القريبين منك فالخريطة بالهاتف والطريق'],
     v332: ['📜 «الموثقون» ولات كتبدا بلائحة كل الموثقين فالمغرب (1759 من الدليل الرسمي)، مرتبين من الأقرب ليك', '📍 «استعمل موقعي» ولا اختار المدينة ← المسافة مع كل موثق، وزر «🗺️ الطريق فالخريطة»، والهاتف والإيميل'],
     v331: ['🧹 سطر «مجموعة الوسيط» فالرئيسية ولا بلا «مشترك جديد» و«المستثمرون» (باقيين فالنافذة والقائمة الجانبية)'],
     v330: ['🔊 منير كيسلّم عليك بالصوت من أول لمسة فالتطبيق (مرة فالنهار)، وملي تضغط على راسو', '⚡ كيبدا يهضر أسرع (أقل من ثانية ونص)', '🧍 الجسم 3D أوضح: ضوء استوديو، ثوب البدلة، وكيدور شوية مع الوجه'],

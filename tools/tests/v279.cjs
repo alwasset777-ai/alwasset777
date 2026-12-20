@@ -42,7 +42,7 @@ const ROWS = [
     const s1 = posts[posts.length - 1] || {};
     if (s1.kind !== 'contractor' || (s1.data || {}).title !== 'بناء عمارة R+4' || (s1.data || {}).isCert || (s1.photos || []).length !== 1) bad.push('svc publish ' + JSON.stringify(s1).slice(0, 250));
     // التبويب
-    await p.goto(BASE + '#/contractors'); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('member: no cards'));
+    await p.goto(BASE + '#/contractors/svc'); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('member: no cards'));
     if ((await p.$$eval('.svc-card', a => a.length)) !== 2) bad.push('cert counted as card');
     await p.close();
   }
@@ -57,7 +57,7 @@ const ROWS = [
       if (/w777_catalog/.test(u)) return r.fulfill({ json: [] });
       return r.fulfill({ status: 204, body: '' }); });
     await p.goto(BASE + '?gate=visit'); await p.waitForSelector('#demo-bar'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { location.hash = '#/contractors'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
+    await p.evaluate(() => { location.hash = '#/contractors/svc'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
     const cards = await p.$$eval('.svc-card', a => a.map(x => x.textContent));
     if (cards.length !== 2 || !/مصنفة/.test(cards[0]) || /مصنفة/.test(cards[1])) bad.push('badge ' + cards.map(c => c.slice(0, 60)).join(' | '));
     await p.click('.svc-card'); await p.waitForSelector('.modal .svc-cert').catch(() => bad.push('no cert in modal'));
