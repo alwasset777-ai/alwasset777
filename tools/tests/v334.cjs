@@ -12,7 +12,7 @@ const SHOT = process.env.SHOT;
     // 1) الموثقين: المغرب افتراضياً، 10 دول فالقائمة
     await p.goto(BASE + '#/notaries'); await p.waitForSelector('.nt-card', { timeout: 20000 });
     out.cc = await p.$$eval('#nt-f [name=cc] option', a => a.map(x => x.value));
-    if (out.cc.length !== 10 || out.cc[0] !== 'MA' || (await p.$eval('#nt-f [name=cc]', s => s.value)) !== 'MA') bad.push('cc list ' + out.cc);
+    if (out.cc.length < 10 || out.cc.slice(0, 10).join() !== 'MA,DZ,TN,LY,EG,MR,SD,SO,DJ,KM' || out.cc[0] !== 'MA' || (await p.$eval('#nt-f [name=cc]', s => s.value)) !== 'MA') bad.push('cc list ' + out.cc);
     out.ma = await p.$eval('#nt-list p', x => x.textContent);
     // 2) تونس: عدول الإشهاد من وزارة العدل
     await p.selectOption('#nt-f [name=cc]', 'TN'); await p.waitForFunction(() => /وزارة العدل التونسية/.test(document.querySelector('#nt-src').textContent), null, { timeout: 15000 }).catch(() => bad.push('TN src'));

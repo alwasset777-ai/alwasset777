@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v334'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v335'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -8625,8 +8625,15 @@
     association: [['🏘️', 'الجمعيات والوداديات السكنية', 'amicale habitat', 'جمعية إسكان', 'housing association'], ['🤝', 'التعاونيات السكنية', 'coopérative d\'habitat', 'تعاونية إسكان', 'housing cooperative'], ['🏢', 'السانديك (اتحاد الملاك)', 'syndic copropriété', 'اتحاد ملاك', 'property management'], ['🏗️', 'السكن الاقتصادي', 'logement économique', 'إسكان اجتماعي', 'affordable housing']],
   };
   // 🌍 v334: البلاد + المدن ديالها (المغرب من notaries-data.js، الباقي من world-data.js)
-  const NT_CC = ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM'];
-  const NT_CC_AR = { MA: 'المغرب', DZ: 'الجزائر', TN: 'تونس', LY: 'ليبيا', EG: 'مصر', MR: 'موريتانيا', SD: 'السودان', SO: 'الصومال', DJ: 'جيبوتي', KM: 'جزر القمر' };
+  // v335: + غرب ووسط إفريقيا (23 دولة) — المجموعات فخانة «البلاد»
+  const NT_GROUPS = [['🌙 الدول العربية فإفريقيا', ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM']],
+    ['🌍 غرب إفريقيا', ['SN', 'ML', 'NE', 'BF', 'CI', 'GN', 'GW', 'GM', 'SL', 'LR', 'GH', 'TG', 'BJ', 'NG', 'CV']],
+    ['🌍 وسط إفريقيا', ['CM', 'TD', 'CF', 'GA', 'CG', 'CD', 'GQ', 'ST']]];
+  const NT_CC = NT_GROUPS.flatMap(g => g[1]);
+  const NT_CC_AR = { MA: 'المغرب', DZ: 'الجزائر', TN: 'تونس', LY: 'ليبيا', EG: 'مصر', MR: 'موريتانيا', SD: 'السودان', SO: 'الصومال', DJ: 'جيبوتي', KM: 'جزر القمر',
+    SN: 'السنغال', ML: 'مالي', NE: 'النيجر', BF: 'بوركينا فاسو', CI: 'ساحل العاج', GN: 'غينيا', GW: 'غينيا بيساو', GM: 'غامبيا', SL: 'سيراليون', LR: 'ليبيريا',
+    GH: 'غانا', TG: 'الطوغو', BJ: 'البنين', NG: 'نيجيريا', CV: 'الرأس الأخضر', CM: 'الكاميرون', TD: 'التشاد', CF: 'إفريقيا الوسطى', GA: 'الغابون',
+    CG: 'الكونغو', CD: 'الكونغو الديمقراطية', GQ: 'غينيا الاستوائية', ST: 'ساو تومي وبرينسيب' };
   const ccFlag = cc => String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
   function ntCountry() {
     let cc = ''; try { cc = localStorage.getItem('w777_nt_cc') || ''; } catch (e) { /* */ }
@@ -8657,7 +8664,7 @@
     all.forEach(([cc, g]) => g && Object.values(g.C).forEach(c => { const d = kmBetween([pos.lat, pos.lng], [c[1], c[2]]); if (!best || d < best[1]) best = [cc, d]; }));
     return best && best[1] < 400 ? best[0] : '';
   }
-  const ccSelect = cc => fSelect('cc', 'البلاد', NT_CC.map(c => ({ v: c, l: ccFlag(c) + ' ' + NT_CC_AR[c] })), cc, { noEmpty: true });
+  const ccSelect = cc => fSelect('cc', 'البلاد', [], cc, { noEmpty: true, groups: NT_GROUPS.map(g => ({ label: g[0], items: g[1].map(c => ({ v: c, l: ccFlag(c) + ' ' + NT_CC_AR[c] })) })) });
   const NT_PAGE = 60;
   async function viewNearby(kind, K, query) {
     const sub = kind === 'finishing' ? 'اختار الحرفة ← كتبان ليك المحلات والحرفيين القريبين منك فالخريطة، بالهاتف والطريق.'
@@ -8729,8 +8736,7 @@
     if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(true); }).catch(() => { /* */ });
   }
   async function viewNotaryNear(K, query) {
-    const head = cc0 => secHead(K.ic, K.ar, cc0 === 'MA' ? 'كل الموثقين فالمغرب من الدليل الرسمي، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.'
-      : 'الموثقين القريبين منك فالبلاد اللي اخترتي، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
+    const head = () => secHead(K.ic, K.ar, 'الموثقين فـ33 دولة إفريقية من الدلائل الرسمية، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
     let cc = ntCountry();
     main().innerHTML = head(cc) + '<div class="card card-pad muted">⏳ كيتحمّل دليل الموثقين…</div>';
     let G = await ntGeo(cc);
@@ -14645,6 +14651,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v335: ['🌍 «الموثقون» و«القريبين مني» ولاو فـ33 دولة إفريقية: زدنا 15 دولة ديال غرب إفريقيا و8 ديال الوسط (السنغال، ساحل العاج، نيجيريا، الكاميرون…)', '📜 دلائل رسمية جديدة: 178 موثق فساحل العاج، 98 فالسنغال، 81 فالطوغو، 58 فالنيجر، 45 فغينيا، 12 فإفريقيا الوسطى'],
     v334: ['🌍 الموثقين و«القريبين مني» ولاو فـ10 دول: المغرب، الجزائر، تونس، ليبيا، مصر، موريتانيا، السودان، الصومال، جيبوتي، جزر القمر — اختار البلاد ولا ضغط «استعمل موقعي»', '📜 دلائل رسمية جديدة: 1162 عدل إشهاد فتونس، 382 موثق فالصومال، 53 فجزر القمر'],
     v333: ['📍 «شركات التشطيب» و«المقاولات» و«الجمعيات السكنية» كيبداو بـ«القريبين مني»: اختار الحرفة (ألومنيوم، نجارة، صباغة، زليج…) ← كيبانو ليك القريبين منك فالخريطة بالهاتف والطريق'],
     v332: ['📜 «الموثقون» ولات كتبدا بلائحة كل الموثقين فالمغرب (1759 من الدليل الرسمي)، مرتبين من الأقرب ليك', '📍 «استعمل موقعي» ولا اختار المدينة ← المسافة مع كل موثق، وزر «🗺️ الطريق فالخريطة»، والهاتف والإيميل'],
