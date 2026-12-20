@@ -40,14 +40,14 @@ const SHOT = process.env.SHOT;
     await p.selectOption('#nt-f [name=cc]', 'EG'); await p.waitForSelector('#nt-gmap', { timeout: 8000 }).catch(() => bad.push('EG gmap'));
     await p.selectOption('#nt-f [name=city]', 'alexandria'); await p.waitForTimeout(200);
     const eg = decodeURIComponent(await p.$eval('#nt-gmap', a => a.href).catch(() => ''));
-    if (!/الشهر العقاري/.test(eg) || !/Alexandria/.test(eg) || !/Egypt/.test(eg)) bad.push('EG link ' + eg);
+    if (!/الشهر العقاري/.test(eg) || !/الإسكندرية/.test(eg) || !/Egypt/.test(eg)) bad.push('EG link ' + eg);
     if (SHOT) await p.screenshot({ path: SHOT + '/nt-eg.png' });
     // 5) «القريبين مني» كتبع نفس البلاد (مصر ← البحث بالعربية)
     await p.goto(BASE + '#/finishing'); await p.waitForSelector('.nb-t', { timeout: 20000 });
     if ((await p.$eval('#nb-f [name=cc]', s => s.value)) !== 'EG') bad.push('nearby cc');
     await p.selectOption('#nb-f [name=city]', 'cairo'); await p.waitForTimeout(200);
     const h = decodeURIComponent(await p.$eval('.nb-t', a => a.href));
-    if (!/ألوميتال/.test(h) || !/Cairo/.test(h) || !/Egypt/.test(h)) bad.push('EG nearby ' + h);
+    if (!/ألوميتال/.test(h) || !/القاهرة/.test(h) || !/Egypt/.test(h)) bad.push('EG nearby ' + h);
     // الصومال ← بالإنجليزية، الجزائر ← بالفرنسية
     await p.selectOption('#nb-f [name=cc]', 'SO'); await p.waitForTimeout(400);
     const so = decodeURIComponent(await p.$eval('.nb-t', a => a.href));

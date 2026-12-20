@@ -15,6 +15,9 @@ top.update(json.load(open(ROOT / 'tools/notaries/cities-africa2.json')))
 # 🌍 v336: المرحلة 3 (شرق وجنوب إفريقيا) — الدلائل: رواندا، زيمبابوي، موريشيوس، مدغشقر (raw-africa3.json)
 raw3 = json.load(open(ROOT / 'tools/notaries/raw-africa3.json'))
 top.update(json.load(open(ROOT / 'tools/notaries/cities-africa3.json')))
+# 🌙 v337: الدول العربية فآسيا — الدليل: البحرين (وزارة العدل، الموثقين الخاصين المرخصين، raw-asia1.json)
+raw4 = json.load(open(ROOT / 'tools/notaries/raw-asia1.json'))
+top.update(json.load(open(ROOT / 'tools/notaries/cities-asia1.json')))
 
 # الدول: الاسم، الاسم اللاتيني (للبحث فالخريطة)، لغة البحث فـGoogle Maps، العلم، رمز الهاتف، وشنو كيوثّق العقود
 COUNTRIES = {
@@ -55,16 +58,35 @@ COUNTRIES = {
   'ZM': ['زامبيا', 'Zambia', 'en', '🇿🇲', '260', 'notary public'], 'MW': ['مالاوي', 'Malawi', 'en', '🇲🇼', '265', 'notary public'],
   'MZ': ['موزمبيق', 'Mozambique', 'en', '🇲🇿', '258', 'notário'], 'AO': ['أنغولا', 'Angola', 'en', '🇦🇴', '244', 'cartório notarial'],
   'LS': ['ليسوتو', 'Lesotho', 'en', '🇱🇸', '266', 'notary public'], 'SZ': ['إسواتيني', 'Eswatini', 'en', '🇸🇿', '268', 'notary public'],
+  # v337: الدول العربية فآسيا (البحث فالخريطة بالعربية)
+  'SA': ['السعودية', 'السعودية', 'ar', '🇸🇦', '966', 'موثق'], 'AE': ['الإمارات', 'الإمارات', 'ar', '🇦🇪', '971', 'كاتب عدل'],
+  'QA': ['قطر', 'قطر', 'ar', '🇶🇦', '974', 'توثيق'], 'KW': ['الكويت', 'الكويت', 'ar', '🇰🇼', '965', 'توثيق'],
+  'BH': ['البحرين', 'البحرين', 'ar', '🇧🇭', '973', 'موثق'], 'OM': ['عُمان', 'عمان', 'ar', '🇴🇲', '968', 'كاتب بالعدل'],
+  'YE': ['اليمن', 'اليمن', 'ar', '🇾🇪', '967', 'أمين شرعي'], 'JO': ['الأردن', 'الأردن', 'ar', '🇯🇴', '962', 'كاتب العدل'],
+  'LB': ['لبنان', 'لبنان', 'ar', '🇱🇧', '961', 'كاتب العدل'], 'SY': ['سوريا', 'سوريا', 'ar', '🇸🇾', '963', 'كاتب العدل'],
+  'IQ': ['العراق', 'العراق', 'ar', '🇮🇶', '964', 'كاتب العدل'], 'PS': ['فلسطين', 'فلسطين', 'ar', '🇵🇸', '970', 'كاتب العدل'],
 }
+# v337: الدليل الرسمي على الإنترنت (للدول اللي اللائحة ديالها ما كتتنسخش ولا ما كايناش مفتوحة) ← زر فالتطبيق
+DIR = {'SA': ['https://mwathiq.sa/MowathiqenSearch/MowathiqenSearchIndex', 'دليل الموثقين المرخّصين — وزارة العدل السعودية'],
+       'AE': ['https://www.dc.gov.ae/PublicServices/PrivateNotaryOffices.aspx?lang=ar', 'الكتّاب العدل الخاصون — محاكم دبي'],
+       'QA': ['https://sak.gov.qa/map.html', 'مكاتب التسجيل والتوثيق — وزارة العدل القطرية'],
+       'KW': ['https://www.moj.gov.kw/AR/pages/DeptDisplay.aspx?I=58', 'إدارة التوثيق — وزارة العدل الكويتية'],
+       'OM': ['https://www.sjc.gov.om/', 'الكاتب بالعدل — المجلس الأعلى للقضاء بعُمان'],
+       'JO': ['https://moj.gov.jo/EN/List/Notary_Public_Guide', 'دليل مكاتب كاتب العدل — وزارة العدل الأردنية'],
+       'IQ': ['https://www.moj.gov.iq/notary/', 'دائرة الكتّاب العدول — وزارة العدل العراقية'],
+       'PS': ['https://www.moj.ps/site/adel/serviceDetails/28', 'كاتب العدل — وزارة العدل الفلسطينية']}
 # المنطقة (المجموعات فخانة «البلاد»)
 REGION = {**{k: 'ar' for k in ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM']},
           **{k: 'west' for k in ['SN', 'ML', 'NE', 'BF', 'CI', 'GN', 'GW', 'GM', 'SL', 'LR', 'GH', 'TG', 'BJ', 'NG', 'CV']},
           **{k: 'central' for k in ['CM', 'TD', 'CF', 'GA', 'CG', 'CD', 'GQ', 'ST']},
           **{k: 'east' for k in ['ET', 'ER', 'KE', 'UG', 'TZ', 'RW', 'BI', 'SS', 'SC', 'MU', 'MG']},
-          **{k: 'south' for k in ['ZA', 'NA', 'BW', 'ZW', 'ZM', 'MW', 'MZ', 'AO', 'LS', 'SZ']}}
+          **{k: 'south' for k in ['ZA', 'NA', 'BW', 'ZW', 'ZM', 'MW', 'MZ', 'AO', 'LS', 'SZ']},
+          **{k: 'asia' for k in ['SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'YE', 'JO', 'LB', 'SY', 'IQ', 'PS']}}
 # كيفاش كيتسمى الموثق فكل دولة (كيبان فالصفحة)
 WHO = {'DZ': 'الموثقين', 'TN': 'عدول الإشهاد', 'LY': 'محرري العقود', 'EG': 'مكاتب الشهر العقاري والتوثيق', 'MR': 'الموثقين',
-       'SD': 'المحامين الموثقين', 'SO': 'الموثقين', 'DJ': 'الموثقين', 'KM': 'الموثقين'}
+       'SD': 'المحامين الموثقين', 'SO': 'الموثقين', 'DJ': 'الموثقين', 'KM': 'الموثقين',
+       'AE': 'الكتّاب العدل', 'QA': 'مكاتب التوثيق', 'KW': 'مكاتب التوثيق', 'OM': 'الكتّاب بالعدل', 'YE': 'الأمناء الشرعيين',
+       'JO': 'مكاتب كاتب العدل', 'LB': 'الكتّاب العدل', 'SY': 'الكتّاب العدل', 'IQ': 'دوائر الكتّاب العدول', 'PS': 'الكتّاب العدل'}
 
 # الأسماء العربية (GeoNames ← العربية). اللي ماشي هنا ما كيدخلش (الأحياء والضواحي محيّدين عمداً)
 AR = {
@@ -111,6 +133,7 @@ EXTRA = {
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa2.json')))
 EXTRA['SN'] = {'Mbour': [14.420, -16.960], 'Rufisque': [14.715, -17.273], 'Diamniadio': [14.720, -17.180]}
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa3.json')))
+AR.update(json.load(open(ROOT / 'tools/notaries/ar-asia1.json')))
 EXTRA['MG'] = {'Vatomandry': [-19.333, 48.983]}
 EXTRA['ZA'] = {'Sandton': [-26.107, 28.057]}
 # رواندا: مقر كل مقاطعة (تقريبي)
@@ -147,13 +170,13 @@ def intl(cc, d):
     # الباقي حسب الطول: 8 ← 2-2-2-2، 9 ← 2-3-2-2، 10 ← 2-2-2-2-2، 7 ← 3-2-2
     # v336: رواندا 3-3-3، مدغشقر 2-2-3-2، موريشيوس 3-4 (الثابت) ولا 4-4 (المحمول)
     grp = {'TN': (2, 3, 3), 'SO': (2, 3, 4), 'KM': (3, 2, 2), 'GN': (3, 2, 2, 2), 'RW': (3, 3, 3), 'MG': (2, 2, 3, 2),
-           'MU': (4, 4) if len(d) == 8 else (3, 4)}.get(cc) or {7: (3, 2, 2), 8: (2, 2, 2, 2), 9: (2, 3, 2, 2), 10: (2, 2, 2, 2, 2)}.get(len(d), (2, 3, 3))
+           'MU': (4, 4) if len(d) == 8 else (3, 4), 'BH': (4, 4)}.get(cc) or {7: (3, 2, 2), 8: (2, 2, 2, 2), 9: (2, 3, 2, 2), 10: (2, 2, 2, 2, 2)}.get(len(d), (2, 3, 3))
     parts, i = [], 0
     for n in grp:
         if i < len(d): parts.append(d[i:i + n]); i += n
     if i < len(d): parts.append(d[i:])
     return '+' + code + ' ' + ' '.join(parts)
-MOBILE = {'TN': r'^[2459]', 'SO': r'^(6|7|90)', 'KM': r'^3', 'SN': r'^7', 'NE': r'^[89]', 'CI': r'^0[157]', 'GN': r'^6', 'TG': r'^[79]', 'CF': r'^7', 'RW': r'^7', 'MU': r'^5', 'MG': r'^3'}
+MOBILE = {'TN': r'^[2459]', 'SO': r'^(6|7|90)', 'KM': r'^3', 'SN': r'^7', 'NE': r'^[89]', 'CI': r'^0[157]', 'GN': r'^6', 'TG': r'^[79]', 'CF': r'^7', 'RW': r'^7', 'MU': r'^5', 'MG': r'^3', 'BH': r'^3'}
 def is_mob(cc, tel):
     d = re.sub(r'\D', '', tel)[len(COUNTRIES[cc][4]):]
     return bool(re.match(MOBILE[cc], d))
@@ -279,13 +302,35 @@ for cc in ORG3:
         L.append([name, ck, tels[0] if tels else '', addr, mail if '@' in mail else '', c[1], c[2], 0, mob])
     notaries[cc] = {'src': raw3[cc]['src'], 'org': ORG3[cc], 'list': L}
 
+# 🇧🇭 v337: البحرين — العنوان بالعربية ← المنطقة ولا رقم المجمع (2xx المحرق، 8xx مدينة عيسى، 9xx الرفاع، 12xx مدينة حمد)، والباقي المنامة
+BH_W = [('مدينة عيسى', 'madīnat ‘īsá'), ('مدينة حمد', 'madīnat ḩamad'), ('المحرق', 'al muharraq'), ('البسيتين', 'al muharraq'), ('عراد', 'al muharraq'),
+        ('الحد', 'al ḩadd'), ('الرفاع', 'ar rifā‘'), ('سترة', 'sitrah'), ('جدحفص', 'jidd ḩafş')]
+L, seen = [], set()
+for r in raw4['BH']['rows']:
+    a = r['address'].strip(' -')
+    ck = next((k for w, k in BH_W if w in a), None)
+    if not ck:
+        m = re.search(r'مجمع\s*(\d{3,4})', a)
+        b = int(m.group(1)) if m else 0
+        ck = 'al muharraq' if 200 <= b < 300 else 'madīnat ‘īsá' if 800 <= b < 900 else 'ar rifā‘' if 900 <= b < 1000 else 'madīnat ḩamad' if 1200 <= b < 1300 else 'manama'
+    tels = []
+    for p in r['phones']:
+        t = intl('BH', p)
+        if len(re.sub(r'\D', '', t)) == 11 and t not in tels: tels.append(t)
+    tels.sort(key=lambda t: not is_mob('BH', t))  # المحمول أولاً (واتساب)
+    name = r['name'].strip()
+    if name in seen: continue
+    seen.add(name); c = cities['BH'][ck]
+    L.append([name, ck, tels[0] if tels else '', a if a != '-' else '', r['email'] if '@' in r['email'] else '', c[1], c[2], 0, next((t for t in tels if is_mob('BH', t)), '')])
+notaries['BH'] = {'src': raw4['BH']['src'], 'org': 'وزارة العدل البحرينية — الموثقون الخاصون المرخّصون', 'list': L}
+
 for cc, v in notaries.items():
     v['list'].sort(key=lambda x: (cities[cc][x[1]][0], x[0])); v['n'] = len(v['list'])
 data = {'at': raw.get('at') or datetime.date.today().isoformat(),
-        'countries': {k: {'ar': v[0], 'lat': v[1], 'q': v[2], 'flag': v[3], 'code': v[4], 'nq': v[5], 'who': WHO.get(k, 'الموثقين'), 'rg': REGION[k]} for k, v in COUNTRIES.items()},
+        'countries': {k: {'ar': v[0], 'lat': v[1], 'q': v[2], 'flag': v[3], 'code': v[4], 'nq': v[5], 'who': WHO.get(k, 'الموثقين'), 'rg': REGION[k], **({'dir': DIR[k]} if k in DIR else {})} for k, v in COUNTRIES.items()},
         'cities': cities, 'notaries': notaries}
-js = ('// 🌍 v334–v336: إفريقيا (الدول العربية، الغرب، الوسط، الشرق والجنوب) — المدن والموثقين (مولّد بـ tools/notaries/build_africa.py — ما تبدلوش باليد)\n'
-      '// المصادر: وزارة العدل التونسية، وزارة العدل الصومالية، الغرفة الوطنية للموثقين بجزر القمر، غرف الموثقين بالسنغال والنيجر وساحل العاج وغينيا والطوغو، وزارة العدل بإفريقيا الوسطى، وزارة العدل برواندا، هيئة المحامين بزيمبابوي، موثقو موريشيوس، الغرفة الوطنية للموثقين بمدغشقر. المدن © GeoNames (CC-BY 4.0).\n'
+js = ('// 🌍 v334–v337: إفريقيا كاملة + الدول العربية فآسيا — المدن والموثقين (مولّد بـ tools/notaries/build_africa.py — ما تبدلوش باليد)\n'
+      '// المصادر: وزارة العدل التونسية، وزارة العدل الصومالية، الغرفة الوطنية للموثقين بجزر القمر، غرف الموثقين بالسنغال والنيجر وساحل العاج وغينيا والطوغو، وزارة العدل بإفريقيا الوسطى، وزارة العدل برواندا، هيئة المحامين بزيمبابوي، موثقو موريشيوس، الغرفة الوطنية للموثقين بمدغشقر، وزارة العدل البحرينية. المدن © GeoNames (CC-BY 4.0).\n'
       'window.W777_WORLD = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 (ROOT / 'docs/bureau/world-data.js').write_text(js, encoding='utf-8')
 print({k: len(v) for k, v in cities.items()}, {k: v['n'] for k, v in notaries.items()}, f'{len(js.encode()) // 1024} KB')
