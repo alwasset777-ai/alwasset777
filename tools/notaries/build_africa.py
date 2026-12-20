@@ -12,6 +12,9 @@ top = json.load(open(ROOT / 'tools/notaries/cities-africa1.json'))
 # 🌍 v335: المرحلة 2 (غرب ووسط إفريقيا) — الدلائل: السنغال، النيجر، ساحل العاج، غينيا، الطوغو، إفريقيا الوسطى (raw-africa2.json)
 raw2 = json.load(open(ROOT / 'tools/notaries/raw-africa2.json'))
 top.update(json.load(open(ROOT / 'tools/notaries/cities-africa2.json')))
+# 🌍 v336: المرحلة 3 (شرق وجنوب إفريقيا) — الدلائل: رواندا، زيمبابوي، موريشيوس، مدغشقر (raw-africa3.json)
+raw3 = json.load(open(ROOT / 'tools/notaries/raw-africa3.json'))
+top.update(json.load(open(ROOT / 'tools/notaries/cities-africa3.json')))
 
 # الدول: الاسم، الاسم اللاتيني (للبحث فالخريطة)، لغة البحث فـGoogle Maps، العلم، رمز الهاتف، وشنو كيوثّق العقود
 COUNTRIES = {
@@ -39,11 +42,26 @@ COUNTRIES = {
   'CF': ['إفريقيا الوسطى', 'Centrafrique', 'fr', '🇨🇫', '236', 'notaire'], 'GA': ['الغابون', 'Gabon', 'fr', '🇬🇦', '241', 'notaire'],
   'CG': ['الكونغو', 'Congo Brazzaville', 'fr', '🇨🇬', '242', 'notaire'], 'CD': ['الكونغو الديمقراطية', 'RD Congo', 'fr', '🇨🇩', '243', 'notaire'],
   'GQ': ['غينيا الاستوائية', 'Guinea Ecuatorial', 'en', '🇬🇶', '240', 'notario'], 'ST': ['ساو تومي وبرينسيب', 'São Tomé', 'en', '🇸🇹', '239', 'cartório notarial'],
+  # v336: شرق إفريقيا
+  'ET': ['إثيوبيا', 'Ethiopia', 'en', '🇪🇹', '251', 'notary'], 'ER': ['إريتريا', 'Eritrea', 'en', '🇪🇷', '291', 'notary public'],
+  'KE': ['كينيا', 'Kenya', 'en', '🇰🇪', '254', 'notary public'], 'UG': ['أوغندا', 'Uganda', 'en', '🇺🇬', '256', 'notary public'],
+  'TZ': ['تنزانيا', 'Tanzania', 'en', '🇹🇿', '255', 'notary public'], 'RW': ['رواندا', 'Rwanda', 'en', '🇷🇼', '250', 'notary'],
+  'BI': ['بوروندي', 'Burundi', 'fr', '🇧🇮', '257', 'notaire'], 'SS': ['جنوب السودان', 'South Sudan', 'en', '🇸🇸', '211', 'notary public'],
+  'SC': ['سيشل', 'Seychelles', 'en', '🇸🇨', '248', 'notary'], 'MU': ['موريشيوس', 'Maurice', 'fr', '🇲🇺', '230', 'notaire'],
+  'MG': ['مدغشقر', 'Madagascar', 'fr', '🇲🇬', '261', 'notaire'],
+  # v336: جنوب إفريقيا
+  'ZA': ['جنوب إفريقيا', 'South Africa', 'en', '🇿🇦', '27', 'notary public'], 'NA': ['ناميبيا', 'Namibia', 'en', '🇳🇦', '264', 'notary public'],
+  'BW': ['بوتسوانا', 'Botswana', 'en', '🇧🇼', '267', 'notary public'], 'ZW': ['زيمبابوي', 'Zimbabwe', 'en', '🇿🇼', '263', 'notary public'],
+  'ZM': ['زامبيا', 'Zambia', 'en', '🇿🇲', '260', 'notary public'], 'MW': ['مالاوي', 'Malawi', 'en', '🇲🇼', '265', 'notary public'],
+  'MZ': ['موزمبيق', 'Mozambique', 'en', '🇲🇿', '258', 'notário'], 'AO': ['أنغولا', 'Angola', 'en', '🇦🇴', '244', 'cartório notarial'],
+  'LS': ['ليسوتو', 'Lesotho', 'en', '🇱🇸', '266', 'notary public'], 'SZ': ['إسواتيني', 'Eswatini', 'en', '🇸🇿', '268', 'notary public'],
 }
 # المنطقة (المجموعات فخانة «البلاد»)
 REGION = {**{k: 'ar' for k in ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM']},
           **{k: 'west' for k in ['SN', 'ML', 'NE', 'BF', 'CI', 'GN', 'GW', 'GM', 'SL', 'LR', 'GH', 'TG', 'BJ', 'NG', 'CV']},
-          **{k: 'central' for k in ['CM', 'TD', 'CF', 'GA', 'CG', 'CD', 'GQ', 'ST']}}
+          **{k: 'central' for k in ['CM', 'TD', 'CF', 'GA', 'CG', 'CD', 'GQ', 'ST']},
+          **{k: 'east' for k in ['ET', 'ER', 'KE', 'UG', 'TZ', 'RW', 'BI', 'SS', 'SC', 'MU', 'MG']},
+          **{k: 'south' for k in ['ZA', 'NA', 'BW', 'ZW', 'ZM', 'MW', 'MZ', 'AO', 'LS', 'SZ']}}
 # كيفاش كيتسمى الموثق فكل دولة (كيبان فالصفحة)
 WHO = {'DZ': 'الموثقين', 'TN': 'عدول الإشهاد', 'LY': 'محرري العقود', 'EG': 'مكاتب الشهر العقاري والتوثيق', 'MR': 'الموثقين',
        'SD': 'المحامين الموثقين', 'SO': 'الموثقين', 'DJ': 'الموثقين', 'KM': 'الموثقين'}
@@ -92,6 +110,17 @@ EXTRA = {
 }
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa2.json')))
 EXTRA['SN'] = {'Mbour': [14.420, -16.960], 'Rufisque': [14.715, -17.273], 'Diamniadio': [14.720, -17.180]}
+AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa3.json')))
+EXTRA['MG'] = {'Vatomandry': [-19.333, 48.983]}
+EXTRA['ZA'] = {'Sandton': [-26.107, 28.057]}
+# رواندا: مقر كل مقاطعة (تقريبي)
+EXTRA['RW'] = {'Gasabo': [-1.935, 30.118], 'Nyarugenge': [-1.955, 30.060], 'Kicukiro': [-1.985, 30.105], 'Bugesera': [-2.149, 30.093],
+  'Musanze': [-1.500, 29.635], 'Muhanga': [-2.074, 29.757], 'Rubavu': [-1.703, 29.256], 'Huye': [-2.597, 29.739], 'Rwamagana': [-1.949, 30.435],
+  'Gicumbi': [-1.576, 30.067], 'Kayonza': [-1.900, 30.509], 'Kamonyi': [-2.003, 29.896], 'Nyagatare': [-1.298, 30.326], 'Gatsibo': [-1.600, 30.400],
+  'Rusizi': [-2.485, 28.907], 'Nyanza': [-2.352, 29.751], 'Nyamasheke': [-2.317, 29.083], 'Karongi': [-2.060, 29.348], 'Ruhango': [-2.217, 29.783],
+  'Rulindo': [-1.730, 30.050], 'Nyabihu': [-1.633, 29.533], 'Ngoma': [-2.160, 30.543], 'Nyamagabe': [-2.464, 29.574], 'Kirehe': [-2.266, 30.700],
+  'Gakenke': [-1.700, 29.783], 'Gisagara': [-2.603, 29.833], 'Ngororero': [-1.865, 29.623], 'Rutsiro': [-1.950, 29.350], 'Burera': [-1.474, 29.833],
+  'Nyaruguru': [-2.633, 29.567]}
 AR['SO'].update({'Balcad': 'بلعد', 'Guriceel': 'جوريعيل', 'Cadaado': 'عدادو', 'Beled Hawo': 'بلد حاوو', 'Warsheekh': 'ورشيخ',
                  'Diinsoor': 'دينسور', 'Baraawe': 'براوة', 'Buuhoodle': 'بوهودلي', 'Caabudwaaq': 'عابودواق', 'Raage Ceelle': 'راجي عيلي', 'Wanlaweyn': 'ونلوين', 'Qardho': 'قردو'})
 
@@ -116,13 +145,15 @@ def intl(cc, d):
     if not d: return ''
     # التجميع حسب البلاد: تونس 2-3-3، الصومال 2-3-4، جزر القمر 3-2-2
     # الباقي حسب الطول: 8 ← 2-2-2-2، 9 ← 2-3-2-2، 10 ← 2-2-2-2-2، 7 ← 3-2-2
-    grp = {'TN': (2, 3, 3), 'SO': (2, 3, 4), 'KM': (3, 2, 2), 'GN': (3, 2, 2, 2)}.get(cc) or {7: (3, 2, 2), 8: (2, 2, 2, 2), 9: (2, 3, 2, 2), 10: (2, 2, 2, 2, 2)}.get(len(d), (2, 3, 3))
+    # v336: رواندا 3-3-3، مدغشقر 2-2-3-2، موريشيوس 3-4 (الثابت) ولا 4-4 (المحمول)
+    grp = {'TN': (2, 3, 3), 'SO': (2, 3, 4), 'KM': (3, 2, 2), 'GN': (3, 2, 2, 2), 'RW': (3, 3, 3), 'MG': (2, 2, 3, 2),
+           'MU': (4, 4) if len(d) == 8 else (3, 4)}.get(cc) or {7: (3, 2, 2), 8: (2, 2, 2, 2), 9: (2, 3, 2, 2), 10: (2, 2, 2, 2, 2)}.get(len(d), (2, 3, 3))
     parts, i = [], 0
     for n in grp:
         if i < len(d): parts.append(d[i:i + n]); i += n
     if i < len(d): parts.append(d[i:])
     return '+' + code + ' ' + ' '.join(parts)
-MOBILE = {'TN': r'^[2459]', 'SO': r'^(6|7|90)', 'KM': r'^3', 'SN': r'^7', 'NE': r'^[89]', 'CI': r'^0[157]', 'GN': r'^6', 'TG': r'^[79]', 'CF': r'^7'}
+MOBILE = {'TN': r'^[2459]', 'SO': r'^(6|7|90)', 'KM': r'^3', 'SN': r'^7', 'NE': r'^[89]', 'CI': r'^0[157]', 'GN': r'^6', 'TG': r'^[79]', 'CF': r'^7', 'RW': r'^7', 'MU': r'^5', 'MG': r'^3'}
 def is_mob(cc, tel):
     d = re.sub(r'\D', '', tel)[len(COUNTRIES[cc][4]):]
     return bool(re.match(MOBILE[cc], d))
@@ -209,13 +240,52 @@ for cc in ORG:
         L.append([name, ck, tels[0] if tels else '', r['address'], r['email'], c[1], c[2], 0, mob])
     notaries[cc] = {'src': raw2[cc]['src'], 'org': ORG[cc], 'list': L}
 
+# 🌍 v336: المرحلة 3 — رواندا (المقاطعة)، موريشيوس، مدغشقر (المدينة) ← المدينة المكتوبة أولاً من بعد العنوان؛ زيمبابوي ← المدينة من العنوان ولا رمز الإقليم
+CAPITAL.update({'RW': 'nyarugenge', 'ZW': 'harare', 'MU': 'port louis', 'MG': 'antananarivo'})
+ALIAS.update({'RW': {'nyarugeneg': 'nyarugenge', 'muhoza': 'musanze', 'kigali': 'nyarugenge'}, 'MG': {'nosy be': 'hell-ville', 'taolagnaro': 'tôlanaro'},
+              'MU': {'port louis': 'port louis'}})
+ZW_PROV = {'har': 'harare', 'bul': 'bulawayo', 'mid': 'gweru', 'ml': 'mutare', 'msv': 'masvingo', 'mlw': 'chinhoyi', 'mle': 'marondera',
+           'mls': 'gwanda', 'mln': 'lupane', 'mlc': 'bindura'}
+ORG3 = {'RW': 'Ministry of Justice (Rwanda) — Notary Registry', 'ZW': 'Law Society of Zimbabwe — Notaries Public',
+        'MU': "Notaires de l'Île Maurice — notairemaurice.org", 'MG': 'Chambre nationale des notaires de Madagascar'}
+def city_of(cc, *texts):
+    C = cities[cc]; keys = sorted(C, key=lambda k: -len(k))
+    for t in texts:
+        f = ' ' + fold(t) + ' '
+        ck = next((v for a, v in ALIAS.get(cc, {}).items() if ' ' + a + ' ' in f), None) or next((k for k in keys if ' ' + fold(k).strip() + ' ' in f), None)
+        if ck: return ck
+    return None
+for cc in ORG3:
+    C = cities[cc]; L, seen = [], set()
+    for r in raw3[cc]['rows']:
+        addr = (r.get('address') or '').strip()
+        if cc == 'ZW':
+            prov = addr.rsplit(',', 1)[-1].strip().split(' ')[0].lower() if ',' in addr else ''
+            addr = re.sub(r',\s*(Har|Bul|MID|MLW|MLE|MLS|MLN|MLC|ML|MSV)\b.*$', '', addr).strip().strip(',')
+            if addr.upper() == 'ZIMBABWE': addr = ''
+            ck = city_of(cc, addr) or ZW_PROV.get(prov) or CAPITAL[cc]
+            if r.get('firm'): addr = r['firm'] + (' — ' + addr if addr else '')
+        else:
+            ck = city_of(cc, r.get('city') or '', addr) or CAPITAL[cc]
+        phones = [x for p in r.get('phones') or [] for x in re.split(r'\s*(?:/|&|,|;|\bor\b)\s*', p)]
+        tels = [t for t in (intl(cc, p) for p in phones) if len(re.sub(r'\D', '', t)) > len(COUNTRIES[cc][4]) + 6]
+        name = re.sub(r'^(Me|Maître|Maitre|Mr|Mrs|Ms)\.?\s+', '', r['name']).strip()
+        if name.isupper(): name = name.title()
+        key = name.lower()
+        if key in seen: continue
+        seen.add(key); c = C[ck]
+        mob = next((t for t in tels if is_mob(cc, t)), '') if cc in MOBILE else ''
+        mail = r.get('email') or ''
+        L.append([name, ck, tels[0] if tels else '', addr, mail if '@' in mail else '', c[1], c[2], 0, mob])
+    notaries[cc] = {'src': raw3[cc]['src'], 'org': ORG3[cc], 'list': L}
+
 for cc, v in notaries.items():
     v['list'].sort(key=lambda x: (cities[cc][x[1]][0], x[0])); v['n'] = len(v['list'])
 data = {'at': raw.get('at') or datetime.date.today().isoformat(),
         'countries': {k: {'ar': v[0], 'lat': v[1], 'q': v[2], 'flag': v[3], 'code': v[4], 'nq': v[5], 'who': WHO.get(k, 'الموثقين'), 'rg': REGION[k]} for k, v in COUNTRIES.items()},
         'cities': cities, 'notaries': notaries}
-js = ('// 🌍 v334–v335: إفريقيا (الدول العربية، الغرب والوسط) — المدن والموثقين (مولّد بـ tools/notaries/build_africa.py — ما تبدلوش باليد)\n'
-      '// المصادر: وزارة العدل التونسية، وزارة العدل الصومالية، الغرفة الوطنية للموثقين بجزر القمر، غرف الموثقين بالسنغال والنيجر وساحل العاج وغينيا والطوغو، وزارة العدل بإفريقيا الوسطى. المدن © GeoNames (CC-BY 4.0).\n'
+js = ('// 🌍 v334–v336: إفريقيا (الدول العربية، الغرب، الوسط، الشرق والجنوب) — المدن والموثقين (مولّد بـ tools/notaries/build_africa.py — ما تبدلوش باليد)\n'
+      '// المصادر: وزارة العدل التونسية، وزارة العدل الصومالية، الغرفة الوطنية للموثقين بجزر القمر، غرف الموثقين بالسنغال والنيجر وساحل العاج وغينيا والطوغو، وزارة العدل بإفريقيا الوسطى، وزارة العدل برواندا، هيئة المحامين بزيمبابوي، موثقو موريشيوس، الغرفة الوطنية للموثقين بمدغشقر. المدن © GeoNames (CC-BY 4.0).\n'
       'window.W777_WORLD = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 (ROOT / 'docs/bureau/world-data.js').write_text(js, encoding='utf-8')
 print({k: len(v) for k, v in cities.items()}, {k: v['n'] for k, v in notaries.items()}, f'{len(js.encode()) // 1024} KB')

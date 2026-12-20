@@ -12,7 +12,7 @@ const SHOT = process.env.SHOT;
     await p.goto(BASE + '#/notaries'); await p.waitForSelector('.nt-card', { timeout: 20000 });
     out.groups = await p.$$eval('#nt-f [name=cc] optgroup', a => a.map(g => g.label + ':' + g.children.length));
     out.n = await p.$$eval('#nt-f [name=cc] option', a => a.length);
-    if (out.n !== 33 || out.groups.length !== 3) bad.push('cc list ' + out.n + ' ' + out.groups);
+    if (out.n < 33 || out.groups.length < 3 || !/^🌍 وسط إفريقيا:8$/.test(out.groups[2])) bad.push('cc list ' + out.n + ' ' + out.groups);
     for (const [cc, min, re] of [['CI', 150, /Côte d'Ivoire/], ['SN', 80, /Sénégal/], ['TG', 70, /Togo/], ['NE', 50, /Niger/], ['GN', 40, /Guinée/], ['CF', 10, /Centrafrique/]]) {
       await p.selectOption('#nt-f [name=cc]', cc); await p.waitForTimeout(500);
       const src = await p.$eval('#nt-src', x => x.textContent), cnt = parseInt(await p.$eval('#nt-list p', x => x.textContent), 10);
