@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v333'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v334'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -8612,17 +8612,52 @@
   }
   const ntNearTabs = K => kindTabs('notary', K);
   // 📍 v333: الحرف لكل فئة ← البحث فخريطة Google قريب من المستعمل (ما كنسخوش معلومات Google: الخريطة كتتحل عندهم)
+  // كل حرفة: [الأيقونة، الاسم، بحث بالفرنسية، بالعربية، بالإنجليزية] — v334: لغة البحث حسب البلاد (W777_WORLD.countries[cc].q)
   const NEAR_Q = {
-    finishing: [['🪟', 'الألومنيوم', 'menuiserie aluminium'], ['🪚', 'النجارة (الخشب)', 'menuiserie bois'], ['🖌️', 'الصباغة', 'peintre bâtiment'],
-      ['🧱', 'الجبس والديكور', 'plâtrier décoration plafond'], ['🔲', 'الزليج والرخام', 'carrelage zellige marbre'], ['🚿', 'الترصيص (البلومبي)', 'plombier'],
-      ['💡', 'الكهرباء', 'électricien bâtiment'], ['⚒️', 'الحديد (الفيرونري)', 'ferronnerie'], ['🔍', 'الزجاج', 'vitrerie miroiterie'],
-      ['🪵', 'الباركي', 'parquet'], ['💧', 'العزل والتسرب', 'étanchéité isolation'], ['🍳', 'المطابخ', 'cuisine équipée'],
-      ['❄️', 'التكييف', 'climatisation'], ['🚪', 'الأبواب والنوافذ', 'portes fenêtres'], ['🏪', 'مواد البناء', 'matériaux de construction'], ['🛋️', 'الديكور الداخلي', 'décoration intérieure']],
-    contractor: [['🏗️', 'شركات البناء (BTP)', 'entreprise BTP construction'], ['🏠', 'بناء الفيلات والدور', 'construction villa'], ['🧰', 'أشغال التهيئة والترميم', 'rénovation travaux'],
-      ['🚧', 'الأشغال العمومية والطرق', 'travaux publics'], ['📐', 'المهندسين المعماريين', 'architecte'], ['🧮', 'مكاتب الدراسات', 'bureau d\'études BET'],
-      ['📏', 'المهندسين الطبوغرافيين', 'géomètre topographe'], ['🔬', 'مختبرات البناء', 'laboratoire BTP'], ['🚜', 'كراء آلات البناء', 'location engins chantier'], ['🏢', 'المنعشين العقاريين', 'promoteur immobilier']],
-    association: [['🏘️', 'الجمعيات والوداديات السكنية', 'amicale habitat'], ['🤝', 'التعاونيات السكنية', 'coopérative d\'habitat'], ['🏢', 'السانديك (اتحاد الملاك)', 'syndic copropriété'], ['🏗️', 'السكن الاقتصادي', 'logement économique']],
+    finishing: [['🪟', 'الألومنيوم', 'menuiserie aluminium', 'ألوميتال ألمنيوم', 'aluminium windows'], ['🪚', 'النجارة (الخشب)', 'menuiserie bois', 'نجار', 'carpenter'], ['🖌️', 'الصباغة', 'peintre bâtiment', 'دهان نقاش', 'painter'],
+      ['🧱', 'الجبس والديكور', 'plâtrier décoration plafond', 'جبس ديكور', 'gypsum ceiling'], ['🔲', 'الزليج والرخام', 'carrelage zellige marbre', 'سيراميك رخام', 'tiles marble'], ['🚿', 'الترصيص (البلومبي)', 'plombier', 'سباك', 'plumber'],
+      ['💡', 'الكهرباء', 'électricien bâtiment', 'كهربائي', 'electrician'], ['⚒️', 'الحديد (الفيرونري)', 'ferronnerie', 'حداد', 'metal works'], ['🔍', 'الزجاج', 'vitrerie miroiterie', 'زجاج', 'glass'],
+      ['🪵', 'الباركي', 'parquet', 'باركيه', 'parquet flooring'], ['💧', 'العزل والتسرب', 'étanchéité isolation', 'عزل', 'waterproofing'], ['🍳', 'المطابخ', 'cuisine équipée', 'مطابخ', 'kitchens'],
+      ['❄️', 'التكييف', 'climatisation', 'تكييف', 'air conditioning'], ['🚪', 'الأبواب والنوافذ', 'portes fenêtres', 'أبواب وشبابيك', 'doors windows'], ['🏪', 'مواد البناء', 'matériaux de construction', 'مواد بناء', 'building materials'], ['🛋️', 'الديكور الداخلي', 'décoration intérieure', 'ديكور داخلي', 'interior design']],
+    contractor: [['🏗️', 'شركات البناء (BTP)', 'entreprise BTP construction', 'شركة مقاولات', 'construction company'], ['🏠', 'بناء الفيلات والدور', 'construction villa', 'بناء فلل', 'villa construction'], ['🧰', 'أشغال التهيئة والترميم', 'rénovation travaux', 'ترميم تشطيب', 'renovation'],
+      ['🚧', 'الأشغال العمومية والطرق', 'travaux publics', 'مقاولات طرق', 'road construction'], ['📐', 'المهندسين المعماريين', 'architecte', 'مهندس معماري', 'architect'], ['🧮', 'مكاتب الدراسات', 'bureau d\'études BET', 'مكتب استشارات هندسية', 'engineering consultants'],
+      ['📏', 'المهندسين الطبوغرافيين', 'géomètre topographe', 'مساح', 'land surveyor'], ['🔬', 'مختبرات البناء', 'laboratoire BTP', 'مختبر مواد بناء', 'materials testing lab'], ['🚜', 'كراء آلات البناء', 'location engins chantier', 'تأجير معدات بناء', 'construction equipment rental'], ['🏢', 'المنعشين العقاريين', 'promoteur immobilier', 'مطور عقاري', 'real estate developer']],
+    association: [['🏘️', 'الجمعيات والوداديات السكنية', 'amicale habitat', 'جمعية إسكان', 'housing association'], ['🤝', 'التعاونيات السكنية', 'coopérative d\'habitat', 'تعاونية إسكان', 'housing cooperative'], ['🏢', 'السانديك (اتحاد الملاك)', 'syndic copropriété', 'اتحاد ملاك', 'property management'], ['🏗️', 'السكن الاقتصادي', 'logement économique', 'إسكان اجتماعي', 'affordable housing']],
   };
+  // 🌍 v334: البلاد + المدن ديالها (المغرب من notaries-data.js، الباقي من world-data.js)
+  const NT_CC = ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM'];
+  const NT_CC_AR = { MA: 'المغرب', DZ: 'الجزائر', TN: 'تونس', LY: 'ليبيا', EG: 'مصر', MR: 'موريتانيا', SD: 'السودان', SO: 'الصومال', DJ: 'جيبوتي', KM: 'جزر القمر' };
+  const ccFlag = cc => String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+  function ntCountry() {
+    let cc = ''; try { cc = localStorage.getItem('w777_nt_cc') || ''; } catch (e) { /* */ }
+    if (NT_CC.includes(cc)) return cc;
+    let mine = ''; try { mine = isoOf((S.agency && S.agency.country) || '') || ''; } catch (e) { /* */ }
+    return NT_CC.includes(mine) ? mine : 'MA';
+  }
+  const ntSetCountry = cc => { try { localStorage.setItem('w777_nt_cc', cc); localStorage.removeItem('w777_nt_city'); sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } };
+  // المدن ديال البلاد: { ck: [الاسم بالعربية، lat، lng، الاسم اللاتيني] } + اسم البلاد بالحروف اللاتينية للخريطة
+  async function ntGeo(cc) {
+    if (cc === 'MA') {
+      if (!window.W777_NOTARIES) { try { await loadScript('notaries-data.js'); } catch (e) { /* */ } }
+      const C = (window.W777_NOTARIES && window.W777_NOTARIES.cities) || {};
+      return { C, lat: 'Maroc', q: 'fr', nq: 'notaire', who: 'الموثقين', DB: window.W777_NOTARIES || null,
+        latin: k => k.replace(/\b\w/g, c => c.toUpperCase()), src: window.W777_NOTARIES ? { url: window.W777_NOTARIES.src, org: 'دليل الهيئة الوطنية للموثقين بالمغرب', at: window.W777_NOTARIES.at } : null };
+    }
+    if (!window.W777_WORLD) { try { await loadScript('world-data.js'); } catch (e) { /* */ } }
+    const W = window.W777_WORLD; if (!W) return null;
+    const K = W.countries[cc], N = W.notaries[cc];
+    return { C: W.cities[cc] || {}, lat: K.lat, q: K.q, nq: K.nq, who: K.who, DB: N ? { n: N.n, list: N.list } : null,
+      latin: k => (W.cities[cc][k] && W.cities[cc][k][3]) || k, src: N ? { url: N.src, org: N.org, at: W.at } : null };
+  }
+  // الموقع (GPS) ← أقرب مدينة فكل الدول ← البلاد ديالها
+  async function ntCountryOf(pos) {
+    const all = [['MA', await ntGeo('MA')]];
+    for (const cc of NT_CC.slice(1)) all.push([cc, await ntGeo(cc)]);
+    let best = null;
+    all.forEach(([cc, g]) => g && Object.values(g.C).forEach(c => { const d = kmBetween([pos.lat, pos.lng], [c[1], c[2]]); if (!best || d < best[1]) best = [cc, d]; }));
+    return best && best[1] < 400 ? best[0] : '';
+  }
+  const ccSelect = cc => fSelect('cc', 'البلاد', NT_CC.map(c => ({ v: c, l: ccFlag(c) + ' ' + NT_CC_AR[c] })), cc, { noEmpty: true });
   const NT_PAGE = 60;
   async function viewNearby(kind, K, query) {
     const sub = kind === 'finishing' ? 'اختار الحرفة ← كتبان ليك المحلات والحرفيين القريبين منك فالخريطة، بالهاتف والطريق.'
@@ -8630,47 +8665,63 @@
         : 'الجمعيات والتعاونيات السكنية والسانديك القريبين منك فالخريطة.';
     const head = secHead(K.ic, K.ar, sub, kindTabs(kind, K), 'near', K.route);
     main().innerHTML = head + '<div class="card card-pad muted">⏳ …</div>';
-    if (!window.W777_NOTARIES) { try { await loadScript('notaries-data.js'); } catch (e) { /* المدن من الدليل؛ بلاها البحث بالاسم */ } }
+    let cc = ntCountry(), G = await ntGeo(cc);
+    if (!G && cc !== 'MA') { cc = 'MA'; G = await ntGeo('MA'); }
     if (!$('#main .page-head')) return;
-    const C = (window.W777_NOTARIES && window.W777_NOTARIES.cities) || {}, cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar'));
+    let C = G.C, cityKeys = [];
+    const sortKeys = () => { cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar')); };
+    sortKeys();
     const byAr = s => { const n = norm(s || ''); return n ? cityKeys.find(k => norm(C[k][0]) === n || norm(k) === n) || '' : ''; };
     let pos = null; try { pos = JSON.parse(sessionStorage.getItem('w777_nt_pos') || 'null'); } catch (e) { /* */ }
     let city = ''; try { city = localStorage.getItem('w777_nt_city') || ''; } catch (e) { /* */ }
-    if (!C[city]) city = byAr((S.agency && S.agency.city) || S.settings.officeCity || '');
+    if (!C[city]) city = cc === 'MA' ? byAr((S.agency && S.agency.city) || S.settings.officeCity || '') : '';
     const Q = NEAR_Q[kind];
+    const cityOpts = () => [{ v: '', l: '—' }, ...cityKeys.map(k => ({ v: k, l: C[k][0] }))];
     main().innerHTML = head + `
       <div class="card card-pad nt-bar">
         <div class="btn-row"><button class="btn gold" id="nb-gps" type="button">📍 استعمل موقعي (الأقرب ليا)</button><span class="muted" id="nb-from"></span></div>
         <form id="nb-f" class="form-grid" style="margin-top:10px">
-          ${fSelect('city', 'المدينة', [{ v: '', l: '—' }, ...cityKeys.map(k => ({ v: k, l: C[k][0] }))], city, { noEmpty: true })}
+          ${ccSelect(cc)}
+          <div id="nb-city">${fSelect('city', 'المدينة', cityOpts(), city, { noEmpty: true })}</div>
           ${fInput('q', 'ولا كتب شنو كتقلب', '', { ph: 'مثلاً: ألومنيوم، صباغ، فيلا…' })}
         </form>
       </div>
       <div class="nb-grid" id="nb-grid">${Q.map((x, i) => `<a class="nb-t" data-i="${i}" target="_blank" rel="noopener" href="#"><span class="nb-ic">${x[0]}</span><b>${esc(x[1])}</b><small>🗺️ القريبين منك</small></a>`).join('')}</div>
       <div class="btn-row" style="margin:12px 0"><a class="btn sm" href="#/${K.route}/svc">${kind === 'association' ? '🏘️ المشاريع والحاجات فالتطبيق' : '🛍️ المنتجات والخدمات ديال المشتركين'}</a><a class="btn sm" href="#/ask">🛎️ صيفط طلب ← يتصلو بيك</a></div>
       <p class="muted nt-src">ℹ️ الخريطة كتتحل فـGoogle Maps: الأسماء، الهواتف، التقييمات والطريق ديما محيّنين. واش نتا ${esc(K.one)}؟ <a href="./?gate=1">سجّل فالتطبيق مجاناً</a> باش تبان هنا للمشتركين.</p>`;
-    const cap = k => k.replace(/\b\w/g, c => c.toUpperCase());
+    // البحث بلغة البلاد (العربية فمصر وليبيا والسودان، الإنجليزية فالصومال، الفرنسية فالباقي)
+    const qOf = x => G.q === 'ar' ? x[3] : G.q === 'en' ? x[4] : x[2];
     const url = q => pos ? `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${pos.lat.toFixed(5)},${pos.lng.toFixed(5)},14z`
-      : 'https://www.google.com/maps/search/' + encodeURIComponent(q + (city ? ' ' + cap(city) : '') + ' Maroc');
+      : 'https://www.google.com/maps/search/' + encodeURIComponent(q + (city ? ' ' + G.latin(city) : '') + ' ' + G.lat);
     const draw = () => {
       if (!$('#nb-grid')) return;
       const v = collect($('#nb-f')); city = v.city || '';
       try { localStorage.setItem('w777_nt_city', city); } catch (e) { /* */ }
-      $('#nb-from').textContent = pos ? '✓ قريب من موقعك' : city ? `فـ${C[city][0]} — ولا ضغط «استعمل موقعي» للأقرب بالضبط` : 'اختار المدينة ولا ضغط «استعمل موقعي»';
-      $$('#nb-grid .nb-t').forEach(a => { a.href = url(Q[+a.dataset.i][2]); });
+      $('#nb-from').textContent = pos ? '✓ قريب من موقعك' : city ? `فـ${C[city][0]} — ولا ضغط «استعمل موقعي» للأقرب بالضبط` : `${ccFlag(cc)} ${NT_CC_AR[cc]} — اختار المدينة ولا ضغط «استعمل موقعي»`;
+      $$('#nb-grid .nb-t').forEach(a => { a.href = url(qOf(Q[+a.dataset.i])); });
     };
+    const bindCity = () => $('#nb-f [name=city]').addEventListener('change', () => { pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } draw(); });
+    const setCc = async (n, keepPos) => {
+      const g = await ntGeo(n); if (!g || !$('#nb-grid')) return;
+      cc = n; G = g; C = g.C; sortKeys(); city = '';
+      if (!keepPos) ntSetCountry(n); else { try { localStorage.setItem('w777_nt_cc', n); } catch (e) { /* */ } }
+      $('#nb-f [name=cc]').value = n;
+      $('#nb-city').innerHTML = fSelect('city', 'المدينة', cityOpts(), '', { noEmpty: true }); bindCity(); draw();
+    };
+    $('#nb-f [name=cc]').addEventListener('change', e => { pos = null; setCc(e.target.value); });
     $('#nb-f').onsubmit = e => {
       e.preventDefault(); const q = (collect($('#nb-f')).q || '').trim();
       if (q) window.open(url(q), '_blank', 'noopener');
     };
-    $('#nb-f [name=city]').addEventListener('change', () => { pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } draw(); });
+    bindCity();
     const gps = quiet => {
       if (!navigator.geolocation) { if (!quiet) toast('تحديد الموقع غير مدعوم فهاد الجهاز'); return; }
       if (!quiet) $('#nb-from').textContent = '⏳ جاري تحديد الموقع…';
-      navigator.geolocation.getCurrentPosition(p => {
+      navigator.geolocation.getCurrentPosition(async p => {
         pos = { lat: p.coords.latitude, lng: p.coords.longitude };
         try { sessionStorage.setItem('w777_nt_pos', JSON.stringify(pos)); } catch (e) { /* */ }
-        draw();
+        const n = await ntCountryOf(pos);
+        if (n && n !== cc) await setCc(n, true); else draw();
       }, () => { if (!quiet && $('#nb-from')) $('#nb-from').textContent = 'تعذّر تحديد الموقع — اختار المدينة'; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
     };
     $('#nb-gps').onclick = () => gps(false);
@@ -8678,47 +8729,63 @@
     if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(true); }).catch(() => { /* */ });
   }
   async function viewNotaryNear(K, query) {
-    const head = secHead(K.ic, K.ar, 'كل الموثقين فالمغرب من الدليل الرسمي، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
-    main().innerHTML = head + '<div class="card card-pad muted">⏳ كيتحمّل دليل الموثقين…</div>';
-    if (!window.W777_NOTARIES) { try { await loadScript('notaries-data.js'); } catch (e) { /* الرسالة لتحت */ } }
-    const DB = window.W777_NOTARIES;
-    if (!DB || !$('#main .page-head')) { if (!DB) main().innerHTML = head + netErr(new Error('Failed to fetch')); return; }
-    const C = DB.cities, cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar'));
-    const L = DB.list.map((x, i) => ({ i, name: x[0], ck: x[1], tel: x[2], addr: x[3], mail: x[4], g: [x[5], x[6]], exact: !!x[7] }));
+    const head = cc0 => secHead(K.ic, K.ar, cc0 === 'MA' ? 'كل الموثقين فالمغرب من الدليل الرسمي، مرتبين من الأقرب ليك، مع المسافة والطريق فالخريطة.'
+      : 'الموثقين القريبين منك فالبلاد اللي اخترتي، مع المسافة والطريق فالخريطة.', ntNearTabs(K), 'near', K.route);
+    let cc = ntCountry();
+    main().innerHTML = head(cc) + '<div class="card card-pad muted">⏳ كيتحمّل دليل الموثقين…</div>';
+    let G = await ntGeo(cc);
+    if (!$('#main .page-head')) return;
+    if (!G || (cc === 'MA' && !G.DB)) { main().innerHTML = head(cc) + netErr(new Error('Failed to fetch')); return; }
+    let C, cityKeys, L;
+    const load = () => {
+      C = G.C; cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar'));
+      L = G.DB ? G.DB.list.map((x, i) => ({ i, name: x[0], ck: x[1], tel: x[2], addr: x[3], mail: x[4], g: [x[5], x[6]], exact: !!x[7], wa: x[8] })) : [];
+    };
+    load();
     // نقطة البداية: الموقع (GPS) ديال هاد الجلسة، ولا المدينة المختارة، ولا مدينة الحساب
     const byAr = s => { const n = norm(s || ''); return n ? cityKeys.find(k => norm(C[k][0]) === n || norm(k) === n) || '' : ''; };
     let pos = null; try { pos = JSON.parse(sessionStorage.getItem('w777_nt_pos') || 'null'); } catch (e) { /* */ }
     let city = query.city ? byAr(decodeURIComponent(query.city)) : '';
     if (!city) { try { city = localStorage.getItem('w777_nt_city') || ''; } catch (e) { /* */ } }
-    if (!C[city]) city = byAr((S.agency && S.agency.city) || S.settings.officeCity || '');
+    if (!C[city]) city = cc === 'MA' ? byAr((S.agency && S.agency.city) || S.settings.officeCity || '') : '';
     let shown = NT_PAGE;
-    main().innerHTML = head + `
+    const cityOpts = () => [{ v: '', l: ccFlag(cc) + ' كل المدن' }, ...cityKeys.map(k => ({ v: k, l: C[k][0] }))];
+    main().innerHTML = head(cc) + `
       <div class="card card-pad nt-bar">
         <div class="btn-row"><button class="btn gold" id="nt-gps" type="button">📍 استعمل موقعي (الأقرب ليا)</button><span class="muted" id="nt-from"></span></div>
         <form id="nt-f" class="form-grid" style="margin-top:10px">
-          ${fSelect('city', 'المدينة', [{ v: '', l: '🇲🇦 كل المدن' }, ...cityKeys.map(k => ({ v: k, l: C[k][0] }))], city, { noEmpty: true })}
+          ${ccSelect(cc)}
+          <div id="nt-city">${fSelect('city', 'المدينة', cityOpts(), city, { noEmpty: true })}</div>
           ${fInput('q', 'بحث', '', { ph: 'الاسم، الحي، الشارع…' })}
         </form>
-        <p class="muted nt-src" style="margin:8px 0 0">📜 ${DB.n} موثق · المصدر: <a href="${esc(DB.src)}" target="_blank" rel="noopener">دليل الهيئة الوطنية للموثقين بالمغرب</a> (${esc(DB.at)})</p>
+        <p class="muted nt-src" id="nt-src" style="margin:8px 0 0"></p>
       </div>
       <div class="nt-list" id="nt-list"></div>
       <div class="btn-row" style="justify-content:center;margin:12px 0"><button class="btn" id="nt-more" type="button" hidden>⬇️ عرض المزيد</button></div>`;
+    const srcLine = () => {
+      $('#nt-src').innerHTML = G.DB && G.src ? `📜 ${G.DB.n} ${cc === 'TN' ? 'عدل إشهاد' : 'موثق'} · المصدر: <a href="${esc(G.src.url)}" target="_blank" rel="noopener">${esc(G.src.org)}</a> (${esc(G.src.at)})`
+        : `ℹ️ ما لقيناش دليل رسمي مفتوح لـ${esc(G.who)} فـ${NT_CC_AR[cc]} — الزر تحت كيحل الخريطة بالقريبين منك.`;
+    };
+    const mapQ = n => `${G.nq} ${n.name}, ${n.addr}, ${G.latin(n.ck)}, ${G.lat}`;
     const mapUrl = n => n.exact ? `https://www.google.com/maps/dir/?api=1&destination=${n.g[0]},${n.g[1]}`
-      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`Notaire ${n.name}, ${n.addr}, ${n.ck.replace(/\b\w/g, c => c.toUpperCase())}, Maroc`);
+      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQ(n));
     const mob = t => /^(\+?212|0)\s*[67]/.test(String(t || '').trim());
     const card = n => {
-      const km = n.km;
+      const km = n.km, wa = n.wa != null ? n.wa : (n.tel && mob(n.tel) ? n.tel : '');
       return `<div class="card nt-card" data-i="${n.i}">
-        <div class="nt-top"><div class="nt-ic">📜</div><div class="grow"><b>الموثق(ة) ${esc(n.name)}</b>
+        <div class="nt-top"><div class="nt-ic">📜</div><div class="grow"><b>${cc === 'MA' ? 'الموثق(ة) ' : cc === 'TN' ? 'عدل الإشهاد ' : ''}${esc(n.name)}</b>
           <small class="muted">📍 ${esc(C[n.ck][0])}${n.addr ? ' — ' + esc(n.addr) : ''}</small></div>
           ${km != null ? `<div class="nt-km" title="${n.exact && pos ? 'المسافة بالضبط' : 'المسافة تقريبية (وسط المدينة)'}"><b>${kmTxt(km)}</b><small>${n.exact && pos ? 'منك' : 'تقريباً'}</small></div>` : ''}</div>
         <div class="btn-row">
           ${n.tel ? `<a class="btn sm" href="${telLink(n.tel)}">${ic('phone', 15)} <span dir="ltr">${esc(n.tel.replace(/\s+/g, '\u00a0'))}</span></a>` : ''}
           <a class="btn sm gold" target="_blank" rel="noopener" href="${mapUrl(n)}">🗺️ الطريق فالخريطة</a>
-          ${n.tel && mob(n.tel) ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(n.tel)}">${ic('wa', 15)} واتساب</a>` : ''}
+          ${wa ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(wa)}">${ic('wa', 15)} واتساب</a>` : ''}
           ${n.mail ? `<a class="btn sm" href="mailto:${esc(n.mail)}">✉️ إيميل</a>` : ''}
         </div></div>`;
     };
+    // بلا دليل رسمي ← زر الخريطة (القريبين من الموقع ولا من المدينة)
+    const gmapNear = () => pos ? `https://www.google.com/maps/search/${encodeURIComponent(G.nq)}/@${pos.lat.toFixed(5)},${pos.lng.toFixed(5)},14z`
+      : 'https://www.google.com/maps/search/' + encodeURIComponent(G.nq + (city ? ' ' + G.latin(city) : '') + ' ' + G.lat);
     const draw = () => {
       if (!$('#nt-list')) return;
       const v = collect($('#nt-f'));
@@ -8726,25 +8793,44 @@
       try { localStorage.setItem('w777_nt_city', city); } catch (e) { /* */ }
       const from = pos ? [pos.lat, pos.lng] : city ? [C[city][1], C[city][2]] : null;
       $('#nt-from').textContent = pos ? '✓ مرتبين من الأقرب لموقعك' : city ? `مرتبين من الأقرب لوسط ${C[city][0]}` : 'اختار المدينة ولا ضغط «استعمل موقعي» باش يترتبو من الأقرب';
+      srcLine();
+      if (!G.DB) {
+        $('#nt-list').innerHTML = `<div class="card card-pad nt-none"><p>${ccFlag(cc)} <b>${esc(G.who)}</b> فـ${NT_CC_AR[cc]}${city ? ' — ' + esc(C[city][0]) : ''}</p>
+          <a class="btn gold" id="nt-gmap" target="_blank" rel="noopener" href="${gmapNear()}">🗺️ ${esc(G.who)} القريبين منك فالخريطة</a>
+          <p class="muted" style="margin:10px 0 0">الخريطة كتعطيك الأسماء والهواتف والطريق. واش نتا موثق؟ <a href="./?gate=1">سجّل فالتطبيق مجاناً</a> باش تبان هنا.</p></div>`;
+        $('#nt-more').hidden = true; return;
+      }
       const t = tokens(v.q || '');
       let res = L.filter(n => !t.length || hit(norm([n.name, n.addr, n.ck, C[n.ck][0], n.tel].join(' ')), t));
-      // GPS ← كل المغرب من الأقرب؛ المدينة ← غير الموثقين ديالها (والقريبين إلا كانو قلال)
+      // GPS ← كل البلاد من الأقرب؛ المدينة ← غير الموثقين ديالها (والقريبين إلا كانو قلال)
       if (!pos && city) { const inC = res.filter(n => n.ck === city); res = inC.length >= 5 || t.length ? (t.length ? res : inC) : res; }
       res.forEach(n => { n.km = from ? kmBetween(from, n.g) : null; });
       res.sort((a, b) => from ? a.km - b.km : C[a.ck][0].localeCompare(C[b.ck][0], 'ar') || a.name.localeCompare(b.name));
-      $('#nt-list').innerHTML = `<p class="muted" style="margin:4px 2px 10px">${res.length} موثق</p>` + (res.slice(0, shown).map(card).join('') || '<div class="card empty">ما كاين حتى موثق بهاد البحث</div>');
+      $('#nt-list').innerHTML = `<p class="muted" style="margin:4px 2px 10px">${res.length} ${cc === 'TN' ? 'عدل إشهاد' : 'موثق'}</p>` + (res.slice(0, shown).map(card).join('') || '<div class="card empty">ما كاين حتى موثق بهاد البحث</div>');
       $('#nt-more').hidden = res.length <= shown;
     };
     $('#nt-more').onclick = () => { shown += NT_PAGE; draw(); };
-    $$('#nt-f input, #nt-f select').forEach(el => el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { shown = NT_PAGE; if (el.name === 'city') { pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } } draw(); }));
+    const bindCity = () => $('#nt-f [name=city]').addEventListener('change', () => { shown = NT_PAGE; pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } draw(); });
+    const setCc = async (n, keepPos) => {
+      const g = await ntGeo(n); if (!g || !$('#nt-list')) return;
+      cc = n; G = g; load(); city = ''; shown = NT_PAGE;
+      if (!keepPos) ntSetCountry(n); else { try { localStorage.setItem('w777_nt_cc', n); } catch (e) { /* */ } }
+      $('#nt-f [name=cc]').value = n;
+      $('#nt-city').innerHTML = fSelect('city', 'المدينة', cityOpts(), '', { noEmpty: true }); bindCity(); draw();
+    };
+    $('#nt-f [name=cc]').addEventListener('change', e => { pos = null; setCc(e.target.value); });
+    $('#nt-f [name=q]').addEventListener('input', () => { shown = NT_PAGE; draw(); });
+    bindCity();
     $('#nt-f').onsubmit = e => e.preventDefault();
     const gps = (quiet) => {
       if (!navigator.geolocation) { if (!quiet) toast('تحديد الموقع غير مدعوم فهاد الجهاز'); return; }
       if (!quiet) $('#nt-from').textContent = '⏳ جاري تحديد الموقع…';
-      navigator.geolocation.getCurrentPosition(p => {
+      navigator.geolocation.getCurrentPosition(async p => {
         pos = { lat: p.coords.latitude, lng: p.coords.longitude };
         try { sessionStorage.setItem('w777_nt_pos', JSON.stringify(pos)); } catch (e) { /* */ }
-        shown = NT_PAGE; draw();
+        shown = NT_PAGE;
+        const n = await ntCountryOf(pos);
+        if (n && n !== cc) await setCc(n, true); else draw();
       }, () => { if (!quiet && $('#nt-from')) $('#nt-from').textContent = 'تعذّر تحديد الموقع — اختار المدينة'; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
     };
     $('#nt-gps').onclick = () => gps(false);
@@ -14559,6 +14645,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v334: ['🌍 الموثقين و«القريبين مني» ولاو فـ10 دول: المغرب، الجزائر، تونس، ليبيا، مصر، موريتانيا، السودان، الصومال، جيبوتي، جزر القمر — اختار البلاد ولا ضغط «استعمل موقعي»', '📜 دلائل رسمية جديدة: 1162 عدل إشهاد فتونس، 382 موثق فالصومال، 53 فجزر القمر'],
     v333: ['📍 «شركات التشطيب» و«المقاولات» و«الجمعيات السكنية» كيبداو بـ«القريبين مني»: اختار الحرفة (ألومنيوم، نجارة، صباغة، زليج…) ← كيبانو ليك القريبين منك فالخريطة بالهاتف والطريق'],
     v332: ['📜 «الموثقون» ولات كتبدا بلائحة كل الموثقين فالمغرب (1759 من الدليل الرسمي)، مرتبين من الأقرب ليك', '📍 «استعمل موقعي» ولا اختار المدينة ← المسافة مع كل موثق، وزر «🗺️ الطريق فالخريطة»، والهاتف والإيميل'],
     v331: ['🧹 سطر «مجموعة الوسيط» فالرئيسية ولا بلا «مشترك جديد» و«المستثمرون» (باقيين فالنافذة والقائمة الجانبية)'],
