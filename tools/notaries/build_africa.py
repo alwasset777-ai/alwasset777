@@ -18,6 +18,8 @@ top.update(json.load(open(ROOT / 'tools/notaries/cities-africa3.json')))
 # 🌙 v337: الدول العربية فآسيا — الدليل: البحرين (وزارة العدل، الموثقين الخاصين المرخصين، raw-asia1.json)
 raw4 = json.load(open(ROOT / 'tools/notaries/raw-asia1.json'))
 top.update(json.load(open(ROOT / 'tools/notaries/cities-asia1.json')))
+# 🇪🇺 v338: أوروبا الغربية — المدن فقط (الدلائل الرسمية ← زر «📜 الدليل الرسمي»؛ لوائح الموثقين فأوروبا معطيات شخصية محمية بـRGPD ← ما كنسخوهاش)
+top.update(json.load(open(ROOT / 'tools/notaries/cities-europe1.json')))
 
 # الدول: الاسم، الاسم اللاتيني (للبحث فالخريطة)، لغة البحث فـGoogle Maps، العلم، رمز الهاتف، وشنو كيوثّق العقود
 COUNTRIES = {
@@ -65,6 +67,13 @@ COUNTRIES = {
   'YE': ['اليمن', 'اليمن', 'ar', '🇾🇪', '967', 'أمين شرعي'], 'JO': ['الأردن', 'الأردن', 'ar', '🇯🇴', '962', 'كاتب العدل'],
   'LB': ['لبنان', 'لبنان', 'ar', '🇱🇧', '961', 'كاتب العدل'], 'SY': ['سوريا', 'سوريا', 'ar', '🇸🇾', '963', 'كاتب العدل'],
   'IQ': ['العراق', 'العراق', 'ar', '🇮🇶', '964', 'كاتب العدل'], 'PS': ['فلسطين', 'فلسطين', 'ar', '🇵🇸', '970', 'كاتب العدل'],
+  # v338: أوروبا الغربية (الموثق بلغة البلاد فالخريطة؛ الحرف بالفرنسية ولا الإنجليزية)
+  'FR': ['فرنسا', 'France', 'fr', '🇫🇷', '33', 'notaire'], 'ES': ['إسبانيا', 'España', 'en', '🇪🇸', '34', 'notario'],
+  'BE': ['بلجيكا', 'Belgique', 'fr', '🇧🇪', '32', 'notaire'], 'NL': ['هولندا', 'Nederland', 'en', '🇳🇱', '31', 'notaris'],
+  'IT': ['إيطاليا', 'Italia', 'en', '🇮🇹', '39', 'notaio'], 'DE': ['ألمانيا', 'Deutschland', 'en', '🇩🇪', '49', 'Notar'],
+  'PT': ['البرتغال', 'Portugal', 'en', '🇵🇹', '351', 'notário'], 'CH': ['سويسرا', 'Suisse', 'fr', '🇨🇭', '41', 'notaire'],
+  'LU': ['لوكسمبورغ', 'Luxembourg', 'fr', '🇱🇺', '352', 'notaire'], 'AT': ['النمسا', 'Österreich', 'en', '🇦🇹', '43', 'Notar'],
+  'GB': ['المملكة المتحدة', 'United Kingdom', 'en', '🇬🇧', '44', 'notary public'], 'IE': ['أيرلندا', 'Ireland', 'en', '🇮🇪', '353', 'notary public'],
 }
 # v337: الدليل الرسمي على الإنترنت (للدول اللي اللائحة ديالها ما كتتنسخش ولا ما كايناش مفتوحة) ← زر فالتطبيق
 DIR = {'SA': ['https://mwathiq.sa/MowathiqenSearch/MowathiqenSearchIndex', 'دليل الموثقين المرخّصين — وزارة العدل السعودية'],
@@ -74,14 +83,28 @@ DIR = {'SA': ['https://mwathiq.sa/MowathiqenSearch/MowathiqenSearchIndex', 'دل
        'OM': ['https://www.sjc.gov.om/', 'الكاتب بالعدل — المجلس الأعلى للقضاء بعُمان'],
        'JO': ['https://moj.gov.jo/EN/List/Notary_Public_Guide', 'دليل مكاتب كاتب العدل — وزارة العدل الأردنية'],
        'IQ': ['https://www.moj.gov.iq/notary/', 'دائرة الكتّاب العدول — وزارة العدل العراقية'],
-       'PS': ['https://www.moj.ps/site/adel/serviceDetails/28', 'كاتب العدل — وزارة العدل الفلسطينية']}
+       'PS': ['https://www.moj.ps/site/adel/serviceDetails/28', 'كاتب العدل — وزارة العدل الفلسطينية'],
+       # v338: أوروبا — الدلائل الرسمية ديال غرف/هيئات الموثقين
+       'FR': ['https://www.notaires.fr/fr/annuaire-notaires', 'Annuaire des notaires de France — notaires.fr'],
+       'ES': ['https://guianotarial.notariado.org/guianotarial/buscar-notarios', 'Guía Notarial — Consejo General del Notariado'],
+       'BE': ['https://www.notaire.be/notaire/recherchez', 'Trouver un notaire — notaire.be (Fednot)'],
+       'NL': ['https://particulieren.notaris.nl/notariszoeker', 'Notariszoeker — KNB'],
+       'IT': ['https://www.notariato.it/it/trova-notaio/', 'Trova Notaio — Consiglio Nazionale del Notariato'],
+       'DE': ['https://www.notar.de/notarsuche/notarsuche', 'Notarsuche — Bundesnotarkammer'],
+       'PT': ['https://notarios.pt/', 'Ordem dos Notários (Portugal)'],
+       'CH': ['https://snv-fsn.ch/notarin-notar-finden', 'Trouver un notaire — Fédération suisse des notaires'],
+       'LU': ['https://www.notariat.lu/', 'Chambre des notaires du Luxembourg'],
+       'AT': ['https://ihr-notariat.at/notariatsfinder/', 'Notariatsfinder — Österreichische Notariatskammer'],
+       'GB': ['https://www.thenotariessociety.org.uk/', 'The Notaries Society (England & Wales)'],
+       'IE': ['https://www.notarypublic.ie/find-a-notary/', 'Find a Notary — Faculty of Notaries Public in Ireland']}
 # المنطقة (المجموعات فخانة «البلاد»)
 REGION = {**{k: 'ar' for k in ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM']},
           **{k: 'west' for k in ['SN', 'ML', 'NE', 'BF', 'CI', 'GN', 'GW', 'GM', 'SL', 'LR', 'GH', 'TG', 'BJ', 'NG', 'CV']},
           **{k: 'central' for k in ['CM', 'TD', 'CF', 'GA', 'CG', 'CD', 'GQ', 'ST']},
           **{k: 'east' for k in ['ET', 'ER', 'KE', 'UG', 'TZ', 'RW', 'BI', 'SS', 'SC', 'MU', 'MG']},
           **{k: 'south' for k in ['ZA', 'NA', 'BW', 'ZW', 'ZM', 'MW', 'MZ', 'AO', 'LS', 'SZ']},
-          **{k: 'asia' for k in ['SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'YE', 'JO', 'LB', 'SY', 'IQ', 'PS']}}
+          **{k: 'asia' for k in ['SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'YE', 'JO', 'LB', 'SY', 'IQ', 'PS']},
+          **{k: 'europe' for k in ['FR', 'ES', 'BE', 'NL', 'IT', 'DE', 'PT', 'CH', 'LU', 'AT', 'GB', 'IE']}}
 # كيفاش كيتسمى الموثق فكل دولة (كيبان فالصفحة)
 WHO = {'DZ': 'الموثقين', 'TN': 'عدول الإشهاد', 'LY': 'محرري العقود', 'EG': 'مكاتب الشهر العقاري والتوثيق', 'MR': 'الموثقين',
        'SD': 'المحامين الموثقين', 'SO': 'الموثقين', 'DJ': 'الموثقين', 'KM': 'الموثقين',
@@ -134,6 +157,7 @@ AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa2.json')))
 EXTRA['SN'] = {'Mbour': [14.420, -16.960], 'Rufisque': [14.715, -17.273], 'Diamniadio': [14.720, -17.180]}
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa3.json')))
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-asia1.json')))
+AR.update(json.load(open(ROOT / 'tools/notaries/ar-europe1.json')))
 EXTRA['MG'] = {'Vatomandry': [-19.333, 48.983]}
 EXTRA['ZA'] = {'Sandton': [-26.107, 28.057]}
 # رواندا: مقر كل مقاطعة (تقريبي)
@@ -329,7 +353,7 @@ for cc, v in notaries.items():
 data = {'at': raw.get('at') or datetime.date.today().isoformat(),
         'countries': {k: {'ar': v[0], 'lat': v[1], 'q': v[2], 'flag': v[3], 'code': v[4], 'nq': v[5], 'who': WHO.get(k, 'الموثقين'), 'rg': REGION[k], **({'dir': DIR[k]} if k in DIR else {})} for k, v in COUNTRIES.items()},
         'cities': cities, 'notaries': notaries}
-js = ('// 🌍 v334–v337: إفريقيا كاملة + الدول العربية فآسيا — المدن والموثقين (مولّد بـ tools/notaries/build_africa.py — ما تبدلوش باليد)\n'
+js = ('// 🌍 v334–v338: إفريقيا كاملة + الدول العربية فآسيا + أوروبا الغربية — المدن والموثقين (مولّد بـ tools/notaries/build_africa.py — ما تبدلوش باليد)\n'
       '// المصادر: وزارة العدل التونسية، وزارة العدل الصومالية، الغرفة الوطنية للموثقين بجزر القمر، غرف الموثقين بالسنغال والنيجر وساحل العاج وغينيا والطوغو، وزارة العدل بإفريقيا الوسطى، وزارة العدل برواندا، هيئة المحامين بزيمبابوي، موثقو موريشيوس، الغرفة الوطنية للموثقين بمدغشقر، وزارة العدل البحرينية. المدن © GeoNames (CC-BY 4.0).\n'
       'window.W777_WORLD = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 (ROOT / 'docs/bureau/world-data.js').write_text(js, encoding='utf-8')
