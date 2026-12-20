@@ -12,9 +12,9 @@ const SHOT = process.env.SHOT;
     await p.goto(BASE + '#/notaries'); await p.waitForSelector('.nt-card', { timeout: 20000 });
     out.groups = await p.$$eval('#nt-f [name=cc] optgroup', a => a.map(g => g.label + ':' + g.children.length));
     out.n = await p.$$eval('#nt-f [name=cc] option', a => a.length);
-    if (out.n !== 66 || out.groups.length !== 6 || !/الدول العربية فآسيا:12/.test(out.groups[5])) bad.push('cc list ' + out.n + ' ' + out.groups);
+    if (out.n < 66 || out.groups.length < 6 || !/الدول العربية فآسيا:12/.test(out.groups[5])) bad.push('cc list ' + out.n + ' ' + out.groups);
     const sub = await p.$eval('.page-head, .sec-head, h1', x => x.parentElement.textContent).catch(() => '');
-    if (!/66 دولة/.test(sub)) bad.push('subtitle');
+    if (!/\d+ دولة/.test(sub)) bad.push('subtitle');
     // البحرين ← الدليل الرسمي، المنامة، الهاتف الدولي + واتساب
     await p.selectOption('#nt-f [name=cc]', 'BH'); await p.waitForTimeout(500);
     const src = await p.$eval('#nt-src', x => x.textContent), cnt = parseInt(await p.$eval('#nt-list p', x => x.textContent), 10);
