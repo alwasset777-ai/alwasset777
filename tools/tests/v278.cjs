@@ -41,7 +41,7 @@ const ROWS = [
     if (b2.deleted !== true || (b2.photos || []).length) bad.push('private publish ' + JSON.stringify(b2).slice(0, 200));
     if (!/خاص/.test(await p.$eval('.wk-item', e => e.textContent))) bad.push('private badge');
     // صفحة «المنتجات والخدمات» (التبويب الأول)
-    await p.goto(BASE + '#/finishing'); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('no service cards (member)'));
+    await p.goto(BASE + '#/finishing/svc'); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('no service cards (member)'));
     const tab = await p.$eval('.chip.on', e => e.textContent).catch(() => ''); if (!/المنتجات والخدمات/.test(tab)) bad.push('default tab ' + tab);
     if (!(await p.$('a.btn.gold[href^="#/work/f_prod/new"]'))) bad.push('add button for owner');
     await p.close();
@@ -57,7 +57,7 @@ const ROWS = [
       if (/w777_catalog/.test(u)) return r.fulfill({ json: [] });
       return r.fulfill({ status: 204, body: '' }); });
     await p.goto(BASE + '?gate=visit'); await p.waitForSelector('#demo-bar'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { location.hash = '#/finishing'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
+    await p.evaluate(() => { location.hash = '#/finishing/svc'; }); await p.waitForSelector('.svc-card', { timeout: 10000 }).catch(() => bad.push('visitor: no cards'));
     const n = await p.$$eval('.svc-card', a => a.length); if (n !== 2) bad.push('visitor cards ' + n);
     const pr = await p.$$eval('.svc-card .prop-price', a => a.map(x => x.textContent.replace(/ /g, ' ')));
     if (!/35 درهم \/ م²/.test(pr[0] || '') || !/من 250 إلى 600 درهم/.test(pr[1] || '')) bad.push('prices ' + pr);

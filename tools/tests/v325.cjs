@@ -97,7 +97,7 @@ const SHOT = process.env.SHOT;
     await p.route(/\/rest\/v1\/(w777_services|w777_catalog)/, r => r.fulfill({ json: [] }));
     await p.goto(BASE + '#/market?t=notary'); await p.waitForSelector('.sreq-cta', { timeout: 12000 }).catch(() => bad.push('market cta'));
     if (await p.getAttribute('.sreq-cta', 'href').catch(() => '') !== '#/ask?t=new&k=notary') bad.push('market cta href');
-    await p.goto(BASE + '#/notaries'); await p.waitForTimeout(300); await p.reload(); await p.waitForSelector('.sreq-cta', { timeout: 12000 }).catch(() => bad.push('services cta'));
+    await p.goto(BASE + '#/notaries/svc'); await p.waitForTimeout(300); await p.reload(); await p.waitForSelector('.sreq-cta', { timeout: 12000 }).catch(() => bad.push('services cta'));
     await p.close();
   }
   console.log(JSON.stringify({ bad, errs, out })); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
