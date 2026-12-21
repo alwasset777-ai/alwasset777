@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v340'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v341'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1800,7 +1800,7 @@
     news: '#a0aec0', donations: '#ffc83d', disputes: '#b39ddb', investors: '#f4a62a', notaries: '#3d8bfd', associations: '#34d399', terms: '#e6c77e' };
   // الرئيسية: 3 أزرار كبار ← نافذة فيها الخانات الدائرية
   const hubTile = (href, c, icon, l, s) => `<a class="hub-tile" href="${href}" style="--c:${c}"><span class="hi">${icon}</span><b>${l}</b>${s ? `<small>${s}</small>` : ''}</a>`;
-  const hubImg = (r, l, f) => { const h = HUB.find(x => x[0] === r); return hubTile('#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${f || r}.webp?v=14" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
+  const hubImg = (r, l, f) => { const h = HUB.find(x => x[0] === r); return hubTile(r === 'agencies' ? '#/agencies/list' : '#/' + r, HUB_C[r] || '#e6c77e', `<img src="icons/hub/${f || r}.webp?v=14" alt="" decoding="async" data-fb="${esc(h[1])}">`, l || h[2], h[3]); };
   // أيقونة صورة (بلاصة الإيموجي) داخل الدائرة: icons/hub/<f>.webp
   // صورة كاملة كتعمّر الدائرة: icons/hub/<f>.webp
   // 🌐 v301: صور «خدمات المجموعة» بلغة التطبيق (icons/hub/l10n/<lang>/<f>.webp)، والعربية = الأصل
@@ -1856,7 +1856,7 @@
       const n = {};
       dir.forEach(a => { const k = kindOf(a); if (k !== 'member' && a.active && (isNamed(a) || a.phone)) n[k] = (n[k] || 0) + 1; });
       Object.entries(KINDS).forEach(([k, K]) => { if (k === 'member' || !n[k]) return;
-        $$(`.hub-tile[href="#/${K.route}"] > b`, root).forEach(b => { let c = $('.hub-cnt', b); if (!c) { c = document.createElement('span'); c.className = 'hub-cnt'; b.append(c); } c.textContent = ' · ' + n[k]; }); });
+        $$(`.hub-tile[href="#/${K.route}"] > b, .hub-tile[href="#/${K.route}/list"] > b`, root).forEach(b => { let c = $('.hub-cnt', b); if (!c) { c = document.createElement('span'); c.className = 'hub-cnt'; b.append(c); } c.textContent = ' · ' + n[k]; }); });
     }).catch(() => { /* العدد اختياري */ });
   }
   function homeMenu(kind, nAppts) {
@@ -8575,6 +8575,8 @@
     if (kind === 'notary' && (!parts[1] || parts[1] === 'near')) return viewNotaryNear(K, query);
     // 📍 v333: التشطيب، المقاولات، الجمعيات ← «القريبين مني» حسب الحرفة (خريطة Google على المكان ديال المستعمل)
     if (NEAR_Q[kind] && (!parts[1] || parts[1] === 'near')) return viewNearby(kind, K, query);
+    // 🏢 v341: الوكالات ← «كل الوكالات فالمغرب» (✅ المشتركين + ⚪ غير المشتركين)، حتى للزوار
+    if (kind === 'agency' && parts[1] === 'list') return viewAgencyList(K, query);
     if ((kind === 'notary' || NEAR_Q[kind]) && parts[1] === 'svc' && !syOn()) return viewServices(kind, secHead(K.ic, K.ar, '', kindTabs(kind, K), 'svc', K.route), query);
     if (SV && (!parts[1] || parts[1] === 'svc') && (EMBED || !window.W777_SYNC || !window.W777_SYNC.isOn())) return viewServices(kind, `<div class="page-head"><h1>${K.ic} ${esc(K.ar)}</h1></div>`, query);
     if (!await netGate(K.ar, K.ic, kind === 'agency')) return;
@@ -8601,9 +8603,9 @@
     const SV = SVC_KINDS.includes(kind), tabs = [];
     if (kind === 'notary') tabs.push(['near', '📍 كل الموثقين']);
     else if (NEAR_Q[kind]) tabs.push(['near', '📍 القريبين مني']);
-    if (kind === 'agency') tabs.push(['', '🏘️ عقارات الشبكة']);
+    if (kind === 'agency') tabs.push(['list', '🏢 كل الوكالات'], ['', '🏘️ عقارات الشبكة']);
     if (SV) tabs.push(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : kind === 'association' ? '🏘️ المشاريع والحاجات' : '🛍️ المنتجات والخدمات']);
-    if (!syOn() && (kind === 'notary' || NEAR_Q[kind])) return tabs;
+    if (!syOn() && (kind === 'notary' || kind === 'agency' || NEAR_Q[kind])) return tabs;
     if (kind === 'notary') tabs.push(S.role === 'admin' ? ['all', '📋 كل الطلبات'] : S.kind === 'notary' ? ['inbox', '📥 الطلبات الواردة'] : ['sent', '📤 طلباتي']);
     if (!K.priv || S.role === 'admin') tabs.push(['dir', kind === 'notary' || NEAR_Q[kind] ? '📇 المشتركين' : '📇 الدليل']);
     if (S.role === 'admin') tabs.push(['manage', '🔑 الإدارة']);
@@ -8886,6 +8888,162 @@
     $('#nt-gps').onclick = () => gps(false);
     draw();
     // إلا كان الإذن معطى من قبل ← الموقع أوتوماتيكيا (بلا سؤال)
+    if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(true); }).catch(() => { /* */ });
+  }
+
+  /* 🏢 v341: «كل الوكالات» — الوكالات ومكاتب الخدمات العقارية فالمغرب فلائحة وحدة، حتى للزوار:
+     ✅ المشتركين فالتطبيق (الدليل، بالحساب) + ⚪ الوكالات اللي فالخريطة الحرة OpenStreetMap (agencies-data.js، tools/agencies/build.py)
+     + اللي زادوهم المشتركين (w777_agency_list، كيبانو من بعد موافقة المدير). ما كاينش دليل رسمي عمومي للوكالات فالمغرب،
+     ومعلومات Google Maps ما مسموحش تتنسخ ← زر الخريطة كيعطي الباقي. */
+  const AG_PAGE = 60;
+  async function viewAgencyList(K, query) {
+    const head = secHead(K.ic, K.ar, 'كل الوكالات ومكاتب الخدمات العقارية فالمغرب: ✅ المشتركين فالتطبيق و⚪ غير المشتركين، مرتبين من الأقرب ليك.', kindTabs('agency', K), 'list', K.route);
+    main().innerHTML = head + '<div class="card card-pad muted">⏳ كتتحمّل لائحة الوكالات…</div>';
+    const G = await ntGeo('MA');
+    if (!window.W777_AGENCIES) { try { await loadScript('agencies-data.js'); } catch (e) { /* */ } }
+    if (!$('#main .page-head') || location.hash.split('?')[0] !== '#/agencies/list') return;
+    const C = G.C, cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar'));
+    const byAr = s => { const n = norm(s || ''); return n ? cityKeys.find(k => norm(C[k][0]) === n || norm(k) === n) || '' : ''; };
+    const last9 = t => String(t || '').replace(/\D/g, '').slice(-9);
+    const Sy = window.W777_SYNC, on = syOn(), admin = S.role === 'admin';
+    // 1) ✅ المشتركين (الدليل كيحتاج الحساب)
+    let dir = [];
+    if (on) { try { dir = (await loadDir()).filter(a => kindOf(a) === 'agency' && a.active && (isNamed(a) || a.phone)); } catch (e) { /* بلا إنترنت */ } }
+    // 2) اللي زادوهم المشتركين (المقبولين للجميع، والمدير كيشوف حتى اللي كيتسناو)
+    let extra = [];
+    try {
+      const q = '/rest/v1/w777_agency_list?select=id,name,city,phone,addr,status,added_by&order=created_at.desc&limit=2000';
+      if (on && Sy.request) { const r = await Sy.request(q); extra = r.ok ? await r.json() : []; }
+      else { const c = Sy && Sy.defaults && Sy.defaults(); if (c && c.url) extra = await fetch(c.url + q, { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key } }).then(r => r.ok ? r.json() : []); }
+    } catch (e) { extra = []; }
+    if (!$('#main .page-head') || location.hash.split('?')[0] !== '#/agencies/list') return;
+    const L = [], subPh = new Set();
+    dir.forEach(a => { const ck = byAr(a.city); const g = parseGps(a.gps) || (ck ? [C[ck][1], C[ck][2]] : null);
+      if (a.phone) subPh.add(last9(a.phone));
+      L.push({ k: 'a' + a.uid, sub: true, name: isNamed(a) ? a.name : (a.code || 'وكالة'), code: a.code, ck, city: ck ? C[ck][0] : (a.city || ''), tel: a.phone || '', addr: a.district || '', g, exact: !!parseGps(a.gps), logo: a.logo || a.photo || '' }); });
+    ((window.W777_AGENCIES && window.W777_AGENCIES.list) || []).forEach((x, i) => {
+      if (x[2] && subPh.has(last9(x[2]))) return; // نفس الوكالة مشتركة ← كتبان غير مرة
+      L.push({ k: 'o' + i, sub: false, name: x[0], ck: x[1], city: C[x[1]] ? C[x[1]][0] : '', tel: x[2], addr: x[3], web: x[4], g: [x[5], x[6]], exact: true }); });
+    extra.forEach(x => {
+      if (x.phone && subPh.has(last9(x.phone))) return;
+      const ck = byAr(x.city);
+      L.push({ k: 'u' + x.id, id: x.id, sub: false, user: true, pending: x.status !== 'ok', name: x.name, ck, city: ck ? C[ck][0] : x.city, tel: x.phone || '', addr: x.addr || '', g: ck ? [C[ck][1], C[ck][2]] : null, exact: false }); });
+    let pos = null; try { pos = JSON.parse(sessionStorage.getItem('w777_nt_pos') || 'null'); } catch (e) { /* */ }
+    let city = query.city ? byAr(decodeURIComponent(query.city)) : '';
+    if (!city) { try { city = localStorage.getItem('w777_ag_city') || ''; } catch (e) { /* */ } }
+    if (city && !C[city]) city = '';
+    if (!city && !query.city) city = byAr((S.agency && S.agency.city) || S.settings.officeCity || '');
+    let who = ['sub', 'no'].includes(query.w) ? query.w : '', shown = AG_PAGE;
+    const nSub = L.filter(n => n.sub).length, nPend = L.filter(n => n.pending).length;
+    const cityOpts = [{ v: '', l: '🇲🇦 كل المدن' }, ...cityKeys.map(k => ({ v: k, l: C[k][0] }))];
+    main().innerHTML = head + `
+      <div class="card card-pad nt-bar">
+        <div class="btn-row"><button class="btn gold" id="ag-gps" type="button">📍 استعمل موقعي (الأقرب ليا)</button><span class="muted" id="ag-from"></span></div>
+        <form id="ag-f" class="form-grid" style="margin-top:10px">
+          ${fSelect('city', 'المدينة', cityOpts, city, { noEmpty: true })}
+          ${fInput('q', 'بحث', '', { ph: 'الاسم، الحي، الشارع، الهاتف…' })}
+        </form>
+        <nav class="chips ag-who" style="margin-top:10px">${[['', 'الكل'], ['sub', '✅ المشتركين'], ['no', '⚪ غير المشتركين']].map(([v, l]) => `<a href="#" data-w="${v}" class="chip${v === who ? ' on' : ''}">${l}</a>`).join('')}</nav>
+        <p class="muted nt-src" style="margin:8px 0 0">📊 <b id="ag-tot">${L.length}</b> وكالة فاللائحة · ✅ <b>${nSub}</b> مشتركة${on ? '' : ' (دخل لحسابك باش تبانو)'}${admin && nPend ? ` · ⏳ <b>${nPend}</b> كتسنى موافقتك` : ''}</p>
+      </div>
+      <div class="nt-list" id="ag-list"></div>
+      <div class="btn-row" style="justify-content:center;margin:12px 0"><button class="btn" id="ag-more" type="button" hidden>⬇️ عرض المزيد</button></div>
+      <div class="card card-pad ag-more-box">
+        <p style="margin:0 0 8px"><b>🗺️ باقي الوكالات</b> — ما كاينش دليل رسمي عمومي ديال الوكالات العقارية فالمغرب. الخريطة كتعطيك كل الوكالات القريبة بالهاتف والطريق:</p>
+        <div class="btn-row"><a class="btn gold" id="ag-gmap" target="_blank" rel="noopener" href="#">🗺️ كل الوكالات القريبة فالخريطة</a>
+          ${on ? '<button class="btn" id="ag-add" type="button">➕ زيد وكالة ماشي فاللائحة</button>' : '<a class="btn" href="./?gate=1">📝 وكالتك ماشي هنا؟ سجّلها مجاناً</a>'}</div>
+        <p class="muted nt-src" style="margin:10px 0 0">ℹ️ المصادر: المشتركين فالتطبيق + <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> (الخريطة الحرة) + الوكالات اللي زادوها المشتركين من بعد موافقة المكتب. معلومات Google Maps ما كتتنسخش (ممنوع) — كتتحل عندهم.</p>
+      </div>`;
+    const mob = t => /^(\+?212|0)\s*[67]/.test(String(t || '').trim());
+    const mapUrl = n => n.exact && n.g ? `https://www.google.com/maps/dir/?api=1&destination=${n.g[0]},${n.g[1]}`
+      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${n.name}, ${n.addr ? n.addr + ', ' : ''}${n.ck ? G.latin(n.ck) : n.city || ''}, Maroc`);
+    const invTxt = n => `السلام عليكم ${n.name}،\nكندعيوكم تنضمّو مجاناً لشبكة الوكالات العقارية ديال مجموعة الوسيط 🏢: عقاراتكم كتبان لجميع الوكالات والوسطاء، المطابقة مع الطلبات، العقود، الإعلانات والوكيل الذكي.\n🎁 ${FREE_MONTHS} أشهر مجانية من نهار التسجيل.\n📲 التسجيل فدقيقة بالإيميل (بلا كلمة سر): ${appBase()}?gate=1&ref=WASSET\n🎬 جرّبو التطبيق بلا حساب: ${demoLink('WASSET')}`;
+    const card = n => {
+      const wa = n.tel && mob(n.tel) ? n.tel : '';
+      return `<div class="card nt-card ag-card${n.sub ? ' is-sub' : ''}" data-k="${esc(n.k)}">
+        <div class="nt-top"><div class="nt-ic">${n.sub && n.logo ? `<img src="${esc(n.logo)}" alt="" loading="lazy">` : '🏢'}</div><div class="grow"><b>${esc(n.name)}</b>
+          <small class="muted">📍 ${esc(n.city || '—')}${n.addr ? ' — ' + esc(n.addr) : ''}</small>
+          <span class="ag-badge ${n.sub ? 'on' : n.pending ? 'wait' : ''}">${n.sub ? '✅ مشتركة فالتطبيق' : n.pending ? '⏳ كتسنى موافقة المكتب' : '⚪ غير مشتركة'}</span></div>
+          ${n.km != null ? `<div class="nt-km" title="${n.exact && pos ? 'المسافة بالضبط' : 'المسافة تقريبية (وسط المدينة)'}"><b>${kmTxt(n.km)}</b><small>${n.exact && pos ? 'منك' : 'تقريباً'}</small></div>` : ''}</div>
+        <div class="btn-row">
+          ${n.tel ? `<a class="btn sm" href="${telLink(n.tel)}">${ic('phone', 15)} <span dir="ltr">${esc(n.tel.replace(/\s+/g, '\u00a0'))}</span></a>` : ''}
+          ${wa ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(wa)}">${ic('wa', 15)} واتساب</a>` : ''}
+          <a class="btn sm gold" target="_blank" rel="noopener" href="${mapUrl(n)}">🗺️ الطريق</a>
+          ${n.web ? `<a class="btn sm" target="_blank" rel="noopener" href="${esc(n.web)}">🌐 الموقع</a>` : ''}
+          ${n.sub && on ? `<a class="btn sm" href="#/agencies/dir?q=${encodeURIComponent(n.code || n.name)}">📇 البطاقة</a>` : ''}
+          ${!n.sub && admin && wa ? `<a class="btn sm ag-inv" target="_blank" rel="noopener" href="https://wa.me/${waPhone(wa)}?text=${encodeURIComponent(invTxt(n))}">📨 ادعيها</a>` : ''}
+          ${n.pending && admin ? `<button class="btn sm gold" type="button" data-ok="${n.id}">✓ قبول</button><button class="btn sm" type="button" data-no="${n.id}">✕ مسح</button>` : ''}
+        </div></div>`;
+    };
+    const gmap = () => pos ? `https://www.google.com/maps/search/${encodeURIComponent('agence immobilière')}/@${pos.lat.toFixed(5)},${pos.lng.toFixed(5)},14z`
+      : 'https://www.google.com/maps/search/' + encodeURIComponent('agence immobilière ' + (city ? G.latin(city) + ' ' : '') + 'Maroc');
+    const draw = () => {
+      if (!$('#ag-list')) return;
+      const v = collect($('#ag-f')); city = v.city || '';
+      try { localStorage.setItem('w777_ag_city', city); } catch (e) { /* */ }
+      const from = pos ? [pos.lat, pos.lng] : city ? [C[city][1], C[city][2]] : null;
+      $('#ag-from').textContent = pos ? '✓ مرتبين من الأقرب لموقعك' : city ? `مرتبين من الأقرب لوسط ${C[city][0]}` : 'اختار المدينة ولا ضغط «استعمل موقعي»';
+      const t = tokens(v.q || '');
+      let res = L.filter(n => (!who || (who === 'sub') === n.sub) && (!t.length || hit(norm([n.name, n.addr, n.city, n.ck, n.tel].join(' ')), t)));
+      if (!pos && city && !t.length) res = res.filter(n => n.ck === city);
+      res.forEach(n => { n.km = from && n.g ? kmBetween(from, n.g) : null; });
+      // المشتركين أولاً، من بعد الأقرب
+      res.sort((a, b) => (b.sub - a.sub) || (from ? (a.km == null) - (b.km == null) || (a.km - b.km) : (a.city || '').localeCompare(b.city || '', 'ar') || a.name.localeCompare(b.name)));
+      const ns = res.filter(n => n.sub).length;
+      $('#ag-list').innerHTML = `<p class="muted" style="margin:4px 2px 10px">${res.length} وكالة${city && !pos ? ' فـ' + esc(C[city][0]) : ''} · ✅ ${ns} مشتركة · ⚪ ${res.length - ns} غير مشتركة</p>`
+        + (res.slice(0, shown).map(card).join('') || `<div class="card empty">ما لقينا حتى وكالة هنا فاللائحة${city ? ' — جرّب «كل المدن» ولا الخريطة تحت' : ''}</div>`);
+      $('#ag-more').hidden = res.length <= shown;
+      $('#ag-gmap').href = gmap();
+      $('#ag-gmap').textContent = `🗺️ كل الوكالات القريبة${city && !pos ? ' فـ' + C[city][0] : ''} فالخريطة`;
+    };
+    $('#ag-more').onclick = () => { shown += AG_PAGE; draw(); };
+    $('#ag-f [name=city]').addEventListener('change', () => { shown = AG_PAGE; pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } draw(); });
+    $('#ag-f [name=q]').addEventListener('input', () => { shown = AG_PAGE; draw(); });
+    $('#ag-f').onsubmit = e => e.preventDefault();
+    $$('.ag-who a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); who = a.dataset.w; shown = AG_PAGE; $$('.ag-who a').forEach(x => x.classList.toggle('on', x === a)); draw(); }));
+    // المدير: قبول / مسح الوكالات اللي زادوها المشتركين
+    $('#ag-list').addEventListener('click', async e => {
+      const b = e.target.closest('[data-ok],[data-no]'); if (!b) return;
+      const id = +(b.dataset.ok || b.dataset.no), ok = !!b.dataset.ok; b.disabled = true;
+      try {
+        const r = await Sy.request('/rest/v1/rpc/w777_agency_decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id, p_ok: ok }) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const i = L.findIndex(n => n.id === id);
+        if (i >= 0) { if (ok) L[i].pending = false; else L.splice(i, 1); }
+        toast(ok ? '✓ تقبلات — دابا كتبان للجميع' : 'تمسحات'); draw();
+      } catch (er) { b.disabled = false; toast('ما تقدّش: ' + (er.message || er)); }
+    });
+    const add = $('#ag-add');
+    if (add) add.onclick = () => modal(`<h3>➕ زيد وكالة ماشي فاللائحة</h3>
+      <p class="muted" style="margin:0 0 10px">${admin ? 'كتبان للجميع مباشرة.' : 'كتوصل للمكتب وكتبان للجميع من بعد الموافقة.'} غير المعلومات المهنية العمومية (لافتة الوكالة، الهاتف ديال المكتب).</p>
+      <form id="agp-f" class="form-grid">${fInput('name', 'اسم الوكالة', '', { req: true, ph: 'مثلاً: وكالة الأمل العقارية' })}${fSelect('city', 'المدينة', cityKeys.map(k => ({ v: C[k][0], l: C[k][0] })), city ? C[city][0] : '', { req: true })}
+        ${fInput('phone', 'هاتف الوكالة', '', { type: 'tel', ph: '05 35 00 00 00' })}${fInput('addr', 'العنوان (اختياري)', '', { ph: 'الحي، الشارع' })}
+        <div class="btn-row"><button class="btn gold" type="submit">✓ زيد</button><button class="btn" type="button" data-close>إلغاء</button></div></form>`, (box, close) => {
+      $('#agp-f', box).onsubmit = async e => {
+        e.preventDefault(); const v = collect(e.target);
+        if (!v.name || v.name.trim().length < 2 || !v.city) { toast('عمّر الاسم والمدينة'); return; }
+        const ph = (v.phone || '').replace(/[^\d+ ]/g, '').trim();
+        if (ph && !/^\+?[0-9 ]{9,20}$/.test(ph)) { toast('الهاتف غالط'); return; }
+        try {
+          const r = await Sy.request('/rest/v1/rpc/w777_agency_propose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_name: v.name.trim(), p_city: v.city, p_phone: ph || null, p_addr: (v.addr || '').trim() || null }) });
+          if (!r.ok) { const t = await r.text(); throw new Error(/limit/.test(t) ? 'وصلتي 20 وكالة اليوم' : 'HTTP ' + r.status); }
+          const id = await r.json(), ck = byAr(v.city);
+          L.push({ k: 'u' + id, id, sub: false, user: true, pending: !admin, name: v.name.trim(), ck, city: v.city, tel: ph, addr: (v.addr || '').trim(), g: ck ? [C[ck][1], C[ck][2]] : null, exact: false });
+          close(); toast(admin ? '✓ تزادت الوكالة' : '✓ تصيفطات للمكتب — كتبان من بعد الموافقة'); draw();
+        } catch (er) { toast('ما تزادتش: ' + (er.message || er)); }
+      };
+    });
+    const gps = quiet => {
+      if (!navigator.geolocation) { if (!quiet) toast('تحديد الموقع غير مدعوم فهاد الجهاز'); return; }
+      if (!quiet) $('#ag-from').textContent = '⏳ جاري تحديد الموقع…';
+      navigator.geolocation.getCurrentPosition(p => {
+        pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        try { sessionStorage.setItem('w777_nt_pos', JSON.stringify(pos)); } catch (e) { /* */ }
+        shown = AG_PAGE; draw();
+      }, () => { if (!quiet && $('#ag-from')) $('#ag-from').textContent = 'تعذّر تحديد الموقع — اختار المدينة'; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+    };
+    $('#ag-gps').onclick = () => gps(false);
+    draw();
     if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') gps(true); }).catch(() => { /* */ });
   }
 
@@ -14695,6 +14853,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v341: ['🏢 «الوكالات العقارية» ← «كل الوكالات»: لائحة الوكالات ومكاتب الخدمات العقارية فالمغرب، ✅ المشتركين و⚪ غير المشتركين، مرتبين من الأقرب ليك', '➕ زيد وكالة كتعرفها ماشي فاللائحة (كتبان من بعد موافقة المكتب)، و🗺️ زر الخريطة لكل الوكالات القريبة'],
     v340: ['🌎 «الموثقون» و«القريبين مني» فـ167 دولة: زدنا أمريكا الوسطى والكاريبي، أمريكا الجنوبية (البرازيل، الأرجنتين…)، آسيا (الهند، الصين، اليابان، إندونيسيا…) وأوقيانوسيا (أستراليا، نيوزيلندا)', '📜 لكل دولة الدليل الرسمي ديال الموثقين (ملي كاين) + الخريطة بالقريبين منك'],
     v339: ['🌍 «الموثقون» و«القريبين مني» فـ110 دولة: زدنا شمال أوروبا، وسط وشرق أوروبا، جنوب أوروبا والبلقان (حتى تركيا)، وأمريكا الشمالية (كندا، الولايات المتحدة، المكسيك)', '📜 لكل دولة زر «الدليل الرسمي» ديال غرفة الموثقين ولا وزارة العدل + الخريطة بالقريبين منك'],
     v338: ['🇪🇺 «الموثقون» و«القريبين مني» فأوروبا الغربية: فرنسا، إسبانيا، بلجيكا، هولندا، إيطاليا، ألمانيا، البرتغال، سويسرا، لوكسمبورغ، النمسا، المملكة المتحدة، أيرلندا (78 دولة فالمجموع)', '📜 لكل دولة زر «الدليل الرسمي» ديال غرفة الموثقين + الخريطة بالموثقين القريبين منك (بلغة البلاد)'],

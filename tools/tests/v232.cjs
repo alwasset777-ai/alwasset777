@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
     // v234: الدائرة «مشترك جديد» (v253: الأولى) ← نافذة الإضافة عند المدير
     // v331: «مشترك جديد» ما بقاش فسطر الرئيسية ← باقي فالنافذة
     const nt = await p.$eval('.hrow[data-hr=net] .hr-strip .hub-tile:first-child', a => [a.getAttribute('href'), a.textContent]);
-    if (nt[0] !== '#/agencies') bad.push('first net tile ' + JSON.stringify(nt));
+    if (nt[0] !== '#/agencies/list') bad.push('first net tile ' + JSON.stringify(nt)); // v341: ← «كل الوكالات»
     // الدائرة ← الصفحة
     await p.click('.hrow[data-hr=net] .hub-tile[href="#/brokers"]'); await p.waitForTimeout(800);
     if (!/brokers/.test(await p.evaluate(() => location.hash))) bad.push('tile link');

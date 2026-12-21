@@ -2434,3 +2434,46 @@ grant execute on function public.w777_sreq_status(jsonb) to anon, authenticated;
 grant execute on function public.w777_sreq_close(uuid, text) to anon, authenticated;
 grant execute on function public.w777_sreq_inbox(), public.w777_sreq_take(uuid), public.w777_sreq_stats() to authenticated;
 revoke all on function public.w777_sreq_inbox(), public.w777_sreq_take(uuid), public.w777_sreq_stats() from anon;
+
+-- ===== v341: 🏢 دليل كل الوكالات العقارية فالمغرب — الوكالات اللي زادوها المشتركين (من بعد موافقة المدير) =====
+create table if not exists public.w777_agency_list (
+  id bigserial primary key,
+  name text not null check (char_length(name) between 2 and 120),
+  city text not null check (char_length(city) between 2 and 60),
+  phone text check (phone is null or phone ~ '^\+?[0-9 ]{9,20}$'),
+  addr text check (addr is null or char_length(addr) <= 200),
+  status text not null default 'pending' check (status in ('pending', 'ok')),
+  added_by uuid default auth.uid(),
+  created_at timestamptz not null default now()
+);
+alter table public.w777_agency_list enable row level security;
+revoke all on public.w777_agency_list from anon, authenticated;
+grant select on public.w777_agency_list to anon, authenticated;
+drop policy if exists w777_agl_sel on public.w777_agency_list;
+-- الجميع (حتى الزوار) كيشوفو المقبولين؛ المدير كيشوف كلشي؛ كل واحد كيشوف اللي زاد هو
+create policy w777_agl_sel on public.w777_agency_list for select to anon, authenticated
+  using (status = 'ok' or public.w777_is_admin() or added_by = auth.uid());
+-- الزيادة: مشترك بالحساب، 20 فالنهار، المدير ← مقبولة مباشرة
+create or replace function public.w777_agency_propose(p_name text, p_city text, p_phone text, p_addr text)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare v_id bigint; v_ph text := nullif(regexp_replace(coalesce(p_phone, ''), '[^0-9+ ]', '', 'g'), '');
+begin
+  if auth.uid() is null then raise exception 'auth'; end if;
+  if not public.w777_is_admin() and (select count(*) from public.w777_agency_list where added_by = auth.uid() and created_at > now() - interval '1 day') >= 20 then
+    raise exception 'limit'; end if;
+  insert into public.w777_agency_list(name, city, phone, addr, status)
+  values (btrim(p_name), btrim(p_city), v_ph, nullif(btrim(coalesce(p_addr, '')), ''), case when public.w777_is_admin() then 'ok' else 'pending' end)
+  returning id into v_id;
+  return v_id;
+end $$;
+-- المدير: قبول ولا مسح
+create or replace function public.w777_agency_decide(p_id bigint, p_ok boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not public.w777_is_admin() then raise exception 'admin'; end if;
+  if p_ok then update public.w777_agency_list set status = 'ok' where id = p_id;
+  else delete from public.w777_agency_list where id = p_id; end if;
+  return found;
+end $$;
+revoke all on function public.w777_agency_propose(text, text, text, text), public.w777_agency_decide(bigint, boolean) from public, anon;
+grant execute on function public.w777_agency_propose(text, text, text, text), public.w777_agency_decide(bigint, boolean) to authenticated;
