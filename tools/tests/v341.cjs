@@ -12,7 +12,7 @@ const SHOT = process.env.SHOT;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 33.5731, longitude: -7.5898 }, permissions: ['geolocation'] });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push('visit: ' + e.message));
     await p.addInitScript(init); await block(p);
-    await p.route(/w777_agency_list/, r => r.fulfill({ json: [{ id: 5, name: 'وكالة النخيل', city: 'مراكش', phone: '0524000000', addr: 'جليز', status: 'ok', added_by: null }] }));
+    await p.route(/w777_agency_list/, r => r.fulfill({ json: [{ id: 5, name: 'وكالة النخيل التجريبية', city: 'مراكش', phone: '0524000000', addr: 'جليز', status: 'ok', added_by: null }] }));
     await p.goto(BASE + '#/agencies/list'); await p.waitForSelector('.ag-card', { timeout: 20000 });
     out.tabs = await p.$$eval('.chips .chip', a => a.map(x => x.textContent.trim()));
     if (!/كل الوكالات/.test(out.tabs[0] || '')) bad.push('first tab ' + out.tabs);
@@ -21,14 +21,14 @@ const SHOT = process.env.SHOT;
     if (!c.length || !/الدار البيضاء/.test(c[0].city)) bad.push('nearest not Casablanca ' + (c[0] && c[0].city));
     if (!c[0].km || !c[0].map || !/غير مشتركة/.test(c[0].badge)) bad.push('card fields ' + JSON.stringify(c[0]));
     out.tot = +(await p.textContent('#ag-tot'));
-    if (out.tot < 60) bad.push('total ' + out.tot);
+    if (out.tot < 800) bad.push('total ' + out.tot); // v343: + Overture Maps
     // المدينة ← فاس
     await p.selectOption('#ag-f [name=city]', 'fes'); await p.waitForTimeout(300);
     c = await cards(p); out.fes = c.length;
     if (c.length < 10 || c.some(x => !/فاس/.test(x.city))) bad.push('fes filter ' + c.length);
     if (!/agence%20immobili%C3%A8re%20F|agence\+immobili|agence%20immobili/.test(await p.getAttribute('#ag-gmap', 'href'))) bad.push('gmap href');
     // اللي زادوهم المشتركين (مقبولين) كيبانو
-    await p.selectOption('#ag-f [name=city]', ''); await p.fill('#ag-f [name=q]', 'النخيل'); await p.waitForTimeout(300);
+    await p.selectOption('#ag-f [name=city]', ''); await p.fill('#ag-f [name=q]', 'النخيل التجريبية'); await p.waitForTimeout(300);
     c = await cards(p); if (c.length !== 1 || !/مراكش/.test(c[0].city)) bad.push('user-added ' + JSON.stringify(c));
     // «✅ المشتركين» للزائر خاوية + بلا زر «زيد» (غير «سجّل»)
     await p.fill('#ag-f [name=q]', ''); await p.click('.ag-who a[data-w=sub]'); await p.waitForTimeout(200);
@@ -69,10 +69,10 @@ const SHOT = process.env.SHOT;
     if (!calls.some(x => /decide.*"p_ok":true/.test(x))) bad.push('decide call');
     // ➕ زيد وكالة
     await p.fill('#ag-f [name=q]', ''); await p.click('#ag-add'); await p.waitForSelector('#agp-f');
-    await p.fill('#agp-f [name=name]', 'Agence Zitoune Test'); await p.selectOption('#agp-f [name=city]', { label: 'مكناس' }); await p.fill('#agp-f [name=phone]', '0535 11 22 33');
+    await p.fill('#agp-f [name=name]', 'Agence Qwzx Test'); await p.selectOption('#agp-f [name=city]', { label: 'مكناس' }); await p.fill('#agp-f [name=phone]', '0535 11 22 33');
     await p.click('#agp-f button[type=submit]'); await p.waitForTimeout(600);
-    if (!calls.some(x => /propose.*Zitoune/.test(x))) bad.push('propose call');
-    await p.fill('#ag-f [name=q]', 'Zitoune'); await p.waitForTimeout(300);
+    if (!calls.some(x => /propose.*Qwzx/.test(x))) bad.push('propose call');
+    await p.fill('#ag-f [name=q]', 'Qwzx'); await p.waitForTimeout(300);
     if ((await cards(p)).length !== 1) bad.push('added card');
     if (SHOT) await p.screenshot({ path: SHOT + '/ag-member.png' });
     // «عقارات الشبكة» باقية فـ#/agencies
