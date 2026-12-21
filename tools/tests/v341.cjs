@@ -12,7 +12,7 @@ const SHOT = process.env.SHOT;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 33.5731, longitude: -7.5898 }, permissions: ['geolocation'] });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push('visit: ' + e.message));
     await p.addInitScript(init); await block(p);
-    await p.route(/w777_agency_list/, r => r.fulfill({ json: [{ id: 5, name: 'وكالة النخيل التجريبية', city: 'مراكش', phone: '0524000000', addr: 'جليز', status: 'ok', added_by: null }] }));
+    await p.route(/w777_agency_list/, r => r.fulfill({ json: [{ id: 5, name: 'وكالة النخيل التجريبية', city: 'مراكش', phone: '0524000000', addr: 'جليز', status: 'ok', added_by: null }, { id: 6, name: 'وكالة بلا رقم زقزق', city: 'مراكش', phone: null, addr: '', status: 'ok', added_by: null }] }));
     await p.goto(BASE + '#/agencies/list'); await p.waitForSelector('.ag-cell', { timeout: 20000 });
     out.tabs = await p.$$eval('.chips .chip', a => a.map(x => x.textContent.trim()));
     if (!/كل الوكالات/.test(out.tabs[0] || '')) bad.push('first tab ' + out.tabs);
@@ -21,7 +21,11 @@ const SHOT = process.env.SHOT;
     if (!c.length || !/الدار البيضاء/.test(c[0].city)) bad.push('nearest not Casablanca ' + (c[0] && c[0].city));
     if (!c[0].km || !c[0].map || !/غير مشتركة/.test(c[0].badge)) bad.push('card fields ' + JSON.stringify(c[0]));
     out.tot = +(await p.textContent('#ag-tot'));
-    if (out.tot < 800) bad.push('total ' + out.tot); // v343: + Overture Maps
+    if (out.tot < 700) bad.push('total ' + out.tot); // v343: + Overture Maps (v346: غير اللي عندها الهاتف)
+    // v346: كل إطار فيه رقم الهاتف، واللي بلا رقم ما كيبانش
+    out.noTel = await p.$$eval('#ag-list .ag-cell', a => a.filter(x => !x.querySelector('.ag-c-tel') || !/\d{6}/.test(x.querySelector('.ag-c-tel').textContent.replace(/\D/g, ''))).length);
+    if (out.noTel) bad.push('cells without phone ' + out.noTel);
+    if (/زقزق/.test(await p.textContent('#ag-list'))) bad.push('no-phone user agency shown');
     // v344: كل الوكالات كيبانو فإطارات فنفس الشبكة (بلا «عرض المزيد»)
     out.cells = await p.$$eval('#ag-list .ag-grid > .ag-cell', a => a.length);
     if (out.cells !== out.tot) bad.push('all cells ' + out.cells + '/' + out.tot);

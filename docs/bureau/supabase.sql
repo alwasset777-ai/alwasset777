@@ -2459,6 +2459,7 @@ returns bigint language plpgsql security definer set search_path = public as $$
 declare v_id bigint; v_ph text := nullif(regexp_replace(coalesce(p_phone, ''), '[^0-9+ ]', '', 'g'), '');
 begin
   if auth.uid() is null then raise exception 'auth'; end if;
+  if length(regexp_replace(coalesce(v_ph, ''), '\D', '', 'g')) < 9 then raise exception 'phone'; end if; -- v346: الهاتف ضروري
   if not public.w777_is_admin() and (select count(*) from public.w777_agency_list where added_by = auth.uid() and created_at > now() - interval '1 day') >= 20 then
     raise exception 'limit'; end if;
   insert into public.w777_agency_list(name, city, phone, addr, status)
