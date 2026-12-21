@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v341'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v343'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4017,8 +4017,9 @@
   // 🧍 v329: منير الأصلي ← إنسان واقف: الراس مقطوع من الخلفية (نفس القياس 600×600 باش الفم والعينين فبلاصتهم) فوق جسم 3D (man3d.js)
   const AG_CUT = 'icons/agent-mounir-cut.webp?v=1';
   const agPerson = () => /agent-mounir\.webp/.test(agPhoto());
-  // 🧍 v329: منير الواقف (w777_man = '0' ← اللوحة الكلاسيكية: للاختبارات القديمة)
-  const agManOn = () => { try { if (localStorage.getItem('w777_man') === '0') return false; } catch (e) { /* */ } return agPerson(); };
+  // 🧍 v329: منير الواقف — (v342) بطلب المدير رجع منير الأصلي (الوجه وسط الدائرة + اللوحة) هو الافتراضي؛
+  // الإنسان الواقف مطفي، كيتشعل غير بـ localStorage w777_man = '1' (للتجارب)
+  const agManOn = () => { try { if (localStorage.getItem('w777_man') !== '1') return false; } catch (e) { return false; } return agPerson(); };
   // 🧍 v329: منير إنسان واقف كامل (الصباط، السروال، البدلة، والراس بقياس الجسم ~1/6.5) — SVG بمفاصل (الكتف والكوع) باش يتحرك:
   // الخلف (الرجلين، الصدر) ← الراس الحي (الفم والنظارات) ← القدام (الياقة والذراعين). viewBox 0 0 300 1000، الراس فـ x 67.5..232.5، y 0..165
   const MN = {
@@ -5135,7 +5136,7 @@
   window.addEventListener('hashchange', () => { if (AG.open) agSetBg(); });
   function agOpen(o) {
     o = o || {};
-    AG.open = true; AG.man = agManOn(); if (AG.man) AG.txt = false; AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
+    AG.open = true; AG.man = agManOn(); AG.txt = !AG.man; // v342: الكلاسيكي ← الكتابة ديما ظاهرة AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
     try { localStorage.removeItem('w777_man_hide'); } catch (e) { /* */ }
     if (!o.boot) agUnlockTTS(); // الفتح كيكون بضغطة: كنشعلو الصوت من دابا باش أول جملة تخرج
     if (!AG.man && !(history.state && history.state.ag)) { try { history.pushState({ ag: 1 }, ''); } catch (e) { /* */ } }
@@ -5154,7 +5155,7 @@
         <div class="ag-wave"><span></span><span></span><span></span><span></span><span></span></div></div>
       <div class="ag-ctl" id="ag-ctl">
         ${agSR() ? `<button type="button" class="ag-talk" id="ag-talk" aria-label="🎤 ${esc(agLang() === 'darija' ? 'هضر معايا' : 'تحدّث معي')}">${agMicSvg}<b>${esc(agLang() === 'darija' ? 'هضر معايا' : agLang() === 'fr' ? 'Parlez-moi' : agLang() === 'en' ? 'Talk to me' : 'تحدّث معي')}</b></button>` : ''}
-        <button type="button" class="ag-x ag-wr" id="ag-write" aria-pressed="false" title="✍️">✍️</button>
+        ${AG.man ? '<button type="button" class="ag-x ag-wr" id="ag-write" aria-pressed="false" title="✍️">✍️</button>' : ''}
         ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button>
         <span class="ag-lw" title="🌐">🌐<select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></span>${AG.man ? `<button type="button" class="ag-x ag-hide" id="ag-hide" title="${agLang() === 'darija' ? 'خبّي منير' : 'إخفاء منير'}" aria-label="⤵">⤵</button>` : ''}</div>
       <div class="ag-callbar hidden" id="ag-callbar"><i class="lv-dot"></i><b id="lv-st"></b><small id="lv-time" dir="ltr"></small><button type="button" class="btn sm" id="lv-end">${agLang() === 'darija' ? 'سالي' : 'إنهاء'}</button></div>
@@ -5219,7 +5220,7 @@
     agPing();
     const mic = $('#ag-mic'); if (mic) mic.onclick = () => { agUnlockTTS(); agHush(); agListen(); };
     const talk = $('#ag-talk'); if (talk) talk.onclick = () => { agUnlockTTS(); agHush(); agListen(undefined, talk); };
-    $('#ag-write').onclick = () => agTxt(!AG.txt, true);
+    { const wb = $('#ag-write'); if (wb) wb.onclick = () => agTxt(!AG.txt, true); }
     $('#ag-win-x').onclick = () => agTxt(false);
     const hb = $('#ag-hide'); if (hb) hb.onclick = () => { try { localStorage.setItem('w777_man_hide', '1'); } catch (e) { /* */ } agHide(); };
     agTxt(AG.man ? false : !agSoloOK()); // 🧍 منير الواقف: النافذة غير بـ«✍️» ولا ملي كيكتب
@@ -8952,7 +8953,7 @@
         <p style="margin:0 0 8px"><b>🗺️ باقي الوكالات</b> — ما كاينش دليل رسمي عمومي ديال الوكالات العقارية فالمغرب. الخريطة كتعطيك كل الوكالات القريبة بالهاتف والطريق:</p>
         <div class="btn-row"><a class="btn gold" id="ag-gmap" target="_blank" rel="noopener" href="#">🗺️ كل الوكالات القريبة فالخريطة</a>
           ${on ? '<button class="btn" id="ag-add" type="button">➕ زيد وكالة ماشي فاللائحة</button>' : '<a class="btn" href="./?gate=1">📝 وكالتك ماشي هنا؟ سجّلها مجاناً</a>'}</div>
-        <p class="muted nt-src" style="margin:10px 0 0">ℹ️ المصادر: المشتركين فالتطبيق + <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> (الخريطة الحرة) + الوكالات اللي زادوها المشتركين من بعد موافقة المكتب. معلومات Google Maps ما كتتنسخش (ممنوع) — كتتحل عندهم.</p>
+        <p class="muted nt-src" style="margin:10px 0 0">ℹ️ المصادر: المشتركين فالتطبيق + <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> + <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (قواعد مفتوحة ومجانية) + الوكالات اللي زادوها المشتركين من بعد موافقة المكتب. معلومات Google Maps ما كتتنسخش (ممنوع) — كتتحل عندهم.</p>
       </div>`;
     const mob = t => /^(\+?212|0)\s*[67]/.test(String(t || '').trim());
     const mapUrl = n => n.exact && n.g ? `https://www.google.com/maps/dir/?api=1&destination=${n.g[0]},${n.g[1]}`
@@ -14853,6 +14854,8 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v343: ['🏢 «كل الوكالات» ولات فيها أكثر من 840 وكالة عقارية فالمغرب (الدار البيضاء، مراكش، طنجة، أكادير، الرباط…) بالهاتف والطريق — من القواعد المفتوحة المجانية'],
+    v342: ['😎 رجع منير كيف كان: الوجه ديالو وسط الدائرة، والضغط عليه كيحل المحادثة'],
     v341: ['🏢 «الوكالات العقارية» ← «كل الوكالات»: لائحة الوكالات ومكاتب الخدمات العقارية فالمغرب، ✅ المشتركين و⚪ غير المشتركين، مرتبين من الأقرب ليك', '➕ زيد وكالة كتعرفها ماشي فاللائحة (كتبان من بعد موافقة المكتب)، و🗺️ زر الخريطة لكل الوكالات القريبة'],
     v340: ['🌎 «الموثقون» و«القريبين مني» فـ167 دولة: زدنا أمريكا الوسطى والكاريبي، أمريكا الجنوبية (البرازيل، الأرجنتين…)، آسيا (الهند، الصين، اليابان، إندونيسيا…) وأوقيانوسيا (أستراليا، نيوزيلندا)', '📜 لكل دولة الدليل الرسمي ديال الموثقين (ملي كاين) + الخريطة بالقريبين منك'],
     v339: ['🌍 «الموثقون» و«القريبين مني» فـ110 دولة: زدنا شمال أوروبا، وسط وشرق أوروبا، جنوب أوروبا والبلقان (حتى تركيا)، وأمريكا الشمالية (كندا، الولايات المتحدة، المكسيك)', '📜 لكل دولة زر «الدليل الرسمي» ديال غرفة الموثقين ولا وزارة العدل + الخريطة بالقريبين منك'],
