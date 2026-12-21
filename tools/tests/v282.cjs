@@ -1,4 +1,4 @@
-// v282: 🏘️ الجمعيات السكنية: «مشروع سكني» و«حاجة» كيتنشرو (غير الخانات العامة)، القدام خاصين حتى يختار، الأعضاء خاصين، الزائر
+// (v347: كيشعل الفئات القديمة بـ w777_all_kinds) v282: 🏘️ الجمعيات السكنية: «مشروع سكني» و«حاجة» كيتنشرو (غير الخانات العامة)، القدام خاصين حتى يختار، الأعضاء خاصين، الزائر
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/'; const fs = require('fs');
 const SHOT = process.env.SHOT; const IMG = fs.readFileSync(__dirname + '/../../docs/bureau/game/img/building.webp');
 const ins = new Date(Date.now() + 200 * 864e5).toISOString().slice(0, 10);
@@ -9,7 +9,7 @@ const ROWS = [
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [], posts = [];
   {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push('not: ' + e.message)); p.on('dialog', d => d.accept());
-    await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
+    await p.addInitScript(() => { localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
     await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p);
     await p.route(/\/rest\/v1\/rpc\/w777_is_admin/, r => r.fulfill({ json: false }));
     await p.route(/\/rest\/v1\/rpc\/w777_my_status/, r => r.fulfill({ json: { admin: false, staff: false, member: true, ok: true } }));
@@ -44,7 +44,7 @@ const ROWS = [
   }
   {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage(); p.on('pageerror', e => errs.push('visit: ' + e.message));
-    await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
+    await p.addInitScript(() => { localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
     await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort());
     await p.route(/supabase\.co/, r => { const u = r.request().url();
       if (/w777_services/.test(u)) return r.fulfill({ json: /kind=eq\.association/.test(u) ? ROWS : [] });

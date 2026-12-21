@@ -1,9 +1,9 @@
-// v220: «➕ إضافة مشترك جديد» فـ«🔑 الإدارة» + فالزر «+» للمدير: الدعوة بواتساب لرقم، QR ديال التسجيل، نسخ الرابط، 7 فئات
+// (v347: كيشعل الفئات القديمة بـ w777_all_kinds) v220: «➕ إضافة مشترك جديد» فـ«🔑 الإدارة» + فالزر «+» للمدير: الدعوة بواتساب لرقم، QR ديال التسجيل، نسخ الرابط، 7 فئات
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = [], bad = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
-  await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1';
+  await p.addInitScript(() => { localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1';
     window.__opened = []; const o = window.open; window.open = (u, ...a) => { window.__opened.push(String(u)); return null; }; });
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p);
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE);
@@ -32,7 +32,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.waitForTimeout(300);
   await p.goto(BASE + '#/'); await p.waitForTimeout(1200);
   await p.click('[data-hm="add"]'); await p.waitForTimeout(500);
-  const tile = await p.$('.hub-tile[href="#/agencies/manage?add=1"]'); if (!tile) bad.push('no hub tile');
+  const tile = await p.$('.add-drop a[href="#/agencies/manage?add=1"], .hub-tile[href="#/agencies/manage?add=1"]'); /* v259: «إضافة» ولا شريط كينزل */ if (!tile) bad.push('no hub tile');
   else { await tile.evaluate(t => t.click()); await p.waitForSelector('#am-qr', { timeout: 10000 }).catch(() => bad.push('hub → modal')); } // الدوائر كيدورو ← ضغطة مباشرة
   console.log(JSON.stringify({ bad, errs }));
   await b.close(); process.exit(bad.length || errs.length ? 1 : 0);

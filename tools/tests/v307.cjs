@@ -1,4 +1,4 @@
-// v307: 🔔 صوت الفتح الجديد = رنة التيليفون الكلاسيكي (موجة مربعة، 9 نغمات، ≈ 1.9 ث)
+// (v347: الصوت ولا «ضربة سينمائية») v307: 🔔 صوت الفتح الجديد = رنة التيليفون الكلاسيكي (موجة مربعة، 9 نغمات، ≈ 1.9 ث)
 // كنرسمو الصوت فـ OfflineAudioContext (بلا سماعات) ← كنقيسو الطول، عدد النغمات، وما كاينش تشبع (clipping)
 // WAV=/path/out.wav ← كيحفظ الرنة باش تسمعها
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const fs = require('fs'); const BASE = 'http://localhost:8777/bureau/';
@@ -21,7 +21,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE);
   await p.evaluate(() => { location.hash = '#/settings?s=app'; }); await p.waitForTimeout(1500);
   const lbl = await p.textContent('.snd-card');
-  if (!/رنة التيليفون الكلاسيكي/.test(lbl || '')) bad.push('label');
+  if (!/ضربة سينمائية/.test(lbl || '')) bad.push('label'); // v347: الصوت الجديد
   await p.evaluate(fakeAC); await p.click('#snd-try'); await p.waitForTimeout(300);
   const r = await p.evaluate(async () => {
     const ac = (window.__oac || []).slice(-1)[0]; if (!ac) return null;
@@ -41,8 +41,8 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   if (!r) bad.push('no audio context');
   else {
     if (r.snd !== 1) bad.push('counter ' + r.snd);
-    if (r.start > 0.1 || r.end < 1.7 || r.end > 2.1) bad.push('length ' + r.start + '→' + r.end);
-    if (r.notes < 8 || r.notes > 10) bad.push('notes ' + r.notes);
+    if (r.start > 0.6 || r.end < 1.4 || r.end > 2.9) bad.push('length ' + r.start + '→' + r.end); // v347: النفخة كتبدا خافتة، الضربة فـ0.62 ث والوتر كيذوب حتى ≈ 2.4 ث
+    if (r.notes < 1 || r.notes > 4) bad.push('segments ' + r.notes); // v347: نفخة + ضربة + وتر (ماشي 9 نغمات)
     if (r.peak >= 0.99 || r.peak < 0.05) bad.push('peak ' + r.peak);
     if (process.env.WAV) fs.writeFileSync(process.env.WAV, Buffer.from(r.wav, 'base64'));
   }
