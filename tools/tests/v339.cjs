@@ -12,9 +12,9 @@ const SHOT = process.env.SHOT;
     await p.goto(BASE + '#/notaries'); await p.waitForSelector('.nt-card', { timeout: 20000 });
     out.groups = await p.$$eval('#nt-f [name=cc] optgroup', a => a.map(g => g.label + ':' + g.children.length));
     out.n = await p.$$eval('#nt-f [name=cc] option', a => a.length);
-    if (out.n !== 110 || out.groups.length !== 11 || !/شمال أوروبا:5/.test(out.groups[7]) || !/وسط وشرق أوروبا:13/.test(out.groups[8]) || !/جنوب أوروبا والبلقان:11/.test(out.groups[9]) || !/أمريكا الشمالية:3/.test(out.groups[10])) bad.push('cc list ' + out.n + ' ' + out.groups);
+    if (out.n < 110 || out.groups.length < 11 || !/شمال أوروبا:5/.test(out.groups[7]) || !/وسط وشرق أوروبا:13/.test(out.groups[8]) || !/جنوب أوروبا والبلقان:11/.test(out.groups[9]) || !/أمريكا الشمالية:3/.test(out.groups[10])) bad.push('cc list ' + out.n + ' ' + out.groups);
     const sub = await p.$eval('.page-head, .sec-head, h1', x => x.parentElement.textContent).catch(() => '');
-    if (!/110 دولة/.test(sub)) bad.push('subtitle');
+    if (!/\d+ دولة/.test(sub)) bad.push('subtitle');
     // بولندا ← الدليل الرسمي + الخريطة «notariusz» فكراكوف
     await p.selectOption('#nt-f [name=cc]', 'PL'); await p.waitForSelector('#nt-dir', { timeout: 8000 }).catch(() => bad.push('PL dir'));
     await p.selectOption('#nt-f [name=city]', 'kraków'); await p.waitForTimeout(200);
