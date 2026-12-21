@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v345'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v346'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -8923,9 +8923,11 @@
       if (a.phone) subPh.add(last9(a.phone)); if (isNamed(a) && nk(a.name).length > 2) subNm.add(nk(a.name));
       L.push({ k: 'a' + a.uid, sub: true, name: isNamed(a) ? a.name : (a.code || 'وكالة'), code: a.code, ck, city: ck ? C[ck][0] : (a.city || ''), tel: a.phone || '', addr: a.district || '', g, exact: !!parseGps(a.gps), logo: a.logo || a.photo || '' }); });
     ((window.W777_AGENCIES && window.W777_AGENCIES.list) || []).forEach((x, i) => {
+      if (!x[2]) return; // v346: بلا رقم الهاتف ← ما كتبانش
       if ((x[2] && subPh.has(last9(x[2]))) || subNm.has(nk(x[0]))) return; // v344: نفس الوكالة مشتركة (الهاتف ولا الاسم) ← كتبان غير مرة
       L.push({ k: 'o' + i, sub: false, name: x[0], ck: x[1], city: C[x[1]] ? C[x[1]][0] : '', tel: x[2], addr: x[3], web: x[4], g: [x[5], x[6]], exact: true }); });
     extra.forEach(x => {
+      if (!x.phone || !last9(x.phone)) return; // v346: بلا رقم الهاتف ← ما كتبانش
       if ((x.phone && subPh.has(last9(x.phone))) || subNm.has(nk(x.name))) return;
       const ck = byAr(x.city);
       L.push({ k: 'u' + x.id, id: x.id, sub: false, user: true, pending: x.status !== 'ok', name: x.name, ck, city: ck ? C[ck][0] : x.city, tel: x.phone || '', addr: x.addr || '', g: ck ? [C[ck][1], C[ck][2]] : null, exact: false }); });
@@ -9018,13 +9020,14 @@
     if (add) add.onclick = () => modal(`<h3>➕ زيد وكالة ماشي فاللائحة</h3>
       <p class="muted" style="margin:0 0 10px">${admin ? 'كتبان للجميع مباشرة.' : 'كتوصل للمكتب وكتبان للجميع من بعد الموافقة.'} غير المعلومات المهنية العمومية (لافتة الوكالة، الهاتف ديال المكتب).</p>
       <form id="agp-f" class="form-grid">${fInput('name', 'اسم الوكالة', '', { req: true, ph: 'مثلاً: وكالة الأمل العقارية' })}${fSelect('city', 'المدينة', cityKeys.map(k => ({ v: C[k][0], l: C[k][0] })), city ? C[city][0] : '', { req: true })}
-        ${fInput('phone', 'هاتف الوكالة', '', { type: 'tel', ph: '05 35 00 00 00' })}${fInput('addr', 'العنوان (اختياري)', '', { ph: 'الحي، الشارع' })}
+        ${fInput('phone', 'هاتف الوكالة', '', { type: 'tel', req: true, ph: '05 35 00 00 00' })}${fInput('addr', 'العنوان (اختياري)', '', { ph: 'الحي، الشارع' })}
         <div class="btn-row"><button class="btn gold" type="submit">✓ زيد</button><button class="btn" type="button" data-close>إلغاء</button></div></form>`, (box, close) => {
       $('#agp-f', box).onsubmit = async e => {
         e.preventDefault(); const v = collect(e.target);
         if (!v.name || v.name.trim().length < 2 || !v.city) { toast('عمّر الاسم والمدينة'); return; }
         const ph = (v.phone || '').replace(/[^\d+ ]/g, '').trim();
-        if (ph && !/^\+?[0-9 ]{9,20}$/.test(ph)) { toast('الهاتف غالط'); return; }
+        if (!ph) { toast('رقم الهاتف ضروري'); return; } // v346: بلا رقم ← ما كتتزادش
+        if (!/^\+?[0-9 ]{9,20}$/.test(ph)) { toast('الهاتف غالط'); return; }
         try {
           const r = await Sy.request('/rest/v1/rpc/w777_agency_propose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_name: v.name.trim(), p_city: v.city, p_phone: ph || null, p_addr: (v.addr || '').trim() || null }) });
           if (!r.ok) { const t = await r.text(); throw new Error(/limit/.test(t) ? 'وصلتي 20 وكالة اليوم' : 'HTTP ' + r.status); }
@@ -14854,6 +14857,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v346: ['📞 «كل الوكالات»: غير الوكالات اللي عندها رقم الهاتف (748)، ورقم الهاتف ولا ضروري ملي تزيد وكالة'],
     v345: ['🎮 «الوسيط GAMES» رجع فبلاصتو فخانة «المجموعات» فالرئيسية'],
     v344: ['🟦 «كل الوكالات»: كل وكالة فإطار ديالها، وكاع الوكالات (839) فنفس الصفحة — الهاتف، واتساب والطريق بضغطة'],
     v343: ['🏢 «كل الوكالات» ولات فيها أكثر من 840 وكالة عقارية فالمغرب (الدار البيضاء، مراكش، طنجة، أكادير، الرباط…) بالهاتف والطريق — من القواعد المفتوحة المجانية'],

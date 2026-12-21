@@ -43,6 +43,7 @@ def city_of(loc, lat, lng):
 ov = json.load(open(R / 'tools/agencies/raw-overture.json', encoding='utf-8'))
 def l9(t): return re.sub(r'\D', '', t or '')[-9:]
 def nn(t): return re.sub(r'[^a-z0-9\u0600-\u06ff]', '', (t or '').lower())
+out = [x for x in out if x[2]]  # v346: بطلب المدير ← غير الوكالات اللي عندها رقم الهاتف (قبل الدمج باش النسخة اللي فيها الرقم تبقى)
 seen_ph = {l9(x[2]) for x in out if x[2]}
 for nm, lat, lng, ph, loc, addr, web in ov['list']:
     if SKIP.search(nm.strip()) or lat < 21.4: continue  # تحت 21.4 = نواذيبو (موريتانيا)
@@ -52,6 +53,7 @@ for nm, lat, lng, ph, loc, addr, web in ov['list']:
     ck = city_of(loc, lat, lng)
     out.append([nm.strip(), ck, tel(ph), re.sub(r'\s+', ' ', addr.replace('\\n', ' ')).strip(' ,'), web.strip(), lat, lng])
     if p9: seen_ph.add(p9)
+out = [x for x in out if x[2]]  # v346: بلا رقم ← ما كتدخلش
 out.sort(key=lambda x: (C[x[1]][0], x[0].lower()))
 data = {'src': 'https://www.openstreetmap.org', 'src2': 'https://overturemaps.org', 'at': ov['at'], 'n': len(out), 'list': out}
 (R / 'docs/bureau/agencies-data.js').write_text(
