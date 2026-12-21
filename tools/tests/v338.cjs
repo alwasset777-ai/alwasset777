@@ -12,9 +12,9 @@ const SHOT = process.env.SHOT;
     await p.goto(BASE + '#/notaries'); await p.waitForSelector('.nt-card', { timeout: 20000 });
     out.groups = await p.$$eval('#nt-f [name=cc] optgroup', a => a.map(g => g.label + ':' + g.children.length));
     out.n = await p.$$eval('#nt-f [name=cc] option', a => a.length);
-    if (out.n !== 78 || out.groups.length !== 7 || !/أوروبا الغربية:12/.test(out.groups[6])) bad.push('cc list ' + out.n + ' ' + out.groups);
+    if (out.n < 78 || out.groups.length < 7 || !/أوروبا الغربية:12/.test(out.groups[6])) bad.push('cc list ' + out.n + ' ' + out.groups);
     const sub = await p.$eval('.page-head, .sec-head, h1', x => x.parentElement.textContent).catch(() => '');
-    if (!/78 دولة/.test(sub)) bad.push('subtitle');
+    if (!/\d+ دولة/.test(sub)) bad.push('subtitle');
     // فرنسا ← الدليل الرسمي + الخريطة «notaire» فليون
     await p.selectOption('#nt-f [name=cc]', 'FR'); await p.waitForSelector('#nt-dir', { timeout: 8000 }).catch(() => bad.push('FR dir'));
     await p.selectOption('#nt-f [name=city]', 'lyon'); await p.waitForTimeout(200);

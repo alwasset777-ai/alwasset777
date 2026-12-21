@@ -20,6 +20,8 @@ raw4 = json.load(open(ROOT / 'tools/notaries/raw-asia1.json'))
 top.update(json.load(open(ROOT / 'tools/notaries/cities-asia1.json')))
 # 🇪🇺 v338: أوروبا الغربية — المدن فقط (الدلائل الرسمية ← زر «📜 الدليل الرسمي»؛ لوائح الموثقين فأوروبا معطيات شخصية محمية بـRGPD ← ما كنسخوهاش)
 top.update(json.load(open(ROOT / 'tools/notaries/cities-europe1.json')))
+# 🌍 v339: باقي أوروبا (الشمال، الوسط والشرق، الجنوب والبلقان) + أمريكا الشمالية — المدن فقط + زر «📜 الدليل الرسمي»
+top.update(json.load(open(ROOT / 'tools/notaries/cities-europe2.json')))
 
 # الدول: الاسم، الاسم اللاتيني (للبحث فالخريطة)، لغة البحث فـGoogle Maps، العلم، رمز الهاتف، وشنو كيوثّق العقود
 COUNTRIES = {
@@ -74,6 +76,28 @@ COUNTRIES = {
   'PT': ['البرتغال', 'Portugal', 'en', '🇵🇹', '351', 'notário'], 'CH': ['سويسرا', 'Suisse', 'fr', '🇨🇭', '41', 'notaire'],
   'LU': ['لوكسمبورغ', 'Luxembourg', 'fr', '🇱🇺', '352', 'notaire'], 'AT': ['النمسا', 'Österreich', 'en', '🇦🇹', '43', 'Notar'],
   'GB': ['المملكة المتحدة', 'United Kingdom', 'en', '🇬🇧', '44', 'notary public'], 'IE': ['أيرلندا', 'Ireland', 'en', '🇮🇪', '353', 'notary public'],
+  # v339: شمال أوروبا
+  'SE': ['السويد', 'Sverige', 'en', '🇸🇪', '46', 'notarius publicus'], 'NO': ['النرويج', 'Norge', 'en', '🇳🇴', '47', 'notarius publicus'],
+  'DK': ['الدنمارك', 'Danmark', 'en', '🇩🇰', '45', 'notar'], 'FI': ['فنلندا', 'Suomi', 'en', '🇫🇮', '358', 'notary public'],
+  'IS': ['آيسلندا', 'Ísland', 'en', '🇮🇸', '354', 'notary public'],
+  # v339: وسط وشرق أوروبا
+  'PL': ['بولندا', 'Polska', 'en', '🇵🇱', '48', 'notariusz'], 'CZ': ['التشيك', 'Česko', 'en', '🇨🇿', '420', 'notář'],
+  'SK': ['سلوفاكيا', 'Slovensko', 'en', '🇸🇰', '421', 'notár'], 'HU': ['المجر', 'Magyarország', 'en', '🇭🇺', '36', 'közjegyző'],
+  'RO': ['رومانيا', 'România', 'en', '🇷🇴', '40', 'notar public'], 'BG': ['بلغاريا', 'България', 'en', '🇧🇬', '359', 'нотариус'],
+  'EE': ['إستونيا', 'Eesti', 'en', '🇪🇪', '372', 'notar'], 'LV': ['لاتفيا', 'Latvija', 'en', '🇱🇻', '371', 'notārs'],
+  'LT': ['ليتوانيا', 'Lietuva', 'en', '🇱🇹', '370', 'notaras'], 'UA': ['أوكرانيا', 'Україна', 'en', '🇺🇦', '380', 'нотаріус'],
+  'MD': ['مولدوفا', 'Moldova', 'en', '🇲🇩', '373', 'notar'], 'BY': ['بيلاروسيا', 'Беларусь', 'en', '🇧🇾', '375', 'нотариус'],
+  'RU': ['روسيا', 'Россия', 'en', '🇷🇺', '7', 'нотариус'],
+  # v339: جنوب أوروبا والبلقان
+  'GR': ['اليونان', 'Ελλάδα', 'en', '🇬🇷', '30', 'συμβολαιογράφος'], 'CY': ['قبرص', 'Cyprus', 'en', '🇨🇾', '357', 'property lawyer'],
+  'MT': ['مالطا', 'Malta', 'en', '🇲🇹', '356', 'notary'], 'HR': ['كرواتيا', 'Hrvatska', 'en', '🇭🇷', '385', 'javni bilježnik'],
+  'SI': ['سلوفينيا', 'Slovenija', 'en', '🇸🇮', '386', 'notar'], 'RS': ['صربيا', 'Srbija', 'en', '🇷🇸', '381', 'javni beležnik'],
+  'BA': ['البوسنة والهرسك', 'Bosna i Hercegovina', 'en', '🇧🇦', '387', 'notar'], 'ME': ['الجبل الأسود', 'Crna Gora', 'en', '🇲🇪', '382', 'notar'],
+  'MK': ['مقدونيا الشمالية', 'North Macedonia', 'en', '🇲🇰', '389', 'нотар'], 'AL': ['ألبانيا', 'Shqipëri', 'en', '🇦🇱', '355', 'noter'],
+  'TR': ['تركيا', 'Türkiye', 'en', '🇹🇷', '90', 'noter'],
+  # v339: أمريكا الشمالية
+  'CA': ['كندا', 'Canada', 'en', '🇨🇦', '1', 'notary'], 'US': ['الولايات المتحدة', 'USA', 'en', '🇺🇸', '1', 'notary public'],
+  'MX': ['المكسيك', 'México', 'en', '🇲🇽', '52', 'notaría'],
 }
 # v337: الدليل الرسمي على الإنترنت (للدول اللي اللائحة ديالها ما كتتنسخش ولا ما كايناش مفتوحة) ← زر فالتطبيق
 DIR = {'SA': ['https://mwathiq.sa/MowathiqenSearch/MowathiqenSearchIndex', 'دليل الموثقين المرخّصين — وزارة العدل السعودية'],
@@ -96,7 +120,38 @@ DIR = {'SA': ['https://mwathiq.sa/MowathiqenSearch/MowathiqenSearchIndex', 'دل
        'LU': ['https://www.notariat.lu/', 'Chambre des notaires du Luxembourg'],
        'AT': ['https://ihr-notariat.at/notariatsfinder/', 'Notariatsfinder — Österreichische Notariatskammer'],
        'GB': ['https://www.thenotariessociety.org.uk/', 'The Notaries Society (England & Wales)'],
-       'IE': ['https://www.notarypublic.ie/find-a-notary/', 'Find a Notary — Faculty of Notaries Public in Ireland']}
+       'IE': ['https://www.notarypublic.ie/find-a-notary/', 'Find a Notary — Faculty of Notaries Public in Ireland'],
+       # v339: باقي أوروبا وأمريكا الشمالية (الدلائل الرسمية ديال الغرف/الوزارات؛ الولايات المتحدة وقبرص بلا دليل وطني ← الخريطة)
+       'SE': ['https://www.lansstyrelsen.se/stockholm/samhalle/tillstand-for-att-utova-verksamhet/notarius-publicus.html', 'Notarius publicus — Länsstyrelsen'],
+       'NO': ['https://www.domstol.no/no/notarialbekreftelse/', 'Notarius publicus — Norges domstoler'],
+       'DK': ['https://www.domstol.dk/alle-emner/notar/', 'Notar — Danmarks Domstole'],
+       'FI': ['https://dvv.fi/allekirjoituksen-oikeaksi-todistaminen', 'Julkinen notaari — Digi- ja väestötietovirasto'],
+       'IS': ['https://island.is/s/syslumenn', 'Sýslumenn — island.is'],
+       'PL': ['https://znajdznotariusza.rejestry-notarialne.pl/', 'Znajdź notariusza — Krajowa Rada Notarialna'],
+       'CZ': ['https://www.nkcr.cz/seznam-notaru', 'Seznam notářů — Notářská komora ČR'],
+       'SK': ['https://www.notar.sk/notarske-urady/', 'Notárske úrady — Notárska komora SR'],
+       'HU': ['https://kozjegyzok.mokk.hu/', 'Közjegyzőkereső — MOKK'],
+       'RO': ['https://www.uniuneanotarilor.ro/', 'Uniunea Națională a Notarilor Publici din România'],
+       'BG': ['https://www.notary-chamber.bg/bg/notaries', 'Нотариуси — Нотариална камара на България'],
+       'EE': ['https://www.notar.ee/', 'Notarite Koda (Eesti)'],
+       'LV': ['https://www.latvijasnotars.lv/notaries_map', 'Meklēt notāru — Latvijas Zvērinātu notāru padome'],
+       'LT': ['https://www.notarurumai.lt/notarai/4', 'Notarai — Lietuvos notarų rūmai'],
+       'UA': ['https://ern.minjust.gov.ua/pages/default.aspx', 'Єдиний реєстр нотаріусів — Мін’юст України'],
+       'MD': ['https://justice.gov.md/ro/content/registrul-de-stat-al-notarilor-0', 'Registrul de stat al notarilor — Ministerul Justiției'],
+       'BY': ['https://belnotary.by/', 'Белорусская нотариальная палата'],
+       'RU': ['https://data.notariat.ru/directory/notary/', 'Справочник нотариусов — Федеральная нотариальная палата'],
+       'GR': ['https://e-justice.europa.eu/topics/find-legal-professional/notaries_el', 'Συμβολαιογράφοι — e-Justice (ΕΕ)'],
+       'MT': ['https://www.notariesofmalta.org/findnotary.php', 'Find a Notary — Notarial Council of Malta'],
+       'HR': ['https://www.hjk.hr/', 'Hrvatska javnobilježnička komora'],
+       'SI': ['https://www.notar-z.si/', 'Notarska zbornica Slovenije'],
+       'RS': ['https://www.beleznik.org/', 'Javnobeležnička komora Srbije'],
+       'BA': ['https://www.notaribih.ba/staff-members', 'Notari — Notarska komora FBiH'],
+       'ME': ['https://notarskakomora.me/notari/', 'Notari — Notarska komora Crne Gore'],
+       'MK': ['https://www.nkrm.org.mk/index.php/pages/imenik-na-notari', 'Именик на нотари — Нотарска комора'],
+       'AL': ['https://notariati.al/lista-e-notereve/', 'Lista e noterëve — Dhoma Kombëtare e Noterisë'],
+       'TR': ['https://tnb.org.tr/', 'Noter Bul — Türkiye Noterler Birliği'],
+       'CA': ['https://trouverunnotaire.cnq.org/', 'Trouver un notaire — Chambre des notaires du Québec'],
+       'MX': ['https://www.notariadomexicano.org.mx/directorio-de-notarios/', 'Directorio — Colegio Nacional del Notariado Mexicano']}
 # المنطقة (المجموعات فخانة «البلاد»)
 REGION = {**{k: 'ar' for k in ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM']},
           **{k: 'west' for k in ['SN', 'ML', 'NE', 'BF', 'CI', 'GN', 'GW', 'GM', 'SL', 'LR', 'GH', 'TG', 'BJ', 'NG', 'CV']},
@@ -104,11 +159,17 @@ REGION = {**{k: 'ar' for k in ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', '
           **{k: 'east' for k in ['ET', 'ER', 'KE', 'UG', 'TZ', 'RW', 'BI', 'SS', 'SC', 'MU', 'MG']},
           **{k: 'south' for k in ['ZA', 'NA', 'BW', 'ZW', 'ZM', 'MW', 'MZ', 'AO', 'LS', 'SZ']},
           **{k: 'asia' for k in ['SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'YE', 'JO', 'LB', 'SY', 'IQ', 'PS']},
-          **{k: 'europe' for k in ['FR', 'ES', 'BE', 'NL', 'IT', 'DE', 'PT', 'CH', 'LU', 'AT', 'GB', 'IE']}}
+          **{k: 'europe' for k in ['FR', 'ES', 'BE', 'NL', 'IT', 'DE', 'PT', 'CH', 'LU', 'AT', 'GB', 'IE']},
+          **{k: 'north' for k in ['SE', 'NO', 'DK', 'FI', 'IS']},
+          **{k: 'easteu' for k in ['PL', 'CZ', 'SK', 'HU', 'RO', 'BG', 'EE', 'LV', 'LT', 'UA', 'MD', 'BY', 'RU']},
+          **{k: 'southeu' for k in ['GR', 'CY', 'MT', 'HR', 'SI', 'RS', 'BA', 'ME', 'MK', 'AL', 'TR']},
+          **{k: 'america' for k in ['CA', 'US', 'MX']}}
 # كيفاش كيتسمى الموثق فكل دولة (كيبان فالصفحة)
 WHO = {'DZ': 'الموثقين', 'TN': 'عدول الإشهاد', 'LY': 'محرري العقود', 'EG': 'مكاتب الشهر العقاري والتوثيق', 'MR': 'الموثقين',
        'SD': 'المحامين الموثقين', 'SO': 'الموثقين', 'DJ': 'الموثقين', 'KM': 'الموثقين',
        'AE': 'الكتّاب العدل', 'QA': 'مكاتب التوثيق', 'KW': 'مكاتب التوثيق', 'OM': 'الكتّاب بالعدل', 'YE': 'الأمناء الشرعيين',
+       'SE': 'الموثقين العموميين', 'NO': 'الموثقين العموميين', 'DK': 'الموثقين العموميين', 'FI': 'الموثقين العموميين', 'IS': 'الموثقين العموميين',
+       'US': 'الموثقين العموميين', 'CY': 'محامي العقارات',
        'JO': 'مكاتب كاتب العدل', 'LB': 'الكتّاب العدل', 'SY': 'الكتّاب العدل', 'IQ': 'دوائر الكتّاب العدول', 'PS': 'الكتّاب العدل'}
 
 # الأسماء العربية (GeoNames ← العربية). اللي ماشي هنا ما كيدخلش (الأحياء والضواحي محيّدين عمداً)
@@ -158,6 +219,7 @@ EXTRA['SN'] = {'Mbour': [14.420, -16.960], 'Rufisque': [14.715, -17.273], 'Diamn
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa3.json')))
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-asia1.json')))
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-europe1.json')))
+AR.update(json.load(open(ROOT / 'tools/notaries/ar-europe2.json')))
 EXTRA['MG'] = {'Vatomandry': [-19.333, 48.983]}
 EXTRA['ZA'] = {'Sandton': [-26.107, 28.057]}
 # رواندا: مقر كل مقاطعة (تقريبي)
