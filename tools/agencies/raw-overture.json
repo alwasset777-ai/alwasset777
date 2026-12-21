@@ -1,0 +1,7729 @@
+{
+"src": "Overture Maps Foundation — places, release 2026-12-16.0 (CDLA-Permissive-2.0 / ODbL), catégories real_estate_agent / property_management / apartment_agent / commercial_real_estate + noms «immobilier/agence/عقار»",
+"url": "https://overturemaps.org",
+"at": "2026-12-21",
+"fields": [
+"name",
+"lat",
+"lng",
+"phone",
+"locality",
+"address",
+"website"
+],
+"list": [
+[
+"Al Madina FES",
+34.00336,
+-4.98029,
+"+212535968282",
+"",
+"",
+"https://groupechaimaa.com/"
+],
+[
+"Guy Hoquet",
+31.6295,
+-7.9811,
+"",
+"",
+"MARRAAKECH PLAZA C3D1, PLACE DU 16 NOVEMBRE 40000 MARRAKECH MAROC",
+"https://maroc-marrakech.guy-hoquet.com/"
+],
+[
+"Guy Hoquet",
+33.5725,
+-7.65462,
+"",
+"",
+"RISTINGA RETAIL STREET - RUE RISTINGA LOCAL N°5 C.I.L RUE DE RISTINGA 20250 CASABLANCA MAROC",
+"https://casablanca.guy-hoquet.com/"
+],
+[
+"Naziha star Immobiller",
+35.5519,
+-5.35364,
+"+212600713812",
+"",
+"",
+""
+],
+[
+"Ndb للوساطة العقارية",
+20.93369,
+-17.0528,
+"+22237442060",
+"",
+"شارع النخيل ",
+""
+],
+[
+"PL IMMO",
+33.51914,
+-7.84802,
+"+212663772324",
+"",
+"Dar Bouazza Casablanca",
+"https://pltrans-immo.com/"
+],
+[
+"Peter Kramer Real Estate",
+33.62681,
+-2.46094,
+"+61431384289",
+"",
+"",
+"http://peterkramer.com.au/"
+],
+[
+"وكالة بن سعيد العقارية",
+33.83617,
+-4.54513,
+"+212668667763",
+"",
+"شارع محمد الخامس",
+""
+],
+[
+"Fendary",
+30.41222,
+-9.56498,
+"+212808625340",
+"Agadir",
+"Bureau 11, Immeuble Ennasim, Al Massira",
+"http://www.fendary.ma/"
+],
+[
+"Imane Agency",
+30.40105,
+-9.5783,
+"+212528280009",
+"Agadir",
+"7 Immeuble 130 Haut Founty",
+""
+],
+[
+"Immobilier Agadir | Agence immobilière Agadir - Vente et Location Appartement Agadir, Maison, Villa | La Sélection d'Artur",
+30.40858,
+-9.58727,
+"+212776205455",
+"Agadir",
+"Borj Dlalates, Immeuble F, Rue de Fès, 4ème étage",
+"https://agence-immobiliere-agadir.ma/"
+],
+[
+"Chtouka immobilier",
+35.3506,
+-5.35167,
+"+212668407963",
+"Azemmour",
+"Centre Tnine Chtouka ",
+""
+],
+[
+"غابة المزار",
+30.3128,
+-9.53047,
+"",
+"Aït Melloul",
+"غابة المزار",
+""
+],
+[
+"Abwab-Benslimane",
+33.61585,
+-7.12147,
+"+212662316313",
+"Ben Slimane",
+"Benslimane",
+"http://www.abwab-benslimane.ma/"
+],
+[
+"Hippone Immobilière",
+34.89508,
+-2.37864,
+"+212661405607",
+"Berkane",
+"km 4, route de Nador",
+"http://www.hippone.ma/"
+],
+[
+"Hippone Immobilière",
+34.89441,
+-2.38051,
+"+212661405607",
+"Berkane",
+"km 4, route de Nador",
+"http://www.hippone.ma/"
+],
+[
+"C.F.I",
+33.26998,
+-7.58723,
+"+212522326743",
+"Berrechid",
+"N 98 sad el massira lotissement regraga. berrechid",
+"http://www.capitalfortinvest.com/"
+],
+[
+"وكالة عقارية العايديات",
+26.11409,
+-14.48536,
+"+212644539595",
+"Boujdour",
+"    404   Lalla Soukayna",
+""
+],
+[
+"Souini immobilier",
+33.74718,
+-7.22076,
+"+212661998427",
+"Bouznika",
+"",
+""
+],
+[
+"CABINET ROUX - SNAE",
+33.58612,
+-7.61526,
+"+212618536030",
+"CASABLANCA",
+"3 rue Neuf Brisach - CASABLANCA",
+"https://www.cabinet-roux-snae.com"
+],
+[
+"AJAR real estate",
+33.58727,
+-7.68375,
+"+212522797978",
+"Casablanca",
+"",
+""
+],
+[
+"Agence Immobilière Darna",
+32.54681,
+-9.14063,
+"+212669108689",
+"Casablanca",
+"BD Anfa",
+""
+],
+[
+"Amandary",
+33.53009,
+-7.76939,
+"+212777777733",
+"Casablanca",
+"Résidences Aigue Marine",
+""
+],
+[
+"CBRE",
+33.58743,
+-7.64189,
+"+212522778980",
+"Casablanca",
+"97 Boulevard Al Massira Al Khadra",
+"https://www.cbre.ma/"
+],
+[
+"CHRISTIAN KARI IMMOBILIER | Agence immobilière à Casablanca",
+33.59143,
+-7.63657,
+"+212660962630",
+"Casablanca",
+"265, Bd Mohammed Zerktouni, 9ème étg. N° 92 Arr. Maarif",
+""
+],
+[
+"CIL IMMO",
+33.56867,
+-7.65824,
+"+212661433720",
+"Casablanca",
+"21 RUE DE MASSA",
+"https://www.cilimmo.com"
+],
+[
+"Connoisseur Realty Group",
+33.56529,
+-7.53618,
+"+212662028836",
+"Casablanca",
+"6 Rue 6 Octobre Bd Al Massira Al Khadra",
+"https://www.connoisseur-realty.com/"
+],
+[
+"Connoisseur Realty Group",
+33.58262,
+-7.61504,
+"+212662028836",
+"Casablanca",
+"6, rue 6 Octobre, Bd Al Massira Al Khadrav",
+""
+],
+[
+"Gestis",
+33.57162,
+-7.62618,
+"+212522990690",
+"Casablanca",
+"Tetris Center, 19 Rue Bachir Laalej, Abdelmoumen Casablanca",
+"http://www.gestis.ma/"
+],
+[
+"JLL",
+33.58277,
+-7.62597,
+"+212520447700",
+"Casablanca",
+"2nd floor, Espace les Palmiers, 13 Rue Ibnou Toufail",
+"https://www.jll-mena.com/en/locations"
+],
+[
+"Morgan & James Immobilier",
+33.58666,
+-7.64139,
+"+212664562944",
+"Casablanca",
+"Rue des Arènes 1, Mâarif 20000 Casablanca, Maroc",
+"https://lagenceimmobiliere.ma"
+],
+[
+"Morocco",
+33.56395,
+-7.65958,
+"",
+"Casablanca",
+"Casa Business Towers",
+""
+],
+[
+"Nms-Properties",
+33.50862,
+-7.84501,
+"+212617155555",
+"Casablanca",
+"Près du Camping Oasis",
+""
+],
+[
+"Web Success",
+33.46587,
+-7.66297,
+"+212625615956",
+"Casablanca",
+"iCenter Bureau 16 Lot Izdihar Bouskoura",
+""
+],
+[
+"Mandala immobilier Chaoue",
+35.18475,
+-5.26614,
+"",
+"Chefchaouene",
+"AV.Hassan II, Rue Ahmed el Filali N°47 - Chefchaouen",
+"http://www.chaouensakan.com/"
+],
+[
+"agence qassid immobiliere dakhla",
+23.70251,
+-15.94432,
+"+212622339489",
+"Dakhla ⴷⴰⵅⵍⴰ الداخلة",
+"",
+""
+],
+[
+"Globa Immo",
+33.52695,
+-7.8075,
+"+212609690707",
+"Dar Bouazza ⴷⴰⵕ ⴱⵓⵄⵣⵣⴰ دار بوعزة",
+"59 darkouch",
+""
+],
+[
+"Agence immobillière nassim2 Eljadida",
+33.35806,
+-8.04199,
+"+212661765804",
+"El Jadida",
+"Avenue Elalaouiyne hay nassim2.",
+""
+],
+[
+"Home Essaouira Immobilier",
+31.4463,
+-9.73406,
+"+212678961977",
+"Essaouira",
+"N° C51 Zekak Roumane, Ghazoua, Nouvelle Ville Essaouira",
+"https://www.home-essaouira.com/"
+],
+[
+"Mogup sarl",
+31.45186,
+-9.7433,
+"+212608487415",
+"Essaouira",
+"Apprt Au 2eme Etage Lot Bouhaira 450-5 Avenue Al Aqaba",
+"https://mogup.immo"
+],
+[
+"Art deco metal",
+34.0435,
+-5.0032,
+"+212660524809",
+"Fez",
+"N 430 RUE 6 HAY NAMAE BENSOUDA",
+""
+],
+[
+"YesImmo",
+34.04434,
+-5.06264,
+"",
+"Fez",
+"Lotissement AL MANARA IMM 116 Route de Méknes à coté de l'Univesité Euroméditeranéene, ",
+""
+],
+[
+"أزمي للعقار",
+34.07883,
+-5.01234,
+"+212611370866",
+"Fez",
+"77 talaa EL kbira fès Marocc médina",
+"http://www.immobfes.com/"
+],
+[
+"JAZ Facilities",
+34.08167,
+-6.68501,
+"",
+"Kenitra",
+"Avenue Mustapha Rafii",
+"https://jazfacilities.ma/"
+],
+[
+"Trigaya Immobilier",
+32.84693,
+-6.8918,
+"+212662760115",
+"Khouribga",
+"khouribga",
+"https://myhouseinmorocco.com/"
+],
+[
+"tamghrabayt immobilier",
+34.22311,
+-6.64505,
+"+212649989742",
+"Kénitra القنيطرة",
+"lotissement jardins hallala",
+"https://www.youtube.com/@Tamghrabayt"
+],
+[
+"Bougraimaz Immobilier",
+27.14163,
+-13.1902,
+"+212600267230",
+"Laayoune",
+"حي الفتح شارع العقاد  رقم 40 قبالة قيادة بوكراع ",
+"http://bougraimmo.ma/"
+],
+[
+"Les Roches De Mansouria - Lahlou immobilier",
+33.74647,
+-7.3025,
+"+212661151107",
+"Mansouriah",
+"route côtière mansouria",
+""
+],
+[
+"Agence immobiliere Marrakech",
+31.63608,
+-8.00736,
+"+212661420083",
+"Marrakech",
+"25 Rue Sourya",
+"https://agence-immobiliere-a-marrakech.fr/"
+],
+[
+"Agence immobilière Guy Hoquet MAROC MARRAKECH",
+31.63437,
+-8.00709,
+"+212524446423",
+"Marrakech",
+"Marraakech Plaza C3D1, Place Du 16 Novembre",
+"https://maroc-marrakech.guy-hoquet.com/"
+],
+[
+"Agence immobilière Marrakech KNA - Haut standing Vente et location biens de luxe",
+31.62498,
+-8.01494,
+"+212694200600",
+"Marrakech",
+"Résidence Hivernage Garden, Rue Camille Cabana, Hivernage - Marrakech",
+"https://www.agencekna.com/"
+],
+[
+"Blackstone Properties",
+31.63703,
+-7.99981,
+"+212710535354",
+"Marrakech",
+"Marrakech, Maroc",
+""
+],
+[
+"Bosworth Property Marrakech",
+31.63299,
+-7.98875,
+"+212658025028",
+"Marrakech",
+"Medina",
+"https://bosworthpropertymarrakech.com"
+],
+[
+"Cameron Immobilier Marrakech",
+31.63162,
+-8.01479,
+"+212775076197",
+"Marrakech",
+"38 Rue Tariq Bnou Ziad",
+"https://www.cameron-marrakech.com"
+],
+[
+"Cameron Immobilier Marrakech",
+32.57152,
+-6.02793,
+"+212775076197",
+"Marrakech",
+"38 Rue Tariq Bnou Ziad",
+""
+],
+[
+"Espace Immobilier",
+31.63676,
+-8.01288,
+"+212661342506",
+"Marrakech",
+"68 Bd Mohamed Zerktouni , Marrakech",
+""
+],
+[
+"Morgan & James Immobilier",
+31.62187,
+-8.00046,
+"+212632625872",
+"Marrakech",
+"1 rue Haroun Errachid, Hivernage 40000 Marrakech, Maroc",
+"https://lagenceimmobiliere.ma"
+],
+[
+"Nexis Properties",
+31.64982,
+-7.99774,
+"+212618354993",
+"Marrakech",
+"M Avenue, M Tech, 2ème étage",
+"http://www.nexis-properties.com"
+],
+[
+"Promo Immo Marrakech: annonces immobilières en ligne à Marrakech",
+31.63547,
+-8.01481,
+"+212661825359",
+"Marrakech",
+"Boulevard Mohamed Zerktouni Immeuble 35/36 Bureau N°9",
+"https://www.promoimmomarrakech.com/"
+],
+[
+"Volant VIP location voiture aeroport Marrakech",
+32.34923,
+-6.01327,
+"",
+"Marrakech",
+"Aeroport de marrakech,",
+""
+],
+[
+"Chrifia Garden",
+31.55092,
+-8.02817,
+"+212677494779",
+"Marrakesh",
+"HX2C+9Q5 Ouled Yhya",
+""
+],
+[
+"Val Atlas",
+31.46035,
+-7.87877,
+"+212661077710",
+"Marrakesh",
+"km 20 route de l'Ourika",
+"https://valatlas.ma/"
+],
+[
+"Location Appartements à louer  settat",
+33.0592,
+-7.29111,
+"+212661234915",
+"Mils",
+"salam ",
+""
+],
+[
+"Morgan & James Immobilier",
+33.9843,
+-6.82897,
+"+212632625872",
+"Morocco",
+"170, Avenue Mohamed VI, Souissi 10010 Rabat, Maroc",
+"https://lagenceimmobiliere.ma"
+],
+[
+"Immobilier Berhil",
+32.2818,
+-6.45266,
+"+212706057163",
+"Oulad Ber Rehil",
+"",
+""
+],
+[
+"Agence Griguer Immobiliere",
+33.9968,
+-6.84731,
+"+212537673343",
+"Rabat",
+"Appt N° 1 Imm, 65 Rue Oued Moulouya",
+"https://www.griguer.com/"
+],
+[
+"Green Home Immo Experience | Rabat",
+33.99966,
+-6.84599,
+"+212666542214",
+"Rabat",
+"Imm 58, Rue Oued Sebou",
+"https://greenhomeimmo.com/"
+],
+[
+"Embouchure Immobilier",
+35.11203,
+-2.32079,
+"+212536633445",
+"Saidia ⵙⵄⵉⴷⵢⵢⴰ السعيدية",
+"Villa n° 23 Résidence V1 Station balnéaire",
+""
+],
+[
+"Issam Benchakour",
+34.00246,
+-6.51865,
+"+212663092674",
+"Sidi Allal al Bahrawi",
+"تجزئة حي الأمل ",
+""
+],
+[
+"الرياض بوالقنادل سلا 0605288440 اسماعيل",
+34.12453,
+-6.73279,
+"+212605288440",
+"Sidi Bouqnadel",
+"sale",
+""
+],
+[
+"EdenGreen.immobilier",
+33.8422,
+-7.05043,
+"+212628758379",
+"Skhirat",
+"bouiba avenue hassan II",
+""
+],
+[
+"Morgan & James Immobilier",
+35.78053,
+-5.83734,
+"+212664562944",
+"Tanger",
+"Rte Californie, Californie 90000 Tanger, Maroc",
+"https://lagenceimmobiliere.ma"
+],
+[
+"Asharq Al Awsat Immobilier",
+35.75613,
+-5.81878,
+"",
+"Tangier",
+"",
+"http://www.asharqgroup.com/realestate/campaign/appartement-vue-sur-mer-tanger-980000.html"
+],
+[
+"العقارات ب طنجة",
+35.76407,
+-5.69037,
+"+212629695071",
+"Tangier",
+"بلاكة ذيل العوامة طنجة",
+"https://www.youtube.com/@marketplacetanger7179/videos"
+],
+[
+"وكالة السعيدي حدو العقارية",
+32.78306,
+-5.65287,
+"+212662571807",
+"Tighassaline",
+"شارع محمد السادس حي السعادة قيادة تيغسالين اقليم خنيفرة ",
+""
+],
+[
+"Aidi Immobilier",
+33.54866,
+-7.47887,
+"+212701309833",
+"Tit Mellil",
+"tit mellil El Alia ",
+""
+],
+[
+"BARNES INTERNATIONAL MARRAKECH",
+34.02408,
+-6.83909,
+"+212524433200",
+"marrakech",
+"234, avenue Mohamed V",
+"https://www.barnes-marrakech.com/"
+],
+[
+"Agence immobilière DRISSI",
+33.90038,
+-5.5368,
+"+212666512373",
+"meknes",
+"N, RESIDENCE OMAR MAGASIN, 25 Av. Youssef Ben Tachfine",
+"https://idrissimmobilier.site/"
+],
+[
+"Agence immobilière lrimmo sarl au",
+32.3,
+-9.23861,
+"+212663156243",
+"آسفي",
+"زنقة عبد الواحد 22",
+"https://www.youtube.com/channel/UCUcfmNzLWQ02-3rLyx3Iqog?sub_confirmation=1"
+],
+[
+"Immobilier safi",
+32.3132,
+-9.23017,
+"+212696238882",
+"آسفي",
+"avenue nour \\n",
+"http://www.immobiliersafi.com/"
+],
+[
+"Oasis Group",
+32.31066,
+-9.21453,
+"+212524467211",
+"آسفي",
+"زنقة ن 34",
+"http://www.oasisgroup.ma/"
+],
+[
+"safi immobilier négoce",
+32.28757,
+-9.23334,
+"+212663573098",
+"آسفي",
+"N A1 immeuble, 75 Boulevard kennedy",
+"https://sweetshop.ecwid.com/"
+],
+[
+"Ajdigue immo",
+30.73458,
+-9.14365,
+"+212661334515",
+"آيت ملول",
+"N° 3 Mosquée Touhmou Avenue Hassan II (Route de Tiznit) - Ait Melloul",
+"http://www.ajdigueimmo.ma/"
+],
+[
+"Beirut Immobilier - عقارات ايت ملول",
+30.34865,
+-9.506,
+"+212662518718",
+"آيت ملول",
+"",
+"http://www.beirut.ma/"
+],
+[
+"Fosha Immobilier",
+30.34162,
+-9.50214,
+"+212624049342",
+"آيت ملول",
+"https://maps.app.goo.gl/VX73UQ7nBr3vdJAn7?g_st=ic",
+"https://wa.me/212624049342"
+],
+[
+"Azrou Services Immobiliers",
+33.44914,
+-5.22756,
+"+212617111323",
+"أزرو",
+"159 Farah 2 Azrou ",
+""
+],
+[
+"Azrou immobilier",
+33.44798,
+-5.22277,
+"",
+"أزرو",
+"",
+""
+],
+[
+"عقارات مدينة أصيلة",
+35.46313,
+-6.03569,
+"+212657469222",
+"أصيلة",
+"شارع الشهيد عبد الرحمن اليزيد أمزغار ",
+""
+],
+[
+"3C Maroc Immobilier",
+30.40817,
+-9.58771,
+"+212661187890",
+"أكادير",
+"Av. Hassan II Imm. Borj Dlalate N° 7 Rdc V.N, Souss-Massa-Drâa, 8",
+""
+],
+[
+"ALLO IMO Multiservices",
+30.42992,
+-9.58773,
+"+212525083595",
+"أكادير",
+"société Ste ALLO IMO Multiservices, Av. Des Forces Armees Royales",
+""
+],
+[
+"AM Immobilier Agadir",
+30.41194,
+-9.56438,
+"+212687838319",
+"أكادير",
+"N°4, 1er étage, Immeuble Amal ANZI، N°1887 Av. Moulay Hassan I",
+"https://wa.me/message/oz6i7p24h6hjc1"
+],
+[
+"APA Agency",
+30.39897,
+-9.58749,
+"+212608682778",
+"أكادير",
+"Agadir bay",
+"https://apapremium.com/"
+],
+[
+"Agadir Immo Plus",
+30.42397,
+-9.59181,
+"+212661215256",
+"أكادير",
+"N°10 nait taleb talborjt",
+"http://www.agadirimmoplus.com/"
+],
+[
+"Agence Immobiliere Assafa",
+30.41437,
+-9.55732,
+"+212672556530",
+"أكادير",
+"Imm. Eljaouhari, Av. Farhat Hachad",
+""
+],
+[
+"Agence Immobilière Ayoub",
+30.41381,
+-9.56877,
+"+212528220511",
+"أكادير",
+"123 Bis Av Jamal Abdennacer",
+""
+],
+[
+"Agence Immobilière Rasmouki",
+30.41481,
+-9.5897,
+"+212776205455",
+"أكادير",
+"Rue de Meknes",
+"https://agence-immobiliere-agadir.ma/"
+],
+[
+"Agence Immobilière Sud",
+30.42205,
+-9.59705,
+"+212661574609",
+"أكادير",
+"Rue de l'Entraide",
+""
+],
+[
+"Agence Immobilière d'Agadir",
+30.41986,
+-9.59716,
+"+212528821641",
+"أكادير",
+"18 Immeuble M2, rue hôtel de ville",
+"http://www.agadir-immobilier.com/"
+],
+[
+"Agence Rania",
+30.40068,
+-9.5184,
+"+212661464707",
+"أكادير",
+"N° 21, Résidence Al Khawarizmi 4, Av. Al Oulfa",
+"http://BOOKING.COM/"
+],
+[
+"Agence immobilière",
+30.4158,
+-9.58932,
+"+212699992800",
+"أكادير",
+"Rue de Marrakech",
+""
+],
+[
+"Anwal Immo",
+30.42145,
+-9.56058,
+"+212661133974",
+"أكادير",
+"ERAC, 1 R580",
+"https://www.youtube.com/channel/UCSbs6quvbUZ4JOcuXnxskWg"
+],
+[
+"Arady Immo",
+30.41802,
+-9.57688,
+"+212669931332",
+"أكادير",
+"7ème étage N°38, Résidence Yasmine Avenue El Mouqawama Imm, B1",
+"http://www.aradyimmo.ma/"
+],
+[
+"Be Holding Immobilier",
+30.41787,
+-9.57677,
+"+212766993694",
+"أكادير",
+"Bloc A, Résidence Yasmine, Bureau N° 10 Av. Kadi Ayad, Agadir 80000",
+"http://sous1immobiier.wuiltweb.com/"
+],
+[
+"Bien Chez Vous Immobilier",
+30.43263,
+-9.58281,
+"+212673165231",
+"أكادير",
+"AVENUE DES FAR, EL MENZAH 3 MAGASIN 22",
+"http://www.bienchezvousimmobilier.com/"
+],
+[
+"Coin du Ciel Immobilier",
+30.42043,
+-9.60372,
+"+212641966465",
+"أكادير",
+"Agadir",
+"https://coinduciel.com/vente-location.php"
+],
+[
+"DRIMMO",
+30.41913,
+-9.57804,
+"+212660611022",
+"أكادير",
+"Avenue Kadi Ayad",
+"http://drimmo.ma/"
+],
+[
+"Dubai Immobilier",
+30.42969,
+-9.58828,
+"+212528823177",
+"أكادير",
+"Av. Des Forces Armees Royales",
+""
+],
+[
+"Gb immobilier",
+30.42912,
+-9.58749,
+"+212525090330",
+"أكادير",
+"programme talouine 2 rez de chausse n35 imm 11 av des far",
+""
+],
+[
+"IMMO LUX Mansouri Location",
+30.40048,
+-9.59717,
+"+212607709556",
+"أكادير",
+"hay mohammadi agadir",
+""
+],
+[
+"IMMO LUX Mansouri Location",
+30.4144,
+-9.5694,
+"+212607709556",
+"أكادير",
+"hay mohammadi agadir",
+""
+],
+[
+"Imeximmo Sarl",
+30.41518,
+-9.58986,
+"+212636977725",
+"أكادير",
+"زنقة مولاي إدريس 36",
+""
+],
+[
+"Immo Promo and Services",
+30.43961,
+-9.56597,
+"+212644382382",
+"أكادير",
+"IMM 1 4 ETAGE N 18، SAADA 3",
+"https://rimhomes.godaddysites.com/"
+],
+[
+"Immo6 Maroc",
+30.42086,
+-9.55932,
+"+212522543551",
+"أكادير",
+"L'Irac Bouargane Lot 20 Rue 709 2ème étage bureau N°4",
+""
+],
+[
+"Immobilière El Hafiid",
+30.41866,
+-9.58681,
+"+212653527704",
+"أكادير",
+"hey salam",
+"https://www.instagram.com/elhafid_immo?igsh=NTlkbThmOThia3p5"
+],
+[
+"Immobilière El Hafiid",
+30.39601,
+-9.54626,
+"+212653527704",
+"أكادير",
+"hey salam",
+"https://www.instagram.com/elhafid_immo?igsh=NTlkbThmOThia3p5"
+],
+[
+"Jawhara luxe realty",
+30.40364,
+-9.57788,
+"+212664445512",
+"أكادير",
+"Bureau N° 9, 3ème étage, Imm 105 Haut Founty, AGADIR",
+""
+],
+[
+"Jibril Immo",
+30.42307,
+-9.60314,
+"+212699546187",
+"أكادير",
+"Immeuble Sud Bahia, Av. General Kettani",
+"https://www.jibril.immo/"
+],
+[
+"Jozor immobilière",
+30.39548,
+-9.54178,
+"+212700060630",
+"أكادير",
+"",
+"https://docs.google.com/forms/d/e/1FAIpQLSclq5nxqKkR9_UzpI6uY5M1S9aoBASCTbjF79zK1-qIRqvIHQ/viewform?usp=publish-editor"
+],
+[
+"K-Immobilier",
+30.3909,
+-9.57274,
+"+212607322659",
+"أكادير",
+"ibnokhaldoun ",
+""
+],
+[
+"Konouz Immobilier",
+30.39222,
+-9.51274,
+"+212528848352",
+"أكادير",
+"شارع حسان 121",
+"http://www.konouzimmobilier.com/"
+],
+[
+"Konouz Immobilier",
+30.41858,
+-9.59748,
+"+212661214962",
+"أكادير",
+"1 er étage, Bureau 111, Immeuble Comim Av. Hassan II",
+"http://www.konouzimmobilier.com/"
+],
+[
+"Le Rêve Habité Immo",
+30.43267,
+-9.56194,
+"+212702051888",
+"أكادير",
+"2éme étage bureau N°05, angle avenue El Jadida et Av. Fkih Ben Saleh",
+"http://www.revehabiteimmo.com/"
+],
+[
+"Loger Immo Agadir",
+30.41823,
+-9.59696,
+"+212528843853",
+"أكادير",
+"Bureau n°16, 2ème étage، Imm Oumlil Av. Hassan II",
+"http://www.logerimmoagadir.com/"
+],
+[
+"Luximmo",
+30.4212,
+-9.59392,
+"+212635694895",
+"أكادير",
+"galerie naser a cote marjane maket, Avenue 29 fevrier",
+""
+],
+[
+"Moubina Immobilier",
+30.42562,
+-9.59199,
+"+212528848380",
+"أكادير",
+"Extension avenue des Far, Hay El Mohammadi - Agadir",
+"http://www.moubina.com/"
+],
+[
+"Moubina Immobilier",
+30.43799,
+-9.56564,
+"+212528848380",
+"أكادير",
+"Extension avenue des Far, Hay El Mohammadi - Agadir",
+"http://www.moubina.com/"
+],
+[
+"Moubina Immobilier",
+30.40049,
+-9.59714,
+"+212528848380",
+"أكادير",
+"Extension avenue des Far, Hay El Mohammadi - Agadir",
+"http://www.moubina.com/"
+],
+[
+"MourFa immo Agadir",
+30.4144,
+-9.5694,
+"+212660403849",
+"أكادير",
+"Bureau Nr 54 4éme étage galeries mamounia dakhla",
+"https://www.avito.ma/fr/boutique?id=6748%3Futm_source%3Davito-adview-share&utm_medium=clipboard"
+],
+[
+"Oussama Immobilier Agadir",
+30.39205,
+-9.51337,
+"+212662820923",
+"أكادير",
+"شارع حسان 38",
+"https://www.youtube.com/@oussamaimmobilier6708"
+],
+[
+"Ridsan Immobilier",
+30.39505,
+-9.55738,
+"+212662871850",
+"أكادير",
+"Z.I Tassila - Agadir",
+"http://www.ridsanimmobilier.ma/"
+],
+[
+"SARIH Agence Immobilière",
+30.41278,
+-9.57999,
+"+212668363269",
+"أكادير",
+"زنقة 7 47",
+"https://www.google.com/maps/place/Agence+Sarih+Immobiliere/@30.414399,-9.5812563,17z/data=!3m1!4b1!4m6!3m5!1s0xdb3b7c27a"
+],
+[
+"STE Ouazha Travaux SARL",
+30.46456,
+-9.64426,
+"+212654293359",
+"أكادير",
+"Boloc c anza",
+""
+],
+[
+"Sahel immobilier",
+30.39698,
+-9.54832,
+"+212661387147",
+"أكادير",
+"Imm 5 mag 3 ibn zoher hay salam",
+"http://sahel-immobilier.com/"
+],
+[
+"Salah immobilier",
+30.41545,
+-9.58874,
+"+212611919143",
+"أكادير",
+"n° 6، Bloc 7 Rue de Marrakech",
+""
+],
+[
+"Sté Julien & Lara Immobilier",
+30.41505,
+-9.57621,
+"+212661847721",
+"أكادير",
+"residence ENNOUR, rue bir anzarane Q.I amsernat magasin, N1",
+""
+],
+[
+"Tamount.Elkhir Immobilier",
+30.40049,
+-9.59714,
+"",
+"أكادير",
+"Dcheira El Jihadia",
+""
+],
+[
+"Tarahouseimmobilier",
+30.40667,
+-9.55416,
+"+212669879382",
+"أكادير",
+"شارع الحسن الأول 6",
+""
+],
+[
+"Tinass.Immo L'immobilier Autrement",
+30.42501,
+-9.5898,
+"+212661246025",
+"أكادير",
+"زنقة مراكش 29",
+"http://www.tinass-immo.com/"
+],
+[
+"Tinass.Immo L'immobilier Autrement",
+30.42093,
+-9.59437,
+"+212661246025",
+"أكادير",
+"زنقة مراكش 29",
+"http://www.tinass-immo.com/"
+],
+[
+"Valeurs Sures Agadir Immobilier",
+30.42637,
+-9.59426,
+"+212528840849",
+"أكادير",
+"Av. des FAR, Résidence Taddart, Imm. 8 No 23   /     Pour votre parfaite information à compter du 01/05/2023 nos horaire",
+"http://www.valeurssuresagadir.net/"
+],
+[
+"Vente et Location Appatement -Agence immobilière",
+30.40028,
+-9.55281,
+"+212671266790",
+"أكادير",
+"47 Av. Mohamed El Fassi",
+""
+],
+[
+"Wassata",
+30.40678,
+-9.56451,
+"+212661615027",
+"أكادير",
+"IMMEUBLE  CARRE BLANC N 95 RUE TOMBOUKTOU AL MASSIRA ",
+"https://wassata.rbati.ma/"
+],
+[
+"immo Colucci",
+30.40009,
+-9.51489,
+"+212668682965",
+"أكادير",
+"LOtissement TILILA, lot N° 2173",
+""
+],
+[
+"برطمات مفرشة للعائلات باليومي-غرف بالشهر-منازل وبرطمات بالشهر اكادير",
+30.4144,
+-9.5694,
+"+212662218930",
+"أكادير",
+"السكن الاجتماعي الخيام اكادير",
+""
+],
+[
+"بيع وشراء العقارات بمدينه اكادير ونواحيها",
+30.37258,
+-9.50038,
+"",
+"أكادير",
+"quartier dakhla Rue 456 N 33 Agadir",
+""
+],
+[
+"حي السلام اكادير",
+30.39494,
+-9.51472,
+"+212602960508",
+"أكادير",
+"شارع الاحرار",
+""
+],
+[
+"عقارات أكادير Agadir Immobilier",
+30.39944,
+-9.55207,
+"+212606221899",
+"أكادير",
+"شارع محمد الفاسي 3",
+"http://www.agadirimmobilier.ma/"
+],
+[
+"عقارات اكادير",
+30.40294,
+-9.55017,
+"+212641419175",
+"أكادير",
+"HAY ESSALAM",
+""
+],
+[
+"عقارات اكادير",
+30.42336,
+-9.61698,
+"+212641419175",
+"أكادير",
+"HAY ESSALAM",
+""
+],
+[
+"عقارات اكادير",
+30.40049,
+-9.59714,
+"+212641419175",
+"أكادير",
+"HAY ESSALAM",
+""
+],
+[
+"وكالة ادعدي للعقارات",
+30.33479,
+-9.50252,
+"+212611144457",
+"أكادير",
+"حي اكدال2ايت ملول الرقم 921",
+"https://youtu.be/1Vh7-pGrMY0?si=ODqvs_PeHa0kfAwK"
+],
+[
+"Agence ANANDA IMMOBILIER",
+30.51101,
+-9.67729,
+"+212670587968",
+"أورير",
+"Rte Nationale 1 / Route d’Essaouira AÏT SOUAL - TAMRAGHT",
+"https://www.ananda-immobilier-agadir.com/"
+],
+[
+"Ourika Immobilier",
+31.37702,
+-7.80518,
+"+212676074877",
+"أوريكة",
+"Centre Laagarb - Ourika",
+"https://www.ourika-immobilier.com/"
+],
+[
+"Ourika Immobilier",
+31.37717,
+-7.80546,
+"+212676074877",
+"أوريكة",
+"Centre Laagarb - Ourika",
+"https://www.ourika-immobilier.com/"
+],
+[
+"Agence Immo Dahbi",
+30.39368,
+-9.21313,
+"+212682020466",
+"أولاد تايمة",
+"قسارية النيل, Av. Mohammed V",
+""
+],
+[
+"Groupement immobilier Terrab",
+33.41619,
+-7.67533,
+"+212649222223",
+"أولاد صالح",
+"Quartier Victoria bouskoura",
+"https://gite.ma/"
+],
+[
+"La Demeure Agence Immobilier Agadir",
+30.36065,
+-9.53675,
+"+212661098001",
+"إنزكان",
+"شارع الحسن الثاني 54",
+"http://www.lademeureagadir.com/"
+],
+[
+"Immo24",
+33.37351,
+-8.00019,
+"+212669213558",
+"البيرالجديد",
+"",
+"https://www.youtube.com/channel/UC3dKnkrx__yvEcaofagw_KA?view_as=subscriber"
+],
+[
+"Agence Immobilière Sidi Bouzid",
+33.2309,
+-8.55194,
+"+212662567689",
+"الجديدة",
+"Av. Massira Al Khadra",
+""
+],
+[
+"Arch'immo",
+33.24491,
+-8.49509,
+"+212523352507",
+"الجديدة",
+"Av. Mohamed VI",
+"http://archimmomaroc.com/"
+],
+[
+"Groupe Assabah Immobilier",
+33.23892,
+-8.49654,
+"+212523343443",
+"الجديدة",
+"Avenue Bir Anzarane",
+"http://www.lesresidencesassabah.com/"
+],
+[
+"Habiba immobilier",
+33.24877,
+-8.51782,
+"+212623363787",
+"الجديدة",
+"شارع عبد الرحمان الدكالي 13",
+"http://www.immo-maroc-eljadida.com/index.php"
+],
+[
+"Immo-Zagan",
+33.2495,
+-8.51703,
+"+212640145700",
+"الجديدة",
+"1, Immeuble Nouha, Quartier aérodrome, ELJadida, Maroc 24000",
+"https://youtube.com/channel/UCu_1fSjNo-WA43zKaQnCSgw"
+],
+[
+"Loge.ma",
+33.22195,
+-8.50156,
+"+212661390804",
+"الجديدة",
+"hay salam",
+"http://www.loge.ma/"
+],
+[
+"Potentiel immo service",
+33.24962,
+-8.50173,
+"+212665903013",
+"الجديدة",
+"شارع الفقيه محمد الريفي 64",
+"http://www.immoeljadida.com/"
+],
+[
+"Sellamimmobilier",
+33.23099,
+-8.49722,
+"+212665180759",
+"الجديدة",
+"زنقة عمر بن عبد العزيز 148",
+"http://www.sellamimmobilier.com/"
+],
+[
+"وكالة الموحديين للخدمات العقارية",
+33.25614,
+-8.51576,
+"+212660430936",
+"الجديدة",
+"زنقة الموحدين 8",
+""
+],
+[
+"Agence Urbaine d'Al Hoceima",
+35.24202,
+-3.93011,
+"",
+"الحسيمة",
+" Avenue Mohamed V, Al Hoceïma, Maroc",
+"http://www.auah.ma/"
+],
+[
+"Immo Al hoceima",
+35.2492,
+-3.93278,
+"+212637893529",
+"الحسيمة",
+"Al hoceima",
+"http://www.agra.ma/"
+],
+[
+"Ste Bades Nekor Immo",
+35.24917,
+-3.93187,
+"+212639253109",
+"الحسيمة",
+"BADES IMM 8 ",
+"http://www.badesnekorimmo.com/"
+],
+[
+"Agence Urbaine de Khémisset",
+33.81682,
+-6.06693,
+"+212537552123",
+"الخميسات",
+"21 Avenue Abdelhamid Zemmouri, Khémisset",
+"http://aukh.gov.ma/"
+],
+[
+"وكالة النصر العقارية",
+33.83067,
+-6.07049,
+"+212666906722",
+"الخميسات",
+"\\n\\n",
+""
+],
+[
+"وكالة فيصل العقارية",
+33.83003,
+-6.07505,
+"+212670976231",
+"الخميسات",
+"auto-ecole boumahdi rue alal ben abdelah boukham - khemisset",
+""
+],
+[
+"وكالة نجمة زمور العقارية",
+33.82335,
+-6.07165,
+"+212698287128",
+"الخميسات",
+"ملتقى شارع ابن سينا و مولاي الحسن الأول",
+""
+],
+[
+"ABTI Agence immobilière",
+33.58962,
+-7.64012,
+"+212664918179",
+"الدار البيضاء",
+"Angle Boulevard d'Anfa &, Rue Aïn Harrouda",
+"http://www.abti.ma/"
+],
+[
+"AGI immobilier",
+33.59432,
+-7.61877,
+"+212697242187",
+"الدار البيضاء",
+"زنقة واد زم 9",
+"http://www.agipro.net/"
+],
+[
+"ALTA Immobilier Casablanca MAROC",
+33.61028,
+-7.52554,
+"+212662018283",
+"الدار البيضاء",
+"résidence ibn Batouta tour B place de la gare belvédère Casablanca, Maroc",
+"http://www.altaimmo.ma/"
+],
+[
+"AMS Africa",
+33.59931,
+-7.66392,
+"+212522648004",
+"الدار البيضاء",
+"Anfaplace Mall Bd de la Corniche, local RU 7.1",
+"http://www.amsafrica-realestate.com/"
+],
+[
+"AREA immobilière",
+33.61913,
+-7.53682,
+"+212608200918",
+"الدار البيضاء",
+"طريق زناتة 222",
+""
+],
+[
+"Aba Immobilier",
+33.58156,
+-7.63775,
+"+212674140281",
+"الدار البيضاء",
+"1 Rue Ibnou Souraïj",
+"http://www.aba-immo.com/"
+],
+[
+"Abouab Bouskoura   أبواب بوسكورة",
+33.57339,
+-7.56575,
+"+212620053830",
+"الدار البيضاء",
+"Centre bouskoura",
+"http://Www.clairsakane.com/"
+],
+[
+"Acacia Bouskoura",
+33.56436,
+-7.66838,
+"+212802000102",
+"الدار البيضاء",
+"Bouskoura",
+"http://lots-villas-acacia-bouskoura-bina-immobilier.server.eleven.ma/index.php?source=facebook"
+],
+[
+"AdValue Immo",
+33.57104,
+-7.64924,
+"+212621372906",
+"الدار البيضاء",
+"Bur. N#28, 5ème étage, Oulmes Offices 129 Rue Al Wouroud،, Angle Bd Yacoub El Mansour",
+"http://www.advalue-immo.ma/"
+],
+[
+"Agence Immo & Immo",
+33.59864,
+-7.63893,
+"+212660000814",
+"الدار البيضاء",
+"📍200 Bd Ghandi",
+""
+],
+[
+"Agence Immobilière Al3alamia.        العالمية للعقار",
+33.60097,
+-7.64021,
+"+212706166509",
+"الدار البيضاء",
+"زنقة 4 25",
+""
+],
+[
+"Agence Immobilière Almiftah",
+33.59028,
+-7.49616,
+"+212654809548",
+"الدار البيضاء",
+"زنقة 1 191",
+""
+],
+[
+"Agence Immobilière Boowaab",
+33.57601,
+-7.64715,
+"+33630254938",
+"الدار البيضاء",
+"Rue Socrate",
+"http://www.agencebonnet.com/"
+],
+[
+"Agence Immobilière La Confiance",
+33.53914,
+-7.69242,
+"+212661962002",
+"الدار البيضاء",
+"Azhar immeuble B magasin 11 rond point farah, salam",
+""
+],
+[
+"Agence Immobilière Oum Rabiï",
+33.56008,
+-7.67464,
+"+212661964610",
+"الدار البيضاء",
+"152 Bd Oued Oum Rabia",
+""
+],
+[
+"Agence Roches Immobilière",
+33.60215,
+-7.5798,
+"+212661603841",
+"الدار البيضاء",
+"20290 Quartier:, 61 Rue la participation",
+"http://agfaridimo.cleasite.fr/"
+],
+[
+"Agence Souaidi Immobiliere",
+33.59558,
+-7.61443,
+"+212522314312",
+"الدار البيضاء",
+"Immeuble N°9 Rue Lakrari Hmida Boulevard Lalla Yacoute (en face Auto Hall) Derb Omar",
+""
+],
+[
+"Agence immobilière 2015",
+33.59025,
+-7.49614,
+"+212654809548",
+"الدار البيضاء",
+"Anassi 20",
+""
+],
+[
+"Agence immobilière Al Wahda",
+33.57531,
+-7.62552,
+"+212600090920",
+"الدار البيضاء",
+"161، mag n: 63 Bd Abdelmoumen",
+""
+],
+[
+"Agence immobilière dikhya",
+33.52568,
+-7.64701,
+"+212610697886",
+"الدار البيضاء",
+"Moustakbal sidi Maarouf ",
+""
+],
+[
+"Agencya Immobilier",
+33.58534,
+-7.64156,
+"+212664111100",
+"الدار البيضاء",
+"65 Rue El Kadi Lass",
+""
+],
+[
+"Ahlam Sakane",
+33.57596,
+-7.67666,
+"+212617515151",
+"الدار البيضاء",
+"أحلام الألفة متواجد الحي الحسني، الدار البيضاء، قرب فرح السلام و قصبة الأمين",
+"https://www.ahlamsakane.ma/"
+],
+[
+"Alamal Immobilier",
+33.57369,
+-7.63783,
+"+212661200780",
+"الدار البيضاء",
+"Res Elysee 4, 59 Rue des Racines",
+"http://alamal-immobilier.ma/"
+],
+[
+"Alma Immobilier",
+33.56619,
+-7.65337,
+"+212522043204",
+"الدار البيضاء",
+"شارع سيدي عبد الرحمان 35",
+"https://alma-immobilier.ma/"
+],
+[
+"Ameublement Decor Misk Ellile",
+33.58505,
+-7.58025,
+"+212666149263",
+"الدار البيضاء",
+"Rond point Bd Youssef Ibn Tachfine - Bd hassan El Alaoui Residence Essalam N 26",
+""
+],
+[
+"Anafee Immobilier",
+33.59896,
+-7.66249,
+"+212522363828",
+"الدار البيضاء",
+"ain diab, rue de la corniche",
+"http://www.softgroup.ma/"
+],
+[
+"Anfa 43",
+33.59446,
+-7.62817,
+"+212522399400",
+"الدار البيضاء",
+"43 Bd d'Anfa",
+""
+],
+[
+"Anfasup",
+33.58153,
+-7.6601,
+"",
+"الدار البيضاء",
+"شارع غاندي 8",
+"http://www.anfasup.com/"
+],
+[
+"Anfaz Digital Consulting in Real Estate",
+33.58697,
+-7.63144,
+"+212669323052",
+"الدار البيضاء",
+"196 Bd Mohammed Zerktouni",
+"http://wa.me/212779425578"
+],
+[
+"Arizona immobilier",
+33.58628,
+-7.64966,
+"+212802000010",
+"الدار البيضاء",
+"زنقة لمتونة الهنا 14",
+"http://www.arizona.ma/"
+],
+[
+"Atlantic Plaza Casablanca",
+33.60077,
+-7.5867,
+"+212522401401",
+"الدار البيضاء",
+"Boulevard de l'Ambassadeur Ben Aïcha",
+""
+],
+[
+"Atlas Immo",
+33.56467,
+-7.55292,
+"+212661365119",
+"الدار البيضاء",
+"bd zoulika naciri n. 38 casablanca",
+"http://tallfloor.com/"
+],
+[
+"Avantys Immo",
+33.55256,
+-7.6827,
+"+212662072520",
+"الدار البيضاء",
+"زنقة 1 70",
+""
+],
+[
+"BLEND IMMO",
+33.57828,
+-7.64522,
+"+212663533887",
+"الدار البيضاء",
+"زنقة سقراط 4",
+""
+],
+[
+"Bab Darna Immobilie",
+33.58096,
+-7.62173,
+"+212649080754",
+"الدار البيضاء",
+"44 rue hopitaux résidente des hopitaux 5éme étage",
+"http://www.babdarna.net/"
+],
+[
+"Beaurivage Immobilier",
+33.51349,
+-7.8166,
+"+212668993608",
+"الدار البيضاء",
+"Boulevard Bir Anzarane 231",
+"http://www.beaurivage.ma/"
+],
+[
+"Bestliving Group",
+33.58429,
+-7.61013,
+"+212688425866",
+"الدار البيضاء",
+"Immeuble Liberté, 3ème étage Angle Bd de la Résistance &, Rue Al Bassatine",
+"https://bestliving.ma/public/"
+],
+[
+"BnB Maroc",
+33.57713,
+-7.6258,
+"+212661956066",
+"الدار البيضاء",
+"22, rue Soumaya résidence Shehrazade 3 Palmier",
+"http://www.bnbmaroc.ma/"
+],
+[
+"Boudrika Holding",
+33.57771,
+-7.64625,
+"+212661483098",
+"الدار البيضاء",
+"Angle rue al jounaid et rue ibnou katir Casablanca ",
+""
+],
+[
+"Bouygues Immobilier Maroc",
+33.59022,
+-7.6384,
+"+212522749849",
+"الدار البيضاء",
+"زنقة موليير 164",
+"http://www.lesfaubourgsdanfa.com/"
+],
+[
+"Broker Immo",
+33.56448,
+-7.64574,
+"+212662065855",
+"الدار البيضاء",
+"",
+"https://brokerimmo.com/"
+],
+[
+"Bureau Chefchaouni",
+33.60673,
+-7.5387,
+"+212661334534",
+"الدار البيضاء",
+"75 Bd Chefchaouni",
+""
+],
+[
+"C.I.L Immo Sabil Brothers Real Estate Agency",
+33.56869,
+-7.65822,
+"+212649925170",
+"الدار البيضاء",
+"21 Rue De Massa",
+"http://www.cilimmo.com/"
+],
+[
+"CNI Immobilier",
+33.59662,
+-7.61889,
+"+212666888604",
+"الدار البيضاء",
+"Boulevard point du jour, Bourgogne",
+"http://www.residence-lescollines.com/"
+],
+[
+"CS",
+33.57541,
+-7.62848,
+"+212522236592",
+"الدار البيضاء",
+"زنقة 3",
+""
+],
+[
+"Cabinet De Conseil Immobilier \"Proche Immo\"",
+33.59735,
+-7.63845,
+"+212661311838",
+"الدار البيضاء",
+" angle bds massira et bd Zerktouni twin tower 5ème étage ",
+"http://www.procheimmo.com/"
+],
+[
+"Cabinet d'immobilier et d'affaires",
+33.60204,
+-7.49123,
+"+212522765008",
+"الدار البيضاء",
+"زنقة 7",
+"http://WWW.CIMMO.MA/"
+],
+[
+"California Eden",
+33.58215,
+-7.6312,
+"+212522990131",
+"الدار البيضاء",
+"زنقة تويلري 50",
+"http://californiaeden.com/"
+],
+[
+"Cantarel Real Estate - Charlotte et Maria",
+33.59361,
+-7.61731,
+"+212642186558",
+"الدار البيضاء",
+"زنقة طاطا 24",
+"http://www.cantarelrealestate.com/"
+],
+[
+"Casablanca Immobilier",
+33.61227,
+-7.52523,
+"+212663878161",
+"الدار البيضاء",
+"ممر أشجار الحور 6",
+""
+],
+[
+"Casablanca Immobilier",
+33.58547,
+-7.6009,
+"+212663878161",
+"الدار البيضاء",
+"ممر أشجار الحور 6",
+""
+],
+[
+"Casavisa Immobilier Casablanca",
+33.58917,
+-7.62724,
+"+212522223983",
+"الدار البيضاء",
+"زنقة حافظ إبراهيم 9",
+"http://www.casavisa.Com/"
+],
+[
+"Casita Immobilier",
+33.59376,
+-7.60123,
+"+212664683377",
+"الدار البيضاء",
+"en cours de changement",
+""
+],
+[
+"Century 21 Ollier",
+33.59083,
+-7.63397,
+"+212661046526",
+"الدار البيضاء",
+"place ollier, 22 Rue Najib Mahfoud",
+"http://www.century21ollier.com/"
+],
+[
+"Chaabane immobilier",
+33.5955,
+-7.56812,
+"+212522211717",
+"الدار البيضاء",
+"زنقة التجزئة 11",
+"http://www.chaabaneimmobilier.com/"
+],
+[
+"Chahidimmo",
+33.54671,
+-7.59434,
+"+212522524874",
+"الدار البيضاء",
+"Bd Al Khalil",
+""
+],
+[
+"Christian Kari ImmoPlus",
+33.55818,
+-7.70472,
+"+212660962630",
+"الدار البيضاء",
+"Dar Bouazza",
+""
+],
+[
+"Cohost",
+33.58246,
+-7.64436,
+"+212660708086",
+"الدار البيضاء",
+"106 Rue Brahim Nakhai",
+"http://www.cohost.ma/"
+],
+[
+"Connect immobilier",
+33.58267,
+-7.61776,
+"+212660660374",
+"الدار البيضاء",
+"Espace Zerktouni, 55 Bd Mohammed Zerktouni",
+""
+],
+[
+"Connoisseur Realty Group",
+33.58798,
+-7.64144,
+"+212662028836",
+"الدار البيضاء",
+"6 Rue 6 Octobre, Bd Al Massira Al Khadra",
+"http://www.connoisseur-realty.com/"
+],
+[
+"Coralia",
+33.60209,
+-7.55273,
+"+212522671000",
+"الدار البيضاء",
+"طريق الرباط 2",
+"http://coraliaimmobilier.com/"
+],
+[
+"Cosy Nest Immobilier",
+33.59144,
+-7.63655,
+"+212614616620",
+"الدار البيضاء",
+"شارع محمد الزرقطوني 265",
+"http://www.cosynest.net/"
+],
+[
+"Coté Prestige Immobilier",
+33.52803,
+-7.80448,
+"+212664504366",
+"الدار البيضاء",
+"محج نيس 2",
+""
+],
+[
+"DIL GROUP",
+33.58505,
+-7.61237,
+"+212660561460",
+"الدار البيضاء",
+"زنقة علال بن أحمد أمكيك 104",
+"https://dilgroup.ma/"
+],
+[
+"DYAR Al AZHAR",
+33.60658,
+-7.4828,
+"+212672244010",
+"الدار البيضاء",
+"SIDI BERNOUSSI AL AZHAR",
+""
+],
+[
+"DYAR Al AZHAR",
+33.57975,
+-7.51228,
+"+212672244010",
+"الدار البيضاء",
+"SIDI BERNOUSSI AL AZHAR",
+""
+],
+[
+"Danna prestige immo",
+33.58853,
+-7.63162,
+"+212614692251",
+"الدار البيضاء",
+"زنقة داوود الطاهري 20",
+""
+],
+[
+"Dari's Nouaceur",
+33.37956,
+-7.61644,
+"+212615147412",
+"الدار البيضاء",
+"Pôle urbain Nouaceur, à proximité de l'hôtel Atlas Sky - Casablanca",
+"https://darisnouaceur.com/"
+],
+[
+"Degliame Immobilier Conseil et Gestion",
+33.59476,
+-7.6112,
+"+212661211678",
+"الدار البيضاء",
+"11 Rue Ahmed Sitou",
+""
+],
+[
+"ELMOU CARI",
+33.58239,
+-7.61713,
+"+212522200488",
+"الدار البيضاء",
+"9 Angle Bd Zerktouni et Quartier des Hôpitaux, Rue Soulaimane Azmi",
+""
+],
+[
+"Edna Immobilier",
+33.57897,
+-7.64872,
+"+212693479628",
+"الدار البيضاء",
+"APPT 13 ETAGE 5, RES AYA, 61 Rue Ibnou Faris",
+""
+],
+[
+"El Fal Immobilier - Depuis 1939",
+33.57435,
+-7.66358,
+"+212607072222",
+"الدار البيضاء",
+"شارع إبن سينا 145",
+"http://www.elfal.ma/"
+],
+[
+"El Harim Agence Immobilière",
+33.59175,
+-7.61392,
+"+212660921962",
+"الدار البيضاء",
+"92 Rue Ibn Batouta",
+""
+],
+[
+"Eliz Immobilier",
+33.59082,
+-7.61278,
+"+212522449161",
+"الدار البيضاء",
+"61, Avenue Lalla Yacout, C.Com Riad 3°Ét., 20090 Quartier: Derb",
+""
+],
+[
+"Elodie Cantarel Immobilier",
+33.59315,
+-7.64376,
+"+212661209864",
+"الدار البيضاء",
+"16 Rue Bab Al Mandab",
+"http://www.cantarelimmobilier.com/"
+],
+[
+"Foncier 21",
+33.52704,
+-7.65987,
+"+212664308488",
+"الدار البيضاء",
+"شارع إبراهيم الروداني 332",
+""
+],
+[
+"FouadImmo",
+33.56825,
+-7.65163,
+"+212624739647",
+"الدار البيضاء",
+"57, Rue El Ourjouane, etg 4 appt 10 Hay raha",
+""
+],
+[
+"Future apartments",
+33.60299,
+-7.64279,
+"+212698155555",
+"الدار البيضاء",
+"4 Rue du Cimetière",
+""
+],
+[
+"Gestimmaz",
+33.59341,
+-7.6063,
+"+212661215560",
+"الدار البيضاء",
+"262 Bd Mohammed V",
+"http://gestimmaz.ma/"
+],
+[
+"Ghalina Immobilier",
+33.57119,
+-7.53687,
+"+212657397336",
+"الدار البيضاء",
+"LOTISSEMENT GHALINA",
+""
+],
+[
+"Global Services Immobilier",
+33.58234,
+-7.64201,
+"+212522253194",
+"الدار البيضاء",
+"Cheikh Zerrouk et, Rue Abou Moussa El Jazouli",
+""
+],
+[
+"Good Syndic",
+33.58811,
+-7.61175,
+"+212522451294",
+"الدار البيضاء",
+"CENTRE D'AFFAIRES NADA, Bd Mohamed Zefzaf, Rés. SOFIA N°189, Appt RDC, Bd Rahal El Meskini",
+"https://www.goodsyndic.com/"
+],
+[
+"Groupe Immo Bladi    Promoteur Immobilier et Comme",
+33.58183,
+-7.63467,
+"+212522995077",
+"الدار البيضاء",
+"زنقة أسامة بن زياد 2",
+"http://www.immobladi.ma/"
+],
+[
+"HL Immo",
+33.59758,
+-7.63636,
+"+212700094607",
+"الدار البيضاء",
+"47 Rue Ait Ourir",
+""
+],
+[
+"Haussmann foncier- Agence Immobilière",
+33.58941,
+-7.61735,
+"+212679421534",
+"الدار البيضاء",
+"en face du consulat de France, 135 Rue du Prince Moulay Abdellah",
+"https://haussmannfoncier.com/"
+],
+[
+"Hmizat Hamza",
+33.59514,
+-7.58781,
+"+212631463236",
+"الدار البيضاء",
+"angle rue st sains et rue verdi ",
+"http://hmizathamza1.wix.com/hmizathamza"
+],
+[
+"Home Keys",
+33.58866,
+-7.63762,
+"+212522398645",
+"الدار البيضاء",
+"Les Iris, 2, Rue de la bastille, residence les printemps, Etage 3 N 7. Quartier",
+""
+],
+[
+"Hometa",
+33.58123,
+-7.64036,
+"+212661802064",
+"الدار البيضاء",
+"34 Rue Jilali Ben Tajedine",
+""
+],
+[
+"Homyrealestate.ma",
+33.59386,
+-7.64242,
+"+212669782128",
+"الدار البيضاء",
+"Triangle d’or",
+"https://instagram.com/homyrealestate.ma?igshid=1sk7gkjunluq5"
+],
+[
+"Horus Immobilier Maroc",
+33.57435,
+-7.63741,
+"+212661868324",
+"الدار البيضاء",
+"زنقة راسين 66",
+"http://www.horusimmo.com/"
+],
+[
+"Horus Transactions",
+33.57775,
+-7.64858,
+"+212664611120",
+"الدار البيضاء",
+"زنقة إبن ماجة 126",
+"https://www.horustransactions.ma/"
+],
+[
+"IMMO  LUXE",
+33.57479,
+-7.63955,
+"+212522980795",
+"الدار البيضاء",
+"Boulevard Yacoub El Mansour",
+""
+],
+[
+"IMMO PRO",
+33.5654,
+-7.58622,
+"+212522474359",
+"الدار البيضاء",
+"8, rue melouia",
+"http://immo-pro.ma/"
+],
+[
+"IMMO PRO",
+33.56011,
+-7.58278,
+"+212522474359",
+"الدار البيضاء",
+"8, rue melouia",
+"http://immo-pro.ma/"
+],
+[
+"IMMO-MEDIC",
+33.58876,
+-7.63557,
+"+212522950985",
+"الدار البيضاء",
+"19 Rue Jalal Eddine Sayouti",
+"http://immomedic.com/"
+],
+[
+"IVALA Syndic",
+33.54122,
+-7.65783,
+"+212520786464",
+"الدار البيضاء",
+"شارع عبد المومن 2",
+""
+],
+[
+"ImmOOnline",
+33.59266,
+-7.63019,
+"+212614330633",
+"الدار البيضاء",
+"10 Rue Washington",
+""
+],
+[
+"Immo Belkheir",
+33.58658,
+-7.63236,
+"+212616904552",
+"الدار البيضاء",
+"Twin Center",
+"http://www.immobelkheir.ma/"
+],
+[
+"Immo Clair Service",
+33.5854,
+-7.64541,
+"+212661477086",
+"الدار البيضاء",
+"زنقة علي عبد الرزاق 23",
+"http://www.immoservice.ma/"
+],
+[
+"Immo Concept",
+33.56861,
+-7.62582,
+"+212522864681",
+"الدار البيضاء",
+"Angle boulevard Abdelmoumen N° 295 et allée de Persée , Premier étage، A5",
+""
+],
+[
+"Immo Frontiere",
+33.55166,
+-7.6842,
+"+212678473004",
+"الدار البيضاء",
+"N°9, Rue 147, Groupe 'M', Quartier",
+""
+],
+[
+"Immobien",
+33.61139,
+-7.48275,
+"+212661228619",
+"الدار البيضاء",
+"lot lina bureau 6 route sidi hajjaj En Face lot marassi",
+""
+],
+[
+"Immobilier",
+33.59419,
+-7.62004,
+"+212664061349",
+"الدار البيضاء",
+"زنقة الكرناوي المختار 24",
+""
+],
+[
+"Immobilier Casablanca Aïn Sebaâ",
+33.60398,
+-7.54084,
+"+212661251574",
+"الدار البيضاء",
+"Ain sebaâ",
+""
+],
+[
+"Immobilier Casablanca Aïn Sebaâ",
+33.60996,
+-7.54234,
+"+212661251574",
+"الدار البيضاء",
+"Ain sebaâ",
+""
+],
+[
+"Immobilier.Top",
+33.61767,
+-7.48662,
+"+212661565744",
+"الدار البيضاء",
+"hay el qods",
+"http://immobilier.top/"
+],
+[
+"Immobuy",
+33.57968,
+-7.6468,
+"+212522394602",
+"الدار البيضاء",
+"Résidence LIV IN appart, 177 Boulevard Socrate, 23 Boulevard Touria Chaoui",
+""
+],
+[
+"Immodeal",
+33.59661,
+-7.61889,
+"",
+"الدار البيضاء",
+"Casablanca",
+"http://Immodeal.immo/"
+],
+[
+"Immonsite Agence Immobilière",
+33.58027,
+-7.63681,
+"+212667147291",
+"الدار البيضاء",
+"",
+"https://immonsiteai.blogspot.com/"
+],
+[
+"Immopedia Advisory and Brokerage",
+33.59138,
+-7.63661,
+"+212661987301",
+"الدار البيضاء",
+"Ét 9, 265 Bd Mohammed Zerktouni",
+"http://www.immopedia.ma/"
+],
+[
+"Immozen Maroc",
+33.57654,
+-7.65602,
+"+212653252568",
+"الدار البيضاء",
+"زنقة الأطلس 21",
+"http://immozen.ma/"
+],
+[
+"Immozi",
+33.59661,
+-7.61889,
+"",
+"الدار البيضاء",
+"Casablanca",
+"https://immozi.com/"
+],
+[
+"Impasse Ibno katiir. Mâariif”",
+33.57598,
+-7.6459,
+"+212656307675",
+"الدار البيضاء",
+"طريق مغلق إبن كثير 5",
+""
+],
+[
+"In Home",
+33.59494,
+-7.62713,
+"+212661107802",
+"الدار البيضاء",
+"شارع أنفا 25",
+"http://www.inhome.ma/"
+],
+[
+"Indivis Syndic de copropriété",
+33.5942,
+-7.6193,
+"",
+"الدار البيضاء",
+"زنقة 54 56",
+"http://www.indivis.ma/"
+],
+[
+"Insijam",
+33.53901,
+-7.55731,
+"+212601616160",
+"الدار البيضاء",
+"lotissement Salhia, Bd Al Joulane SBATA",
+""
+],
+[
+"Intervaria groupe",
+33.54783,
+-7.59625,
+"+212679827769",
+"الدار البيضاء",
+"",
+"http://www.intervaria.co.ma/"
+],
+[
+"Ishiane",
+33.5895,
+-7.61908,
+"+212600063561",
+"الدار البيضاء",
+"شارع مرس السلطان 26",
+"http://www.Ishiane.com/"
+],
+[
+"Ivala Syndic",
+33.5768,
+-7.64382,
+"+212520447630",
+"الدار البيضاء",
+"50 Bis Rue Imam Boukhary, Rue Socrate",
+""
+],
+[
+"Iziloge Immobilier",
+33.58199,
+-7.63343,
+"+212665235056",
+"الدار البيضاء",
+"281, N1",
+""
+],
+[
+"JE LOUE A Casablanca",
+33.58271,
+-7.61793,
+"+212724919637",
+"الدار البيضاء",
+"شارع محمد الزرقطوني 55",
+""
+],
+[
+"JSM Immobilier",
+33.59494,
+-7.62713,
+"+212610940222",
+"الدار البيضاء",
+"زنقة عين سيدي علي 13",
+"https://www.jsmimmobilier.ma/"
+],
+[
+"Joumeira Immobilier",
+33.59138,
+-7.62859,
+"+212522222429",
+"الدار البيضاء",
+"3 Rue Alfred De Musset",
+"http://www.jumeira.ma/"
+],
+[
+"Kaizen Real Estate",
+33.58753,
+-7.63288,
+"+212522266058",
+"الدار البيضاء",
+"197 Bd Mohammed Zerktouni",
+"http://kaizen-re.com/"
+],
+[
+"Kenzi",
+33.58457,
+-7.65601,
+"",
+"الدار البيضاء",
+"شارع عبد الكريم الخطابي 50",
+"http://www.yasmine-immobilier.com/"
+],
+[
+"L'Adresse21",
+33.60364,
+-7.64126,
+"+212663014707",
+"الدار البيضاء",
+"شارع لاكورنيش 11",
+"https://www.ladresse21.com/"
+],
+[
+"L'Ambassadeur de l'Immobilier",
+33.59001,
+-7.6394,
+"+212661799222",
+"الدار البيضاء",
+"Résidence le petit paradis, Angle Bd d'Anfa et, Rue Mozart",
+"http://www.lambassadeur-immo.ma/"
+],
+[
+"L'Autreagence",
+33.57192,
+-7.64497,
+"+212522234995",
+"الدار البيضاء",
+"5 Rue des Asphodeles",
+"http://autreagence.com/"
+],
+[
+"L'Expert Immobilier",
+33.59171,
+-7.63958,
+"+212679469182",
+"الدار البيضاء",
+"6 Rue Molière",
+"http://www.lexpertimmobilier.com/"
+],
+[
+"L'agent",
+33.59552,
+-7.59428,
+"+212661352819",
+"الدار البيضاء",
+"شارع إيميل زولا 8",
+"http://www.lagent.ma/"
+],
+[
+"La Signature Realty Group",
+33.57414,
+-7.63677,
+"+212644867889",
+"الدار البيضاء",
+"RDC N°1, RÉSIDENCE ÉDENE, 16 Rue Henri Murger",
+"http://www.lasignature.com/"
+],
+[
+"La Valeur Foncière",
+33.58003,
+-7.63656,
+"+212663551919",
+"الدار البيضاء",
+"شارع بئر أنزران 17",
+"https://www.lvf.ma/"
+],
+[
+"Lagence Immobilière Maroc",
+33.53799,
+-7.64731,
+"",
+"الدار البيضاء",
+"Bd  Abou Baker Al KADIRI, Panorama Office, Imm 13, Office 23 Casablanca, Maroc",
+"https://www.lagence.co.ma/"
+],
+[
+"Lahlou immobilier",
+33.54297,
+-7.67486,
+"+212608900901",
+"الدار البيضاء",
+"bd al kouliyate oulfa ( a cote de ecole emsi et nouveau serive d'imine)",
+"http://www.lahloualaoui.ma/"
+],
+[
+"Le Conseiller Foncier",
+33.59066,
+-7.63412,
+"+212522200505",
+"الدار البيضاء",
+"ex-Ollier, 25 Rue Najib Mahfoud",
+""
+],
+[
+"Linked Immo",
+33.59461,
+-7.6519,
+"+212691480808",
+"الدار البيضاء",
+"392, Boulevard de Bourgogne,Centre Riad anfa N°32، (Acima Lhjajma)",
+""
+],
+[
+"Location Appartement Casablanca",
+33.59303,
+-7.63152,
+"+212701019194",
+"الدار البيضاء",
+"Marina, immeuble 6 au RDC B06, Casablanca, Maroc",
+"http://www.ideallogement.net/"
+],
+[
+"Lys Immo",
+33.58721,
+-7.63752,
+"+212661437233",
+"الدار البيضاء",
+"زنقة جلال الدين السيوطي 35",
+"https://lysimmobilier.com/"
+],
+[
+"MKshore Immobilier",
+33.5763,
+-7.6255,
+"+212625317222",
+"الدار البيضاء",
+"BD Abdelmoumen Rue Soumaya",
+""
+],
+[
+"Magespro",
+33.59952,
+-7.63253,
+"+212526898115",
+"الدار البيضاء",
+"250 Bd de Bordeaux",
+"https://magespro.ma/"
+],
+[
+"Maroc",
+33.57425,
+-7.60137,
+"+212664186723",
+"الدار البيضاء",
+"20010",
+"http://GOOGLE.COM/"
+],
+[
+"Maroc immobilier vacances",
+33.55916,
+-7.70603,
+"+212660753864",
+"الدار البيضاء",
+"تجزئة النور 12",
+"https://www.mubawab.ma/fr/b/4206/maroc-immobilier-vacances-saga"
+],
+[
+"Mitcha Immobilier",
+33.56589,
+-7.62675,
+"+212636507697",
+"الدار البيضاء",
+"شارع عبد المومن 2",
+"http://www.mitcha-immobilier.com/"
+],
+[
+"Mmp immobilier",
+33.53326,
+-7.58336,
+"+212662343700",
+"الدار البيضاء",
+"Costa Del sol 1 mohammedia ",
+"https://mezianemultipro.com/fr_FR/"
+],
+[
+"Notre Syndic",
+33.60369,
+-7.6436,
+"+212522947518",
+"الدار البيضاء",
+"Entrée A/B Résidence DYAR, Boulevard de la corniche, Quartier",
+"http://www.notresyndic.ma/"
+],
+[
+"Noura immobilier",
+33.59283,
+-7.63175,
+"+212660723376",
+"الدار البيضاء",
+"75 Bd d'Anfa",
+"http://www.nouraimmobilier.ma/"
+],
+[
+"Nouraimmo",
+33.53899,
+-7.64884,
+"+212660723376",
+"الدار البيضاء",
+"زنقة 5 75",
+"http://www.nouraimmobilier.com/"
+],
+[
+"OMA Immobilier",
+33.59138,
+-7.63511,
+"+212688606085",
+"الدار البيضاء",
+"شارع أنفا 131",
+"https://www.mubawab.ma/fr/b/7849/oma-immo"
+],
+[
+"OMA Immobilier",
+33.5354,
+-7.65502,
+"+212688606085",
+"الدار البيضاء",
+"شارع أنفا 131",
+"https://www.mubawab.ma/fr/b/7849/oma-immo"
+],
+[
+"Oasis Square Bureau",
+33.55667,
+-7.63106,
+"+212522540235",
+"الدار البيضاء",
+"Route oasis , résidence oasis square bureau ",
+"http://oasissquarebureaux.ma/"
+],
+[
+"Oasis Square Casablanca",
+33.55667,
+-7.63106,
+"+212660125656",
+"الدار البيضاء",
+"Route Oasis , Résidence Oasis Square",
+"http://www.gessimo.net/"
+],
+[
+"Ob Agency",
+33.59402,
+-7.64442,
+"+212660000000",
+"الدار البيضاء",
+"Bd Massira",
+"http://www.obagency.ma/"
+],
+[
+"Ona Immobilier",
+33.58757,
+-7.62118,
+"+212522201646",
+"الدار البيضاء",
+"Ave Hassan II",
+""
+],
+[
+"Ouchra Immobilier",
+33.56898,
+-7.68767,
+"+212639710548",
+"الدار البيضاء",
+"زنقة 19 17",
+""
+],
+[
+"PORTE IMMO",
+33.52704,
+-7.65987,
+"+212664308488",
+"الدار البيضاء",
+"شارع إبراهيم الروداني 332",
+""
+],
+[
+"Palmeraie Immobilier",
+33.59085,
+-7.64398,
+"+212520121212",
+"الدار البيضاء",
+"",
+"https://www.palmeraie-immobilier.com/"
+],
+[
+"Palmier Place",
+33.58179,
+-7.63355,
+"+212522585970",
+"الدار البيضاء",
+"Boulevard 9 avril",
+"http://palmier-place.ma/"
+],
+[
+"Pleinarchi",
+33.59804,
+-7.64408,
+"+212522492485",
+"الدار البيضاء",
+"Rue Jaafar Ibnou Habib",
+""
+],
+[
+"Porte californie",
+33.54438,
+-7.64056,
+"+212600082063",
+"الدار البيضاء",
+"route Mekka",
+""
+],
+[
+"Porte californie",
+33.53326,
+-7.58336,
+"+212600082063",
+"الدار البيضاء",
+"route Mekka",
+""
+],
+[
+"Progest Real Estate - Immobilier",
+33.58205,
+-7.63323,
+"+212522960966",
+"الدار البيضاء",
+"N 85,Quartier l’océan 2,Sidi Rahal Plage",
+""
+],
+[
+"Promimmo",
+33.59008,
+-7.63941,
+"+212661172990",
+"الدار البيضاء",
+"زنقة موزار 12",
+"http://www.promimmo.ma/"
+],
+[
+"Quality Properties",
+33.53737,
+-7.6464,
+"+212661326353",
+"الدار البيضاء",
+"زنقة 4",
+"http://www.quality-properties.ma/"
+],
+[
+"REMA Immo",
+33.59362,
+-7.60325,
+"+212770846246",
+"الدار البيضاء",
+"",
+""
+],
+[
+"Rabeh immobilier",
+33.56866,
+-7.6434,
+"+212661337737",
+"الدار البيضاء",
+"1 er étage, N°236 Bd Ghandi",
+""
+],
+[
+"Rama Sakane Immobilier",
+33.60901,
+-7.53416,
+"+212688473336",
+"الدار البيضاء",
+"",
+"https://ramasakane.ma/"
+],
+[
+"Realty Success Morocco",
+33.53461,
+-7.61043,
+"+212661471501",
+"الدار البيضاء",
+"",
+"https://realtymorocco.com/"
+],
+[
+"Riad al foutouh",
+33.56821,
+-7.62073,
+"+212661832910",
+"الدار البيضاء",
+"",
+"http://www.riadalfoutouh.ma/"
+],
+[
+"Rise Real Estate",
+33.57893,
+-7.62142,
+"",
+"الدار البيضاء",
+"زنقة المستشفيات 3",
+""
+],
+[
+"Rise Real Estate",
+33.57403,
+-7.62475,
+"",
+"الدار البيضاء",
+"زنقة المستشفيات 3",
+""
+],
+[
+"Ryad d'Anfa",
+33.56915,
+-7.64452,
+"+212522679067",
+"الدار البيضاء",
+"Anfa Club, Boulevard Omar El Khayam",
+"http://www.ryadanfa.ma/"
+],
+[
+"S-k immobilier",
+33.57309,
+-7.58984,
+"+212720405762",
+"الدار البيضاء",
+"",
+""
+],
+[
+"Saigh Immo",
+33.59851,
+-7.64856,
+"+212522366143",
+"الدار البيضاء",
+"1er étage numéro 05, Résidence Shemsi, Angle Avenue Nice et, Av. Mohamed Sijilmassi",
+""
+],
+[
+"Sarouty Properties",
+33.55632,
+-7.63247,
+"+212522258190",
+"الدار البيضاء",
+"Oasis Office Center 115 Bv Abderahim Boabid, Rue de Bir Hakeim",
+"https://sarouty-properties.ma/"
+],
+[
+"Serraj Immobilier",
+33.5298,
+-7.64888,
+"+212661078532",
+"الدار البيضاء",
+"2ème étage bureau 24, Résidence évasion square, imm E, Av. Abou Bakr el Kadiri",
+""
+],
+[
+"Sjstrategie",
+33.57082,
+-7.69531,
+"+212666293227",
+"الدار البيضاء",
+"طريق أزمور 32",
+"http://www.sjstrategie.com/"
+],
+[
+"Skygarden",
+33.59558,
+-7.61443,
+"+212700145715",
+"الدار البيضاء",
+"زنقة 77 5",
+"http://www.skygarden.ma/"
+],
+[
+"Softgroup Immobilier",
+33.60142,
+-7.54502,
+"+212661978104",
+"الدار البيضاء",
+"101 Boulevard de la Corniche",
+"https://softgroupimmobilier.com/"
+],
+[
+"Souhail Sefraoui Realtor",
+33.59619,
+-7.67021,
+"+212657205320",
+"الدار البيضاء",
+"شارع لاكورنيش 1",
+"https://sefraouirealtor.net/"
+],
+[
+"Souhail Sefraoui Realtor",
+33.59143,
+-7.67715,
+"+212657205320",
+"الدار البيضاء",
+"شارع لاكورنيش 1",
+""
+],
+[
+"Spécial immo",
+33.5757,
+-7.65577,
+"+212661100906",
+"الدار البيضاء",
+"Imm. 1, appt 6",
+""
+],
+[
+"Square Real Estate",
+33.59273,
+-7.63755,
+"+212661320234",
+"الدار البيضاء",
+"N°1 Bd Abdellatif Ben Kaddour",
+"http://www.samre.ma/"
+],
+[
+"Sun Brokers Agency",
+33.5818,
+-7.66048,
+"+212651446521",
+"الدار البيضاء",
+"شارع غاندي 8",
+"http://www.instagram.com/Sun_Brokers_Agency"
+],
+[
+"Supreme Realties",
+33.58648,
+-7.63045,
+"+212661433835",
+"الدار البيضاء",
+"5°Ét, Casablanca Twin Center, 195 Bd Mohammed Zerktouni",
+"http://supremerealties.com/index.php/contact-us-2/"
+],
+[
+"Syndic Bayti Sakane",
+33.57796,
+-7.64507,
+"",
+"الدار البيضاء",
+"زنقة سقراط 52",
+""
+],
+[
+"Tecnocasa Maroc",
+33.53326,
+-7.58336,
+"+212522398383",
+"الدار البيضاء",
+"Angle rue Ali Abderrazak et boulevard Bir Anzarane",
+"http://www.tecnocasa.ma/"
+],
+[
+"Tecnocasa Maroc",
+33.58573,
+-7.64532,
+"+212522398383",
+"الدار البيضاء",
+"Angle rue Ali Abderrazak et boulevard Bir Anzarane",
+"http://www.tecnocasa.ma/"
+],
+[
+"Thais SA",
+33.59289,
+-7.6205,
+"+212522220955",
+"الدار البيضاء",
+"4, CITY PARK CENTER - Porte, 106 Rue Abderrahman Sahraoui",
+""
+],
+[
+"The agency",
+33.59143,
+-7.67715,
+"+212661255290",
+"الدار البيضاء",
+"شارع لاكورنيش 1",
+"http://the-agency.ma/"
+],
+[
+"The agency",
+33.59619,
+-7.67021,
+"+212661255290",
+"الدار البيضاء",
+"شارع لاكورنيش 1",
+"http://the-agency.ma/"
+],
+[
+"Thời Trang Nữ",
+33.58027,
+-7.62286,
+"+212661077710",
+"الدار البيضاء",
+"زنقة المستشفيات 3",
+"https://valfoncier.ma/"
+],
+[
+"Vente Appartement Casablanca",
+33.58275,
+-7.61698,
+"+212660787669",
+"الدار البيضاء",
+"شارع محمد الزرقطوني 14",
+"https://venteappartementcasablanca.wordpress.com/"
+],
+[
+"Vert Marine By Saham Immobilier",
+33.5763,
+-7.67639,
+"+212520884422",
+"الدار البيضاء",
+"DAR BOUAZZA",
+"http://www.sahamimmobilier.com/"
+],
+[
+"WID Factory",
+33.59137,
+-7.59842,
+"+212661460264",
+"الدار البيضاء",
+"Angle Rue Craonne et Rue l’Aisne RDC N° 4",
+""
+],
+[
+"Walili - Groupe Immobilier",
+33.58817,
+-7.64313,
+"+212522397139",
+"الدار البيضاء",
+"شارع أنفا 227",
+"https://groupevictoriamb.com/"
+],
+[
+"Yalaho Immobilier",
+33.58425,
+-7.60555,
+"+212762158469",
+"الدار البيضاء",
+"IMM D2 ETG 3 APT 12 Complexe ERAC, Bd Mohammed VI",
+""
+],
+[
+"Yamani Immo Services",
+33.58239,
+-7.6407,
+"+212664021092",
+"الدار البيضاء",
+"Maarif ",
+""
+],
+[
+"cimmo.ma",
+33.60623,
+-7.52125,
+"+212522765008",
+"الدار البيضاء",
+"زنقة 7",
+"http://www.cimmo.ma/"
+],
+[
+"immoxelia",
+33.57712,
+-7.62577,
+"+212662752870",
+"الدار البيضاء",
+"Angle boulvard Abdelmoumen et Rue soumaya Rés sherazadeIII Etg 4 N°20",
+""
+],
+[
+"الدار البيضاء ,ImmoAlarm Casablanca",
+33.59516,
+-7.61797,
+"",
+"الدار البيضاء",
+"Boulevard de la Corniche",
+"http://www.immoalarm.com/"
+],
+[
+"ديار القمة",
+33.59059,
+-7.5006,
+"+212689227130",
+"الدار البيضاء",
+"Unnamed Road",
+""
+],
+[
+"عقارات المغرب",
+33.57285,
+-7.57865,
+"+212777400533",
+"الدار البيضاء",
+"زنقة 6 التيسير 2",
+""
+],
+[
+"وكالة جناة",
+33.54656,
+-7.57562,
+"+212644691215",
+"الدار البيضاء",
+"Boulevard Commandant Driss Al Harti Casablanca",
+""
+],
+[
+"Sultan immo",
+33.36864,
+-7.5285,
+"+212667632074",
+"الدروة",
+"AV 11 JANVIER NR 20 LOT KHADIJA DEROUA",
+"http://www.sultan.immo.com/"
+],
+[
+"Narjiss immobiliere",
+30.37211,
+-9.5456,
+"+212528273891",
+"الدشيرة الجهادية",
+"شارع أنوال 32",
+""
+],
+[
+"Agence Badr Immobilière",
+33.99569,
+-6.84958,
+"+212661672721",
+"الرباط",
+"34، N° 14 RdC Av. Al Atlas",
+"https://badrimmo.com/"
+],
+[
+"Agence Benjedira Immobilière",
+34.02286,
+-6.84627,
+"+212662521177",
+"الرباط",
+"67 Av. de la Résistance",
+"https://youtu.be/QNBHKvetd_k"
+],
+[
+"Agence Faouzi RAISSI",
+33.99586,
+-6.84924,
+"+212661171297",
+"الرباط",
+"30 Av. Al Atlas",
+"https://raissi-immobilier.com/"
+],
+[
+"Agence Immobiliere La Corniche",
+33.99322,
+-6.88175,
+"+212537794148",
+"الرباط",
+"Residence Assabah, route la corniche, lot.6 n°E1, imm.Itzer CYM",
+""
+],
+[
+"Agence Immobiliere La Transparence",
+34.01539,
+-6.8375,
+"+212537704620",
+"الرباط",
+"15, Rue De Baghdad-Salé-Zemmour-Zaër, 10000",
+""
+],
+[
+"Agence Immobiliere Mezzour",
+34.02204,
+-6.83605,
+"+212537721545",
+"الرباط",
+"4 Rue Yougoslavie Hassan",
+"https://youtube.com/@immobiliererabatplusmultiservi?si=Ori5qtvgRsfAQEyE"
+],
+[
+"Agence Immobilière Cobello",
+34.00067,
+-6.84566,
+"+212537779334",
+"الرباط",
+"زنقة واد زيز 7",
+"https://www.cobello.ma/"
+],
+[
+"Agence Immobilière TATA",
+34.0209,
+-6.85053,
+"+212660292782",
+"الرباط",
+"115 Rue New York",
+""
+],
+[
+"Agence Nour Lille Immobiliier - MAROC",
+33.99187,
+-6.84725,
+"+212661202534",
+"الرباط",
+"زنقة أبو در 47",
+"http://www.nour-lille-immobilier.com/"
+],
+[
+"Agence immobilière Al hanae جميع المعاملات العقارية",
+33.95357,
+-6.8929,
+"+212626082767",
+"الرباط",
+"Agence immobilière El hana, Rue Ibn Ghazi, Témara",
+""
+],
+[
+"Ayabtr Immobilier",
+34.00126,
+-6.85033,
+"+212719001015",
+"الرباط",
+"شارع فال ولد عمير 12",
+"http://www.ayabtr.com/"
+],
+[
+"Aykana, Agences immobilières",
+33.96587,
+-6.86233,
+"+212661233721",
+"الرباط",
+"شارع التين 27",
+"http://www.aykana.ma/"
+],
+[
+"Baddou Immo S.A.R.L",
+34.0075,
+-6.85142,
+"+212661370292",
+"الرباط",
+"Appt. N°3, R, 1 Rue Tayeb Labssir",
+""
+],
+[
+"Beinhouse Immobilier",
+34.0133,
+-6.82981,
+"+212614097775",
+"الرباط",
+"زنقة مولاي أحمد الوكيلي 30",
+"http://www.beinhouse.com/"
+],
+[
+"Cabinet Akkor Immobilier",
+33.99675,
+-6.84964,
+"+212537771090",
+"الرباط",
+"37 Rue Jabal Tazeka",
+"https://raissi-immobilier.com/"
+],
+[
+"Cabinet des Conseils Immobiliers",
+34.02357,
+-6.82865,
+"+212537707739",
+"الرباط",
+"22 Av. Abdelmoumen",
+""
+],
+[
+"Compagnie Générale Immobilière (CGI)",
+33.95331,
+-6.8647,
+"+212537239494",
+"الرباط",
+"Espace Oudayas, Av.Mehdi BenBarka B.P 2177, Hay Ryad, Rabat",
+"http://www.cgi.ma/"
+],
+[
+"Compagnie Générale Immobilière (CGI)",
+33.99022,
+-6.81945,
+"+212537239494",
+"الرباط",
+"Espace Oudayas, Av.Mehdi BenBarka B.P 2177, Hay Ryad, Rabat",
+"http://www.cgi.ma/"
+],
+[
+"Conciergestay - Conciergerie & Gestion de Locations de Vacances à Rabat, Casablanca & Maroc",
+34.02442,
+-6.82705,
+"+212669772549",
+"الرباط",
+"Hassan, Mag 15 Av. Abdelmoumen",
+"http://conciergestay.ma/"
+],
+[
+"DAR IMMO",
+34.00199,
+-6.84935,
+"+212537683038",
+"الرباط",
+"زنقة أم الربيع 8",
+"https://www.darimmo.ma/"
+],
+[
+"E-forsa immobilier",
+34.01492,
+-6.84152,
+"+212682368120",
+"الرباط",
+"زنقة ديكارت 25",
+"http://e-forsaimmobilier.com/"
+],
+[
+"Eagle Hills Morocco",
+34.02962,
+-6.82457,
+"+212800008000",
+"الرباط",
+"Module T, Al Burj Bab Lamrissa",
+"http://www.eaglehillsmorocco.com/"
+],
+[
+"Exclusif Immobilier",
+34.00151,
+-6.85065,
+"+212676260603",
+"الرباط",
+"18 Av. Fal Ould Oumeir",
+"http://www.immoexclusif.com/"
+],
+[
+"Immo Clair Service",
+34.00045,
+-6.84401,
+"+212661333937",
+"الرباط",
+"40 rue Abou Derr (a cote clinique des nations unies ) Agdal",
+"http://www.immoservice.ma/"
+],
+[
+"Immo Clair Service Rabat Agdal",
+33.98963,
+-6.8492,
+"+212537670955",
+"الرباط",
+"زنقة أبو در 40",
+"http://www.immoservice.ma/"
+],
+[
+"Immo Pro Montacir",
+34.00546,
+-6.84953,
+"+212667372279",
+"الرباط",
+"2 Rue Dayat Aoua",
+"http://www.immomonte-carlo.com/"
+],
+[
+"Immobilière Chennaf",
+33.99555,
+-6.84909,
+"+212618476180",
+"الرباط",
+"Appart 12, N° 40 Rue Jabal Tazeka",
+"https://www.sarouty.ma/fr/broker/immobiliere-chennaf-4226"
+],
+[
+"Immocall",
+34.00359,
+-6.84895,
+"+212661427012",
+"الرباط",
+"Av. Oqba Ibn Naafi",
+""
+],
+[
+"Indigo Immobilier",
+33.97131,
+-6.82881,
+"+212537663939",
+"الرباط",
+"شارع محمد الخامس 2",
+"http://indigogroupe.ma/contact.php"
+],
+[
+"Indigo Immobilier",
+34.02132,
+-6.83783,
+"+212537663939",
+"الرباط",
+"شارع محمد الخامس 2",
+"http://indigogroupe.ma/contact.php"
+],
+[
+"K-Conseil",
+34.01675,
+-6.83236,
+"+212537701865",
+"الرباط",
+"8 Rue Oskofiah , premier étage",
+""
+],
+[
+"Leader Immobilier",
+34.00152,
+-6.84839,
+"+212680725453",
+"الرباط",
+"Rue Oued Fes, immeuble 26, Apt 9",
+"https://leaderimmo.ma/"
+],
+[
+"Marita Group",
+33.9848,
+-6.8618,
+"+212537736824",
+"الرباط",
+"شارع صومعة حسان 15",
+"http://maritagroup.com/"
+],
+[
+"Novanest Realty",
+33.95701,
+-6.86821,
+"+212664991020",
+"الرباط",
+"Hay Riad",
+""
+],
+[
+"Novanest Realty",
+33.96193,
+-6.86635,
+"+212664991020",
+"الرباط",
+"Hay Riad",
+""
+],
+[
+"Packimmo Pro",
+33.99679,
+-6.85108,
+"+212664502656",
+"الرباط",
+"et 37, Angle 56 Avenue de France, Av. Ibn Sina",
+""
+],
+[
+"Premium Immobilier",
+34.0155,
+-6.83348,
+"+212661221194",
+"الرباط",
+"شارع محمد الخامس 4",
+""
+],
+[
+"Premium Immobilier",
+33.99721,
+-6.84926,
+"+212661221194",
+"الرباط",
+"Angle avenue de France, Rue Jabal Toubkal",
+""
+],
+[
+"R Realty & Homes | Rabat",
+33.95592,
+-6.84287,
+"+212663205672",
+"الرباط",
+"SPACES, Rue Tafetacht",
+"http://rrealty.homes/"
+],
+[
+"Rana immobilier",
+34.00443,
+-6.84774,
+"+212661351119",
+"الرباط",
+"N°,4,Rue Oued Ziz 3eme etage appartement, N°7 Rue Oued Ziz",
+"http://www.ranaimmobilier.com/"
+],
+[
+"Rebera Immo Partners",
+33.95723,
+-6.86789,
+"+212537575218",
+"الرباط",
+"N 3, Hay Riyad, angle Av. Annakhil et rue Arroumane Res. Soundous 2, RDC",
+"http://www.reberaimmo.ma/"
+],
+[
+"Romana immobilier - Bâtir l'excellence",
+34.24912,
+-6.60762,
+"+212666330913",
+"الرباط",
+"شارع محمد السادس 252",
+"http://www.romana.ma/"
+],
+[
+"SBDE Immobilier",
+33.98941,
+-6.81902,
+"+212667990809",
+"الرباط",
+"زنقة 6 15",
+"http://www.sbdeimmo.com/"
+],
+[
+"simo_immobilier",
+34.01945,
+-6.82232,
+"+212664181849",
+"الرباط",
+"tabriquet salé",
+"http://www.agents.ma/"
+],
+[
+"Évasion & Découverte",
+33.9865,
+-6.8517,
+"+212661355605",
+"الرباط",
+"46 AV OKBA ETAGE 3 APPT 18 AGDAL ",
+"https://evasionestate.com/"
+],
+[
+"الرباط العقارية - rabat immobilier",
+33.96966,
+-6.89921,
+"+212658130497",
+"الرباط",
+"حي المنزه يعقوب المنصور",
+"https://www.tiktok.com/@rabatimmobilier"
+],
+[
+"الرباط العقارية - rabat immobilier",
+33.92846,
+-6.89962,
+"+212658130497",
+"الرباط",
+"حي المنزه يعقوب المنصور",
+"https://www.tiktok.com/@rabatimmobilier"
+],
+[
+"The Greens Rentals",
+35.09528,
+-2.28453,
+"+212666966816",
+"السعيدية",
+"The greens Residances I,II,III marina saidia ",
+"http://www.thegreensandfairways.com/"
+],
+[
+"مكتب زوايا للعقار .",
+33.62264,
+-7.44151,
+"+9647723865556",
+"الشلالات",
+"مزارع زيونه قرب سايدين الشلالات ",
+""
+],
+[
+"Abdo Immobilière شقق للكراء اليومي في الصويرة",
+31.50885,
+-9.75951,
+"+212696565467",
+"الصويرة",
+"Résidence jawharat Mogador Essaouira ",
+""
+],
+[
+"Agence Green Property Development",
+31.50321,
+-9.75706,
+"+212658374483",
+"الصويرة",
+"166 bis Av. Casablanca",
+"http://green-property-development.com/"
+],
+[
+"Agence Immobilière Abdo",
+31.50552,
+-9.76284,
+"+212666233454",
+"الصويرة",
+"Av. Princesse Lalla Amina",
+"https://essaouira.immo/"
+],
+[
+"EPC:Essaouira Property Company",
+31.51503,
+-9.77132,
+"+212666314000",
+"الصويرة",
+"22 rue touahen essaouira medina",
+""
+],
+[
+"Enjoylocs immobilier",
+31.51445,
+-9.76951,
+"+212656871755",
+"الصويرة",
+"essaouira",
+"http://www.enjoylocsimmobilier.com/fr/"
+],
+[
+"Essaouira Medina Agence Immobilière",
+31.51478,
+-9.77198,
+"+212684167771",
+"الصويرة",
+"Rue Yemen",
+""
+],
+[
+"Immo Souiri",
+31.43547,
+-9.75432,
+"+212638524771",
+"الصويرة",
+"P2201",
+""
+],
+[
+"Jemaa el Fna Immobilier",
+31.50304,
+-9.7587,
+"+212671084663",
+"الصويرة",
+"Pl. 11 Janvier",
+""
+],
+[
+"Karimo",
+31.51231,
+-9.77213,
+"+212661772513",
+"الصويرة",
+"Place Moulay Hassan",
+"http://www.karimo.net/"
+],
+[
+"L'Or d'Essaouira immobilier",
+31.5131,
+-9.76972,
+"+212707723767",
+"الصويرة",
+"",
+"https://lordessaouira.com/"
+],
+[
+"Ludimmo",
+31.50052,
+-9.75658,
+"+212721519120",
+"الصويرة",
+"480 BORJ 1",
+"https://ludimmo-essaouira.com/"
+],
+[
+"Skala immobilière",
+31.51161,
+-9.77188,
+"+212666314000",
+"الصويرة",
+"2 Rue sousse, Rue Skala",
+""
+],
+[
+"Prohal Immobilier",
+35.78154,
+-5.80894,
+"+212661312688",
+"القصر الصغير",
+"kasr almajaz fahs anjra . ksar sghir",
+"http://www.prohal-immobilier.com/"
+],
+[
+"AM immo levallon",
+34.25675,
+-6.57928,
+"",
+"القنيطرة",
+"Échangeur Kénitra Centre, القنيطرة, المغرب",
+""
+],
+[
+"Agence Centrale Kenit Immo Kenitra",
+34.25,
+-6.5833,
+"",
+"القنيطرة",
+"زنقة 6",
+"http://kenitimmo.com/"
+],
+[
+"Agence Immobiliere Kenitra",
+34.25837,
+-6.58138,
+"+212537371068",
+"القنيطرة",
+"Rue Moulay Abdellah",
+""
+],
+[
+"Agence Immobiliere Mamounia Simon",
+34.25953,
+-6.58317,
+"+212661132830",
+"القنيطرة",
+"79 Rue Maamora",
+""
+],
+[
+"Agence immobilière bessam",
+34.26455,
+-6.61347,
+"",
+"القنيطرة",
+"",
+""
+],
+[
+"Alraed Immobilier Kénitra",
+34.24804,
+-6.65062,
+"+212707022871",
+"القنيطرة",
+"Lotissement Alliance Darna N°350",
+""
+],
+[
+"BusinessPro for Real Estate - L'Immobilier -",
+34.25359,
+-6.5832,
+"+212623209221",
+"القنيطرة",
+"زنقة فلون 7",
+""
+],
+[
+"BusinessPro for Real Estate - L'Immobilier -",
+34.26218,
+-6.58343,
+"+212623209221",
+"القنيطرة",
+"زنقة فلون 7",
+""
+],
+[
+"Cabinet Immobilier Africain",
+34.26165,
+-6.58353,
+"+212537371154",
+"القنيطرة",
+"18 Rue Amira Aïcha",
+"http://www.immocia.net/"
+],
+[
+"Cabinet Immobilier Bouchakour",
+34.2615,
+-6.58589,
+"+212537371687",
+"القنيطرة",
+"6 Boulevard Moulay Abdelaziz",
+""
+],
+[
+"Dari immobilier",
+34.26281,
+-6.59329,
+"+212611979485",
+"القنيطرة",
+"34 AV MED DIOURI RÉSIDENCE OWAIS, Bureau N°6, Kenitra",
+""
+],
+[
+"Elbouchtaouiimmo",
+34.2478,
+-6.65791,
+"+212628921611",
+"القنيطرة",
+"ELBOUCHTAOUI IMMO lotissement alliance mehdia",
+"https://mypro-immobilier-ef867.web.app/"
+],
+[
+"IMMO.Kénitra.59",
+34.26477,
+-6.60333,
+"+212605300874",
+"القنيطرة",
+"",
+""
+],
+[
+"Immo Invest  EXPAT Kenitra",
+34.25406,
+-6.57935,
+"+212666118036",
+"القنيطرة",
+"21 avenue des Far",
+""
+],
+[
+"ImmoExpert",
+34.25862,
+-6.58748,
+"+212750827346",
+"القنيطرة",
+"شارع محمد الخامس 406",
+"https://immoexpert.ma/"
+],
+[
+"Immobilier Chems",
+34.25949,
+-6.58484,
+"+212613906357",
+"القنيطرة",
+"Centre ville",
+""
+],
+[
+"Immobilier Diouri",
+34.2608,
+-6.57944,
+"+212661214830",
+"القنيطرة",
+"rue M val fleury résidence sami2 bureau 1",
+"http://immobilierdiouri.com/"
+],
+[
+"Kenitra appartements",
+34.26098,
+-6.5885,
+"+212636887465",
+"القنيطرة",
+"شارع الإمام علي 103",
+"https://immo-appartement.com/"
+],
+[
+"Lanasa Immobilier",
+34.26084,
+-6.58048,
+"+212537362210",
+"القنيطرة",
+"18/4 Rue de Sebta",
+"https://www.lanasa.ma/"
+],
+[
+"M.A. Immo",
+34.26354,
+-6.58398,
+"+212657540703",
+"القنيطرة",
+"45 Avenue Imam Ali",
+"http://www.fadlimmo.com/"
+],
+[
+"Real Estate Broker IMMO",
+34.25188,
+-6.58314,
+"+212713581774",
+"القنيطرة",
+"Rabat agdal",
+"https://www.linkedin.com/in/mouad-saissi-080a752a2"
+],
+[
+"Zemzem West Real Estate Company",
+34.2539,
+-6.5939,
+"+212642135475",
+"القنيطرة",
+"angles des rues ZEMZEM et haroun errachid résidence AMINA 1 bureau N 5",
+"http://www.siozemzem.ma/"
+],
+[
+"عقاراتكم",
+34.23722,
+-6.54493,
+"+212695937962",
+"القنيطرة",
+"القنيطرة",
+""
+],
+[
+"وكالة الحوزي العقار",
+34.23174,
+-6.61726,
+"+212667441906",
+"القنيطرة",
+"",
+"https://m.youtube.com/channel/UCDWWSNjT7UIbF46GUD-a4EA"
+],
+[
+"Agence Rachidia",
+33.68718,
+-7.38309,
+"+212661416969",
+"المحمدية",
+"Bd Monastir",
+""
+],
+[
+"Carrefour immobilier",
+33.69386,
+-7.37759,
+"+212661240282",
+"المحمدية",
+"شارع سبتة 4",
+"http://www.carrefourimmobilier.ma/"
+],
+[
+"Creatis Agencement",
+33.71201,
+-7.34394,
+"+212664651252",
+"المحمدية",
+"شارع محمد الخامس 5",
+""
+],
+[
+"Euromove Immo",
+33.70488,
+-7.39629,
+"+212523311614",
+"المحمدية",
+"Bd Abdelmoumen - Résidence Central Park - Immeuble D",
+""
+],
+[
+"Groupe El Amri Immobilier  العمري العقارية",
+33.67741,
+-7.38818,
+"+212664723032",
+"المحمدية",
+"Bd Mohamed 6, Quartier Falah 4 Mohammedia ",
+""
+],
+[
+"Groupe El Amri Immobilier  العمري العقارية",
+33.6965,
+-7.39163,
+"+212664723032",
+"المحمدية",
+"شارع محمد الخامس 10",
+""
+],
+[
+"Immobilier Mohammedia",
+33.69655,
+-7.39051,
+"+212669587332",
+"المحمدية",
+"",
+""
+],
+[
+"La Perle De Mohammedia",
+33.70487,
+-7.39569,
+"+212670010587",
+"المحمدية",
+"Boulevard Abdelmoumen, La Perle De Mohammedia, RDC10",
+"https://www2.avito.ma/fr/magasin?id=1258"
+],
+[
+"Lahlou Immobilier",
+33.66316,
+-7.37835,
+"+212661151107",
+"المحمدية",
+"lahlou immobilier",
+""
+],
+[
+"Montoit Immobilier",
+33.68892,
+-7.37867,
+"+212660889410",
+"المحمدية",
+"224 Lot Houria 1 Etg 3 Aprt 9",
+"https://www.avito.ma/fr/montoit-immobilier"
+],
+[
+"Promokia Immobilier",
+33.70569,
+-7.39487,
+"+212606880055",
+"المحمدية",
+"Angle Avenue Du Parc Et Rue Tripoli",
+"http://www.promokia.ma/"
+],
+[
+"El Wassite Immobiliere",
+35.68725,
+-5.32703,
+"+212661665527",
+"المضيق",
+"Av. Melilla",
+"http://www.elwassitemdiq.com/"
+],
+[
+"Agence Asmae Immobiliere",
+35.15169,
+-2.92868,
+"+212606899560",
+"الناضور",
+"532C+MGG",
+""
+],
+[
+"Agence Immobilière",
+35.17889,
+-2.92293,
+"+212659354535",
+"الناضور",
+"Bd MOHAMED AMEZIANE ERRIFI",
+"https://www2.avito.ma/fr/magasin?id=3693"
+],
+[
+"Agence Zarrabi",
+35.16117,
+-2.93032,
+"+212644017000",
+"الناضور",
+"Rue 313",
+"https://www.tiktok.com/@agencezarrabi?is_from_webapp=1&sender_device=pc"
+],
+[
+"Cilcila Immo",
+35.15199,
+-2.91607,
+"+212661940038",
+"الناضور",
+"Quartier Al Matar",
+"https://cilcilaimmo.com/"
+],
+[
+"Groupe Immobilier Li Fonoun Al Iamar",
+35.17735,
+-2.92773,
+"+212641413775",
+"الناضور",
+"Rue EL ARAICHE",
+""
+],
+[
+"Immochark",
+35.17256,
+-2.92584,
+"+212666693800",
+"الناضور",
+"167 Ave Des Far",
+""
+],
+[
+"LUX Habitat Groupe Immobilier",
+35.17935,
+-2.92236,
+"+212610010015",
+"الناضور",
+"RESIDENCE AL HOUDA AV. AIT OULICHEK, HAY AL MATAR",
+"https://www.luxhabitat.ma/"
+],
+[
+"Lamssa immo",
+35.17159,
+-2.92883,
+"+212610080043",
+"الناضور",
+"شارع المسيرة 284",
+"http://www.lamssaimmo.com/"
+],
+[
+"MK Immobilier",
+35.15311,
+-2.92327,
+"+212661341169",
+"الناضور",
+"Hay Al Matar Bv 80",
+"http://mk1immobilier.com/"
+],
+[
+"Oriental Realty Agency",
+35.16807,
+-2.9251,
+"+212661358060",
+"الناضور",
+"",
+""
+],
+[
+"Société Al Aaouari",
+35.17192,
+-2.93651,
+"+212661780277",
+"الناضور",
+"Rue Neama N 87 Q old Mimoun",
+""
+],
+[
+"Tadartino.ma Immobilier",
+35.17005,
+-2.91969,
+"+212637654206",
+"الناضور",
+"Bureau Tadartino, Bd SAKIA EL HAMRA",
+"https://Tadartino.ma/"
+],
+[
+"Taj Immobilier",
+33.38576,
+-7.55913,
+"+212625572572",
+"النواصر",
+"PROJET & BUREAU DE VENTE : Nouaceur",
+"http://www.tajimmobilier.ma/"
+],
+[
+"Service Immobilier Berrechid",
+33.26153,
+-7.56487,
+"+212679764332",
+"برشيد",
+"Lotissement jabran",
+"https://youtube.com/channel/UCohDQG5hSOuOvR8ZBTKR7Ag"
+],
+[
+"Service Immobilier Berrechid",
+33.27136,
+-7.57115,
+"+212679764332",
+"برشيد",
+"Lotissement jabran",
+"https://youtube.com/channel/UCohDQG5hSOuOvR8ZBTKR7Ag"
+],
+[
+"La Clé D'Or Real Estate Agency",
+34.92592,
+-2.32976,
+"+212536617571",
+"بركان",
+"32 Bd Sultan Mly M'hamed",
+""
+],
+[
+"وسيط عقاري",
+33.60909,
+-7.11734,
+"+212668849542",
+"بنسليمان",
+"شارع الجيش الملكي",
+""
+],
+[
+"Agence Bouazzaoui Belayachi",
+32.34319,
+-6.36574,
+"+212659531705",
+"بني ملال",
+"LOT Oumnia BD 20 AOUT BENI MELLAL",
+"https://youtube.com/@bouazzaouibelayachi?si=K1ElsBp3fbS_h4FM"
+],
+[
+"Hamza immobilier",
+32.33506,
+-6.36156,
+"+212645118061",
+"بني ملال",
+"benimellal",
+""
+],
+[
+"Pub Maroc",
+32.33054,
+-6.36103,
+"+212674435656",
+"بني ملال",
+"زنقة 2 1",
+"http://www.turatna.com/"
+],
+[
+"الإستثمار للعقارات",
+32.32888,
+-6.36986,
+"+212774641895",
+"بني ملال",
+"الفقيه بن صالح ",
+""
+],
+[
+"Agence Immobilière Halloumi",
+33.78406,
+-7.1583,
+"+212661432011",
+"بوزنيقة",
+"96, Av. Bir Anzarane Cite Alamal, Chaouia-Ouardigha, 13100",
+""
+],
+[
+"Garden Paradise Group",
+33.80903,
+-7.15917,
+"+212616709299",
+"بوزنيقة",
+"",
+"http://gardenparadise.ma/"
+],
+[
+"Groupe OHT immobilier",
+33.76933,
+-7.15579,
+"+212700000415",
+"بوزنيقة",
+"R305, 28820 Bouznika, Maroc",
+""
+],
+[
+"Jawharat Bouznika",
+33.8047,
+-7.15648,
+"",
+"بوزنيقة",
+"Doha BouzniKa",
+""
+],
+[
+"Bassatine Bouskoura بساتين بوسكورة",
+33.45447,
+-7.6414,
+"+212777439091",
+"بوسكورة",
+"Show room en face de ST Micro Electronics(Thomson Bouskoura)",
+"http://www.bzioui-immobilier.com/"
+],
+[
+"Flora bouskoura",
+33.4489,
+-7.64861,
+"+212709081033",
+"بوسكورة",
+"Bouskoura Casablanca ",
+""
+],
+[
+"Flora bouskoura",
+33.4617,
+-7.66453,
+"+212709081033",
+"بوسكورة",
+"Bouskoura Casablanca ",
+""
+],
+[
+"Greenwood Immobilier",
+33.4489,
+-7.64861,
+"+212661314792",
+"بوسكورة",
+"33.4224207422773, -7.67644165375009",
+"http://www.greenwood.ma/"
+],
+[
+"Villas BALI - Ville verte",
+33.4489,
+-7.64861,
+"+212675666660",
+"بوسكورة",
+"Ville verte",
+"http://www.assakan.ma/"
+],
+[
+"N.S.G immobilier",
+31.53369,
+-7.96619,
+"+212661643353",
+"تاسولطانت",
+"Nº 556 Route d'Ourika Km 9,5 Douar Sidi Moussa Marrakech Maroc, 40000",
+"http://www.nsgimmobilier.com/"
+],
+[
+"Missa Home Taghazout",
+30.54593,
+-9.71359,
+"+212661369885",
+"تاغازوت",
+"Centre, N°16 Taghazout",
+""
+],
+[
+"Stella-Gallery Property Collection",
+31.52054,
+-8.05692,
+"+212611754003",
+"تامصلوحت",
+"",
+"http://www.stella-gallery.com/"
+],
+[
+"Agence Cabo Bay Immobilier",
+35.62481,
+-5.30067,
+"+212719090896",
+"تطوان",
+"riad Sofia, N 26 imm 05 groupe 12",
+""
+],
+[
+"Agence Chorouk",
+35.6197,
+-5.27334,
+"+212666631722",
+"تطوان",
+"31 avenue asafi",
+"http://www.chorouk.ma/"
+],
+[
+"Agence Immobiliere Amrani",
+35.58673,
+-5.34225,
+"+212661881181",
+"تطوان",
+"Local n°92, Résidence Nouria 1, Av. Le Caire",
+"https://www.amrani.ma/"
+],
+[
+"Agence Immobiliere PALOMA BLANCA",
+35.6559,
+-5.29174,
+"+212662293544",
+"تطوان",
+"Local B05, Agence Paloma Blanca, Route Martil, Cabo Negro 93150 Martil",
+"https://agencepalomablanca.com/"
+],
+[
+"Agence Immobilière BAGHDADI",
+35.61577,
+-5.27568,
+"+212666371224",
+"تطوان",
+"شارع ولي العهد 56",
+""
+],
+[
+"Agence Martil Immo",
+35.61581,
+-5.27394,
+"+212650851479",
+"تطوان",
+"وسط المدينة ",
+""
+],
+[
+"Agence immobilière Saâd",
+35.61578,
+-5.27349,
+"+212539688262",
+"تطوان",
+"128 Av. Prince Héritier",
+""
+],
+[
+"Al Bahia Agence Immobiliere",
+35.61697,
+-5.27235,
+"+212694331449",
+"تطوان",
+"شارع مولاي رشيد",
+""
+],
+[
+"Al Yakout Immobiliere",
+35.61922,
+-5.27838,
+"+212716657380",
+"تطوان",
+"Av. Ibn Rochd",
+"http://www.yakoutimmo.com/"
+],
+[
+"Asidq Immobiliere",
+35.57127,
+-5.37325,
+"+212662549756",
+"تطوان",
+"زنقة السلام 2",
+"http://www.asidqimmobiliere.ma/"
+],
+[
+"Cap Nord Property Real Estate Agency",
+35.56854,
+-5.37048,
+"+212693444884",
+"تطوان",
+"7, rue Oued Makhazine",
+"http://www.capnordproperties.com/"
+],
+[
+"Casa Norte immo - Agence Immobilière",
+35.5667,
+-5.3667,
+"+212658743002",
+"تطوان",
+"Boulevard Haj Mohamed Bennouna 90070 Tétouan Maroc",
+"https://casanorte.immo/fr"
+],
+[
+"Foncieras",
+35.63836,
+-5.29043,
+"+212539688686",
+"تطوان",
+"Ouad Malah, route Cabo Negro",
+""
+],
+[
+"Go agence immobilière Tétouan",
+35.56287,
+-5.34306,
+"+212613217104",
+"تطوان",
+"Tétouan",
+""
+],
+[
+"Groupe Oukhiar Promoteur Immobilier",
+35.59243,
+-5.34903,
+"+212606213213",
+"تطوان",
+"شارع جبل زرهون",
+""
+],
+[
+"Imad immobilier STG",
+35.61721,
+-5.27085,
+"+212706207857",
+"تطوان",
+"تطوان �",
+""
+],
+[
+"Immobilier  IBN Alkhalil",
+35.56498,
+-5.36226,
+"+212661554583",
+"تطوان",
+"lotissement bejuki , avenue lalla hassna",
+""
+],
+[
+"Immobilière Elouaaliti",
+35.61464,
+-5.28199,
+"+212667811115",
+"تطوان",
+"avenue Jabal al Alam , el Aghrass martil",
+""
+],
+[
+"Inmobiliaria Solymar",
+35.58402,
+-5.34225,
+"+212762867489",
+"تطوان",
+"شارع الجولان 90",
+"http://www.grouperebahi.com/"
+],
+[
+"Lavandula immobilier",
+35.56051,
+-5.34635,
+"+212707061065",
+"تطوان",
+"",
+""
+],
+[
+"Martil Agency",
+35.6192,
+-5.27667,
+"+212701217397",
+"تطوان",
+"",
+""
+],
+[
+"Martil Real Estate",
+35.61484,
+-5.28052,
+"+212666540548",
+"تطوان",
+"زنقة 6 29",
+"https://linktr.ee/martilrealestate"
+],
+[
+"Moussa Real Estate",
+35.62163,
+-5.27467,
+"+212662792271",
+"تطوان",
+"Av. des F.A.R 102",
+""
+],
+[
+"Tamooda-bay Immo Trading",
+35.5736,
+-5.37528,
+"+212664547070",
+"تطوان",
+"agence cabo-negro",
+""
+],
+[
+"ZakariaeCapital",
+35.61839,
+-5.27318,
+"+212695594011",
+"تطوان",
+"شارع الحسن الثاني 28",
+"https://wa.me/212695594011"
+],
+[
+"agence nnour immobilier",
+35.61787,
+-5.2733,
+"+212612695191",
+"تطوان",
+"avenue el jadida ",
+""
+],
+[
+"amrani.ma",
+35.58673,
+-5.34225,
+"+212668171878",
+"تطوان",
+"درب 1 92",
+"https://www.amrani.ma/"
+],
+[
+"اختر دارك",
+35.56298,
+-5.35988,
+"+212689505756",
+"تطوان",
+"141 Boulevard de Boujdour",
+""
+],
+[
+"السلاوي للتطوير العقاري \" السكن الإجتماعي \" بتطوان",
+35.58422,
+-5.36371,
+"+212661961655",
+"تطوان",
+"مجموعة السلاوي للتطوير العقاري رياض الطويلع",
+""
+],
+[
+"عقارات هاجر بنيعش",
+35.57563,
+-5.35872,
+"+212633812804",
+"تطوان",
+"ابو بكر الرازي",
+"https://www.youtube.com/channel/UCAhoSnOx4zTwwJJMAxZ5iVA"
+],
+[
+"عقارات هاجر بنيعش",
+35.57868,
+-5.35484,
+"+212633812804",
+"تطوان",
+"Av. des FAR",
+"https://www.youtube.com/channel/UCAhoSnOx4zTwwJJMAxZ5iVA"
+],
+[
+"وسيط ععقاري بمرتيل",
+35.62621,
+-5.27716,
+"+212677631916",
+"تطوان",
+"حي الشبار شارع طريق ابن زياد   مرتيل",
+""
+],
+[
+"وكالة العقارات المثالية بمدينة مرتيل",
+35.66571,
+-5.28444,
+"+212623254402",
+"تطوان",
+"Lotissement Marwa, Martil",
+"https://martil.my.canva.site/"
+],
+[
+"وكالة المشور للعقارات بتطوان",
+35.56977,
+-5.36957,
+"+212688877995",
+"تطوان",
+"شارع محمد الطريس 2",
+"https://www.elmechouar.com/"
+],
+[
+"وكالة عقارية",
+35.5818,
+-5.35967,
+"+212711159011",
+"تطوان",
+"زنقة السنابل 34",
+""
+],
+[
+"Agence Immobiliere",
+33.90995,
+-6.92228,
+"+212651776916",
+"تمارة",
+"رقم 54، Al mansour adahbi",
+""
+],
+[
+"Agence Immobilière Abdelwahab",
+33.93767,
+-6.88653,
+"+212662767331",
+"تمارة",
+"Av. des Oudayas",
+""
+],
+[
+"Agence immobilière",
+33.91411,
+-6.92097,
+"+212664582045",
+"تمارة",
+"122 Av. du Caire",
+""
+],
+[
+"IMMO BAB TEMARA-service Immobilières",
+33.9116,
+-6.91556,
+"+212707751510",
+"تمارة",
+"N1bis abi horaira av abdelkrim khattabi",
+"http://www.immobabatemara.ma/"
+],
+[
+"Jazoulie immobilier",
+33.92769,
+-6.89929,
+"+212661629069",
+"تمارة",
+"W4H2+37F, Témara",
+""
+],
+[
+"Location appartement Temara Maroc",
+33.9319,
+-6.91611,
+"+212658973599",
+"تمارة",
+"10 lotissement comatrav num 1",
+"http://www.locationappartementtemara.com/"
+],
+[
+"El Mernissi 5 - Jorf El Melha",
+34.4833,
+-5.51667,
+"+212661320189",
+"جرف الملحة",
+"Lotissement El Mernissi 5",
+""
+],
+[
+"El Mernissi 5 - Jorf El Melha",
+34.49333,
+-5.50106,
+"+212661320189",
+"جرف الملحة",
+"Lotissement El Mernissi 5",
+""
+],
+[
+"Rendora - Agence immobilière",
+32.87635,
+-6.92127,
+"+212633063282",
+"خريبكة",
+"",
+"http://www.rendora.ma/"
+],
+[
+"Youssef Signature Immobilier",
+32.88146,
+-6.91299,
+"+212660439171",
+"خريبكة",
+"khouribga",
+""
+],
+[
+"El Kheir Immobilier",
+32.9932,
+-7.62106,
+"+212662772564",
+"سطات",
+"N° 34 Bd Hassan II- Settat / N° 2 Hay El Qods -Benguérir ",
+"http://www.elkheir-immobilier.ma/"
+],
+[
+"Smart dorsal",
+33.00422,
+-7.60993,
+"+212625146659",
+"سطات",
+"lot n 587, Lot miftah el khair",
+"https://smartdorsal.ma/"
+],
+[
+"Agence Immobilière Regraga",
+34.07365,
+-6.77155,
+"+212611896185",
+"سلا",
+"N°2671 ,Lot .Sidi Abdellah ,1ere tranche , Laayayda",
+"http://regraga-immo.com/"
+],
+[
+"Agence immobilière",
+34.04979,
+-6.81658,
+"+212620083842",
+"سلا",
+"Av. Al Ansar",
+""
+],
+[
+"Aouad Immobilier",
+34.02876,
+-6.80769,
+"",
+"سلا",
+"Avenue Marche Verte Angle Abda, Résidence Driss II",
+"https://aouadimmobilier.ma/"
+],
+[
+"MGR Immo",
+34.0547,
+-6.8142,
+"+212691111222",
+"سلا",
+"Mohamed Taib Al Alaoui، Angle avenue Oujjada، Magasin 3",
+""
+],
+[
+"Taher immobilier",
+34.03307,
+-6.80447,
+"+212702566186",
+"سلا",
+"hay mohamadi, 33 Rue Taroudant",
+""
+],
+[
+"Agence Vision Immobilière & Services Publics",
+35.06081,
+-2.92081,
+"+212661857706",
+"سلوان",
+"حدائق العمران",
+""
+],
+[
+"Immob-Jallal  Bon coin d'immobilier",
+35.07075,
+-2.91979,
+"+212633995951",
+"سلوان",
+"selouane al jami3a ",
+""
+],
+[
+"Rimal ImmobiLux",
+33.4179,
+-7.85491,
+"+212660233729",
+"سوالم الطريفية",
+"Sidi Rahal",
+""
+],
+[
+"Chakir immobilier",
+32.29152,
+-6.70235,
+"+212678390155",
+"سوق السبت أولاد النمة",
+"",
+""
+],
+[
+"Agence Immobilière Chaouen Bleu",
+35.16962,
+-5.27277,
+"+212602442268",
+"شفشاون",
+"Av. Mohammed Abdou",
+""
+],
+[
+"ABM Immobilier - Tanger",
+35.78604,
+-5.81409,
+"+212700084000",
+"طنجة",
+"Rue mesk allil",
+"https://www2.avito.ma/fr/agenceabm"
+],
+[
+"ALMOUSTAKBAL_Groupe.Chaimaa.Immobilier",
+35.77446,
+-5.79374,
+"+212539324646",
+"طنجة",
+"ط و 2 6",
+"http://www.groupechaimaa.com/"
+],
+[
+"ALMOUSTAKBAL_Groupe.Chaimaa.Immobilier",
+35.73409,
+-5.76444,
+"+212539324646",
+"طنجة",
+"ط و 2 6",
+"http://www.groupechaimaa.com/"
+],
+[
+"Acces immoTanger",
+35.77523,
+-5.77956,
+"+212539301286",
+"طنجة",
+"زنقة محمد أمكيك 7",
+"http://www.accesimmotanger.com/"
+],
+[
+"Agence HT immobilier",
+35.75886,
+-5.84822,
+"+212772329337",
+"طنجة",
+"",
+""
+],
+[
+"Agence Immobiliere Tanjaelkobra",
+35.75594,
+-5.85229,
+"+212698159760",
+"طنجة",
+"Rte Rahrah",
+"https://www.tiktok.com/@immo_tanjaelkobra?_r=1&_t=ZS-97jyOvNZdsi"
+],
+[
+"Agence Immobilière Atlas",
+35.77873,
+-5.81126,
+"+212668974420",
+"طنجة",
+"17 Rue Moussa Ben Noussair",
+"https://www.booking.com/hotel/ma/superbe-appartement-avec-vue-paronamique-sur-la-plage-achakar-proche-de-cap-spar.fr.htm"
+],
+[
+"Agence Immobilière Continentale",
+35.78077,
+-5.80591,
+"+212539320669",
+"طنجة",
+"128 Ave Mohammed VI",
+""
+],
+[
+"Agence Immobilière Norimane",
+35.75116,
+-5.8314,
+"+212661268947",
+"طنجة",
+"زنقة 4 2",
+"https://noriman-makelaars.com/"
+],
+[
+"Agence Immobilière Norimane",
+35.74786,
+-5.85775,
+"+212661268947",
+"طنجة",
+"زنقة 4 2",
+"https://noriman-makelaars.com/"
+],
+[
+"Agence Immobilière Raissouni",
+35.77744,
+-5.80748,
+"+212539942614",
+"طنجة",
+"8 Rue Imam El Ghazali",
+""
+],
+[
+"Agence tanger Nour",
+35.72949,
+-5.85092,
+"+212658591155",
+"طنجة",
+"mojamaa ANNOUR pres gare routiere",
+""
+],
+[
+"Al Mesbah Immobilier",
+35.77182,
+-5.78665,
+"+212648456923",
+"طنجة",
+"Gare Tanger Ville",
+""
+],
+[
+"Al Wasat Real Estate Agency",
+35.77883,
+-5.81046,
+"+212678177735",
+"طنجة",
+"Rue Moussa Ben Noussair",
+""
+],
+[
+"Al Wikala Real Estate",
+35.76984,
+-5.80515,
+"+212661688869",
+"طنجة",
+"1, 3°ét. n°25، ang. Abi Hassan Chadli، résid. Yassine, Av. Moulay Youssef",
+""
+],
+[
+"Alalmaï GROUP",
+35.74229,
+-5.8026,
+"+212665777305",
+"طنجة",
+"Avenue Royaume Arabie Saudite , ICHRAK OFFICE CENTER ",
+"http://www.alalmaigroup.com/"
+],
+[
+"Alomam plaza",
+35.77766,
+-5.81591,
+"+212626810842",
+"طنجة",
+"tanger centre ville rue yousf bne tachfine 18",
+""
+],
+[
+"Alwafae Real Estate Agency Tangier",
+35.75588,
+-5.85025,
+"+212619614535",
+"طنجة",
+"Av. Moulay Rachid",
+"http://ababtanja.wordpress.com/"
+],
+[
+"Andalucia Immobilier officiel",
+35.77228,
+-5.80498,
+"+212637312401",
+"طنجة",
+"Galerie Andalucia Route de Boubana 1er étage N:34 (à côté de l'hôtel Andalucia )",
+"http://andaluciaimmobilier.com/"
+],
+[
+"Asolati immobilier",
+35.77333,
+-5.81728,
+"+212676614410",
+"طنجة",
+"شارع برج القوس 26",
+""
+],
+[
+"BKB invest الوكالة العقارية",
+35.7862,
+-5.81337,
+"+212657372615",
+"طنجة",
+"شارع مولاي رشيد 3",
+""
+],
+[
+"BKB invest الوكالة العقارية",
+35.76,
+-5.84218,
+"+212657372615",
+"طنجة",
+"شارع مولاي رشيد 3",
+"https://bkb.ma/"
+],
+[
+"Belma Immobilier",
+35.77654,
+-5.79699,
+"+212808503781",
+"طنجة",
+"",
+""
+],
+[
+"Benafan Property Management",
+35.7611,
+-5.8192,
+"+212660439294",
+"طنجة",
+"",
+"http://benafanmanagement.com/"
+],
+[
+"Bni Boufrah Agence immobilière Tanger",
+35.76167,
+-5.79717,
+"+212706664783",
+"طنجة",
+"زنقة جي 4",
+"http://www.bniboufrah.com/"
+],
+[
+"Brand Driver",
+35.77925,
+-5.80893,
+"+212684084956",
+"طنجة",
+"7 Rue zenata Malabata Tanger (pres de Café Sky 17), Etage 5, Bureau n°13",
+"https://branddriverpro.com/"
+],
+[
+"Brand Driver",
+35.7667,
+-5.8,
+"+212684084956",
+"طنجة",
+"زنقة 7 17",
+"https://branddriverpro.com/"
+],
+[
+"Cap Alliance | Consulting & Gestion D'immobilier D'entreprise",
+35.77966,
+-5.81906,
+"+212666622786",
+"طنجة",
+"7 Rue Mahatma Gandhi",
+"http://www.capalliance.ma/"
+],
+[
+"Cap Property Prestige",
+35.7852,
+-5.8306,
+"+212539942922",
+"طنجة",
+"Av Lalla Fatima Laazizia, Résidence Ibn Batouta N°2 Tanger",
+"http://www.cap-property.com/"
+],
+[
+"Cap Tanger Immobilier",
+35.78414,
+-5.81268,
+"+212693095454",
+"طنجة",
+"Av Abi Alhassan Achadli",
+"http://www.captangerimmo.com/"
+],
+[
+"Castle Agency",
+35.78284,
+-5.82094,
+"+212539370520",
+"طنجة",
+"شارع محمد السادس 128",
+"http://www.castleagency.ma/"
+],
+[
+"CheckIn Agency",
+35.77765,
+-5.8,
+"+212617665610",
+"طنجة",
+"شارع محمد السادس 43",
+""
+],
+[
+"Cita immobilière",
+35.7611,
+-5.8192,
+"+212660378240",
+"طنجة",
+"49 Avenue Marguerittes Résidence Rabea 1 RDC Magasin numéro 11",
+""
+],
+[
+"Coin Immo Tanger",
+35.77132,
+-5.8066,
+"+212539343106",
+"طنجة",
+"21, rue des Acacias (Av. Moulay Ismail), Résidence Al Ferdaous n°1",
+"http://www.coinimmobiliertanger.com/"
+],
+[
+"Courtier immobilier",
+35.78015,
+-5.8101,
+"+212600448768",
+"طنجة",
+"",
+""
+],
+[
+"Douibe Immobilier",
+35.74404,
+-5.8177,
+"+212699028178",
+"طنجة",
+"شارع المملكة العربية السعودية",
+"https://douiebimmobilier.com/"
+],
+[
+"Elghazi Immobilier",
+35.79178,
+-5.83158,
+"+212661808783",
+"طنجة",
+"marjane tanger ",
+"http://elghaziimmobilier.ma/"
+],
+[
+"Elghazi Immobilier",
+35.7891,
+-5.80451,
+"+212661808783",
+"طنجة",
+"marjane tanger ",
+"http://elghaziimmobilier.ma/"
+],
+[
+"Entre Deux Continents",
+35.78193,
+-5.80728,
+"",
+"طنجة",
+"شارع محمد السادس 94",
+"http://www.entre2c.com/"
+],
+[
+"FADimmobilier",
+35.77968,
+-5.80735,
+"+212605128989",
+"طنجة",
+"شارع محمد الخامس 11",
+""
+],
+[
+"First Immo",
+35.77726,
+-5.80571,
+"+212531093286",
+"طنجة",
+"Etg1 Nº22, 84 Ave Mohammed V",
+"http://www.firstimmotanger.ma/"
+],
+[
+"GREEN Key",
+35.7759,
+-5.80052,
+"+212668190726",
+"طنجة",
+"2 AVENUE PRINCE HERITIERE ETG 3 N6",
+"https://book.hostfully.com/green-key"
+],
+[
+"Green key",
+35.78062,
+-5.81272,
+"+212668190726",
+"طنجة",
+"ETG 3 N 6, 2 Av. Prince Héritier",
+"https://book.hostfully.com/green-key"
+],
+[
+"Groupe AAFER Immobilier",
+35.77246,
+-5.78718,
+"+212539944323",
+"طنجة",
+"ROUTE DE MALABATA, TANGIER OFFSHORE PLAZA, BORJ AL ANDALOUS I - 1 ER ÉTAGE",
+"http://www.aaferimmobilier.com/"
+],
+[
+"Groupe.Amane.Liliskane",
+35.76023,
+-5.80063,
+"+212620051728",
+"طنجة",
+"Résidence TASNIM PLAZA  2éme étage n°23 Angle Avenu Abdellah Guennoun et Rue Abi Jarir Tarabi ",
+""
+],
+[
+"Hafid immobilier",
+35.75827,
+-5.83785,
+"+212611120776",
+"طنجة",
+"Av. Yasmine",
+"https://linktr.ee/hafidimmobilier?utm_source=linktree_profile_share&ltsid=8d09c257-f7fa-4f97-ae4e-1a9ab1b9b946"
+],
+[
+"Ibti Immobilier",
+35.77427,
+-5.79324,
+"+212632603052",
+"طنجة",
+"Rue Nador",
+""
+],
+[
+"Immo Molinos",
+35.77574,
+-5.77694,
+"+212661597767",
+"طنجة",
+"زنقة 1 8",
+""
+],
+[
+"Immo Nice Tanger",
+35.77902,
+-5.81172,
+"+212674074171",
+"طنجة",
+"LOT Hamida Mesnana , à côté d'école château des anges \\n",
+""
+],
+[
+"Immo Tanger",
+35.7614,
+-5.8195,
+"+212661597767",
+"طنجة",
+"زنقة أ 22",
+"https://immobnb.com/"
+],
+[
+"Immo Tanger: Agence immobilière Tanger",
+35.77703,
+-5.80213,
+"+212539323400",
+"طنجة",
+"Rue Ibn Tachfine",
+"http://www.7eme-avenue.ma/"
+],
+[
+"Immo tanger",
+35.77283,
+-5.79137,
+"+212641670841",
+"طنجة",
+"90000, 04 Rue Zinata avenue Espagne\\n",
+"http://www.immo-tanger.com/"
+],
+[
+"ImmoMaroc",
+35.78783,
+-5.81216,
+"+212606060643",
+"طنجة",
+"17/19 Rue Jnan Kaptan",
+"http://www.immomaroc.org/"
+],
+[
+"Immoconseil Le Detroit",
+35.77105,
+-5.80763,
+"+212661731539",
+"طنجة",
+"1Av Abi Bakr ALRazi, Centre Médical Arrazi, 6éme Etage,bureau n°13",
+""
+],
+[
+"KAY Real Estate",
+35.81667,
+-5.74804,
+"+212661229526",
+"طنجة",
+"Av Mohamed VI, résidence Yacht Plage, Local 4 MALABATA",
+"https://kayreal-estate.com/"
+],
+[
+"Kalaipeda Real Estate",
+35.77748,
+-5.80001,
+"+212661497860",
+"طنجة",
+"شارع محمد السادس 43",
+""
+],
+[
+"La Ruche Immobilier Tanger",
+35.77646,
+-5.8037,
+"+212641090314",
+"طنجة",
+"Lots Jumelle N°1 Bendibane ",
+"http://www.imarealestate.ma/"
+],
+[
+"Lwazzani Immo",
+35.76728,
+-5.808,
+"+212661597767",
+"طنجة",
+"Av. Moulay Ismail",
+""
+],
+[
+"L’hawmi Immobilier",
+35.77106,
+-5.8182,
+"",
+"طنجة",
+"Rue Hafid Ibn Abdelbar ",
+""
+],
+[
+"MDK Immobilier",
+35.77807,
+-5.80964,
+"+212663737494",
+"طنجة",
+"زنقة علال بن عبد الله 6",
+"http://mdkimmobilier.com/"
+],
+[
+"ManageoGroupe",
+35.77053,
+-5.8111,
+"+212664687600",
+"طنجة",
+"N 003, Résidence Imane, Av. Moulay Youssef",
+""
+],
+[
+"Maxula House",
+35.77611,
+-5.80017,
+"+212662069814",
+"طنجة",
+"Avenue Beethoven résidence Oumnia1 Bur 83",
+"http://www.maxula.ma/"
+],
+[
+"Medimmosecret",
+35.77498,
+-5.78937,
+"+212777000601",
+"طنجة",
+"",
+"https://www.medimmosecret.com/"
+],
+[
+"Mostafa Realty",
+35.77119,
+-5.76909,
+"+212682894124",
+"طنجة",
+"Tanja balia ",
+"https://www.immobilie-tanger.com/"
+],
+[
+"Property Shoals",
+35.77924,
+-5.80926,
+"+212610502276",
+"طنجة",
+"5ème, 22, 6, Av Moussa Ben Noussair, Imm Ibn Sina",
+""
+],
+[
+"RADAR Immobilier",
+35.74959,
+-5.80818,
+"+212676614410",
+"طنجة",
+"شارع 5 26",
+""
+],
+[
+"Real Estate Immo",
+35.77298,
+-5.79277,
+"+212688082481",
+"طنجة",
+"",
+""
+],
+[
+"Real Estate Tangier | Anilo Properties – Immobilier Tanger",
+35.76836,
+-5.8052,
+"+212665994666",
+"طنجة",
+"résidence Accacia magazin, Angle Boulevard Moulay Smail, Rue des Accacias",
+""
+],
+[
+"Regus Tangiers",
+35.78031,
+-5.82825,
+"+212520505675",
+"طنجة",
+"20 Av. Sidi Amar",
+"https://www.regus.com/ar/ma/8922?utm_source=facebook_uberall&utm_medium=places&utm_campaign=uberall&utm_content=uberall"
+],
+[
+"SENSO Immobilier",
+35.7667,
+-5.80705,
+"+212662044951",
+"طنجة",
+"وسط مدينة طنجة",
+""
+],
+[
+"SGH Maroc",
+35.77776,
+-5.82713,
+"+212660106103",
+"طنجة",
+"شارع مولاي رشيد 17",
+"https://sgh-maroc.com/"
+],
+[
+"Samsarcom Immobiliers",
+35.77967,
+-5.80833,
+"+212539945140",
+"طنجة",
+"1 Ave Mohammed V",
+""
+],
+[
+"Syndic Skoury",
+35.7667,
+-5.80933,
+"+212808507143",
+"طنجة",
+"Bloc A Etg 7 & 8, Rés CHELTENHAM tanger, Av Mly Ismail",
+"https://syndicskoury.com/"
+],
+[
+"Tanger Iskan Immo",
+35.77526,
+-5.79837,
+"+212539946810",
+"طنجة",
+"ط و 2 16",
+"http://www.tanger-iskan.ma/"
+],
+[
+"TangerImmo",
+35.7744,
+-5.79901,
+"+212668374195",
+"طنجة",
+"Rue Iraq. 7 Resedence El Safa et El maroua",
+""
+],
+[
+"Tarik Rami Immobilier",
+35.77678,
+-5.82125,
+"+212691323862",
+"طنجة",
+"n°1, résidence Arwa RDC, Avenue Mahatma Ghandhi, Magasin",
+"http://www.trimmobilier.ma/"
+],
+[
+"aima agence immobiliere",
+35.77762,
+-5.80591,
+"+212659698776",
+"طنجة",
+"45.AV.Mohamed V 212 672949964 212678177735 212539943206 212659698776",
+"http://Www.aimatanger.com/"
+],
+[
+"immo pub",
+35.76111,
+-5.80074,
+"+212602020301",
+"طنجة",
+"n 03، Mandar jamile . Rue allal el fassi voie 50 b n 1 deuxiéme étage،",
+""
+],
+[
+"immocorner",
+35.77537,
+-5.81217,
+"+212632525152",
+"طنجة",
+"35 Rue Al Kindy Résidence les lumières. 3ème étage. Bureau 37, Tanger 9000",
+"https://immocorner.ma/"
+],
+[
+"new tanger immo",
+35.77488,
+-5.78486,
+"+212620716299",
+"طنجة",
+"Rue malabata ",
+""
+],
+[
+"الزياني للعقار",
+35.75685,
+-5.8153,
+"+212614302265",
+"طنجة",
+"طنجة ",
+""
+],
+[
+"طنجة الكبرى - Agence Immobiliere",
+35.77491,
+-5.78363,
+"+212539300225",
+"طنجة",
+"Avenu mohamed VI complexe erradi ( Malabata )",
+""
+],
+[
+"طنجة الكبرى - Agence Immobiliere",
+35.78265,
+-5.79824,
+"+212539300225",
+"طنجة",
+"Avenu mohamed VI complexe erradi ( Malabata )",
+""
+],
+[
+"طنجة الكبرى - Agence Immobiliere",
+35.81667,
+-5.74804,
+"+212539300225",
+"طنجة",
+"Avenu mohamed VI complexe erradi ( Malabata )",
+""
+],
+[
+"قناة العقار",
+35.74392,
+-5.84395,
+"+212661849695",
+"طنجة",
+"عنوان وكالة هشام الوسيط العقارية: ديور الديوانيين، حي النصر، قرب مركز الحليب، طريق الرباط، طنجة.",
+"https://www.youtube.com/@smsar97"
+],
+[
+"وكالة م. ياسين للعقارAgence Immobilière M.Yassin   tanger",
+35.7743,
+-5.83317,
+"",
+"طنجة",
+"فال فلوري شارع انفا رقم 95 طنجة ",
+""
+],
+[
+"وكالة م. ياسين للعقارAgence Immobilière M.Yassin   tanger",
+35.77448,
+-5.81371,
+"",
+"طنجة",
+"شارع فاس 95",
+""
+],
+[
+"agence immobilière tanger med",
+35.77269,
+-5.77651,
+"+212677773600",
+"طنجة-أصيلا",
+"Comp Mesnana Golf GH 1 Tr Imm 1 Tanger 90000 Tanger, Maroc",
+""
+],
+[
+"Bamarrakech Immobilier",
+33.94203,
+-5.21737,
+"+212638923817",
+"عين تاوجدات",
+"",
+"https://youtube.com/@3a9arat_ba_mrakech.?si=3BZeezzdCJaf8qIV"
+],
+[
+"AFEJ Immobilier",
+34.03305,
+-4.9918,
+"+212535944045",
+"فاس",
+"زنقة عبد العزيز بن شقرون 7",
+""
+],
+[
+"Agence FesTransactimmo",
+34.02103,
+-5.01046,
+"+212668475624",
+"فاس",
+"AL ATIR, N° 12 RUE SANHAJA, Av. Iben Athir",
+"https://linktr.ee/agence_fes_transactimmo"
+],
+[
+"Agence Immo Haj Alaoui وكالة الحاج العلوي العقارية Real Estate Haj Alaoui",
+34.0076,
+-4.98335,
+"+212766439795",
+"فاس",
+"Doha Zouagha Fes",
+""
+],
+[
+"Agence Immobiliere Chaab",
+33.96291,
+-5.02728,
+"+212666692596",
+"فاس",
+"طريق عين الشقف 24",
+""
+],
+[
+"Agence Immobilière Mestari",
+34.03708,
+-4.99746,
+"+212661350476",
+"فاس",
+"Rue EL Moujahid al Ayachi",
+""
+],
+[
+"Agence Immobilière Sefrioui",
+34.03985,
+-4.99705,
+"+212606202000",
+"فاس",
+"زنقة محمد الحياني 21",
+"https://youtube.com/channel/UC_Wov-PS37QmPfm6uCUOTkA"
+],
+[
+"Art deco metal",
+33.99964,
+-5.05553,
+"+212660524809",
+"فاس",
+"شارع النماء 6",
+""
+],
+[
+"Art deco metal",
+34.0435,
+-5.0032,
+"+212660524809",
+"فاس",
+"شارع النماء 6",
+""
+],
+[
+"BMS - Immobilier - ب م س للتسويق العقاري",
+34.05241,
+-4.99246,
+"+212663770772",
+"فاس",
+"route sefrou ",
+""
+],
+[
+"Brafali Immobilier",
+34.0333,
+-5.0,
+"+212661196807",
+"فاس",
+"Avenue Omar Ibn Al Khattab 45",
+""
+],
+[
+"Fez Real Estate",
+34.06455,
+-4.9787,
+"+212665486372",
+"فاس",
+"63 Rue Talaa Kebira",
+"http://www.fez-realestate.com/"
+],
+[
+"Freedom Immobilier",
+34.00691,
+-5.0102,
+"+212667045943",
+"فاس",
+"RTE AIN CKHEF EN FACE CAFE MEGADOR",
+"https://freedomimmo.ma/"
+],
+[
+"Fès immobilier",
+34.06471,
+-4.97848,
+"+212610505499",
+"فاس",
+"77 Rue Chrablyene Talaa 30200 FES Maroc",
+"http://www.immobfes.com/"
+],
+[
+"Groupe Belkhayat",
+34.03465,
+-5.01055,
+"+212661144224",
+"فاس",
+"Avenue Du Prince Héritier",
+"https://www.groupebelkhayat.ma/"
+],
+[
+"Hyperimmo",
+34.03338,
+-5.00542,
+"+212661409380",
+"فاس",
+"شارع علال بن عبد الله 15",
+"http://www.hyperimmo.com/"
+],
+[
+"Idrissi Location",
+34.01077,
+-4.97534,
+"+212615412104",
+"فاس",
+"Narjisse avenu alwafe rue Torino résidence 101 appartement 5",
+""
+],
+[
+"Makatib Manart Fes",
+34.03359,
+-5.00811,
+"+212696989148",
+"فاس",
+"، Rue Lalla Aicha",
+""
+],
+[
+"Nfissi Immobilier",
+34.03337,
+-5.00554,
+"+212661056343",
+"فاس",
+"N 30, 5ème étage Résidence Al Youbia, Ave Allal Ben Abdellah",
+""
+],
+[
+"Ratibi immobilier",
+34.00344,
+-5.01762,
+"+212713698968",
+"فاس",
+"",
+""
+],
+[
+"Sefrou maroc",
+34.03526,
+-4.99742,
+"+212666202727",
+"فاس",
+"شارع محمد السادس 12",
+""
+],
+[
+"assalam immobilier",
+34.02717,
+-5.01028,
+"+212691112422",
+"فاس",
+"Rue de Séville",
+""
+],
+[
+"عقارات عزيز الفينو",
+34.01188,
+-5.05923,
+"+212715775177",
+"فاس",
+"fes\\n\\n",
+""
+],
+[
+"عقارات فاس بوزياني",
+34.03704,
+-5.00293,
+"+212606623979",
+"فاس",
+"مدينة فاس  واتساب أو الهاتف \\n0606623979\\n0606549110",
+"https://www.youtube.com/@user-vq5yw6du3q"
+],
+[
+"عقارات فاس شقق و فيلات للبيع و الكراء الشهري و اليومي",
+34.03644,
+-5.01389,
+"+212619925563",
+"فاس",
+"زنقة مشرع بلقصيري 33",
+"https://www.facebook.com/WonderlessRealEstate"
+],
+[
+"مشروع الريحان لمجموعة شيماء للعقار",
+34.0435,
+-5.0032,
+"+212535748000",
+"فاس",
+"Avenue Moulay Rachid, route de Sefrou",
+"http://www.rayhan.ma/index2.php"
+],
+[
+"Agence Immobilière Sbihi",
+35.8564,
+-5.34881,
+"+212661920930",
+"فنيدق",
+"Rte de Ceuta",
+""
+],
+[
+"RAYAN Immobilier",
+35.84727,
+-5.35455,
+"+212663626627",
+"فنيدق",
+"",
+""
+],
+[
+"So Fine Immobilier",
+28.98943,
+-10.05611,
+"+212661535195",
+"كلميم",
+"6 N128 ETAGE, 3 Avenue mohamed",
+""
+],
+[
+"مفتاح الصحراء للعقارات",
+28.99159,
+-10.05693,
+"",
+"كلميم",
+"",
+""
+],
+[
+"Achetetonriad.com",
+31.63785,
+-8.00849,
+"+212661915399",
+"مراكش",
+"شارع يعقوب المنصور 3",
+""
+],
+[
+"Acti Immo",
+31.64009,
+-8.01929,
+"+212525320513",
+"مراكش",
+"Résidence IMANE, RDC (derrière la polyclinique LES NARCISSES Rue des Forces Armées, quartier Camp El Ghoul",
+"http://actiimmomarrakech.com/"
+],
+[
+"Agence Immobiliere Ailille",
+31.63229,
+-8.0097,
+"+212673801900",
+"مراكش",
+"boit postal 991 , Post Marrakech Principal",
+""
+],
+[
+"Agence Immobilière Azzouzia Marrakechوكالة العزوزية للعقارات مراكش",
+31.63586,
+-8.0089,
+"+212665271223",
+"مراكش",
+"Lot azzouzia n 2142 Marrakech ",
+"https://agence-immobiliere-a-marrakech.fr/"
+],
+[
+"Agence Immobilière Azzouzia Marrakechوكالة العزوزية للعقارات مراكش",
+31.70493,
+-7.95838,
+"+212665271223",
+"مراكش",
+"ممر 12 74",
+"https://agence-immobiliere-a-marrakech.fr/"
+],
+[
+"Agence Immobilière Côté Médina Marrakech",
+31.62409,
+-7.98497,
+"+212663447424",
+"مراكش",
+"76 Rue Kennaria",
+"http://www.cotemedina.com/"
+],
+[
+"Agence Immobilière Samir",
+31.6333,
+-8.0,
+"+212780857341",
+"مراكش",
+"Jnane Aourad, groupe 17, résidence A, immeuble 2, Magasin 10",
+"http://immosamir.com/"
+],
+[
+"Agence Immobilière Yassine",
+31.63305,
+-8.00832,
+"+212681809254",
+"مراكش",
+"شارع محمد الخامس 1أ",
+""
+],
+[
+"Agence Palais Rouge Immobilière",
+31.65136,
+-8.03747,
+"+212661340659",
+"مراكش",
+"Résidence Hamza  ( Face Hotel Ezzahia) Avenue Abdelkarim Khattabi Gueliz",
+"http://www.palais-rouge.com/"
+],
+[
+"Agence immobilier Marrakech",
+31.64535,
+-8.01386,
+"+212654054363",
+"مراكش",
+"MARRAKECH GUÉLIZ ",
+""
+],
+[
+"Agence universelle d'investissement Immobilier",
+31.6377,
+-8.01326,
+"+212524434543",
+"مراكش",
+"Rue Ibn Aïcha",
+""
+],
+[
+"Akkar Immobilier Marrakech",
+31.61074,
+-8.0044,
+"+212662890844",
+"مراكش",
+"شارع محمد السادس 6",
+"https://akkarimmobilier.com/"
+],
+[
+"Amine haddani Agent Mandataire Milkiya",
+31.66518,
+-7.9975,
+"+212702016363",
+"مراكش",
+"HAY AMERCHICH A COTE DE FSJES MARRAKECH",
+"https://www.milkiya.ma/fr_fr/agents-immobiliers/Amine-HADDANI-112/"
+],
+[
+"Amphora Immobilier Marrakech",
+31.63511,
+-8.01257,
+"+212661089340",
+"مراكش",
+"Rue de la Liberté",
+"http://www.amphora-immobilier.com/"
+],
+[
+"Appartement Marrakech",
+31.65054,
+-8.05414,
+"+212661325293",
+"مراكش",
+"Gueliz",
+"https://appartementmarrakech.com/"
+],
+[
+"Arg Immo",
+31.64211,
+-8.01791,
+"+212662633619",
+"مراكش",
+"39 Rue Mohammed el Beqal",
+"http://csj-immo.ma/argulatrice1"
+],
+[
+"Artimmo Sud",
+31.6333,
+-8.0,
+"+212648613046",
+"مراكش",
+"Marrakech ",
+""
+],
+[
+"Atlas Touareg Immobilier",
+31.6336,
+-7.9919,
+"+212661322110",
+"مراكش",
+"6 Rue Riad Laarous",
+"http://www.atlastouareg.com/"
+],
+[
+"Berkshire Property Marrakech",
+31.6333,
+-8.0,
+"+212751622041",
+"مراكش",
+"Guéliz",
+"https://berkshireproperty.ma/"
+],
+[
+"Berkshire Property Marrakech",
+31.62697,
+-7.98773,
+"+212751622041",
+"مراكش",
+"Guéliz",
+"https://berkshireproperty.ma/"
+],
+[
+"Bks Immobilier",
+31.63347,
+-8.00996,
+"+212663563747",
+"مراكش",
+"Guéliz, Centre d'affaires Elite 2ème étage N°208, 212 Avenue Mohammed V Angle Avenue Mohamed, 5 et Rue el Imam Malik",
+"http://www.bks-immobilier.com/"
+],
+[
+"Bosworth Property Marrakech",
+31.66407,
+-8.06632,
+"+212658025028",
+"مراكش",
+"Medina",
+"http://bosworthpropertymarrakech.com/"
+],
+[
+"Bosworth Property Marrakech",
+31.62272,
+-8.00238,
+"+212658025028",
+"مراكش",
+"Medina",
+"http://bosworthpropertymarrakech.com/"
+],
+[
+"Bosworth Property Marrakech",
+31.54452,
+-8.04722,
+"+212658025028",
+"مراكش",
+"Medina",
+"http://bosworthpropertymarrakech.com/"
+],
+[
+"By-Tak Immobilier",
+31.63777,
+-8.01364,
+"+212652393223",
+"مراكش",
+"Bureau n°43, 29 Rue Ibn Aïcha",
+"https://by-tak.com/"
+],
+[
+"CD Immobilier Marrakech",
+31.63105,
+-8.00558,
+"+212671525521",
+"مراكش",
+"Av. Mohammed V",
+"http://www.cdimmobilier-marrakech.com/"
+],
+[
+"CK Real Estate Marrakech",
+31.63071,
+-8.01389,
+"+212704796700",
+"مراكش",
+"شارع الحسن الثاني 2",
+""
+],
+[
+"CLO Immobilier",
+31.63383,
+-8.00222,
+"+212666351621",
+"مراكش",
+"Casablanca ",
+"http://cloimmobilier.com/"
+],
+[
+"Cap Mediterranee Immobilier Marrakech",
+31.63348,
+-8.01022,
+"+212682209037",
+"مراكش",
+"Résidence Nacarat, 223 Av. Mohammed V",
+""
+],
+[
+"Dove immobilier Marrakech",
+31.63312,
+-7.98846,
+"+212684828888",
+"مراكش",
+"Rue de la liberté ",
+"http://Www.dove-immobilier.com/"
+],
+[
+"Dream Maker Immobilier",
+31.63599,
+-8.00853,
+"+212602868160",
+"مراكش",
+"49 Rue Hassania",
+""
+],
+[
+"Elmejjad Network Immo",
+31.66656,
+-8.03083,
+"+212651284412",
+"مراكش",
+"Al Izdihar immeuble al amane magasin 1",
+"https://www.facebook.com/votreagence"
+],
+[
+"FOCH Real Estate",
+31.63771,
+-8.01333,
+"+212610102924",
+"مراكش",
+"Bur 5, Centre d'affaires Zenith, 2 Rue Ibn Aïcha",
+"http://www.fochmarrakech.com/"
+],
+[
+"Focus Immo & Expertise",
+31.63791,
+-8.00974,
+"+212700100060",
+"مراكش",
+"1er Etage Numero 11 Immeuble, Espace 23, Av. Yacoub El Mansour",
+"http://www.focus-art-marrakech.com/"
+],
+[
+"Ghaya Red immobilier",
+31.65854,
+-8.06134,
+"+212673064167",
+"مراكش",
+"Gueliz",
+""
+],
+[
+"Ghaya Red immobilier",
+31.64535,
+-8.01386,
+"+212673064167",
+"مراكش",
+"Gueliz",
+""
+],
+[
+"Ghaya Red immobilier",
+31.62272,
+-8.00238,
+"+212673064167",
+"مراكش",
+"Gueliz",
+""
+],
+[
+"Golden Circle Real Estate",
+31.64978,
+-8.05236,
+"+212632326607",
+"مراكش",
+"شارع محمد الخامس 223",
+""
+],
+[
+"Golden Circle Real Estate",
+31.6309,
+-8.00813,
+"+212632326607",
+"مراكش",
+"شارع محمد الخامس 223",
+"http://www.gcsrealestate.com/"
+],
+[
+"Golden Trading Real Estate",
+31.63443,
+-8.01035,
+"+212524423547",
+"مراكش",
+"زنقة طارق بن زياد 4",
+"https://goldentradingmorroco.com/"
+],
+[
+"H2KA Immobilier",
+31.63889,
+-8.02038,
+"",
+"مراكش",
+"Quartier El Ghoul, 3ème étage, Bureau N°18 Immeuble Centre d’affaire Victor Hugo",
+""
+],
+[
+"HAMNI Immobilier",
+31.62759,
+-8.06851,
+"+212670187139",
+"مراكش",
+"زنقة سيدي غالم 25",
+""
+],
+[
+"HB Immobilier Marrakech",
+31.68764,
+-8.06974,
+"+212661492065",
+"مراكش",
+"lot Azzouzia 1210 Marrakech",
+""
+],
+[
+"Haj mahal Immobilier",
+31.63596,
+-8.01172,
+"+212524433583",
+"مراكش",
+"23 Rue Tariq Bnou Ziad",
+""
+],
+[
+"Hizane Event immobilier",
+31.62694,
+-8.04274,
+"+212605539182",
+"مراكش",
+"4000",
+""
+],
+[
+"Home Sweet Home",
+31.64096,
+-8.01782,
+"+212625151716",
+"مراكش",
+"زنقة رحال بن أحمد 20",
+"http://www.homesweethome.ma/"
+],
+[
+"Home Sweet Home",
+31.63356,
+-8.05901,
+"+212625151716",
+"مراكش",
+"زنقة رحال بن أحمد 20",
+"http://www.homesweethome.ma/"
+],
+[
+"IMMO de M",
+31.64692,
+-7.98392,
+"",
+"مراكش",
+"quartier Mabrouka , résidence Rihana",
+""
+],
+[
+"Immo Conseils Marrakech",
+31.62985,
+-7.99496,
+"+212524428398",
+"مراكش",
+"زنقة فاطمة الزهراء 53",
+"https://www.immoconseilsmarrakech.com/"
+],
+[
+"Immo Elite Consulting",
+31.63031,
+-8.00476,
+"+212524420017",
+"مراكش",
+"2ème étage, résidence Benhefssia, 257 Av. Mohammed V",
+"https://www.immoeliteconsulting.com/"
+],
+[
+"Immo Fouad Marrakech",
+31.6378,
+-8.04621,
+"+212605962626",
+"مراكش",
+"تجزئة العزوزية 1 مراكش ",
+"http://avito.ma/b/marrakech-immo-pro-7335"
+],
+[
+"Immo Pro Hal",
+31.63997,
+-7.99891,
+"+212707767851",
+"مراكش",
+"zenith Business center Rue Mouslim Lot Boukar 3ème étage,Appartement n°14 Bab Doukala Marrakech, Maroc ",
+"https://www.immoprohal.com/"
+],
+[
+"Immo Vilte",
+31.63883,
+-8.0168,
+"+212631488080",
+"مراكش",
+"N° 101 Rue Mohammed El Baqual Gueliz",
+""
+],
+[
+"Immobilien Marokko",
+31.57753,
+-8.05926,
+"+212664369817",
+"مراكش",
+"Zhour Atlass N° 122, APT 17 Imm 6",
+""
+],
+[
+"Immobilier International",
+31.63092,
+-8.00518,
+"+212524433200",
+"مراكش",
+"234 Av. Mohammed V",
+"https://www.immo-maroc.com/"
+],
+[
+"Immobilier Maroc VIP",
+31.63605,
+-8.01177,
+"+212661678680",
+"مراكش",
+"Bureau 32, RDC, Résidence Akinsouss, 23 Rue Tariq Bnou Ziad",
+"https://immobiliermaroc.com/"
+],
+[
+"Immobilier Marrakech Connexion",
+31.63783,
+-8.01862,
+"+212661448107",
+"مراكش",
+"91 Rue du Draa",
+"http://www.marrakech-connexion.com/"
+],
+[
+"Immobilier à Marrakech MAROC",
+31.66199,
+-8.00731,
+"+212664599130",
+"مراكش",
+"شارع علال الفاسي 17",
+"https://www.agence-immo-marrakech.com/"
+],
+[
+"Immobilier- atlas",
+31.65054,
+-8.05414,
+"+212661152986",
+"مراكش",
+"Rue loubnan près d'hôtel Gaspien",
+""
+],
+[
+"Immolbahja",
+31.63359,
+-8.002,
+"+212660655560",
+"مراكش",
+"marrakech",
+"http://www.immolbahja.com/"
+],
+[
+"Immounia Immobilier",
+31.63481,
+-8.01453,
+"+212611122234",
+"مراكش",
+"rue yougoslavie",
+""
+],
+[
+"InMarrakech Agence Immobiliere",
+31.63477,
+-8.01396,
+"+212662067011",
+"مراكش",
+"1er étage N°4, Rue Yougoslavie, résidence Andalous V, entrée A",
+"http://www.inmarrakech-immobilier.com/"
+],
+[
+"InMarrakech Immobilier",
+31.66406,
+-8.01361,
+"+212771040202",
+"مراكش",
+"Villa 123, lotissement atlas, Palmeraie",
+"http://www.inmarrakechimmo.com/"
+],
+[
+"JOY Estate",
+31.63745,
+-8.015,
+"+212525135043",
+"مراكش",
+"Rue youghoslavie, Atlas centre bureau Nº8 Gueliz ",
+""
+],
+[
+"Jadel Immo",
+31.65641,
+-8.03629,
+"",
+"مراكش",
+"زنقة الشرف 6",
+"https://linktr.ee/jadelimmo"
+],
+[
+"Kawtar Immobilier",
+31.63433,
+-8.0119,
+"+212661976906",
+"مراكش",
+"171 Av. Mohammed V",
+"http://www.kawtarimmobilier.com/index.php"
+],
+[
+"Kechmi IMMO",
+31.60875,
+-7.97134,
+"+212650065266",
+"مراكش",
+"زنقة أمزميز 7",
+""
+],
+[
+"Kechmi IMMO",
+31.55424,
+-8.04418,
+"+212650065266",
+"مراكش",
+"زنقة أمزميز 7",
+""
+],
+[
+"Kensington Luxury Properties Morocco",
+31.62291,
+-7.99157,
+"+212524422229",
+"مراكش",
+"زنقة إبن خلدون 67",
+"http://www.kensingtonmorocco.com/"
+],
+[
+"LAGENCE Concept Immo",
+31.63461,
+-8.01695,
+"+212661915399",
+"مراكش",
+"شارع محمد عبد الكريم الخطابي 158",
+"https://www.lagenceconceptimmo.com/"
+],
+[
+"Laforain Immobilier",
+31.638,
+-8.00978,
+"+212643451784",
+"مراكش",
+"n°, Espace Guéliz, Guéliz 5ème étage, Bureau 44, 23 Av. Yacoub El Mansour",
+"https://www.laforainimmobilier.com/"
+],
+[
+"Lamrabt100 immo",
+31.60611,
+-8.00077,
+"+212659096460",
+"مراكش",
+"شراع محمد السادس ",
+"https://palmgroverealty.com/"
+],
+[
+"Le 25 Immobilier",
+31.64736,
+-8.00919,
+"+212701250881",
+"مراكش",
+"زنقة إبراهيم او براهيم 7",
+"https://www.le-25.com/"
+],
+[
+"Le Comptoir De L'Immobilier",
+31.62251,
+-7.98267,
+"+212524433217",
+"مراكش",
+"94 Rue de la Bahia",
+""
+],
+[
+"Le comptoir de l'immobilier",
+31.65,
+-8.03333,
+"+212524433217",
+"مراكش",
+"36 rue de la liberté, imm Dani, local N1, RDC",
+"https://lecomptoirdelimmobilier.com/"
+],
+[
+"Le monde de l'immobilier Marrakech",
+31.65054,
+-8.05414,
+"+212661183736",
+"مراكش",
+"Opération Dar Saada, Immeuble 98, Magasin n°1",
+"https://www.avito.ma/fr/magasin?ca=5&id=393&sp=1"
+],
+[
+"Le16immo",
+31.6333,
+-8.0,
+"+212524458300",
+"مراكش",
+"زنقة مولاي يوسف 41",
+"http://www.le16immo.com/"
+],
+[
+"Lefevre Immobilier Marrakech",
+31.63335,
+-8.0121,
+"+212672772174",
+"مراكش",
+"75 Rue Mansour Eddahbi, 1er Étage, Gueliz",
+"http://www.lefevreimmo.com/"
+],
+[
+"Les Tailleurs de l'Immobilier",
+31.6356,
+-8.00811,
+"+212602525490",
+"مراكش",
+"60 Rue Sourya",
+"https://www.youtube.com/@LesTailleursdelimmobilie-pz2dr"
+],
+[
+"Likom-Immobilier Marrakech",
+31.66407,
+-8.06632,
+"",
+"مراكش",
+"Marrakech 40000, Maroc",
+""
+],
+[
+"Likom-Immobilier Marrakech",
+31.63973,
+-8.07155,
+"",
+"مراكش",
+"Marrakech 40000, Maroc",
+""
+],
+[
+"Likom-Immobilier Marrakech",
+31.62272,
+-8.00238,
+"+212666052095",
+"مراكش",
+"Marrakech 40000, Maroc",
+""
+],
+[
+"Location villa et appartement marrakech maroc",
+31.62101,
+-8.00989,
+"+212762504155",
+"مراكش",
+"شارع محمد السادس 6",
+"https://account.avito.ma/account/v2/my-ads"
+],
+[
+"M Deux Maroc",
+31.60491,
+-7.95998,
+"+212672278607",
+"مراكش",
+"13 Residence Jawhara, Rue Imam Chafai",
+"http://www.m2maroc.com/"
+],
+[
+"M Luxury Marrakech",
+31.63984,
+-8.01673,
+"+212673757384",
+"مراكش",
+"زنقة محمد البقالي 167",
+"https://www.tiktok.com/@mluxurymarrakech?_r=1&_t=ZS-95j9bbCtX5b"
+],
+[
+"M2Maroc Immobilier",
+31.62821,
+-8.00721,
+"+212672278607",
+"مراكش",
+"Appt No, Immeuble Jawhara, 18 Rue el Imam Chafii",
+"http://www.m2maroc.com/"
+],
+[
+"M6immo",
+31.63681,
+-8.01618,
+"+212633648820",
+"مراكش",
+"Galerie El Bahja Mag N° 35&36, Angle Avenue Mohamed V & Rue Mohamed El Beqal - Guéliz",
+"http://www.m6immo.com/"
+],
+[
+"MDN Immobilière",
+31.62702,
+-8.00769,
+"+212663852678",
+"مراكش",
+"RES ASALA 1 BUREAU N2 1ETAGE AV MED6 GUELIZ",
+""
+],
+[
+"MOZ IMMO",
+31.63558,
+-8.01145,
+"+212656839602",
+"مراكش",
+"Apt 09 2eme étage, Immeuble baraka, Rue Tariq Bnou Ziad",
+"https://www.airbnb.fr/users/show/55884174"
+],
+[
+"Machmakh immobilier",
+31.6,
+-8.0,
+"+212663737692",
+"مراكش",
+"app 3 1 ètage imm dahir BD HASSAN 2 HAY HASSNI ",
+""
+],
+[
+"Maghreb Immo",
+31.66203,
+-8.00741,
+"+212662472184",
+"مراكش",
+"rue abou baker sedik residence la perle de l'atlas imm j N°3",
+""
+],
+[
+"Marrakech Conseils Invest",
+31.65913,
+-8.01691,
+"+212658013570",
+"مراكش",
+"Angle rue Fatima El Fihria et boulevard Abdelkrim Khattabi Guéliz Marrakech ",
+"https://mcinvestimmo.ma/"
+],
+[
+"Marrakech Conseils Invest",
+31.64026,
+-8.01843,
+"+212658013570",
+"مراكش",
+"Angle rue Fatima El Fihria et boulevard Abdelkrim Khattabi Guéliz Marrakech ",
+"https://mcinvestimmo.ma/"
+],
+[
+"Marrakech Immo",
+31.63094,
+-8.01324,
+"",
+"مراكش",
+"Immeuble Khalil 3éme étage App 38, en face de la gendarmerie, Avenue Hassan II , 40000 Marrakech - Gueliz ",
+"http://www.marrakechimmo.com/"
+],
+[
+"Marrakech Loger",
+31.64093,
+-8.03973,
+"+212666164644",
+"مراكش",
+"N 64, Quartier Youssef Ben Tachfine , Zitoune 5",
+""
+],
+[
+"Marrakech Luxury Stays",
+31.62173,
+-8.01736,
+"+447700181858",
+"مراكش",
+"M Avenue",
+"https://marrakechluxurystays.com/"
+],
+[
+"Marrakech Office Space and Commercial Property",
+31.63466,
+-8.01309,
+"+212600689028",
+"مراكش",
+"6 Rue de la Liberté",
+""
+],
+[
+"Marrakech immobilier",
+31.63071,
+-8.01389,
+"+212626236261",
+"مراكش",
+"شارع الحسن الثاني 2",
+"https://wa.me/message/XR5OEYOYO5R6A1"
+],
+[
+"Marrakech intermédiation services",
+31.59694,
+-7.98749,
+"+212661497683",
+"مراكش",
+"Marrakech gueliz ",
+"https://misaffaires.com/"
+],
+[
+"Marrakech intermédiation services",
+31.65475,
+-8.0026,
+"+212661497683",
+"مراكش",
+"Marrakech gueliz ",
+"https://misaffaires.com/"
+],
+[
+"Marrakech luxury Properties",
+31.63664,
+-8.01593,
+"+212808643862",
+"مراكش",
+"شارع محمد الخامس 60",
+"http://www.marrakech-luxury-properties.com/"
+],
+[
+"Mega Marrakech",
+31.63244,
+-8.01605,
+"+212632008688",
+"مراكش",
+"شارع مولاي رشيد 8",
+"https://www.megamarrakech.com/"
+],
+[
+"Mh Agency",
+31.63864,
+-8.01472,
+"+212629026439",
+"مراكش",
+"زنقة إبن سينا 5",
+"http://mechachagency.com/"
+],
+[
+"Mirage Immobilier",
+31.60313,
+-7.97088,
+"+212626701717",
+"مراكش",
+"شارع المسيرة 2",
+""
+],
+[
+"Moovimo marrakech",
+31.61633,
+-7.97008,
+"+212524439889",
+"مراكش",
+"10 rue camile cabana",
+"http://www.moovimo.com/"
+],
+[
+"Morocco Sotheby's International Realty",
+31.61279,
+-7.99663,
+"+212666254420",
+"مراكش",
+"شارع كماسة 8",
+"http://www.sothebysrealty.ma/"
+],
+[
+"Mouskesh Immobilier - Agence Immobilière à Marrakech",
+31.63445,
+-8.00924,
+"+212660592800",
+"مراكش",
+"1er Étage, Centre d'Affaires L'Opéra, Rue Hassania",
+""
+],
+[
+"Munara al Aqariyah menara Real Estate Agency",
+31.5728,
+-8.05654,
+"+212664850318",
+"مراكش",
+"",
+"https://g.page/menararealestate"
+],
+[
+"Mur & Prestige",
+31.66483,
+-8.03098,
+"+212660028665",
+"مراكش",
+"Quartier Hivernage, Rue Qadissia, Résidence Oumnia ( en face café Extrablatt )",
+"http://www.muretprestige.com/"
+],
+[
+"Mur & Prestige",
+31.63814,
+-8.00766,
+"+212660028665",
+"مراكش",
+"Quartier Hivernage, Rue Qadissia, Résidence Oumnia ( en face café Extrablatt )",
+"http://www.muretprestige.com/"
+],
+[
+"Nasdac IMMO",
+31.63532,
+-8.01554,
+"+212669317499",
+"مراكش",
+"Rue Mohammed El Bekkal 100",
+"http://nasdac.immo/"
+],
+[
+"Nizar Tariq - Immobilier de luxe",
+31.63478,
+-8.0116,
+"+212648708357",
+"مراكش",
+"Dar Gueliz, زنقة موريتانيا 17",
+"http://www.nizartariq-immobilier.com/"
+],
+[
+"Nouh Immo",
+31.61788,
+-8.06128,
+"",
+"مراكش",
+"استكشافتوبكال, 11",
+""
+],
+[
+"Omnia business",
+31.59725,
+-8.01169,
+"+212618396365",
+"مراكش",
+"DAR EL BACHA,RUE ARSET AOUZAL 140 MEDINA MARRAKECH",
+"https://omniabusiness.eu/"
+],
+[
+"Palm Real Estate",
+31.6368,
+-8.0179,
+"+212524435002",
+"مراكش",
+"111, Boulevard Abdelkerim Khattabi, Imm. Imane N°09 2ème Etage",
+"http://blzrealestate.com/"
+],
+[
+"Pauls Immo Marrakech",
+31.63378,
+-8.00119,
+"+212634586953",
+"مراكش",
+"Rés. Élisabeth n°4 Avenue Hassan II à coté du plaza, Face à la gendarmerie Royale",
+"http://www.pauls-immo.com/"
+],
+[
+"Prestigieux Agence Immobilière Marrakech",
+31.62397,
+-7.98918,
+"+212662069704",
+"مراكش",
+"28 Bis, Bab agnaou Rue Prince Mly Rachid devant cinema",
+""
+],
+[
+"Prestigieux agence immobilière Marrakech",
+31.6333,
+-8.0,
+"+212662069704",
+"مراكش",
+"شارع مولاي رشيد 28",
+"https://prestigieux-immobiliere.com/"
+],
+[
+"Proimmobilier Essaouira Maroc",
+31.61443,
+-7.9861,
+"+212666876558",
+"مراكش",
+"288 Azlef",
+"https://proimmobilier.ma/"
+],
+[
+"Quiethome",
+31.62601,
+-8.02127,
+"+212665093687",
+"مراكش",
+"immeuble O, Rue Abou bakr essidiq résidence les perles de l'Atlas",
+""
+],
+[
+"R2C-Immobilier",
+31.63359,
+-8.002,
+"+212618187196",
+"مراكش",
+"Maroc ",
+"http://R2C-immo.com/"
+],
+[
+"Riad marrakech",
+31.60181,
+-8.02726,
+"+212773738861",
+"مراكش",
+"Marrakech, Marrakech",
+""
+],
+[
+"Riad marrakech",
+31.62464,
+-8.05339,
+"+212773738861",
+"مراكش",
+"Marrakech, Marrakech",
+""
+],
+[
+"SIGMA Properties",
+31.62067,
+-8.00997,
+"+212524434329",
+"مراكش",
+"Av Mohammed VI ",
+"http://www.sigma-pro.com/"
+],
+[
+"Sidi Syndic",
+31.63135,
+-8.00612,
+"",
+"مراكش",
+"250 Boulevard Mohammed V - 3° étage - Bureau 15",
+"https://www.sidisyndic.com/"
+],
+[
+"Ste Immobiliere Belkahia Imbel",
+31.63627,
+-8.01369,
+"+212524446600",
+"مراكش",
+"Bd Mohamed Zerktouni",
+""
+],
+[
+"Stratton Oubella",
+31.64231,
+-8.01798,
+"+212626406336",
+"مراكش",
+"angle rue rahal ben ahmed, Rue Mohammed el Beqal",
+""
+],
+[
+"Vifimmo Marrakech",
+31.63893,
+-8.02173,
+"+212524438009",
+"مراكش",
+"زنقة الزهور 1",
+"http://www.vifimmomarrakech.com/"
+],
+[
+"Votre Agent immobilier à Marrakech",
+31.6353,
+-8.0166,
+"+212657328537",
+"مراكش",
+"Rue Mohammed El Bekkal 115",
+"https://www.youtube.com/c/VotreAgentimmobilier2021"
+],
+[
+"Your Host. Ma",
+31.61308,
+-7.98777,
+"+212624921424",
+"مراكش",
+"N 5 Rue Sidi Mansor Kasbah , Marrakech 40000",
+""
+],
+[
+"Zenvestor Immo",
+31.6407,
+-7.99927,
+"+212702030213",
+"مراكش",
+"Yacoub El Mansour Résidence Abrar 3ème étage n16",
+"http://www.zenvestor.ma/"
+],
+[
+"جديد العقار بمراكش والنواحي",
+31.65054,
+-8.05414,
+"+212665712753",
+"مراكش",
+"جليز  المحاميد مراكش",
+"https://youtube.com/channel/UCrwFVcvcyCyXZMb97aIC-uQ"
+],
+[
+"عقارات المغرب مراكش",
+31.62988,
+-8.01844,
+"+212666466956",
+"مراكش",
+"قرب مرجان طريق الدار البيضاء وراء بريكولاج بالضبط، مراكش ",
+"https://wa.me/message/4KLOF3PYQZMXE1"
+],
+[
+"وكالة ابن تومرت",
+31.62831,
+-8.04574,
+"",
+"مراكش",
+"رقم 46, قسارية ابن تومرت",
+""
+],
+[
+"وكالة ابو يوسف للعقار المحاميد مراكش",
+31.63234,
+-7.98706,
+"+212630694647",
+"مراكش",
+"زنقة 2 36",
+""
+],
+[
+"وكالة الأمل العقارية",
+31.65261,
+-8.00122,
+"+212608806372",
+"مراكش",
+"شارع الوحدة 213",
+""
+],
+[
+"وكالة عقارية محاميد مراكش",
+31.59769,
+-8.03446,
+"+212645761658",
+"مراكش",
+"طريق المحاميد 112",
+""
+],
+[
+"وكالة.يسرالنخيل-شقق،فلل،قصور بمراكش",
+31.65457,
+-8.00599,
+"+212660718594",
+"مراكش",
+"زنقة أبي دجان 205",
+""
+],
+[
+"AVL IMMO",
+33.86172,
+-5.56702,
+"+212678180150",
+"مكناس",
+"",
+"https://www.youtube.com/@AVLIMMOTV"
+],
+[
+"Agence miftah",
+33.90473,
+-5.50472,
+"+212627888089",
+"مكناس",
+"Manazil al kawtar N457 mekens",
+""
+],
+[
+"Al wasset 777 immobilier",
+33.89956,
+-5.54862,
+"+212777777848",
+"مكناس",
+"شارع باريز قيسارية سليكت حمرية مكناس ",
+"https://www.youtube.com/@alwasset777"
+],
+[
+"Assa-Patrimonium",
+33.89378,
+-5.56155,
+"+212607711200",
+"مكناس",
+"Driba à proximité  de tribunal de première instance  Meknès .  دريبة قرب المحكمة الابتدائية مكناس ",
+"http://assa-patrimonium.business.site/"
+],
+[
+"Assa-Patrimonium",
+33.90056,
+-5.54905,
+"+212607711200",
+"مكناس",
+"Driba à proximité  de tribunal de première instance  Meknès .  دريبة قرب المحكمة الابتدائية مكناس ",
+""
+],
+[
+"Bamekna Immobilier",
+33.85891,
+-5.5715,
+"+212661343527",
+"مكناس",
+"étage 2, Immb E13, apprtm 13 Ryad",
+"https://www.bamekna.ma/"
+],
+[
+"Bamekna immobilier / Oussama bajadi",
+33.90056,
+-5.54905,
+"+212661864338",
+"مكناس",
+"N:5, VC5Q+H8 Immeuble Saddiki, 9 boulevard farid annssari,",
+"https://instagram.com/bamekna.immobilier?utm_source=qr&igshid=ZDc4ODBmNjlmNQ%3D%3D"
+],
+[
+"Bamekna immobilier / Oussama bajadi",
+33.87664,
+-5.58323,
+"+212661864338",
+"مكناس",
+"N:5, VC5Q+H8 Immeuble Saddiki, 9 boulevard farid annssari,",
+"https://instagram.com/bamekna.immobilier?utm_source=qr&igshid=ZDc4ODBmNjlmNQ%3D%3D"
+],
+[
+"Ben moussa immobiliers",
+33.89729,
+-5.5447,
+"+212662804678",
+"مكناس",
+"2 Rue Tafilalet",
+""
+],
+[
+"Knassa Immobilier",
+33.87411,
+-5.577,
+"",
+"مكناس",
+"diar kamilia -meknes-",
+""
+],
+[
+"MEK MÉTAL Meknes",
+33.86426,
+-5.57657,
+"+212664031399",
+"مكناس",
+"MAGASIN N°1 IMMB AZAHRA 3 LOT AL AHMADIA 2 N° BOULEVARD MED 6 meknes ",
+""
+],
+[
+"Manazil Meknes",
+33.90247,
+-5.54662,
+"+212675023950",
+"مكناس",
+"",
+""
+],
+[
+"Maroc Immobilier Consulting",
+33.85476,
+-5.56782,
+"+212660469481",
+"مكناس",
+"",
+""
+],
+[
+"Nejoua Immobilier",
+33.89675,
+-5.53185,
+"+212679127537",
+"مكناس",
+"",
+"http://nejouasakan.ma/"
+],
+[
+"عقارات الفخامة",
+33.90836,
+-5.53205,
+"+212600791000",
+"مكناس",
+"",
+""
+],
+[
+"عقارات الفيلالي مكناس",
+33.8973,
+-5.55293,
+"+212663269408",
+"مكناس",
+"عقارات الفيلالي, Ave Mohamed el Menouni، مكناس",
+"https://www.tiktok.com/@immobilierfilali?_t=8ih0TRjr8r8&_r=1"
+],
+[
+"عقارات رمضان",
+33.86038,
+-5.5483,
+"+212640538660",
+"مكناس",
+"مكناس مرجان 2",
+""
+],
+[
+"Mirleft immobilier",
+29.58027,
+-10.03498,
+"+212671774425",
+"مير اللفت",
+"",
+""
+],
+[
+"Agence Yunane",
+35.4458,
+-5.08955,
+"+212636867850",
+"واد لاو",
+"52",
+""
+],
+[
+"Agence Zenith Immobilier",
+34.6797,
+-1.90342,
+"+212600336534",
+"وجدة",
+"Bd Allal Al Fassi",
+""
+],
+[
+"AlKhibra-Conseils",
+34.67439,
+-1.91897,
+"+212536710050",
+"وجدة",
+"شارع علال بن عبد الله 27",
+"https://alkhibra-conseils.ma/"
+],
+[
+"Alanwar",
+34.68647,
+-1.89841,
+"+212666383501",
+"وجدة",
+"شارع المرجان 6",
+""
+],
+[
+"Berkane Immobilier",
+34.92938,
+-2.31049,
+"+212661321037",
+"وجدة",
+"quartier industriel, route oujda",
+""
+],
+[
+"Berkane Immobilier",
+34.90933,
+-2.34925,
+"+212661321037",
+"وجدة",
+"quartier industriel, route oujda",
+""
+],
+[
+"Europe Maroc Immobilier",
+34.68048,
+-1.91791,
+"+212536696669",
+"وجدة",
+"شارع محمد الخامس 42",
+"http://www.europemarocimmo.com/emi/public/index.php/Accueil"
+],
+[
+"Groupe Gsm Immobilier",
+34.66396,
+-1.90656,
+"+212661411230",
+"وجدة",
+"شارع محمد السادس 51",
+""
+],
+[
+"Ijare",
+34.66683,
+-1.91463,
+"+212661501798",
+"وجدة",
+"20 Rue El Ouancharissi, Rue Chouhada",
+"http://www.ijare.ma/"
+],
+[
+"Immobilière A48",
+34.68052,
+-1.91789,
+"+212660365768",
+"وجدة",
+"Oujda",
+"https://www.youtube.com/channel/UCUqzzEc07ENeRm-HV4HPQwA?view_as=subscriber"
+],
+[
+"Oujda Immobilier",
+34.68003,
+-1.91899,
+"+212536710011",
+"وجدة",
+"7 rue molay Ahmed Lagrari, imm hamza, 2ème étage, N°9 OUJDA, 60000 Oujda",
+"http://www.oujda-immobilier.ma/"
+],
+[
+"Zanati Immobilier",
+34.65906,
+-1.89085,
+"+212606952785",
+"وجدة",
+"Hay Al Qods Bd mohammed VI Nr B401 RCE jardins de l'orient ",
+"https://zanati-immobilier.com/"
+],
+[
+"عقارات وجدة     immobilier à oujda",
+34.67886,
+-1.92327,
+"+212665933983",
+"وجدة",
+"",
+"https://youtube.com/@immobilieroujdaaziz?si=hTnDwLyF5EgLMNQO"
+],
+[
+"Immobilier ouarzazate",
+30.92696,
+-6.88922,
+"+212681344646",
+"ورزازات",
+"tarmigt tabount",
+"https://immozate.wuiltweb.com/"
+],
+[
+"Immobilier ouarzazate",
+30.93052,
+-6.88537,
+"+212681344646",
+"ورزازات",
+"tarmigt tabount",
+"https://immozate.wuiltweb.com/"
+],
+[
+"Immobilier ouarzazate",
+30.92096,
+-6.91081,
+"+212681344646",
+"ورزازات",
+"tarmigt tabount",
+"https://immozate.wuiltweb.com/"
+]
+]
+}
