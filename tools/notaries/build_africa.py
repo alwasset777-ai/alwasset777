@@ -22,6 +22,8 @@ top.update(json.load(open(ROOT / 'tools/notaries/cities-asia1.json')))
 top.update(json.load(open(ROOT / 'tools/notaries/cities-europe1.json')))
 # 🌍 v339: باقي أوروبا (الشمال، الوسط والشرق، الجنوب والبلقان) + أمريكا الشمالية — المدن فقط + زر «📜 الدليل الرسمي»
 top.update(json.load(open(ROOT / 'tools/notaries/cities-europe2.json')))
+# 🌎 v340: أمريكا اللاتينية + آسيا + أوقيانوسيا — المدن فقط + «📜 الدليل الرسمي» (ما كنسخوش اللوائح)
+top.update(json.load(open(ROOT / 'tools/notaries/cities-world1.json')))
 
 # الدول: الاسم، الاسم اللاتيني (للبحث فالخريطة)، لغة البحث فـGoogle Maps، العلم، رمز الهاتف، وشنو كيوثّق العقود
 COUNTRIES = {
@@ -98,6 +100,42 @@ COUNTRIES = {
   # v339: أمريكا الشمالية
   'CA': ['كندا', 'Canada', 'en', '🇨🇦', '1', 'notary'], 'US': ['الولايات المتحدة', 'USA', 'en', '🇺🇸', '1', 'notary public'],
   'MX': ['المكسيك', 'México', 'en', '🇲🇽', '52', 'notaría'],
+  # v340: أمريكا الوسطى والكاريبي
+  'GT': ['غواتيمالا', 'Guatemala', 'en', '🇬🇹', '502', 'notario'], 'SV': ['السلفادور', 'El Salvador', 'en', '🇸🇻', '503', 'notario'],
+  'HN': ['هندوراس', 'Honduras', 'en', '🇭🇳', '504', 'notario'], 'NI': ['نيكاراغوا', 'Nicaragua', 'en', '🇳🇮', '505', 'notario'],
+  'CR': ['كوستاريكا', 'Costa Rica', 'en', '🇨🇷', '506', 'notario'], 'PA': ['بنما', 'Panamá', 'en', '🇵🇦', '507', 'notaría'],
+  'CU': ['كوبا', 'Cuba', 'en', '🇨🇺', '53', 'notaría'], 'DO': ['الدومينيكان', 'República Dominicana', 'en', '🇩🇴', '1', 'notario'],
+  'HT': ['هايتي', 'Haïti', 'fr', '🇭🇹', '509', 'notaire'], 'JM': ['جامايكا', 'Jamaica', 'en', '🇯🇲', '1', 'notary public'],
+  'TT': ['ترينيداد وتوباغو', 'Trinidad and Tobago', 'en', '🇹🇹', '1', 'notary public'],
+  # v340: أمريكا الجنوبية
+  'BR': ['البرازيل', 'Brasil', 'en', '🇧🇷', '55', 'cartório de notas'], 'AR': ['الأرجنتين', 'Argentina', 'en', '🇦🇷', '54', 'escribanía'],
+  'CL': ['تشيلي', 'Chile', 'en', '🇨🇱', '56', 'notaría'], 'CO': ['كولومبيا', 'Colombia', 'en', '🇨🇴', '57', 'notaría'],
+  'PE': ['البيرو', 'Perú', 'en', '🇵🇪', '51', 'notaría'], 'VE': ['فنزويلا', 'Venezuela', 'en', '🇻🇪', '58', 'notaría pública'],
+  'EC': ['الإكوادور', 'Ecuador', 'en', '🇪🇨', '593', 'notaría'], 'BO': ['بوليفيا', 'Bolivia', 'en', '🇧🇴', '591', 'notaría'],
+  'PY': ['الباراغواي', 'Paraguay', 'en', '🇵🇾', '595', 'escribanía'], 'UY': ['الأوروغواي', 'Uruguay', 'en', '🇺🇾', '598', 'escribanía'],
+  'GY': ['غيانا', 'Guyana', 'en', '🇬🇾', '592', 'notary public'], 'SR': ['سورينام', 'Suriname', 'en', '🇸🇷', '597', 'notaris'],
+  # v340: آسيا الوسطى والقوقاز
+  'KZ': ['كازاخستان', 'Kazakhstan', 'en', '🇰🇿', '7', 'нотариус'], 'UZ': ['أوزبكستان', 'Uzbekistan', 'en', '🇺🇿', '998', 'notarius'],
+  'KG': ['قيرغيزستان', 'Kyrgyzstan', 'en', '🇰🇬', '996', 'нотариус'], 'TJ': ['طاجيكستان', 'Tajikistan', 'en', '🇹🇯', '992', 'нотариус'],
+  'TM': ['تركمانستان', 'Turkmenistan', 'en', '🇹🇲', '993', 'notarius'], 'AZ': ['أذربيجان', 'Azerbaijan', 'en', '🇦🇿', '994', 'notariat'],
+  'GE': ['جورجيا', 'Georgia', 'en', '🇬🇪', '995', 'notary'], 'AM': ['أرمينيا', 'Armenia', 'en', '🇦🇲', '374', 'notary'],
+  'AF': ['أفغانستان', 'Afghanistan', 'en', '🇦🇫', '93', 'notary'],
+  # v340: جنوب آسيا
+  'IR': ['إيران', 'ایران', 'en', '🇮🇷', '98', 'دفتر اسناد رسمی'], 'PK': ['باكستان', 'Pakistan', 'en', '🇵🇰', '92', 'notary public'],
+  'IN': ['الهند', 'India', 'en', '🇮🇳', '91', 'notary'], 'BD': ['بنغلاديش', 'Bangladesh', 'en', '🇧🇩', '880', 'notary public'],
+  'LK': ['سريلانكا', 'Sri Lanka', 'en', '🇱🇰', '94', 'notary public'], 'NP': ['النيبال', 'Nepal', 'en', '🇳🇵', '977', 'notary public'],
+  # v340: شرق وجنوب شرق آسيا
+  'CN': ['الصين', 'China', 'en', '🇨🇳', '86', '公证处'], 'JP': ['اليابان', 'Japan', 'en', '🇯🇵', '81', '公証役場'],
+  'KR': ['كوريا الجنوبية', 'South Korea', 'en', '🇰🇷', '82', '공증사무소'], 'TW': ['تايوان', 'Taiwan', 'en', '🇹🇼', '886', '公證人'],
+  'MN': ['منغوليا', 'Mongolia', 'en', '🇲🇳', '976', 'нотариат'], 'ID': ['إندونيسيا', 'Indonesia', 'en', '🇮🇩', '62', 'notaris'],
+  'MY': ['ماليزيا', 'Malaysia', 'en', '🇲🇾', '60', 'notary public'], 'SG': ['سنغافورة', 'Singapore', 'en', '🇸🇬', '65', 'notary public'],
+  'TH': ['تايلاند', 'Thailand', 'en', '🇹🇭', '66', 'notary public'], 'VN': ['فيتنام', 'Việt Nam', 'en', '🇻🇳', '84', 'văn phòng công chứng'],
+  'PH': ['الفلبين', 'Philippines', 'en', '🇵🇭', '63', 'notary public'], 'KH': ['كمبوديا', 'Cambodia', 'en', '🇰🇭', '855', 'notary'],
+  'LA': ['لاوس', 'Laos', 'en', '🇱🇦', '856', 'notary'], 'MM': ['ميانمار', 'Myanmar', 'en', '🇲🇲', '95', 'notary public'],
+  'BN': ['بروناي', 'Brunei', 'en', '🇧🇳', '673', 'notary public'],
+  # v340: أوقيانوسيا
+  'AU': ['أستراليا', 'Australia', 'en', '🇦🇺', '61', 'notary public'], 'NZ': ['نيوزيلندا', 'New Zealand', 'en', '🇳🇿', '64', 'notary public'],
+  'FJ': ['فيجي', 'Fiji', 'en', '🇫🇯', '679', 'notary public'], 'PG': ['بابوا غينيا الجديدة', 'Papua New Guinea', 'en', '🇵🇬', '675', 'notary public'],
 }
 # v337: الدليل الرسمي على الإنترنت (للدول اللي اللائحة ديالها ما كتتنسخش ولا ما كايناش مفتوحة) ← زر فالتطبيق
 DIR = {'SA': ['https://mwathiq.sa/MowathiqenSearch/MowathiqenSearchIndex', 'دليل الموثقين المرخّصين — وزارة العدل السعودية'],
@@ -151,7 +189,46 @@ DIR = {'SA': ['https://mwathiq.sa/MowathiqenSearch/MowathiqenSearchIndex', 'دل
        'AL': ['https://notariati.al/lista-e-notereve/', 'Lista e noterëve — Dhoma Kombëtare e Noterisë'],
        'TR': ['https://tnb.org.tr/', 'Noter Bul — Türkiye Noterler Birliği'],
        'CA': ['https://trouverunnotaire.cnq.org/', 'Trouver un notaire — Chambre des notaires du Québec'],
-       'MX': ['https://www.notariadomexicano.org.mx/directorio-de-notarios/', 'Directorio — Colegio Nacional del Notariado Mexicano']}
+       'MX': ['https://www.notariadomexicano.org.mx/directorio-de-notarios/', 'Directorio — Colegio Nacional del Notariado Mexicano'],
+       # v340: أمريكا اللاتينية وآسيا وأوقيانوسيا (الفلبين، باكستان، إيران والدول الصغيرة بلا دليل مفتوح ← الخريطة)
+       'BR': ['https://www.notariado.org.br/cartorios/', 'Localizador de cartórios — Colégio Notarial do Brasil'],
+       'AR': ['https://publico2.colegio-escribanos.org.ar:8445/nomina-escribanos-publica/nominas/inicio', 'Nómina de escribanos — Colegio de Escribanos (Buenos Aires)'],
+       'CL': ['https://fiscaliajudicial.pjud.cl/', 'Directorio nacional de notarías — Poder Judicial de Chile'],
+       'CO': ['https://www.supernotariado.gov.co/notarias/', 'Notarías — Superintendencia de Notariado y Registro'],
+       'PE': ['https://www.gob.pe/institucion/minjus/informes-publicaciones/1770599-directorio-notarial-del-peru-notarias-por-distrito-notarial/', 'Directorio notarial del Perú — Ministerio de Justicia'],
+       'EC': ['https://www.funcionjudicial.gob.ec/pesnot/', 'PESNOT — Consejo de la Judicatura'],
+       'BO': ['https://www.dirnoplu.gob.bo/', 'Dirección del Notariado Plurinacional (DIRNOPLU)'],
+       'PY': ['http://www.cep.org.py/v2/buscador/', 'Buscador — Colegio de Escribanos del Paraguay'],
+       'UY': ['https://www.aeu.org.uy/Herramientas/Escribanos-habilitados-uc101', 'Escribanos habilitados — Asociación de Escribanos del Uruguay'],
+       'VE': ['https://www.saren.gob.ve/', 'SAREN — Registros y Notarías'],
+       'GT': ['https://portal.sat.gob.gt/portal/consulta-de-notarios-con-huella-digital/', 'Consulta de notarios — SAT Guatemala'],
+       'CR': ['https://consulta.dnn.go.cr/', 'Consulta de notarios — Dirección Nacional de Notariado'],
+       'PA': ['https://colegionotariospanama.com/notarias/', 'Notarías — Colegio de Notarios Públicos de Panamá'],
+       'DO': ['https://www.colegiodenotarios.org.do/', 'Colegio Dominicano de Notarios'],
+       'HN': ['https://www.poderjudicial.gob.hn/DependenciasPJ/ContralNotariado/ListadoNotarios/index.aspx', 'Listado de notarios — Poder Judicial de Honduras'],
+       'SV': ['https://www.csj.gob.sv/busqueda-del-estado-de-abogados-y-notarios-de-la-republica/', 'Abogados y notarios — Corte Suprema de Justicia'],
+       'KZ': ['https://enis.kz/NotarySearch', 'Поиск нотариуса — ЕНИС (Казахстан)'],
+       'UZ': ['https://e-notarius.uz/notary', 'Нотариусы — e-notarius.uz (Минюст)'],
+       'KG': ['https://data.gov.kg/dataset/peectp-hacthbix-hotapnycob', 'Реестр частных нотариусов — data.gov.kg'],
+       'AZ': ['https://justice.gov.az/en/activities/14', 'Notary offices — Ministry of Justice of Azerbaijan'],
+       'GE': ['https://www.notary.ge/index.php?id=62&lang=eng', 'Notary bureaus — Notary Chamber of Georgia'],
+       'AM': ['https://www.e-notary.am/en/staff/browse', 'Notaries — e-notary.am'],
+       'IN': ['https://notary.legalaffairs.gov.in/', 'List of Notaries — Department of Legal Affairs'],
+       'BD': ['https://old.lawjusticediv.gov.bd/static/notary_public_circular.php', 'Register of Notaries — Law and Justice Division'],
+       'LK': ['https://rgd.gov.lk/web/index.php?Itemid=335&lang=en&option=com_districts&view=districts', 'Find a notary — Registrar General’s Department'],
+       'NP': ['https://notarypublic.org.np/notary-public-list', 'Notary Public List — Nepal Notary Public Council'],
+       'CN': ['https://app.gjzwfw.gov.cn/jmopen/webapp/html5/sfbgzccx/index.html', '公证处查询 — 司法部'],
+       'JP': ['https://www.koshonin.gr.jp/list', '公証役場一覧 — 日本公証人連合会'],
+       'KR': ['https://koreanotary.or.kr/?page_id=2396', '전국 공증인 사무소 — 대한공증인협회'],
+       'TW': ['https://www.judicial.gov.tw/tw/lp-152-1.html', '民間公證人名冊 — 司法院'],
+       'MN': ['https://notary.mn/', 'Монголын Нотариатчдын Танхим'],
+       'ID': ['https://ini.id/cek-kta', 'Cek notaris — Ikatan Notaris Indonesia'],
+       'MY': ['https://eservices.agc.gov.my/login.php?modulType=na', 'Notary public — Attorney General’s Chambers'],
+       'SG': ['https://legalisation.sal.sg/Directory', 'Notaries Public — Singapore Academy of Law'],
+       'TH': ['https://www.lawyerscouncil.or.th/services', 'Notarial Services Attorney — Lawyers Council of Thailand'],
+       'VN': ['https://data.moj.gov.vn/danh-sach-tap-du-lieu?nhomDuLieuId=57069b01-febc-e474-94b2-e5b9eba11c7e', 'Tổ chức hành nghề công chứng — Bộ Tư pháp'],
+       'AU': ['https://www.smartraveller.gov.au/notarial', 'Notarial services — Australian Government'],
+       'NZ': ['https://notarypublic.org.nz/', 'Find a Notary — New Zealand Society of Notaries']}
 # المنطقة (المجموعات فخانة «البلاد»)
 REGION = {**{k: 'ar' for k in ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', 'DJ', 'KM']},
           **{k: 'west' for k in ['SN', 'ML', 'NE', 'BF', 'CI', 'GN', 'GW', 'GM', 'SL', 'LR', 'GH', 'TG', 'BJ', 'NG', 'CV']},
@@ -163,13 +240,22 @@ REGION = {**{k: 'ar' for k in ['MA', 'DZ', 'TN', 'LY', 'EG', 'MR', 'SD', 'SO', '
           **{k: 'north' for k in ['SE', 'NO', 'DK', 'FI', 'IS']},
           **{k: 'easteu' for k in ['PL', 'CZ', 'SK', 'HU', 'RO', 'BG', 'EE', 'LV', 'LT', 'UA', 'MD', 'BY', 'RU']},
           **{k: 'southeu' for k in ['GR', 'CY', 'MT', 'HR', 'SI', 'RS', 'BA', 'ME', 'MK', 'AL', 'TR']},
-          **{k: 'america' for k in ['CA', 'US', 'MX']}}
+          **{k: 'america' for k in ['CA', 'US', 'MX']},
+          **{k: 'central_am' for k in ['GT', 'SV', 'HN', 'NI', 'CR', 'PA', 'CU', 'DO', 'HT', 'JM', 'TT']},
+          **{k: 'south_am' for k in ['BR', 'AR', 'CL', 'CO', 'PE', 'VE', 'EC', 'BO', 'PY', 'UY', 'GY', 'SR']},
+          **{k: 'central_as' for k in ['KZ', 'UZ', 'KG', 'TJ', 'TM', 'AZ', 'GE', 'AM', 'AF']},
+          **{k: 'south_as' for k in ['IR', 'PK', 'IN', 'BD', 'LK', 'NP']},
+          **{k: 'east_as' for k in ['CN', 'JP', 'KR', 'TW', 'MN', 'ID', 'MY', 'SG', 'TH', 'VN', 'PH', 'KH', 'LA', 'MM', 'BN']},
+          **{k: 'oceania' for k in ['AU', 'NZ', 'FJ', 'PG']}}
 # كيفاش كيتسمى الموثق فكل دولة (كيبان فالصفحة)
 WHO = {'DZ': 'الموثقين', 'TN': 'عدول الإشهاد', 'LY': 'محرري العقود', 'EG': 'مكاتب الشهر العقاري والتوثيق', 'MR': 'الموثقين',
        'SD': 'المحامين الموثقين', 'SO': 'الموثقين', 'DJ': 'الموثقين', 'KM': 'الموثقين',
        'AE': 'الكتّاب العدل', 'QA': 'مكاتب التوثيق', 'KW': 'مكاتب التوثيق', 'OM': 'الكتّاب بالعدل', 'YE': 'الأمناء الشرعيين',
        'SE': 'الموثقين العموميين', 'NO': 'الموثقين العموميين', 'DK': 'الموثقين العموميين', 'FI': 'الموثقين العموميين', 'IS': 'الموثقين العموميين',
        'US': 'الموثقين العموميين', 'CY': 'محامي العقارات',
+       'AR': 'كتّاب العدل (Escribanos)', 'PY': 'كتّاب العدل (Escribanos)', 'UY': 'كتّاب العدل (Escribanos)', 'BR': 'مكاتب التوثيق (Cartórios)',
+       'IR': 'مكاتب التوثيق الرسمي', 'CN': 'مكاتب التوثيق', 'JP': 'مكاتب التوثيق', 'KR': 'مكاتب التوثيق', 'TW': 'الموثقين',
+       'PK': 'الموثقين العموميين', 'IN': 'الموثقين العموميين', 'BD': 'الموثقين العموميين', 'AU': 'الموثقين العموميين', 'NZ': 'الموثقين العموميين',
        'JO': 'مكاتب كاتب العدل', 'LB': 'الكتّاب العدل', 'SY': 'الكتّاب العدل', 'IQ': 'دوائر الكتّاب العدول', 'PS': 'الكتّاب العدل'}
 
 # الأسماء العربية (GeoNames ← العربية). اللي ماشي هنا ما كيدخلش (الأحياء والضواحي محيّدين عمداً)
@@ -220,6 +306,7 @@ AR.update(json.load(open(ROOT / 'tools/notaries/ar-africa3.json')))
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-asia1.json')))
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-europe1.json')))
 AR.update(json.load(open(ROOT / 'tools/notaries/ar-europe2.json')))
+AR.update(json.load(open(ROOT / 'tools/notaries/ar-world1.json')))
 EXTRA['MG'] = {'Vatomandry': [-19.333, 48.983]}
 EXTRA['ZA'] = {'Sandton': [-26.107, 28.057]}
 # رواندا: مقر كل مقاطعة (تقريبي)
