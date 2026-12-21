@@ -3029,9 +3029,27 @@ body.ag-man-on .to-top { left: auto; right: auto; margin-left: 0; inset-inline-s
 @media (max-width: 520px) { .nb-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* 🏢 v341: «كل الوكالات» — المشتركة ✅ / غير المشتركة ⚪ */
-.ag-card.is-sub { border: 1.5px solid #1f9d55; }
 .ag-badge { align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(120, 120, 120, .12); color: var(--muted, #666); }
 .ag-badge.on { background: rgba(31, 157, 85, .14); color: #1f7a45; }
 .ag-badge.wait { background: rgba(230, 160, 20, .16); color: #9a6a00; }
-.ag-card .nt-ic img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
 .ag-who a { cursor: pointer; }
+
+/* 🟦 v344: «كل الوكالات» — إطار لكل وكالة فشبكة وحدة (التيليفون جوج، الحاسوب 4–5) */
+.ag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.ag-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line, rgba(0,0,0,.1)); box-shadow: 0 1px 3px rgba(0,0,0,.05); content-visibility: auto; contain-intrinsic-size: 170px 190px; }
+.ag-cell.is-sub { border-color: #1f9d55; background: linear-gradient(180deg, rgba(31,157,85,.07), var(--surface) 45%); }
+.ag-cell.is-wait { border-style: dashed; border-color: #e6a014; }
+.ag-c-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ag-c-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: rgba(61,139,253,.12); overflow: hidden; flex: 0 0 34px; }
+.ag-c-ic img { width: 100%; height: 100%; object-fit: cover; }
+.ag-c-km { font-size: 11px; font-weight: 800; background: #111; color: #fff; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.ag-c-name { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; overflow-wrap: anywhere; }
+.ag-c-city, .ag-c-addr { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-c-tel { font-size: 13px; font-weight: 700; unicode-bidi: plaintext; text-align: right; }
+.ag-cell .ag-badge { margin-top: 2px; font-size: 11px; }
+.ag-c-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.ag-ib { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; text-decoration: none; color: var(--ink); background: var(--surface-2, #f2f2f2); border: 1px solid var(--line, rgba(0,0,0,.08)); cursor: pointer; padding: 0; }
+.ag-ib.wa { background: #25d366; color: #fff; border-color: #25d366; }
+.ag-ib.map { background: #d71920; color: #fff; border-color: #d71920; }
+.ag-ib.ok { background: #1f9d55; color: #fff; border-color: #1f9d55; font-weight: 900; }
+@media (min-width: 960px) { .ag-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
