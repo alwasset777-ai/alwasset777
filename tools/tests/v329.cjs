@@ -1,4 +1,5 @@
 // v329: 🧍 منير إنسان واقف ثلاثي الأبعاد (three.js) حدا التطبيق: كيبان بوحدو من بعد الدخول، الأزرار فمستطيل تحت رجليه،
+// v342: الإنسان الواقف ولا اختياري (w777_man = '1')؛ الافتراضي = منير الأصلي فالدائرة
 // الحركات حسب الحالة (يشرح/يعلّم/يقدّم/يفكّر/يسمع/يسلّم)، نافذة الكتابة غير بـ«✍️» ولا ملي كيكتب هو («ها هي» = present)،
 // «⤵» كيخبّيه ← راس دائري، والضغط على الراس كيرجّع الإنسان (ماشي النافذة الكبيرة). صورة مخصصة ← اللوحة الكلاسيكية.
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
@@ -9,7 +10,7 @@ const SHOT = process.env.SHOT;
   for (const [w, h, tag] of [[390, 844, 'ph'], [1280, 800, 'pc']]) {
     const c = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); const p = await c.newPage(); let reply = 'مرحبًا.';
     p.on('pageerror', e => errs.push(tag + ': ' + e.message));
-    await p.addInitScript(() => { localStorage.w777_agent_voice = '1'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_fusha = '1';
+    await p.addInitScript(() => { localStorage.w777_man = '1'; localStorage.w777_agent_voice = '1'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; localStorage.w777_fusha = '1';
       window.__spk = []; window.speechSynthesis && (window.speechSynthesis.speak = u => { window.__spk.push(u.text); setTimeout(() => u.onend && u.onend(), 900); });
       if (!window.webkitSpeechRecognition) window.webkitSpeechRecognition = function () { this.start = () => {}; this.stop = () => {}; }; });
     await p.route(/googleapis|gstatic|vercel\.app|unpkg/, r => r.abort()); await F.install(p);
@@ -100,7 +101,7 @@ const SHOT = process.env.SHOT;
   {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage();
     p.on('pageerror', e => errs.push('custom: ' + e.message));
-    await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; });
+    await p.addInitScript(() => { localStorage.w777_man = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; });
     await p.route(/googleapis|gstatic|vercel\.app|unpkg/, r => r.abort()); await F.install(p);
     await p.route(/rest\/v1\/w777_agent_config/, r => r.fulfill({ json: [{ name: 'منير', photo: 'icons/icon-192.png', ai_enabled: true }] }));
     await p.goto(BASE); await p.waitForTimeout(700); await F.login(p, BASE); await p.goto(BASE + '#/'); await p.waitForTimeout(5000);
