@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v346'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v347'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1004,7 +1004,7 @@
     const h = m.querySelector('.page-head');
     if (h) h.after(el); else m.prepend(el);
   }
-  // 🔊 صوت الفتح (v307): رنة بأسلوب التيليفونات الكلاسيكية (موجة مربعة، إيقاع «الفالس» 3/4) — لحن خاص بالمجموعة
+  // 🔊 صوت الفتح (v347: ضربة سينمائية؛ v307: رنة بأسلوب التيليفونات الكلاسيكية (موجة مربعة، إيقاع «الفالس» 3/4) — لحن خاص بالمجموعة
   // (ماشي «Nokia Tune» بالضبط: هاديك علامة صوتية مسجلة) — كيتصاوب فالمتصفح بلا ملف
   const OPEN_TUNE = [[1319, 1], [1175, 1], [988, 2], [1109, 2], [1480, 1], [1319, 1], [1047, 2], [1175, 2], [1760, 4]]; // [التردد، الطول بالثُّمن]
   const OPEN_BEAT = 0.118; // ثُمن = 118ms ← الرنة كاملة ≈ 1.9 ث
@@ -1016,23 +1016,38 @@
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       const ac = new AC();
       const play = () => {
-        const t0 = ac.currentTime + 0.05, out = ac.createGain(), lp = ac.createBiquadFilter();
-        // فلتر خفيف باش الموجة المربعة ما تكونش حادة بزاف (صوت «البيبر» ديال التيليفون القديم)
-        lp.type = 'lowpass'; lp.frequency.value = 3800; lp.Q.value = 0.4;
-        out.gain.value = 0.22; out.connect(lp).connect(ac.destination);
-        let t = t0;
-        OPEN_TUNE.forEach(([f, n], i) => {
-          const d = n * OPEN_BEAT, last = i === OPEN_TUNE.length - 1, hold = last ? d : d * 0.82;
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = 'square'; o.frequency.value = f;
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55, t + 0.006);
-          g.gain.setValueAtTime(0.55, t + hold * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
-          o.connect(g).connect(out); o.start(t); o.stop(t + hold + 0.02);
-          t += d;
-        });
+        // 🎬 v347: «ضربة سينمائية» خاصة بالمجموعة (≈ 2.4 ث): نفخة كتطلع ← ضربة عميقة واحدة ← وتر دافئ كيتفتح ← لمعة
+        // (بطلب المدير «بحال Netflix» — ولكن ماشي نسخة: صوت Netflix علامة صوتية مسجلة؛ هادا لحن وتوزيع ديالنا)
+        const t0 = ac.currentTime + 0.05, out = ac.createGain(), comp = ac.createDynamicsCompressor();
+        out.gain.value = 0.5; out.connect(comp); comp.connect(ac.destination);
+        const noise = (dur) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
+        // 1) النفخة (0 ← 0.6 ث)
+        { const n = noise(0.7), bp = ac.createBiquadFilter(), g = ac.createGain();
+          bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.setValueAtTime(300, t0); bp.frequency.exponentialRampToValueAtTime(3200, t0 + 0.6);
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.68);
+          n.connect(bp); bp.connect(g); g.connect(out); n.start(t0); n.stop(t0 + 0.7); }
+        const hit = t0 + 0.62;
+        // 2) الضربة العميقة (sub كيهبط + نقرة)
+        { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+          o.frequency.setValueAtTime(120, hit); o.frequency.exponentialRampToValueAtTime(42, hit + 0.55);
+          g.gain.setValueAtTime(0.0001, hit); g.gain.exponentialRampToValueAtTime(0.9, hit + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, hit + 1.4);
+          o.connect(g); g.connect(out); o.start(hit); o.stop(hit + 1.45); }
+        { const n = noise(0.25), lp = ac.createBiquadFilter(), g = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = 900;
+          g.gain.setValueAtTime(0.5, hit); g.gain.exponentialRampToValueAtTime(0.0001, hit + 0.22);
+          n.connect(lp); lp.connect(g); g.connect(out); n.start(hit); n.stop(hit + 0.25); }
+        // 3) الوتر الدافئ (ري الصغير + التاسعة) كيتفتح بالفلتر
+        { const lp = ac.createBiquadFilter(), g = ac.createGain(); lp.type = 'lowpass'; lp.Q.value = 0.7;
+          lp.frequency.setValueAtTime(350, hit); lp.frequency.exponentialRampToValueAtTime(2600, hit + 0.7); lp.frequency.exponentialRampToValueAtTime(700, hit + 1.75);
+          g.gain.setValueAtTime(0.0001, hit); g.gain.exponentialRampToValueAtTime(0.16, hit + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, hit + 1.75);
+          lp.connect(g); g.connect(out);
+          [73.4, 146.8, 220, 293.7, 349.2, 440, 659.3].forEach((f, k) => [-6, 6].forEach(dt => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt + k; o.connect(lp); o.start(hit); o.stop(hit + 1.8); })); }
+        // 4) اللمعة
+        [[1760, 0.42], [2637, 0.55]].forEach(([f, at]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, hit + at); g.gain.exponentialRampToValueAtTime(0.07, hit + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, hit + at + 0.9);
+          o.connect(g); g.connect(out); o.start(hit + at); o.stop(hit + at + 0.95); });
         if (!force) try { localStorage.setItem('w777_snd_day', day); } catch (e) { /* */ }
         window.__w777_snd = (window.__w777_snd || 0) + 1;
-        setTimeout(() => ac.close().catch(() => {}), 2600);
+        setTimeout(() => ac.close().catch(() => {}), 3000);
       };
       if (ac.state === 'running') return play();
       // التيليفون منع الصوت (ما لمستيش الشاشة): ما نسجلوش النهار ← كنعاودو فالفتحة الجاية
@@ -1307,11 +1322,11 @@
   }
   // ✍️ أول دخول بإيميل جديد: البطاقة + الموافقة على القانون ← الحساب كيتصاوب فالحين (6 أشهر مجانية)
   function viewRegister(m) {
-    const kinds = Object.keys(KINDS);
+    const kinds = Object.keys(KINDS).filter(k => OPEN_KINDS.includes(k)); // v347: مكاتب الخدمات العقارية كيتسجلو «وكالة»
     gatedShell(`<h1>🎉 مرحبا بيك!</h1>
       <p class="muted">الإيميل <b dir="ltr">${esc(m.email || '')}</b> تأكد ✓ — بقات غير البطاقة ديالك.</p>
       <form id="rg" class="form-grid" onsubmit="return false">
-        <div class="field full"><label>شكون نتا؟</label><div class="rg-kinds">${kinds.map((k, i) => `<label class="rg-kind"><input type="radio" name="kind" value="${k}"${i ? '' : ' checked'}><span>${KINDS[k].ic} ${esc(KINDS[k].one)}</span></label>`).join('')}</div></div>
+        <div class="field full"><label>شكون نتا؟</label><div class="rg-kinds">${kinds.map((k, i) => `<label class="rg-kind"><input type="radio" name="kind" value="${k}"${i ? '' : ' checked'}><span>${KINDS[k].ic} ${esc(k === 'agency' ? 'وكالة / مكتب خدمات عقارية' : KINDS[k].one)}</span></label>`).join('')}</div></div>
         ${fInput('name', 'الاسم (الوكالة، الشركة ولا الاسم الكامل)', '', { cls: 'full', req: true, attrs: 'autocomplete="organization"' })}
         ${fInput('phone', 'الهاتف / واتساب', '', { type: 'tel', req: true, attrs: 'dir="ltr" autocomplete="tel"' })}
         ${placeLists()}${fInput('city', 'المدينة', '', { list: 'dl-cities' })}
@@ -1583,7 +1598,6 @@
   const TAB_GROUPS = [
     [['#/news', '📰 الأخبار'], ['#/events', '🎪 المناسبات'], ['#/donations', '🤲 الهبة'], ['#/disputes', '⚖️ النزاعات']],
     [['#/tamwil', '🏦 جهات التمويل'], ['#/loan', '🧮 حساب القرض']],
-    [['#/investors', '💼 المستثمرون'], ['#/projects', '🚀 المشاريع']],
   ];
   function groupTabs() {
     const m = main(); if (!m) return;
@@ -1839,7 +1853,7 @@
         hubTile('#/calc', '#0f766e', '<i class="emo">🧮</i>', 'الحاسبات', 'البناء، التشطيب، المردودية'), hubTile('#/market', '#d71920', '<i class="emo">🛒</i>', 'السوق', 'كل العروض فبلاصة وحدة')]],
       // 👤➕ v234: دائرة «مشترك جديد» مع الدوائر السبعة: المدير ← نافذة الإضافة (واتساب، QR)؛ المشترك ← شاشة QR بالكود ديالو باش يدعي شي واحد
       // v253: الترتيب بالورقة ديال المدير (الرقم = المرتبة الجديدة؛ 2 فكل سطر، من اليمين لليسار): مشترك جديد، الوكالات / الوسطاء، الموثقون / المقاولات، التشطيب / المستثمرون، الجمعيات
-      net: ['✦ مجموعة الوسيط', ['new', 'agencies', 'brokers', 'notaries', 'contractors', 'finishing', 'investors', 'associations'].map(r => r !== 'new' ? hubImg(r, null, 'net-' + r) // (v268) صور المدير الجداد icons/hub/net-*.webp
+      net: ['✦ مجموعة الوسيط', ['new', 'agencies', 'brokers', 'notaries', 'contractors', 'finishing', 'investors', 'associations'].filter(r => r !== 'investors' || ALL_KINDS).map(r => r !== 'new' ? hubImg(r, null, 'net-' + r) // (v268) صور المدير الجداد icons/hub/net-*.webp
         : hubTile(S.role === 'admin' ? '#/agencies/manage?add=1' : '#/qr', '#c8102e', '<i class="nm-ring" aria-hidden="true"></i><img src="icons/hub/net-new.webp?v=15" alt="" decoding="async">', 'مشترك جديد', S.role === 'admin' ? 'دعوة بواتساب ولا QR' : 'ادعُ صاحبك').replace('class="hub-tile"', 'class="hub-tile hub-newmem"'))], // r => … باش الرقم ديال map ما يتحطّش بلاصة السمية
     }[kind];
   }
@@ -1979,7 +1993,7 @@
     return `--p:${p.toFixed(3)};--gh:${h};--c:hsl(${h} 100% 55%)`;
   }
   async function viewHome() {
-    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0); setTimeout(homeUpd, 0); setTimeout(homeSreq, 0);
+    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0); setTimeout(homeUpd, 0); setTimeout(homeSreq, 0); setTimeout(homeGoal, 0);
     const avail = S.props.filter(p => p.status === 'available');
     const open = S.reqs.filter(openReq);
     // أول فتح: الصفحة كتبان فورا، والفرص كتتحسب فالخلفية ومن بعد كتتعرض
@@ -1997,7 +2011,7 @@
     const saleValue = avail.filter(p => p.transaction === 'sale').reduce((s, p) => s + (num(p.priceMax) || num(p.priceMin) || 0), 0);
     const todayAppts = S.appts.filter(a => a.status === 'planned' && a.date === today()).sort((x, y) => (x.time || '').localeCompare(y.time || ''));
 
-    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main"><div id="home-upd"></div><div id="home-sreq"></div>` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
+    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main"><div id="home-upd"></div><div id="home-goal"></div><div id="home-sreq"></div>` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
       <div class="hero">
         <div class="hero-marq"><span>${S.role === 'agency' ? esc(myAgencyName()) : esc(String(S.settings.officeName || '').replace(/^مكتب الوسيط/, 'مجموعة الوسيط').replace(/\s*777/g, '')).replace(/الوسيط/, '<b class="r777">الوسيط</b>')} — قاعدة بيانات المكتب بين يديك، حتى بدون إنترنت — مع الوسيط حلّك بسيط ✨</span></div>
         <div id="home-flags" class="flag-band hidden"></div>
@@ -3455,7 +3469,7 @@
 
         ${EMBED ? '' : `<div class="card card-pad snd-card">
           <h3 class="section-title">🔊 صوت الفتح</h3>
-          <p class="muted" style="margin-top:0">رنة التيليفون الكلاسيكي (≈ 2 ثواني) مع دوران الشعار، مرة وحدة فالنهار (فأول فتحة). التيليفون يقدر يمنعو إلا ما لمستيش الشاشة — عادي.</p>
+          <p class="muted" style="margin-top:0">ضربة سينمائية خاصة بالمجموعة (≈ 2.4 ثواني) مع دوران الشعار، مرة وحدة فالنهار (فأول فتحة). التيليفون يقدر يمنعو إلا ما لمستيش الشاشة — عادي.</p>
           <div class="btn-row"><label class="chk"><input type="checkbox" id="snd-on" ${openSoundOn() ? 'checked' : ''}> مشعول</label><button class="btn" type="button" id="snd-try">▶️ جرّب</button></div>
         </div>`}
 
@@ -6932,7 +6946,8 @@
         <div id="eres" style="margin-top:14px"></div>
       </div>
       <div id="etr" style="margin-top:16px"></div>
-      <div class="card" id="etab"></div>`;
+      <div class="card" id="etab"></div>
+      <div class="card" id="eall" style="margin-top:16px"></div>`;
     bindMoney(main());
     const form = $('#ef');
     const draw = () => {
@@ -6965,6 +6980,39 @@
     $$('input, select', form).forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', draw));
     form.onsubmit = e => e.preventDefault();
     draw();
+    estAll(form, draw, !query.city);
+  }
+  // 🇲🇦 v347: ثمن المتر فكل مدن المغرب (58) مرتبين من الأقرب ليك (الموقع ولا المدينة المختارة)؛ الضغط على مدينة ← الأحياء ديالها فوق
+  async function estAll(form, draw, pickNear) {
+    const box = $('#eall'); if (!box) return;
+    let G = null; try { G = await ntGeo('MA'); } catch (e) { /* بلا الإحداثيات ← الترتيب بالثمن */ }
+    if (!box.isConnected) return;
+    const C = (G && G.C) || {}, at = {};
+    Object.keys(C).forEach(k => { at[norm(C[k][0])] = [C[k][1], C[k][2]]; });
+    const geo = c => at[norm(c)] || null;
+    let pos = null; try { pos = JSON.parse(sessionStorage.getItem('w777_nt_pos') || 'null'); } catch (e) { /* */ }
+    const near = () => { if (!pos) return ''; let best = '', bd = 1e9; Object.keys(D.MARKET.cities).forEach(c => { const g = geo(c); if (g) { const d = kmBetween([pos.lat, pos.lng], g); if (d < bd) { bd = d; best = c; } } }); return bd < 80 ? best : ''; };
+    const paint = () => {
+      if (!box.isConnected) return;
+      const cur = form.city.value, ref = pos ? [pos.lat, pos.lng] : geo(cur);
+      const L = Object.entries(D.MARKET.cities).map(([c, v]) => { const g = geo(c); return { c, a: v[0], v: v[1], km: ref && g ? kmBetween(ref, g) : null }; })
+        .sort((x, y) => (x.km == null) - (y.km == null) || (x.km - y.km) || (y.a - x.a));
+      box.innerHTML = `<div class="pair-head"><b>🇲🇦 ثمن المتر فكل مدن المغرب (للبيع)</b><span class="muted" style="font-size:13px">${pos ? '📍 من الأقرب لموقعك' : '📍 من الأقرب لـ' + esc(cur)}</span></div>
+        <div class="btn-row" style="padding:0 14px 8px"><button class="btn sm" id="eall-gps" type="button">📍 رتّب حسب موقعي</button></div>
+        ${L.map(x => `<button type="button" class="list-row eall-row${x.c === cur ? ' on' : ''}" data-c="${esc(x.c)}"><div class="grow"><b>${esc(x.c)}</b>${x.km != null ? ` <small class="muted">${x.km < 1 ? 'هنا' : fmt(Math.round(x.km)) + ' كلم'}</small>` : ''}</div><small>شقة: <b>${x.a ? fmt(x.a) : '—'}</b></small><small>فيلا: <b>${x.v ? fmt(x.v) : '—'}</b></small></button>`).join('')}
+        <p class="muted" style="font-size:12px;margin:8px 14px 12px">الضغط على مدينة ← الأحياء ديالها فوق (إلا كانو). الأثمنة معدلات تقريبية للمتر المربع.</p>`;
+      $$('.eall-row', box).forEach(b => b.onclick = () => { form.city.value = b.dataset.c; draw(); paint(); $('#etab').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      $('#eall-gps', box).onclick = () => {
+        if (!navigator.geolocation) { toast('تحديد الموقع غير مدعوم فهاد الجهاز'); return; }
+        navigator.geolocation.getCurrentPosition(p => { pos = { lat: p.coords.latitude, lng: p.coords.longitude }; try { sessionStorage.setItem('w777_nt_pos', JSON.stringify(pos)); } catch (e) { /* */ }
+          const n = near(); if (n) { form.city.value = n; draw(); } paint(); }, () => toast('تعذّر تحديد الموقع'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+      };
+    };
+    if (pickNear) { const n = near(); if (n && n !== form.city.value) { form.city.value = n; draw(); } }
+    form.city.addEventListener('change', () => { if (!pos) paint(); });
+    paint();
+    // الإذن ديال الموقع معطى من قبل ← الترتيب بالموقع بوحدو
+    try { if (!pos && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(st => { if (st.state === 'granted' && box.isConnected) $('#eall-gps', box).click(); }).catch(() => {}); } catch (e) { /* */ }
   }
 
   /* ============================================================
@@ -7067,6 +7115,7 @@
           ${fInput('date', 'التاريخ', a.date, { type: 'date', req: true })}
           ${fInput('time', 'الساعة', a.time, { type: 'time', req: true })}
           ${fInput('place', 'مكان الموعد', a.place, { ph: 'مثال: المكتب، مرجان 2…', cls: 'full' })}
+          ${toneField(a.tone)}
           ${moreF('a1', `${fSelect('type', 'نوع الموعد', Object.entries(APPT_TYPES).map(([v, l]) => ({ v, l })), a.type, { noEmpty: true })}
           ${fSelect('remind', 'التنبيه ⏰', REMIND, String(a.remind ?? '30'), { noEmpty: true })}
           ${fSelect('status', 'الحالة', Object.entries(APPT_STATUS).map(([v, s]) => ({ v, l: s.ar })), a.status, { noEmpty: true })}
@@ -7079,7 +7128,7 @@
           ${ex ? `<button class="btn danger" type="button" id="adel">${ic('trash', 18)} حذف</button>` : ''}
         </div>
       </form>`;
-    const form = $('#af'); bindMore(form);
+    const form = $('#af'); bindMore(form); bindToneField(form);
     $('[name=reqId]', form).onchange = e => {
       const rr = S.reqs.find(x => x.id === e.target.value); if (!rr) return;
       const nm = $('[name=name]', form), ph = $('[name=phone]', form);
@@ -7090,7 +7139,7 @@
       const v = collect(form);
       if (!v.name || !v.date || !v.time) return toast('عمّر الاسم والتاريخ والساعة');
       const o = Object.assign(ex || { id: uid(), createdAt: new Date().toISOString() }, {
-        client: { name: v.name, phone: v.phone || '' }, date: v.date, time: v.time, type: v.type, remind: v.remind,
+        client: { name: v.name, phone: v.phone || '' }, date: v.date, time: v.time, type: v.type, remind: v.remind, tone: +v.tone || toneDef(),
         place: v.place || '', status: v.status || 'planned', reqId: v.reqId || '', propId: v.propId || '', notes: v.notes || '',
       });
       await DB.saveRec('appointments', o);
@@ -7106,6 +7155,44 @@
     };
   }
   // كل 30 ثانية: واش كاين موعد وصل وقت التنبيه ديالو؟
+  // 🔔 v347: رنة التنبيه ديال الموعد — 7 رنات (من الخفيفة للقوية)، مرسومة بـWeb Audio (بلا ملفات، ألحان خاصة بالتطبيق)
+  const TONES = [['🌙', 'همسة'], ['💧', 'قطرة'], ['🎐', 'جرس الريح'], ['🛎️', 'جرس المكتب'], ['📳', 'نبض'], ['⏰', 'منبه'], ['🚨', 'قوي']];
+  const toneDef = () => { try { const n = +localStorage.getItem('w777_appt_tone'); return n >= 1 && n <= 7 ? n : 4; } catch (e) { return 4; } };
+  function playTone(n, acIn) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!acIn && !AC) return 0;
+    const ac = acIn || (playTone.ac = playTone.ac || new AC());
+    if (!acIn && ac.state !== 'running' && ac.resume) ac.resume().catch(() => {});
+    n = Math.min(7, Math.max(1, +n || 4));
+    const t0 = ac.currentTime + 0.03, out = ac.createGain();
+    out.gain.value = [0.08, 0.19, 0.1, 0.18, 0.58, 0.6, 0.93][n - 1]; out.connect(ac.destination); // القوة كتزاد من 1 لـ7 (مقيسة: RMS)
+    const note = (f, at, d, type, atk) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(1, t0 + at + (atk || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + d);
+      o.connect(g); g.connect(out); o.start(t0 + at); o.stop(t0 + at + d + 0.05);
+    };
+    const bell = (f, at, d) => { note(f, at, d); note(f * 2.76, at, d * 0.5); note(f * 5.4, at, d * 0.25); };
+    const P = {
+      1: () => { note(660, 0, 1.4, 'sine', 0.08); note(990, 0.05, 1.1, 'sine', 0.08); return 1.5; },
+      2: () => { note(1046, 0, 0.35); note(1568, 0.22, 0.6); return 0.9; },
+      3: () => { [1046, 1318, 1568, 2093].forEach((f, i) => bell(f, i * 0.18, 1.1)); return 1.7; },
+      4: () => { bell(1318, 0, 1.2); bell(1046, 0.4, 1.4); return 1.9; },
+      5: () => { for (let r = 0; r < 4; r++) { note(880, r * 0.45, 0.14, 'triangle'); note(880, r * 0.45 + 0.18, 0.14, 'triangle'); } return 1.9; },
+      6: () => { for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) note(1760, r * 0.7 + k * 0.1, 0.07, 'square'); return 2.2; },
+      7: () => { for (let r = 0; r < 4; r++) { note(988, r * 0.5, 0.22, 'sawtooth'); note(1480, r * 0.5 + 0.25, 0.22, 'sawtooth'); } return 2.1; },
+    };
+    return P[n]();
+  }
+  const toneField = cur => `<div class="field full"><label>🔔 رنة التنبيه <small class="muted">(من الخفيفة للقوية — الضغط كيسمّعها)</small></label>
+    <input type="hidden" name="tone" value="${+cur || toneDef()}"><div class="tone-row" role="radiogroup" aria-label="رنة التنبيه">${TONES.map(([e, l], i) => `<button type="button" class="tone-b${(+cur || toneDef()) === i + 1 ? ' on' : ''}" data-tone="${i + 1}" role="radio" aria-checked="${(+cur || toneDef()) === i + 1}"><span class="tone-e">${e}</span><small>${esc(l)}</small><i class="tone-lv" style="--lv:${i + 1}"></i></button>`).join('')}</div></div>`;
+  function bindToneField(form) {
+    const inp = $('[name=tone]', form); if (!inp) return;
+    $$('.tone-b', form).forEach(b => b.onclick = () => {
+      $$('.tone-b', form).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+      inp.value = b.dataset.tone; try { localStorage.setItem('w777_appt_tone', b.dataset.tone); } catch (e) { /* */ }
+      try { playTone(+b.dataset.tone); } catch (e) { /* */ }
+    });
+  }
+  if (location.hostname === 'localhost') window.W777_TONE = { playTone, TONES };
   async function checkAlarms() {
     const done = await DB.getMeta('appt_notified', {});
     const now = Date.now();
@@ -7118,6 +7205,7 @@
       done[key] = now; changed = true;
       const body = `${(a.client || {}).name || ''} — ${apptWhen(a)}${a.place ? ' · ' + a.place : ''}`;
       toast('⏰ موعد: ' + body, 8000);
+      try { playTone(+a.tone || toneDef()); } catch (e) { /* المتصفح منع الصوت */ }
       try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) { /* */ }
       if ('Notification' in window && Notification.permission === 'granted') {
         const opt = { body, icon: 'icons/icon-192.png?v=13', badge: 'icons/icon-192.png?v=13', tag: key, data: { url: '#/appointments' }, requireInteraction: true };
@@ -8194,6 +8282,12 @@
       WF('area', 'المساحة (م²)', 'num'), WF('budget', 'الميزانية ديال الزبون (درهم)', 'money'), WF('wanted', 'متى بغا يبدا', 'date', { more: 1 }),
       WF('source', 'منين جا', 'select', { opts: WK_SRC, more: 1 }), WF('status', 'الحالة', 'status'), WF('notes', 'ملاحظات', 'area', { more: 1 })] });
   const SVC_PMODES = ['ثمن ثابت', 'للمتر المربع (م²)', 'للمتر الخطي', 'للوحدة', 'من… إلى…', 'عند الاتصال'];
+  // 🎯 v347: بطلب المدير ← التطبيق دابا غير للوكالات (ومكاتب الخدمات العقارية) والوسطاء + «آخر»؛ الفئات الأخرى غير اللوائح والخريطة و«طلب خدمة» حتى نفوتو 2000 مشترك
+  // الخدمات القديمة باقية فالكود (للمرحلة الجاية)؛ الاختبارات القديمة كتشعلهم فـlocalhost بـ localStorage w777_all_kinds = '1'
+  const ALL_KINDS = (() => { try { return location.hostname === 'localhost' && localStorage.getItem('w777_all_kinds') === '1'; } catch (e) { return false; } })();
+  const LATER_KINDS = ALL_KINDS ? [] : ['contractor', 'finishing', 'investor', 'notary', 'association'];
+  const OPEN_KINDS = ['agency', 'broker', 'member'].concat(ALL_KINDS ? ['contractor', 'finishing', 'investor', 'notary', 'association'] : []);
+  const lockedKind = k => LATER_KINDS.includes(k) && S.kind !== k; // المشتركين القدام ديال هاد الفئات كيبقاو كيخدمو عادي
   const SVC_KINDS = ['finishing', 'contractor', 'notary', 'investor', 'association']; // v278 التشطيب، v279 المقاولات، v280 الموثقون: الفئات اللي عندها «المنتجات والخدمات» (الباقيين مرحلة بمرحلة)
   const NOT_PMODES = ['ثمن ثابت', 'نسبة من ثمن العقد (%)', 'من… إلى…', 'عند الاتصال']; // v280: أتعاب الموثق
   const INV_WHO = ['يبان اسمي ورقمي', 'مجهول — التواصل عبر مكتب الوسيط']; // v281: المستثمر كيختار
@@ -8578,6 +8672,11 @@
     if (NEAR_Q[kind] && (!parts[1] || parts[1] === 'near')) return viewNearby(kind, K, query);
     // 🏢 v341: الوكالات ← «كل الوكالات فالمغرب» (✅ المشتركين + ⚪ غير المشتركين)، حتى للزوار
     if (kind === 'agency' && parts[1] === 'list') return viewAgencyList(K, query);
+    if (lockedKind(kind) && !(S.role === 'admin' && parts[1] === 'manage')) { // v347: غير اللوائح و«طلب خدمة»
+      if (kind === 'notary') return viewNotaryNear(K, {});
+      if (NEAR_Q[kind]) return viewNearby(kind, K, {});
+      location.hash = '#/'; return;
+    }
     if ((kind === 'notary' || NEAR_Q[kind]) && parts[1] === 'svc' && !syOn()) return viewServices(kind, secHead(K.ic, K.ar, '', kindTabs(kind, K), 'svc', K.route), query);
     if (SV && (!parts[1] || parts[1] === 'svc') && (EMBED || !window.W777_SYNC || !window.W777_SYNC.isOn())) return viewServices(kind, `<div class="page-head"><h1>${K.ic} ${esc(K.ar)}</h1></div>`, query);
     if (!await netGate(K.ar, K.ic, kind === 'agency')) return;
@@ -8604,6 +8703,7 @@
     const SV = SVC_KINDS.includes(kind), tabs = [];
     if (kind === 'notary') tabs.push(['near', '📍 كل الموثقين']);
     else if (NEAR_Q[kind]) tabs.push(['near', '📍 القريبين مني']);
+    if (lockedKind(kind)) { if (S.role === 'admin' && syOn()) tabs.push(['manage', '🔑 الإدارة']); return tabs; } // v347
     if (kind === 'agency') tabs.push(['list', '🏢 كل الوكالات'], ['', '🏘️ عقارات الشبكة']);
     if (SV) tabs.push(['svc', kind === 'investor' ? '🎯 الطلبات والفرص' : kind === 'association' ? '🏘️ المشاريع والحاجات' : '🛍️ المنتجات والخدمات']);
     if (!syOn() && (kind === 'notary' || kind === 'agency' || NEAR_Q[kind])) return tabs;
@@ -8739,8 +8839,8 @@
         </form>
       </div>
       <div class="nb-grid" id="nb-grid">${Q.map((x, i) => `<a class="nb-t" data-i="${i}" target="_blank" rel="noopener" href="#"><span class="nb-ic">${x[0]}</span><b>${esc(x[1])}</b><small>🗺️ القريبين منك</small></a>`).join('')}</div>
-      <div class="btn-row" style="margin:12px 0"><a class="btn sm" href="#/${K.route}/svc">${kind === 'association' ? '🏘️ المشاريع والحاجات فالتطبيق' : '🛍️ المنتجات والخدمات ديال المشتركين'}</a><a class="btn sm" href="#/ask">🛎️ صيفط طلب ← يتصلو بيك</a></div>
-      <p class="muted nt-src">ℹ️ الخريطة كتتحل فـGoogle Maps: الأسماء، الهواتف، التقييمات والطريق ديما محيّنين. واش نتا ${esc(K.one)}؟ <a href="./?gate=1">سجّل فالتطبيق مجاناً</a> باش تبان هنا للمشتركين.</p>`;
+      <div class="btn-row" style="margin:12px 0">${lockedKind(kind) ? '' : `<a class="btn sm" href="#/${K.route}/svc">${kind === 'association' ? '🏘️ المشاريع والحاجات فالتطبيق' : '🛍️ المنتجات والخدمات ديال المشتركين'}</a>`}<a class="btn sm" href="#/ask?t=new&k=${kind === 'association' ? '' : kind}">🛎️ صيفط طلب ← يتصلو بيك</a></div>
+      <p class="muted nt-src">ℹ️ الخريطة كتتحل فـGoogle Maps: الأسماء، الهواتف، التقييمات والطريق ديما محيّنين. ${lockedKind(kind) ? '' : `واش نتا ${esc(K.one)}؟ <a href="./?gate=1">سجّل فالتطبيق مجاناً</a> باش تبان هنا للمشتركين.`}</p>`;
     // البحث بلغة البلاد (العربية فمصر وليبيا والسودان، الإنجليزية فالصومال، الفرنسية فالباقي)
     const qOf = x => G.q === 'ar' ? x[3] : G.q === 'en' ? x[4] : x[2];
     const url = q => pos ? `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${pos.lat.toFixed(5)},${pos.lng.toFixed(5)},14z`
@@ -8811,7 +8911,7 @@
         </form>
         <p class="muted nt-src" id="nt-src" style="margin:8px 0 0"></p>
       </div>
-      <div class="nt-list" id="nt-list"></div>
+      <div class="nt-list" id="nt-list"></div>${sreqCta('notary')}
       <div class="btn-row" style="justify-content:center;margin:12px 0"><button class="btn" id="nt-more" type="button" hidden>⬇️ عرض المزيد</button></div>`;
     const srcLine = () => {
       $('#nt-src').innerHTML = G.DB && G.src ? `📜 ${G.DB.n} ${cc === 'TN' ? 'عدل إشهاد' : 'موثق'} · المصدر: <a href="${esc(G.src.url)}" target="_blank" rel="noopener">${esc(G.src.org)}</a> (${esc(G.src.at)})`
@@ -9429,7 +9529,20 @@
     if (!box.isConnected) return;
     box.innerHTML = n ? `<a class="card card-pad sreq-home" href="#/ask">🛎️ <b>${fmt(n)}</b> ${n === 1 ? 'طلب خدمة جديد' : 'طلبات خدمة جداد'} ديال الزبناء فحرفتك ← شوف وتواصل</a>` : '';
   }
+  // 🎯 v347: تذكير المدير — ملي يفوتو المشتركين الحقيقيين 2000 ← نبداو نطوّرو خدمات الشركات (التشطيب، المقاولات، الموثقين، الجمعيات، المستثمرين)
+  const GOAL_SUBS = 2000;
+  async function homeGoal() {
+    const box = $('#home-goal'); if (!box) return;
+    if (!syOn() || S.role !== 'admin' || DB.isDemo) { box.innerHTML = ''; return; }
+    let n = 0;
+    try { n = (await loadDir()).filter(a => a.terms_at && a.active).length; } catch (e) { return; }
+    if (!box.isConnected) return;
+    let off = false; try { off = localStorage.getItem('w777_goal_ok') === '1'; } catch (e) { /* */ }
+    box.innerHTML = n >= GOAL_SUBS && !off ? `<div class="card card-pad goal-card">🎉 <b>فتّو ${fmt(GOAL_SUBS)} مشترك (${fmt(n)})!</b> وقت نبداو نطوّرو الخدمات ديال الشركات الأخرى: التشطيب، المقاولات، الموثقين، الجمعيات السكنية والمستثمرين. قول لـClaude: «فتنا 2000 مشترك، بدا خدمات الشركات».<div class="btn-row" style="margin-top:8px"><button class="btn sm" id="goal-ok" type="button">✓ فهمت</button></div></div>` : '';
+    const ok = $('#goal-ok', box); if (ok) ok.onclick = () => { try { localStorage.setItem('w777_goal_ok', '1'); } catch (e) { /* */ } box.innerHTML = ''; };
+  }
   // بطاقة «ما لقيتيش؟ صيفط طلب» (صفحات الخدمات والسوق)
+  if (location.hostname === 'localhost') window.W777_GOAL = () => homeGoal();
   const sreqCta = k => `<a class="card card-pad sreq-cta" href="#/ask?t=new${k ? '&k=' + k : ''}"><span class="big">🛎️</span><span><b>ما لقيتيش اللي بغيتي؟</b><small>صيفط «طلب خدمة» ← المهنيين ديال الحرفة فمدينتك كيتواصلو معاك (فابور)</small></span></a>`;
   // 🧮 v280: حاسبة مصاريف الشراء فصفحة الموثقين (ownCalc ديال «مراحل تملك العقار»)
   function feesModal() {
@@ -9642,7 +9755,7 @@
     const regUrl = regLink;
     const addMember = () => modal(`<h3>➕ إضافة مشترك جديد</h3>
       <p class="muted" style="margin-top:0">المشترك كيتسجل بالإيميل ديالو (كود 6 أرقام، بلا كلمة سر)، وكيبان هنا أوتوماتيكيا مع الاشتراك ديالو.</p>
-      <div class="am-kinds">${Object.entries(KINDS).map(([k, x]) => `<a class="chip${k === kind ? ' on' : ''}" href="#/${x.route}/manage?add=1">${x.ic} ${esc(x.one)}</a>`).join('')}</div>
+      <div class="am-kinds">${Object.entries(KINDS).filter(([k]) => OPEN_KINDS.includes(k)).map(([k, x]) => `<a class="chip${k === kind ? ' on' : ''}" href="#/${x.route}/manage?add=1">${x.ic} ${esc(x.one)}</a>`).join('')}</div>
       <h4 style="margin:14px 0 6px">1️⃣ صيفط ليه الدعوة فواتساب</h4>
       <div class="form-grid">${fInput('am-name', 'الاسم (اختياري)', '', { ph: 'مثلا: وكالة النور' })}${fInput('am-phone', 'رقم الواتساب', '', { ph: '06… ولا +33…', type: 'tel' })}</div>
       <div class="btn-row" style="margin-top:8px"><button class="btn gold wa" id="am-wa" type="button">📲 صيفط الدعوة (${esc(K.one)})</button><button class="btn" id="am-copy" type="button">📋 نسخ الرسالة</button></div>
@@ -14857,6 +14970,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v347: ['🇲🇦 «مقارنة الأسعار»: ثمن المتر فكل مدن المغرب (58) من الأقرب لموقعك', '🔔 رنة التنبيه ديال الموعد: 7 رنات من الخفيفة للقوية (الضغط كيسمّعها)', '🎬 صوت الفتح الجديد: ضربة سينمائية خاصة بالمجموعة', '🎯 التطبيق ولا مركّز على الوكالات ومكاتب الخدمات العقارية والوسطاء: التسجيل (وكالة / وسيط / آخر)، والموثقون والتشطيب والمقاولات والجمعيات = اللوائح والخريطة و«🛎️ طلب خدمة»'],
     v346: ['📞 «كل الوكالات»: غير الوكالات اللي عندها رقم الهاتف (748)، ورقم الهاتف ولا ضروري ملي تزيد وكالة'],
     v345: ['🎮 «الوسيط GAMES» رجع فبلاصتو فخانة «المجموعات» فالرئيسية'],
     v344: ['🟦 «كل الوكالات»: كل وكالة فإطار ديالها، وكاع الوكالات (839) فنفس الصفحة — الهاتف، واتساب والطريق بضغطة'],
