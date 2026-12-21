@@ -1,4 +1,4 @@
-// v278: 🛍️ شركة التشطيب: «منتج / خدمة» الأول فـ«إضافة»، الاستمارة (الثمن، الصور، «خاص بيا»)، النشر فـ w777_services، وصفحة «المنتجات والخدمات» للمشتركين والزوار
+// (v347: كيشعل الفئات القديمة بـ w777_all_kinds) v278: 🛍️ شركة التشطيب: «منتج / خدمة» الأول فـ«إضافة»، الاستمارة (الثمن، الصور، «خاص بيا»)، النشر فـ w777_services، وصفحة «المنتجات والخدمات» للمشتركين والزوار
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/'; const fs = require('fs');
 const SHOT = process.env.SHOT; const IMG = fs.readFileSync(__dirname + '/../../docs/bureau/game/img/salon.webp');
 const ROWS = [
@@ -14,7 +14,7 @@ const ROWS = [
   // 1) شركة تشطيب: «منتج / خدمة» الأول + الاستمارة + النشر
   {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push('fin: ' + e.message)); p.on('dialog', d => d.accept());
-    await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
+    await p.addInitScript(() => { localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
     await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p);
     await p.route(/\/rest\/v1\/rpc\/w777_is_admin/, r => r.fulfill({ json: false }));
     await p.route(/\/rest\/v1\/rpc\/w777_my_status/, r => r.fulfill({ json: { admin: false, staff: false, member: true, ok: true } }));
@@ -49,7 +49,7 @@ const ROWS = [
   // 2) الزائر (بلا حساب): «شركات التشطيب» ← المنتجات والخدمات مباشرة
   {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage(); p.on('pageerror', e => errs.push('visit: ' + e.message));
-    await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
+    await p.addInitScript(() => { localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; });
     await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort());
     await p.route(/supabase\.co/, r => { const u = r.request().url();
       if (/public\/w777-catalog/.test(u)) return r.fulfill({ body: IMG, contentType: 'image/webp' });

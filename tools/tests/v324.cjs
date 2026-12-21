@@ -1,4 +1,4 @@
-// v324: منير الجديد (الفرز: سؤال عام / خدمة فالتطبيق) + التنظيف (التبويبات، «خدمات المجموعة» أخف، بلا الدليل الشامل والاستثمار القديم)
+// (v347: كيشعل الفئات القديمة بـ w777_all_kinds) v324: منير الجديد (الفرز: سؤال عام / خدمة فالتطبيق) + التنظيف (التبويبات، «خدمات المجموعة» أخف، بلا الدليل الشامل والاستثمار القديم)
 // + «🧮 الحاسبات» + «🛒 السوق» + خانات التخصص ديال التشطيب.
 const fs = require('fs'); const path = require('path');
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await c.newPage();
   p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; });
+  await p.addInitScript(() => { localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; });
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort()); await F.install(p);
   await p.route(/w777_services\?|w777_catalog\?/, r => r.fulfill({ json: /w777_services/.test(r.request().url())
     ? [{ owner: 'o1', id: 's1', kind: 'finishing', agency: 'ألومنيوم الأطلس', phone: '0600000000', city: 'فاس', data: { title: 'نافذة ألومنيوم منزلقة', cat: 'ألومنيوم', wt: 'f_prod', al_item: 'باب منزلق (Coulissant)', glass: 'زجاج مزدوج (عازل)', pmode: 'للمتر المربع', price: 1200 }, photos: [], updated_at: '2026-12-10' },
@@ -40,9 +40,9 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   const tabsOf = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(1200); return p.$$eval('#main > .grp-tabs a', a => a.map(x => x.getAttribute('href') + (x.classList.contains('on') ? '*' : ''))); };
   out.news = await tabsOf('#/news'); if (out.news.join() !== '#/news*,#/events,#/donations,#/disputes') bad.push('community tabs ' + out.news);
   out.tamwil = await tabsOf('#/tamwil'); if (out.tamwil.join() !== '#/tamwil*,#/loan') bad.push('finance tabs ' + out.tamwil);
-  out.inv = await tabsOf('#/investors'); if (out.inv.join() !== '#/investors*,#/projects') bad.push('invest tabs ' + out.inv);
-  await p.click('#main > .grp-tabs a[href="#/projects"]'); await p.waitForTimeout(1200);
-  if (!/#\/projects/.test(await p.evaluate(() => location.hash)) || !(await p.$('#main > .grp-tabs a.on[href="#/projects"]'))) bad.push('tab click');
+  // v347: المستثمرون مخبّيين ← مجموعة «المستثمرون/المشاريع» تحيدات (المشاريع بوحدها)
+  await tabsOf('#/loan'); await p.click('#main > .grp-tabs a[href="#/tamwil"]'); await p.waitForTimeout(1200);
+  if (!/#\/tamwil/.test(await p.evaluate(() => location.hash)) || !(await p.$('#main > .grp-tabs a.on[href="#/tamwil"]'))) bad.push('tab click');
   await p.evaluate(() => { location.hash = '#/investors'; }); await p.waitForTimeout(1200);
   if (/فرص الاستثمار/.test(await p.evaluate(() => (document.querySelector('#main .tabs, #main .seg, #main') || {}).innerText.slice(0, 600)))) bad.push('old invest tab');
   // الدليل الشامل

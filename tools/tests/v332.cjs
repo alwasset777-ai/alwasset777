@@ -1,10 +1,10 @@
-// v332: 📜 «الموثقون» ← لائحة كل الموثقين فالمغرب (الدليل الرسمي) من الأقرب: المدينة، الموقع (GPS)، المسافة، الخريطة، الهاتف، البحث، المزيد
+// (v347: كيشعل الفئات القديمة بـ w777_all_kinds) v332: 📜 «الموثقون» ← لائحة كل الموثقين فالمغرب (الدليل الرسمي) من الأقرب: المدينة، الموقع (GPS)، المسافة، الخريطة، الهاتف، البحث، المزيد
 // الزائر بلا حساب + المشترك (التبويبات القديمة باقية)
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 const SHOT = process.env.SHOT;
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [], out = {};
-  const init = () => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; localStorage.w777_man = '0'; };
+  const init = () => { localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; localStorage.w777_man = '0'; };
   const block = p => p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort());
   const cards = p => p.$$eval('.nt-card', a => a.map(c => ({ t: c.querySelector('b').textContent, city: c.querySelector('small').textContent, km: (c.querySelector('.nt-km b') || {}).textContent || '', map: (c.querySelector('a[href*="google.com/maps"]') || {}).href || '', tel: (c.querySelector('a[href^="tel:"]') || {}).href || '' })));
   // 1) الزائر: كازا بالـ GPS

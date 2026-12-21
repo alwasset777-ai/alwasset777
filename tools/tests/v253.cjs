@@ -1,11 +1,11 @@
-// v253: الشريط التحتاني فالتيليفون ثابت لتحت ومعمّر (ما كيغطيش «حفظ»)، الأيقونات 29px، الترتيب ديال «خدمات المجموعة» و«مجموعة الوسيط» بالورقة، عدد المشتركين، نبض «مشترك جديد»
+// (v347: كيشعل الفئات القديمة بـ w777_all_kinds) v253: الشريط التحتاني فالتيليفون ثابت لتحت ومعمّر (ما كيغطيش «حفظ»)، الأيقونات 29px، الترتيب ديال «خدمات المجموعة» و«مجموعة الوسيط» بالورقة، عدد المشتركين، نبض «مشترك جديد»
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 const SVC = ['تعلم استعمال التطبيق', 'أكاديمية مجموعة الوسيط', 'الأخبار العقارية', 'المطابقة الذكية', 'تدبير الكراء', 'مقارنة الأسعار', 'حساب القرض', 'عرض المشاريع', 'الحجز الفوري', 'المناسبات العقارية', 'المداخيل والمصاريف', 'الخريطة العقارية', 'الهبة', 'نزاعات وحلول', 'قانون التطبيق', 'طباعة العقود', 'الحاسبات', 'السوق']; // v328: ترتيب v253 رجع (اختيارات المدير R4/R5/R9) + الحاسبات والسوق // v324: القرض/المشاريع/المناسبات/الهبة/النزاعات ← تبويبات
 const NET = ['مشترك جديد', 'الوكالات العقارية', 'الوسطاء', 'الموثقون', 'شركات المقاولات', 'شركات التشطيب', 'المستثمرون', 'الجمعيات السكنية'];
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [];
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; });
+  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_all_kinds = '1'; localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; localStorage.w777_guide_hide = '1'; });
   await p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg/, r => r.abort()); await F.install(p);
   await p.goto(BASE); await p.waitForTimeout(800); await F.login(p, BASE);
   await p.goto(BASE + '#/'); await p.waitForSelector('.hrow .hr-head'); await p.waitForTimeout(1500);
@@ -35,7 +35,7 @@ const NET = ['مشترك جديد', 'الوكالات العقارية', 'الو
   if (net.map(t => t.replace(/ · \d+$/, '')).join('|') !== NET.join('|')) bad.push('net modal order ' + JSON.stringify(net));
   // الاستمارة: «حفظ» فوق الشريط، والزر «+» ومنير مخبيين
   await p.goto(BASE + '#/'); await p.reload(); await p.waitForSelector('.hrow .hr-head');
-  await p.goto(BASE + '#/property/new'); await p.waitForSelector('.form-actions'); await p.waitForTimeout(800);
+  await p.goto(BASE + '#/property/new'); await p.waitForSelector('.form-actions'); await p.waitForTimeout(2000); /* v347: نتسناو الصفحة تستقر */
   const f = await p.evaluate(() => { const a = document.querySelector('.form-actions').getBoundingClientRect(), nb = document.querySelector('.bottomnav').getBoundingClientRect();
     const vis = s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; };
     const sv = document.querySelector('.form-actions .btn.primary, .form-actions button[type=submit]'); const r = sv && sv.getBoundingClientRect();

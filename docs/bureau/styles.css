@@ -3052,3 +3052,19 @@ body.ag-man-on .to-top { left: auto; right: auto; margin-left: 0; inset-inline-s
 .ag-ib.map { background: #d71920; color: #fff; border-color: #d71920; }
 .ag-ib.ok { background: #1f9d55; color: #fff; border-color: #1f9d55; font-weight: 900; }
 @media (min-width: 960px) { .ag-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+
+/* 🎯 v347: تذكير 2000 مشترك (المدير) */
+.goal-card { margin: 0 0 12px; border-inline-start: 4px solid #d71920; font-size: 14.5px; line-height: 1.7; }
+
+/* 🇲🇦 v347: ثمن المتر فكل المدن */
+#eall .eall-row { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); text-align: start; font: inherit; color: inherit; cursor: pointer; }
+#eall .eall-row.on { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+
+/* 🔔 v347: رنة التنبيه ديال الموعد */
+.tone-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tone-b { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 6px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-2, #f4f4f5); color: inherit; font: inherit; cursor: pointer; }
+.tone-b .tone-e { font-size: 20px; line-height: 1; }
+.tone-b small { font-size: 10.5px; line-height: 1.2; text-align: center; }
+.tone-b .tone-lv { display: block; width: 70%; height: 4px; border-radius: 3px; background: linear-gradient(90deg, #d71920 calc(var(--lv) * 14.28%), var(--line) 0); }
+.tone-b.on { border-color: #d71920; background: color-mix(in srgb, #d71920 9%, var(--surface)); }
+@media (max-width: 520px) { .tone-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
