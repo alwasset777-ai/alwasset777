@@ -6,14 +6,14 @@ const SHOT = process.env.SHOT;
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const bad = [], errs = [], out = {};
   const init = () => { localStorage.w777_agent_voice = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_hide = '1'; localStorage.w777_guide_seen = '1'; localStorage.w777_man = '0'; };
   const block = p => p.route(/googleapis|gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort());
-  const cards = p => p.$$eval('.ag-card', a => a.map(c => ({ t: c.querySelector('b').textContent, city: c.querySelector('small').textContent, badge: c.querySelector('.ag-badge').textContent, km: (c.querySelector('.nt-km b') || {}).textContent || '', map: (c.querySelector('a[href*="google.com/maps"]') || {}).href || '', sub: c.classList.contains('is-sub') })));
+  const cards = p => p.$$eval('.ag-cell', a => a.map(c => ({ t: c.querySelector('b').textContent, city: c.querySelector('small').textContent, badge: c.querySelector('.ag-badge').textContent, km: (c.querySelector('.ag-c-km') || {}).textContent || '', map: (c.querySelector('a[href*="google.com/maps"]') || {}).href || '', sub: c.classList.contains('is-sub') })));
   // 1) الزائر: كازا بالـ GPS
   {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 33.5731, longitude: -7.5898 }, permissions: ['geolocation'] });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push('visit: ' + e.message));
     await p.addInitScript(init); await block(p);
     await p.route(/w777_agency_list/, r => r.fulfill({ json: [{ id: 5, name: 'وكالة النخيل التجريبية', city: 'مراكش', phone: '0524000000', addr: 'جليز', status: 'ok', added_by: null }] }));
-    await p.goto(BASE + '#/agencies/list'); await p.waitForSelector('.ag-card', { timeout: 20000 });
+    await p.goto(BASE + '#/agencies/list'); await p.waitForSelector('.ag-cell', { timeout: 20000 });
     out.tabs = await p.$$eval('.chips .chip', a => a.map(x => x.textContent.trim()));
     if (!/كل الوكالات/.test(out.tabs[0] || '')) bad.push('first tab ' + out.tabs);
     await p.waitForFunction(() => /موقعك/.test((document.querySelector('#ag-from') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => bad.push('auto gps'));
@@ -22,6 +22,12 @@ const SHOT = process.env.SHOT;
     if (!c[0].km || !c[0].map || !/غير مشتركة/.test(c[0].badge)) bad.push('card fields ' + JSON.stringify(c[0]));
     out.tot = +(await p.textContent('#ag-tot'));
     if (out.tot < 800) bad.push('total ' + out.tot); // v343: + Overture Maps
+    // v344: كل الوكالات كيبانو فإطارات فنفس الشبكة (بلا «عرض المزيد»)
+    out.cells = await p.$$eval('#ag-list .ag-grid > .ag-cell', a => a.length);
+    if (out.cells !== out.tot) bad.push('all cells ' + out.cells + '/' + out.tot);
+    out.cols = await p.$eval('.ag-grid', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+    if (out.cols < 2) bad.push('phone cols ' + out.cols);
+    if (await p.$('#ag-more')) bad.push('more btn');
     // المدينة ← فاس
     await p.selectOption('#ag-f [name=city]', 'fes'); await p.waitForTimeout(300);
     c = await cards(p); out.fes = c.length;
@@ -52,18 +58,18 @@ const SHOT = process.env.SHOT;
     // الدائرة فالقائمة الجانبية ← كل الوكالات
     out.side = await p.getAttribute('.sidenav a[data-nav=agencies]', 'href').catch(() => '');
     if (out.side !== '#/agencies/list') bad.push('sidebar href ' + out.side);
-    await p.goto(BASE + '#/agencies/list'); await p.waitForSelector('.ag-card', { timeout: 20000 });
+    await p.goto(BASE + '#/agencies/list'); await p.waitForSelector('.ag-cell', { timeout: 20000 });
     await p.selectOption('#ag-f [name=city]', ''); await p.waitForTimeout(300);
     let c = await cards(p); out.first = c[0];
-    if (!c[0].sub || !/مشتركة فالتطبيق/.test(c[0].badge)) bad.push('subs first');
+    if (!c[0].sub || !/✅ مشتركة/.test(c[0].badge)) bad.push('subs first');
     out.nsub = c.filter(x => x.sub).length;
     if (out.nsub < 2) bad.push('nsub ' + out.nsub);
-    if (!await p.$('.ag-card.is-sub a[href^="#/agencies/dir?q="]')) bad.push('dir link');
+    if (!await p.$('.ag-cell.is-sub a[href^="#/agencies/dir?q="]')) bad.push('dir link');
     // ⏳ كتسنى الموافقة ← ✓ قبول
     await p.fill('#ag-f [name=q]', 'Pending'); await p.waitForTimeout(300);
     c = await cards(p);
     if (c.length !== 1 || !/كتسنى/.test(c[0].badge)) bad.push('pending ' + JSON.stringify(c));
-    const okBtn = await p.$('.ag-card [data-ok]');
+    const okBtn = await p.$('.ag-cell [data-ok]');
     if (okBtn) { await okBtn.click(); await p.waitForTimeout(500); c = await cards(p); if (!/غير مشتركة/.test((c[0] || {}).badge || '')) bad.push('after ok'); }
     else bad.push('no ok btn');
     if (!calls.some(x => /decide.*"p_ok":true/.test(x))) bad.push('decide call');

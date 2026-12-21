@@ -28,7 +28,7 @@ for nm, lat, lng, ph, addr, web, _c, oid in raw['list']:
     if k in seen: continue
     seen.add(k)
     ck = min(C, key=lambda c: km((lat, lng), (C[c][1], C[c][2])))
-    out.append([nm.strip(), ck, tel(ph), addr.strip(), web.strip(), lat, lng])
+    out.append([nm.strip(), ck, tel(ph), re.sub(r'\s+', ' ', addr.replace('\\n', ' ')).strip(' ,'), web.strip(), lat, lng])
 # v343: Overture Maps — المدينة من «locality» (بالعربية ولا اللاتينية) إلا كانت فاللائحة وقريبة (< 40 كلم)، وإلا أقرب مدينة
 ALIAS = {'marrakesh': 'marrakech', 'casa': 'casablanca', 'fès': 'fes', 'tangier': 'tanger', 'tétouan': 'tetouan', 'kénitra': 'kenitra', 'salé': 'sale', 'el jadida': 'el jadida'}
 def nrm(t): return re.sub(r'\s+', ' ', (t or '').strip().lower())
@@ -50,7 +50,7 @@ for nm, lat, lng, ph, loc, addr, web in ov['list']:
     if p9 and len(p9) == 9 and p9 in seen_ph: continue
     if any(nn(nm) == nn(o[0]) and km((lat, lng), (o[5], o[6])) < 0.3 for o in out): continue
     ck = city_of(loc, lat, lng)
-    out.append([nm.strip(), ck, tel(ph), addr.strip(), web.strip(), lat, lng])
+    out.append([nm.strip(), ck, tel(ph), re.sub(r'\s+', ' ', addr.replace('\\n', ' ')).strip(' ,'), web.strip(), lat, lng])
     if p9: seen_ph.add(p9)
 out.sort(key=lambda x: (C[x[1]][0], x[0].lower()))
 data = {'src': 'https://www.openstreetmap.org', 'src2': 'https://overturemaps.org', 'at': ov['at'], 'n': len(out), 'list': out}
