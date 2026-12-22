@@ -2499,3 +2499,38 @@ begin
 end $$;
 revoke execute on function public.w777_set_secret(text, text) from public, anon;
 grant execute on function public.w777_set_secret(text, text) to authenticated;
+
+-- ============ v353: 🎙️ عدّاد صوت منير الطبيعي (Gemini Live) — واش المجاني كافي؟ ============
+-- كل جهاز كيصيفط المجموع ديالو (بلا نص ولا اسم): الأجوبة اللي تقالو بالصوت الطبيعي، اللي رجعو لصوت التيليفون، وشحال منهم بسبب الضغط
+create table if not exists public.w777_voice_stats (
+  day date not null default current_date,
+  uid uuid not null,
+  ok int not null default 0,
+  fb int not null default 0,
+  busy int not null default 0,
+  primary key (day, uid)
+);
+alter table public.w777_voice_stats enable row level security; -- بلا وصول مباشر
+create or replace function public.w777_voice_hit(p_ok int, p_fb int, p_busy int)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return; end if;
+  insert into w777_voice_stats (day, uid, ok, fb, busy)
+    values (current_date, auth.uid(), least(greatest(coalesce(p_ok, 0), 0), 300), least(greatest(coalesce(p_fb, 0), 0), 300), least(greatest(coalesce(p_busy, 0), 0), 300))
+  on conflict (day, uid) do update set ok = least(w777_voice_stats.ok + excluded.ok, 5000), fb = least(w777_voice_stats.fb + excluded.fb, 5000), busy = least(w777_voice_stats.busy + excluded.busy, 5000);
+  delete from w777_voice_stats where day < current_date - 60;
+end $$;
+revoke all on function public.w777_voice_hit(int, int, int) from public, anon;
+grant execute on function public.w777_voice_hit(int, int, int) to authenticated;
+-- المدير: المجموع نهار بنهار (بلا أسماء)
+create or replace function public.w777_voice_stats(p_days int default 7)
+returns table (day date, ok bigint, fb bigint, busy bigint, users bigint)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not w777_is_admin() then raise exception 'forbidden'; end if;
+  return query select s.day, sum(s.ok)::bigint, sum(s.fb)::bigint, sum(s.busy)::bigint, count(distinct s.uid)
+    from w777_voice_stats s where s.day > current_date - greatest(1, least(coalesce(p_days, 7), 60))
+    group by s.day order by s.day desc;
+end $$;
+revoke all on function public.w777_voice_stats(int) from public, anon;
+grant execute on function public.w777_voice_stats(int) to authenticated;
