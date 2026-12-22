@@ -3068,3 +3068,11 @@ body.ag-man-on .to-top { left: auto; right: auto; margin-left: 0; inset-inline-s
 .tone-b .tone-lv { display: block; width: 70%; height: 4px; border-radius: 3px; background: linear-gradient(90deg, #d71920 calc(var(--lv) * 14.28%), var(--line) 0); }
 .tone-b.on { border-color: #d71920; background: color-mix(in srgb, #d71920 9%, var(--surface)); }
 @media (max-width: 520px) { .tone-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 🌐 v348: لغة منير فالرأس حدا السمية */
+.ag-head .ag-hlang { display: inline-flex; align-items: center; gap: 4px; color: #fff; font-size: 15px; flex: none; }
+.ag-head .ag-hlang select { max-width: 150px; background: #1d1d1d; color: #fff; border: 1px solid #555; border-radius: 10px; padding: 5px 6px; font: inherit; font-size: 13px; min-height: 0; }
+.ag-head .grow { min-width: 0; }
+.ag-head .grow b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.ag-head .ag-hlang { margin-inline-start: 8px; }
+@media (max-width: 520px) { .ag-head .ag-hlang { font-size: 0; gap: 0; } .ag-head .ag-hlang select { max-width: 132px; font-size: 13px; } }
