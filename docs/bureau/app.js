@@ -5106,6 +5106,13 @@
     const sc = m.serverContent;
     if (m.goAway) { setTimeout(() => { if (!LR.busy) lrClose(); }, 500); }
     if (!sc) return;
+    // النموذج قرا النص كامل وزاد كلام من عندو (مثلاً «الوسيط حلك» فالآخر) ← الباقي ما كيتلعبش
+    if (!LR.stale && LR.cur && sc.outputTranscription && sc.outputTranscription.text) {
+      LR.cur.said += sc.outputTranscription.text;
+      // آخر حروف النص تقالو وتبعهم كلام آخر ← سكّت (الأرقام والتشكيل ما كيتحسبوش: النموذج ممكن يقول «78» بالحروف)
+      const N = t => t.replace(/[\u064B-\u0652\u0670]/g, '').replace(/[^\p{L}]/gu, ''), tail = N(LR.cur.txt).slice(-6), sd = N(LR.cur.said), at = tail.length >= 4 ? sd.lastIndexOf(tail) : -1;
+      if (at >= 0 && sd.length - (at + tail.length) > 2) LR.cur.cap = Math.min(LR.cur.cap, LR.cur.sec);
+    }
     if (!LR.stale && LR.cur && LR.cur.gen === AGV.gen) ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(pt => { if (pt.inlineData && pt.inlineData.data && /^audio\//.test(pt.inlineData.mimeType || 'audio/pcm')) { LR.cur.got = true; LR.fails = 0; const sec = (pt.inlineData.data.length * 0.75 / 2) / 24000; if ((LR.cur.sec += sec) <= LR.cur.cap) lrPlay(pt.inlineData.data, pt.inlineData.mimeType); } }); // صوت زايد على طول الجملة ← ما كيتلعبش
     if (sc.turnComplete || sc.interrupted) {
       if (LR.stale) { LR.stale = false; if (!sc.turnComplete) return; if (LR.cur) return; }
@@ -5122,7 +5129,7 @@
     const buf = c.createBuffer(1, n, rate); buf.getChannelData(0).set(f);
     const src = c.createBufferSource(); src.buffer = buf; src.connect(AGV.an);
     const now = c.currentTime; if (LR.play < now + 0.02) LR.play = now + 0.06; // القطع كيتصفّو بلا فراغ
-    src.start(LR.play); LR.play += buf.duration; LR.srcs.push(src); AGV.src = src; agStage(true);
+    src.start(LR.play); LR.play += buf.duration; LR.played = (LR.played || 0) + 1; LR.srcs.push(src); AGV.src = src; agStage(true);
     src.onended = () => { LR.srcs = LR.srcs.filter(x => x !== src); if (AGV.src === src) AGV.src = LR.srcs[LR.srcs.length - 1] || null; lrIdle(); };
   }
   // كلشي تقرا ← منير سكت؛ الجلسة كتسدّ من بعد دقيقة ونص بلا كلام
@@ -5144,7 +5151,7 @@
     catch (e) { LR.busy = false; return lrFallback(String((e && e.message) || e)); }
     if (gen !== AGV.gen || !LR.ws) { LR.busy = false; if (LR.q.length) lrPump(); return; }
     const txt = LR.q.shift();
-    LR.cur = { txt, gen, got: false, sec: 0, cap: 2.5 + [...txt].length * 0.16 };
+    LR.cur = { txt, gen, got: false, sec: 0, said: '', cap: 1.2 + [...txt].length * 0.12 }; // القياس: 0.08–0.10 ث للحرف
     try { LR.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: lrWrap(txt) }] }], turnComplete: true } })); }
     catch (e) { LR.q.unshift(txt); LR.busy = false; LR.cur = null; return lrFallback('send'); }
     clearTimeout(LR.wd); LR.wd = setTimeout(() => { if (LR.cur && LR.cur.txt === txt && !LR.cur.got) lrFallback('slow'); }, 6000);
@@ -5161,7 +5168,7 @@
     if (!LR.srcs.length) AGV.playing = false;
     rest.forEach(t => agSayDev(t, gen));
   }
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { lrReset: () => { lrClose(); LR.off = 0; LR.fails = 0; } });
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { lrReset: () => { lrClose(); LR.off = 0; LR.fails = 0; }, lrPlayed: () => LR.played || 0 });
   // منير سكت (جواب جديد، سدّان اللوحة) ← الصوت كيوقف فالحين والباقي ديال الجملة كيتنسى
   function lrHush() {
     if (!LR) return;

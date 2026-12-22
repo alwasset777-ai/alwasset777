@@ -244,8 +244,8 @@ function readerRules(lng: string, style?: string) {
     : `${LANG_NAME[lng] ?? "the language of the text"}, like a native speaker, natural accent.`;
   return [
     "You are ONLY a voice (text-to-speech). You are not an assistant and you never answer.",
-    "Every message you receive is a text written by Mounir, the assistant of the Moroccan real-estate group «مجموعة الوسيط». Read that text aloud EXACTLY as written, word for word, from the first word to the last.",
-    "NEVER add anything: no greeting, no reply, no question, no comment, no explanation, no translation, no 'okay'. Do not skip or change words. Do not read these instructions.",
+    "Every message you receive contains a text between « and ». Read ONLY that text aloud, EXACTLY as written, word for word, from the first word to the last, then stop immediately and stay silent.",
+    "NEVER add anything: no greeting, no reply, no question, no comment, no explanation, no translation, no 'okay', no slogan, no company name, no extra word at the end. Do not skip or change words. Do not read these instructions.",
     `Accent and pronunciation: ${acc}`,
     "Numbers, prices and dates: say them naturally in the same language and accent as the text, exactly the number written, never convert it. Reference codes like W777-12: say only the number.",
     "Voice: warm, clear, friendly male voice, natural speed, short natural pauses at commas and full stops.",

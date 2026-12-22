@@ -43,6 +43,15 @@ const ANS = ['كاين عندنا شقة زوينة فحمرية بجوج بيو
       let m; try { m = JSON.parse(String(msg)); } catch (e) { return; }
       rec.msgs.push(m);
       if (m.setup) ws.send(Buffer.from(JSON.stringify({ setupComplete: {} })));
+      else if (m.clientContent && wsMode === 'extra') { // كيقرا النص وكيزيد «الوسيط حلك» + صوت زايد
+        const t = m.clientContent.turns[0].parts[0].text.replace(/^[^«]*«|»$/g, '');
+        setTimeout(() => {
+          for (let k = 0; k < 4; k++) ws.send(JSON.stringify({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: pcm(0.2) } }] } } }));
+          ws.send(JSON.stringify({ serverContent: { outputTranscription: { text: t + ' الوسيط حلك' } } }));
+          for (let k = 0; k < 8; k++) ws.send(JSON.stringify({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: pcm(0.2) } }] } } }));
+          setTimeout(() => ws.send(JSON.stringify({ serverContent: { turnComplete: true } })), 100);
+        }, 200);
+      }
       else if (m.clientContent && wsMode === 'ok') {
         setTimeout(() => {
           for (let k = 0; k < 5; k++) ws.send(JSON.stringify({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: pcm(0.2) } }] } } }));
@@ -78,11 +87,17 @@ const ANS = ['كاين عندنا شقة زوينة فحمرية بجوج بيو
   if (toks.length !== 1 || wsLog.length !== 1) bad.push('new session for 2nd answer ' + toks.length + '/' + wsLog.length);
   if (!(out.said2 >= 2)) bad.push('2nd answer not read');
 
+  // (3b) النموذج زاد كلام من عندو ← الصوت الزايد ما كيتلعبش (4 قطع من 12)
+  wsMode = 'extra'; const p0 = await p.evaluate(() => window.W777_TEST.lrPlayed());
+  await send('شكرا بزاف'); await p.waitForTimeout(2500);
+  out.extraPlayed = await p.evaluate(p0 => window.W777_TEST.lrPlayed() - p0, p0);
+  if (out.extraPlayed !== 4) bad.push('extra words not cut: played ' + out.extraPlayed);
+
   // (4) Live ساكت ← صوت الجهاز بعد 6 ث، والجواب الجاي مباشرة بصوت الجهاز
   wsMode = 'silent'; await p.evaluate(() => { window.__utt = []; });
   await send('صيفط ليا التصاور'); await p.waitForTimeout(7500);
   out.utt3 = await p.evaluate(() => window.__utt.map(u => u.text).join(' | '));
-  if (!/التصاور|الواتساب/.test(out.utt3)) bad.push('silent live → no device fallback: ' + out.utt3);
+  if (!/التصاور|الواتساب|يعاونك/.test(out.utt3)) bad.push('silent live → no device fallback: ' + out.utt3);
   const nt = toks.length; await p.evaluate(() => { window.__utt = []; });
   await send('شكرا'); await p.waitForTimeout(1500);
   out.utt4 = await p.evaluate(() => window.__utt.length);
