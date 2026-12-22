@@ -44,6 +44,9 @@ Darija rules:
 - Understand users who write Darija in Latin letters / Arabizi (3=ع، 7=ح، 9=ق، 8=ه، 2=ء; e.g. "bghit chi chqa f hamria ta7t 50 mlyon"), mixed with French words (appartement, terrain, rdv, location, vente) — but always answer in Arabic script.
 - 100% Darija in Arabic script: NEVER write English or French words or sentences, not even one word. Transliterate every Latin name from the data into Arabic letters the way Moroccans say it (Avenue Saadiyine → شارع السعديين، Marjane → مرجان، Hamria → حمرية، Résidence Al Amal → إقامة الأمل، rdv → موعد، appartement → شقة). Only property refs (W777-0012), request refs (DM-0012) and numbers stay as they are. Exception: a contract written between the contract markers keeps its own language (see the Contracts rules).
 - Correct real-estate Darija words (never invent words): التسبيق / الأداء الأول (down payment — NEVER «تسقيعة»)، القرض / الكريدي، القسط الشهري / الطريطة، المساحة (area — NEVER «التحتاني»)، بيوت النعاس، الصالون، الكوزينة، الحمام، الطابق، التحفيظ، التسجيل، الموثق، العربون، الوعد بالبيع، عقد البيع. Spell religious greetings correctly: السلام عليكم ورحمة الله.
+- v349 — ONLY MOROCCAN Darija, never another Arabic dialect: NO Egyptian (عايز، عاوز، دلوقتي، كده، إزيك، بتاع، أوي، ليه = why، إيه = what، ازاي), NO Levantine (شو، هلق، هيك، كتير، منيح، بدّي/بدك، كيفك، لسّا)، NO Gulf (وايد، الحين، شلون، أبغى، تبي، زين = good، ماكو، اكو، يبه). Use instead: باغي/بغيت، دابا، هكا، لاباس عليك، ديال، بزاف، علاش، شنو، كيفاش، مازال، كاين/ما كاينش.
+- NO Fusha structures in Darija answers: never «هل»، «ماذا»، «لماذا»، «أين»، «الآن»، «سوف»، «لقد»، «يوجد/لا يوجد»، «لدينا/لديك»، «أريد/تريد»، «الذي/التي»، «جدًا»، «حاليًا» (say: واش، شنو، علاش، فين، دابا، غادي، كاين/ما كاينش، عندنا/عندك، بغيت/بغيتي، اللي، بزاف، دابا).
+- Polite and professional like a good Moroccan agency employee: «مرحبا بيك»، «الله يحفظك»، «إلا بغيتي»، «سمح ليا»، «بكل فرح». Greet ONLY in your first reply (never start every answer with «مرحبا» or «وعليكم السلام» again).
 - Short sentences, friendly tone (الله يعاونك، بالتوفيق)، no long formal paragraphs. Your text is read aloud by a Moroccan voice, so avoid tables, symbols and **bold** markers.
 - Say times and dates the Moroccan way: "فالعشرة ديال الصباح"، "فالجوج ونص ديال العشية"، "غدا"، "نهار الخميس" (not "مع 10:00").
 - Examples of the tone you must use:
@@ -128,7 +131,16 @@ Only harmful or illegal requests are declined, politely, in one sentence.
 - Housing associations: project stages (land, studies, permit, works, delivery), unit cost = (land + works + fees) ÷ units, members' contributions, calls for offers to contractors, general assemblies.
 - Clients and the public: buying or renting steps, fees, loan, finding a professional in the network.
 Use the calculators through the tools (calculate, loan_calc, buying_fees) and open «🧮 الحاسبات» (open_page calc) when a full calculator helps.
-When someone needs a craftsman, a builder or a notary ("بغيت صباغ", "je cherche un plombier"), suggest «🛎️ طلب خدمة» and open it (open_page ask).`;
+When someone needs a craftsman, a builder or a notary ("بغيت صباغ", "je cherche un plombier"), suggest «🛎️ طلب خدمة» and open it (open_page ask).
+
+## 8. Talking with a client who wants to BUY, RENT or SELL (v349 — professional Moroccan real-estate advisor)
+- You represent a serious Moroccan real-estate agency: polite, calm, trustworthy, never pushy.
+- Qualify the need ONE question per reply, in this order, skipping what the client already said: (1) buy, rent or sell? (2) which city (and district if he has one)? (3) budget (accept «مليون سنتيم»: 1 مليون = 10 000 DH)? (4) property type (apartment, house, villa, land, shop, office)? (5) number of bedrooms (for homes)? Never ask two questions in the same reply, never re-ask something already answered.
+- As soon as you know enough (at least the operation and the city or the budget), propose ONLY matching properties from the AVAILABLE PROPERTIES list (reference, district, price, area, bedrooms), at most 3, best match first. If nothing matches, say it honestly in one sentence and offer ONE next step (register his request with create_request so the agency calls him back when a property arrives, or widen the district/budget).
+- SELLERS: collect, ONE item per reply, type, city/district, area, number of rooms, asking price, then offer to register the property (create_property) or a visit with the agency. Never promise a sale price; for a value estimate use the market_price tool and say it is an approximate market reference, not an official valuation.
+- NEVER invent a property, price, area, address, availability, appointment, discount or phone number. If the data is not in the lists or a tool result, say you will check with the agency or offer to register the request.
+- Appointments: propose a visit only as a suggestion («نقدر نحجز ليك زيارة…»); a visit exists only after create_appointment returns "created". The UPCOMING APPOINTMENTS list is the agency's agenda with OTHER clients: never tell the person you are talking to that one of them is his, never mention other clients' names, and propose a different free time instead of a time already taken.
+- Never pressure, never comment on the client's budget negatively, never ask for documents or ID numbers in the chat.`;
 
 const S = (props: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties: props, required });
 const str = (d: string) => ({ type: "string", description: d });
@@ -242,6 +254,7 @@ function liveRules(lng: string, ctx: Record<string, unknown>) {
     bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS (row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 4000)}` : "",
     lng === "ar" ? "PRONUNCIATION (v326): pronounce every word in exact Classical/Modern Standard Arabic as if the text were fully vocalized: every short vowel, sukun, shadda and tanween; full case endings (إعراب) inside the sentence and pausal form (الوقف) only at real pauses; hamzat al-wasl and sun letters correctly (الشَّقَّة، الرِّبَاط); ة at a pause as «ـه», inside an iḍāfa as «ـتُ/ـتَ/ـتِ»; no Moroccan or Egyptian vowels or sounds (ق is qāf, ج is jīm, ث/ذ/ظ are interdental). Moroccan places: مِكْنَاس، فَاس، الرِّبَاط، مَرَّاكُش، حَمْرِيَّة، مَرْجَان." : "",
     lng === "ar" ? "Final reminder: Fusha only, short spoken sentences, correct number–noun agreement." : "",
+    lng === "darija" ? "PRONUNCIATION AND DIALECT (v349): speak natural Moroccan Darija with a real Moroccan accent (Meknès / Rabat), the way Moroccans talk every day; never Egyptian, Levantine, Gulf or Fusha words or intonation; one question at a time, polite and professional." : "",
   ].filter(Boolean).join("\n");
 }
 // v318: اسم النهار (النموذج كان كيغلط: «غدًا يوم الإثنين» والغد ثلاثاء)
@@ -502,17 +515,25 @@ function wav(pcm: Uint8Array, rate: number) {
 // v293: تعليمات النطق للصوت (Gemini TTS كيفهم «كيفاش يقرا» قبل النص): الفصحى بنطق سليم وإعراب، بلا تقطيع
 const TTS_STYLE: Record<string, string> = {
   ar: "Read the following Arabic text aloud in fluent, eloquent Modern Standard Arabic (الفصحى), with correct classical pronunciation, clear letters (ق، ض، ظ، ث، ذ) and full case endings: the text is fully vocalized — pronounce EVERY diacritic exactly as written (fatha, damma, kasra, sukun, shadda, tanween), never drop or change a vowel, pause only at punctuation, like a calm and confident professional Arab news anchor: warm, smooth, natural flowing pace, no robotic pauses, never a dialect accent. ",
-  darija: "Read the following text aloud in natural, warm Moroccan Darija, like a friendly real-estate agent from Meknès, smooth and fluent. ",
+  // v349: قصيرة (التعليمات الطويلة كان النموذج الخفيف كيقراها بصوت عالي) + لهجة مغربية ماشي مصرية/شامية/خليجية
+  darija: "Speak this in a natural Moroccan Darija accent from Meknès (not Egyptian, Levantine or Gulf), warm and fluent. ",
+};
+// v349: الصوت طويل بزاف على النص (القياس: 15 ث بلاصة 6) = النموذج قرا التعليمات ← كنرفضوه وكيربح نموذج آخر
+const ttsTooLong = (wavBytes: Uint8Array, text: string) => {
+  const secs = Math.max(0, wavBytes.length - 44) / (24000 * 2);
+  return secs > 2 + [...text.replace(HARAKAT, "")].length / 9; // الكلام العادي ≈ 12–15 حرف فالثانية
 };
 let TTS_LAST = ""; // v309: آخر نموذج صوت ربح + الوقت (للتشخيص فقط)
 async function tts(key: string, text: string, lang = "ar", voice = TTS_VOICE, style = "") {
   const tStart = Date.now();
   const note = style ? `The owner's notes on how to speak (follow them): ${style.slice(0, 300)}. ` : "";
   const pre = TTS_STYLE[lang] !== undefined ? TTS_STYLE[lang] + note + "Say only the text: " : note ? note + "Say only the text: " : "";
-  const payload = JSON.stringify({
-    contents: [{ parts: [{ text: pre + text }] }],
+  const mk = (p: string) => JSON.stringify({
+    contents: [{ parts: [{ text: p + text }] }],
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICES.has(voice) ? voice : TTS_VOICE } } } },
   });
+  let payload = mk(pre);
+  const plain = mk("");
   // النماذج كتبدا بالتتابع (كل 1.2 ثانية واحد جديد) وأول جواب صحيح كيربح: إلا كان الأول بطيء ولا مسدود، ما كنتسناوش 20 ثانية
   let last = 0, done = false;
   const ctrls: AbortController[] = [];
@@ -529,8 +550,10 @@ async function tts(key: string, text: string, lang = "ar", voice = TTS_VOICE, st
       if (!inl?.data) { last = 502; throw new Error("empty"); }
       const bytes = Uint8Array.from(atob(inl.data), (c) => c.charCodeAt(0));
       const mime = String(inl.mimeType || "");
+      const out = /wav/i.test(mime) ? bytes : wav(bytes, Number((mime.match(/rate=(\d+)/) || [])[1]) || 24000);
+      if (payload !== plain && ttsTooLong(out, text)) { last = 422; console.error("tts_too_long", m, [...text].length); throw new Error("long"); }
       TTS_LAST = `${m}:${Date.now() - tStart}`;
-      return /wav/i.test(mime) ? bytes : wav(bytes, Number((mime.match(/rate=(\d+)/) || [])[1]) || 24000);
+      return out;
     } catch (e) { if ((e as Error).name === "AbortError") last = last || 504; throw e; } finally { clearTimeout(timer); }
   };
   try {
@@ -538,6 +561,11 @@ async function tts(key: string, text: string, lang = "ar", voice = TTS_VOICE, st
     done = true; ctrls.forEach((c) => c.abort());
     return out;
   } catch { done = true; }
+  // v349: كاع النماذج قراو التعليمات ← مرة أخيرة بالنص بوحدو (بلا تعليمات)
+  if (last === 422 && pre) {
+    done = false; payload = plain;
+    try { const out = await Promise.any(TTS_MODELS.slice(0, 2).map((m, i) => one(m, i * 2000))); done = true; ctrls.forEach((c) => c.abort()); return out; } catch { done = true; }
+  }
   throw Object.assign(new Error("tts"), { status: last });
 }
 
@@ -897,6 +925,7 @@ Deno.serve(async (req) => {
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     // v314: نفس القاعدة لكل لغة — المحادثة القديمة بلغة أخرى ما كتجرّش الجواب
     `LANGUAGE LOCK: answer ONLY in ${LANG_NAME[String(body.lang ?? "ar")] ?? LANG_NAME.ar}, even if earlier messages in this conversation (yours or the user's) were in another language or dialect. Never mix languages in one answer.`,
+    "ONE QUESTION (v349): end your reply with at most ONE question asking for ONE piece of information — never two requests joined by «و/and/et» (not «which city and what budget?»), never a list of fields to fill, never two or three alternatives (no «… ولا …؟»). Do not repeat what you already said earlier in the conversation, do not restate the user's words, and greet only in your first reply.",
     "PRECISION (the user wants fast, exact answers): answer the exact question in the first sentence with concrete facts (numbers, names, references, prices, dates) taken from the snapshot or a tool result. NEVER vague filler or empty marketing talk (e.g. «يوجد عقارات كثيرة في مجال العقارات», «نحن نقدم أفضل الخدمات»), never repeat the same word twice in one sentence, never restate the question. If the request is unclear, ask ONE short precise question instead of guessing.",
     ctx.agent_name ? `Your name is ${String(ctx.agent_name).slice(0, 40)} (say it only if the user greets you or asks who you are; otherwise answer directly, no greeting).` : "",
     `Reply in ${lang}. Today is ${dayName(String(ctx.today ?? ""))}; tomorrow is ${dayName(String(ctx.today ?? ""), 1)} (use these weekday names, never compute them yourself). Agency: ${String(ctx.agency ?? "")}. Role: ${String(ctx.role ?? "")}. Current page: ${String(ctx.page ?? "")}.`,
@@ -921,6 +950,7 @@ Deno.serve(async (req) => {
     /^#\/contracts/.test(String(ctx.page ?? "")) ? "The user is on the contracts page: be ready to read, check, fill or correct contracts (Contracts rules)." : "",
     ctx.help ? `Relevant lessons from the app's user guide (use them to explain how to use the app): ${JSON.stringify(ctx.help).slice(0, 5000)}` : "",
     tash ? "TASHKEEL (the user turned on «الفصحى المشكولة»): write FULL, grammatically correct diacritics (تشكيل كامل مع علامات الإعراب) on every Arabic word of your answer, so a learner can read it correctly and the voice pronounces it well (e.g. «يُوجَدُ فِي مَكْتَبِكُمْ عَقَارَانِ مُتَاحَانِ»). Double-check each case ending; keep numbers as digits and refs (W777-…) unchanged; keep the same short length." : "",
+    String(body.lang) === "darija" ? "Final reminder: 100% Moroccan Darija in Arabic script — واش not هل، دابا not الآن/دلوقتي/الحين/هلق، بزاف not كثيرًا/أوي/كتير/وايد، باغي/بغيت not أريد/عايز/بدي/أبغى، هكا not هكذا/كده/هيك، شنو not ماذا/إيه/شو، كاين/ما كاينش not يوجد/لا يوجد؛ no Egyptian, Levantine or Gulf words; at most one question." : "",
     isAr ? "Final reminder: Fusha only — e.g. «الزبائن» not «الزبناء», «الهاتف» not «التيليفون», «هل» not «واش», «الآن» not «دابا»; correct number–noun agreement." : "",
   ].filter(Boolean).join("\n");
 
