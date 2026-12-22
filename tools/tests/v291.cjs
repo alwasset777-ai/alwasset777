@@ -32,7 +32,7 @@ const SHOT = process.env.SHOT;
   // 1) الخانة فالإعدادات: 9 حسابات بالترتيب
   await p.evaluate(() => { location.hash = '#/settings?s=office'; }); await p.waitForTimeout(1800);
   const ids = await p.$$eval('#links-card .lk', a => a.map(x => x.dataset.lk));
-  if (ids.join() !== 'claude,azure,whatsapp,facebook,instagram,telegram,tiktok,snapchat,linkedin,x') bad.push('platforms ' + ids.join());
+  if (ids.join() !== 'claude,whatsapp,facebook,instagram,telegram,tiktok,snapchat,linkedin,x') bad.push('platforms ' + ids.join());
   if (await p.$eval('#links-card', e => e.hidden).catch(() => true)) bad.push('links card hidden in office tab');
   const svgs = await p.$$eval('#links-card .lk-ic svg', a => a.length); if (svgs < 7) bad.push('icons ' + svgs);
 

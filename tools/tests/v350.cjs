@@ -62,20 +62,12 @@ async function run(b, azure) {
     const saved = await p.evaluate(async () => { const r = await window.W777_DB.all('requests'); const x = r.find(q => q.client && q.client.name === 'سعيد العلوي'); return x ? { b: x.budgetMax, c: x.city, d: x.districts, bed: x.bedroomsMin, n: x.notes } : null; }).catch(e => 'err ' + e.message);
     out.saved = saved;
     if (!saved || saved.b !== 850000 || saved.c !== 'مكناس' || saved.bed !== '2') bad.push('saved request ' + JSON.stringify(saved));
-    // (1b) «🔗 الربط» ← خانة Azure + الحفظ
-    await p.evaluate(() => { const x = document.querySelector('#ag-close'); x && x.click(); location.hash = '#/settings?s=office&lk=1'; }); await p.waitForTimeout(1800);
-    const has = await p.waitForSelector('[data-lk="azure"]', { timeout: 8000 }).catch(() => null);
-    if (!has) bad.push('no azure link item');
-    else {
-      await p.evaluate(() => { document.querySelector('[data-lk="azure"]').open = true; }); await p.waitForTimeout(300);
-      await p.fill('[data-lks="azure_speech_key"]', 'a1B2c3D4e5F6a1B2c3D4e5F6a1B2c3D4'); await p.fill('[data-lks="azure_speech_region"]', 'WestEurope');
-      await p.click('[data-lk-save="azure"]'); await p.waitForTimeout(1500);
-      out.secrets = secrets; out.azSt = await p.textContent('#lk-auto-azure');
-      if (!secrets.includes('azure_speech_key') || !secrets.includes('azure_speech_region')) bad.push('secrets not saved ' + JSON.stringify(secrets));
-      if (!/🟢/.test(out.azSt || '')) bad.push('azure status ' + out.azSt);
-      await p.fill('[data-lks="azure_speech_key"]', 'bad key!'); await p.click('[data-lk-save="azure"]'); await p.waitForTimeout(600);
-      if (secrets.length !== 2) bad.push('bad key accepted');
-    }
+    // (1b) v351: خانة Azure تحيدات من «🔗 الربط» (كتطلب بطاقة بنكية)
+    await p.evaluate(() => { const x = document.querySelector('#ag-close'); x && x.click(); }); await p.waitForTimeout(800); // سدّ اللوحة كيرجّع الصفحة ← من بعد نبدلو الصفحة
+    await p.evaluate(() => { location.hash = '#/settings?s=office&lk=1'; }); await p.waitForTimeout(1800);
+    await p.waitForSelector('#links-card', { timeout: 8000 }).catch(() => null);
+    if (!(await p.$('#links-card'))) { out.hash = await p.evaluate(() => location.hash + ' | ' + (document.querySelector('.modal-back, .modal') ? 'modal' : '') + ' | ' + document.title); await p.screenshot({ path: '/tmp/claude-0/-home-user/a8f7599f-b70e-5901-ac8f-688f4329abc5/scratchpad/v350/nolinks.png' }); bad.push('no links card'); }
+    if (await p.$('[data-lk="azure"]')) bad.push('azure link item still shown');
   }
   await c.close();
   return { azure, bad, out, errs };
