@@ -5106,7 +5106,7 @@
     const sc = m.serverContent;
     if (m.goAway) { setTimeout(() => { if (!LR.busy) lrClose(); }, 500); }
     if (!sc) return;
-    if (!LR.stale && LR.cur && LR.cur.gen === AGV.gen) ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(pt => { if (pt.inlineData && pt.inlineData.data && /^audio\//.test(pt.inlineData.mimeType || 'audio/pcm')) { LR.cur.got = true; LR.fails = 0; lrPlay(pt.inlineData.data, pt.inlineData.mimeType); } });
+    if (!LR.stale && LR.cur && LR.cur.gen === AGV.gen) ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(pt => { if (pt.inlineData && pt.inlineData.data && /^audio\//.test(pt.inlineData.mimeType || 'audio/pcm')) { LR.cur.got = true; LR.fails = 0; const sec = (pt.inlineData.data.length * 0.75 / 2) / 24000; if ((LR.cur.sec += sec) <= LR.cur.cap) lrPlay(pt.inlineData.data, pt.inlineData.mimeType); } }); // صوت زايد على طول الجملة ← ما كيتلعبش
     if (sc.turnComplete || sc.interrupted) {
       if (LR.stale) { LR.stale = false; if (!sc.turnComplete) return; if (LR.cur) return; }
       clearTimeout(LR.wd); LR.busy = false; LR.cur = null;
@@ -5144,11 +5144,13 @@
     catch (e) { LR.busy = false; return lrFallback(String((e && e.message) || e)); }
     if (gen !== AGV.gen || !LR.ws) { LR.busy = false; if (LR.q.length) lrPump(); return; }
     const txt = LR.q.shift();
-    LR.cur = { txt, gen, got: false };
-    try { LR.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: txt }] }], turnComplete: true } })); }
+    LR.cur = { txt, gen, got: false, sec: 0, cap: 2.5 + [...txt].length * 0.16 };
+    try { LR.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: lrWrap(txt) }] }], turnComplete: true } })); }
     catch (e) { LR.q.unshift(txt); LR.busy = false; LR.cur = null; return lrFallback('send'); }
     clearTimeout(LR.wd); LR.wd = setTimeout(() => { if (LR.cur && LR.cur.txt === txt && !LR.cur.got) lrFallback('slow'); }, 6000);
   }
+  // القياس الحي: النص بوحدو ← النموذج كيزيد كلام من عندو (42 ث على جملة ديال 6 ث)؛ مع «اقرأ حرفيًا» ← الجملة بالضبط (6.3 ث) والصوت من بعد 0.7 ث
+  const lrWrap = t => (/^(ar|darija)$/.test(LR.lang) ? 'اقرأ هذا النص بصوت عالٍ حرفيًا كما هو، ثم توقّف:\n«' : 'Read this text aloud exactly as written, word for word, then stop:\n«') + t + '»';
   // ما خدمش ← نفس الجمل لصوت الجهاز، و«القارئ» كيرتاح (3 د للضغط، 10 د للباقي)
   function lrFallback(why) {
     const gen = LR.gen, rest = (LR.cur && !LR.cur.got ? [LR.cur.txt] : []).concat(LR.q);

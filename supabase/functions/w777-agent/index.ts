@@ -766,7 +766,14 @@ Deno.serve(async (req) => {
   // الطلبات المستقلة فنفس الوقت (أسرع)
   // المفاتيح كيتخباو فالذاكرة ديال السيرفر دقيقة وحدة (طلب أقل لقاعدة البيانات → جواب أسرع، والمفتاح الجديد كيتطبق بسرعة)
   const [{ data: secs }, { data: { user } }, { data: allowed }] = await Promise.all([
-    SEC && Date.now() - SEC.at < 60000 ? Promise.resolve({ data: SEC.rows }) : service.from("w777_secrets").select("name,value").then((r) => { if (r.data) SEC = { at: Date.now(), rows: r.data }; return r; }),
+    // v352: قراءة المفاتيح طاحت مرة (no_key عابر) ← كنعاودو مرة، وإلا ← آخر نسخة معروفة
+    SEC && Date.now() - SEC.at < 60000 ? Promise.resolve({ data: SEC.rows }) : (async () => {
+      for (let i = 0; i < 2; i++) {
+        const r = await service.from("w777_secrets").select("name,value");
+        if (r.data) { SEC = { at: Date.now(), rows: r.data }; return r; }
+      }
+      return { data: SEC ? SEC.rows : null };
+    })(),
     userDb.auth.getUser(),
     userDb.rpc("w777_can_use"),
   ]);
