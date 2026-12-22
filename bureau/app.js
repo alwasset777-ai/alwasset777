@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v347'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v348'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -5162,6 +5162,7 @@
     p.innerHTML = `
        <div class="ag-head"><button class="ag-x ag-back" id="ag-back" title="رجوع للصفحة السابقة" aria-label="رجوع">${L.dir === 'rtl' ? '→' : '←'}</button><img id="agent-head-img" src="${agPhoto()}" alt="">
         <div class="grow"><b>${esc(agName())}</b><small>${agAI() ? 'AI' : '🆓 ' + esc(lx().limited.split(':')[0].split('：')[0])}</small></div>
+        ${AG.man ? '' : `<label class="ag-hlang" title="🌐 لغة منير">🌐<select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>`}<!-- v348: اللغة رجعات للرأس حدا السمية (بحال قبل) -->
         <button class="ag-x" id="ag-close">✕</button></div>
       <div class="ag-stage" id="ag-stage">
         <div class="ag-3d${AG.man ? ' ag-person' : ''}" id="ag-3d">${AG.man ? '<canvas class="mn-gl" aria-hidden="true"></canvas>' + MAN_BACK : '<i class="ag-halo"></i>'}<div class="ag-face" id="ag-face"><img class="ag-base" src="${agFacePic()}" alt=""><i class="ag-mouth"></i><img class="ag-jaw" src="${agFacePic()}" alt=""><i class="ag-lid l"></i><i class="ag-lid r"></i><i class="ag-lens l"></i><i class="ag-lens r"></i><i class="ag-spark"></i></div>${AG.man ? MAN_FRONT : '<i class="ag-gloss"></i>'}</div>
@@ -5171,7 +5172,7 @@
         ${agSR() ? `<button type="button" class="ag-talk" id="ag-talk" aria-label="🎤 ${esc(agLang() === 'darija' ? 'هضر معايا' : 'تحدّث معي')}">${agMicSvg}<b>${esc(agLang() === 'darija' ? 'هضر معايا' : agLang() === 'fr' ? 'Parlez-moi' : agLang() === 'en' ? 'Talk to me' : 'تحدّث معي')}</b></button>` : ''}
         ${AG.man ? '<button type="button" class="ag-x ag-wr" id="ag-write" aria-pressed="false" title="✍️">✍️</button>' : ''}
         ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button>
-        <span class="ag-lw" title="🌐">🌐<select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></span>${AG.man ? `<button type="button" class="ag-x ag-hide" id="ag-hide" title="${agLang() === 'darija' ? 'خبّي منير' : 'إخفاء منير'}" aria-label="⤵">⤵</button>` : ''}</div>
+        ${AG.man ? `<span class="ag-lw" title="🌐">🌐<select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></span>` : ''}${AG.man ? `<button type="button" class="ag-x ag-hide" id="ag-hide" title="${agLang() === 'darija' ? 'خبّي منير' : 'إخفاء منير'}" aria-label="⤵">⤵</button>` : ''}</div>
       <div class="ag-callbar hidden" id="ag-callbar"><i class="lv-dot"></i><b id="lv-st"></b><small id="lv-time" dir="ltr"></small><button type="button" class="btn sm" id="lv-end">${agLang() === 'darija' ? 'سالي' : 'إنهاء'}</button></div>
       <div class="ag-win" id="ag-win"><div class="ag-win-h"><img src="${agPhoto()}" alt=""><b>${esc(agName())}</b><button type="button" class="ag-x" id="ag-win-x" aria-label="✕">✕</button></div>
       <div class="ag-body" id="ag-body"></div>
@@ -14970,6 +14971,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
     v347: ['🇲🇦 «مقارنة الأسعار»: ثمن المتر فكل مدن المغرب (58) من الأقرب لموقعك', '🔔 رنة التنبيه ديال الموعد: 7 رنات من الخفيفة للقوية (الضغط كيسمّعها)', '🎬 صوت الفتح الجديد: ضربة سينمائية خاصة بالمجموعة', '🎯 التطبيق ولا مركّز على الوكالات ومكاتب الخدمات العقارية والوسطاء: التسجيل (وكالة / وسيط / آخر)، والموثقون والتشطيب والمقاولات والجمعيات = اللوائح والخريطة و«🛎️ طلب خدمة»'],
     v346: ['📞 «كل الوكالات»: غير الوكالات اللي عندها رقم الهاتف (748)، ورقم الهاتف ولا ضروري ملي تزيد وكالة'],
     v345: ['🎮 «الوسيط GAMES» رجع فبلاصتو فخانة «المجموعات» فالرئيسية'],
