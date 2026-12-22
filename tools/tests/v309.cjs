@@ -28,7 +28,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   // 2) «تلقائي» هو الافتراضي (حتى اللي كان مختار الفصحى قبل) ← الرسالة كتمشي بلغتها
   if ((await p.evaluate(() => localStorage.getItem('w777_agent_lang'))) !== 'auto') bad.push('auto default');
   await p.click('.agent-fab'); await p.waitForTimeout(700);
-  for (const q of ['شنو كاين اليوم؟', 'ما هي الوثائق اللازمة؟', 'Bonjour, combien pour un appartement ?']) { if (!(await p.$('#ag-text:visible'))) { if (!(await p.$('#agent-panel'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); } if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } } // v329: «بوحدو» ← ✍️ كتحل الكتابة
+  for (const q of ['شنو كاين اليوم؟', 'ما هي الوثائق اللازمة؟', 'Bonjour, combien pour un appartement ?']) { if (!(await p.$('#ag-text:visible'))) { if (!(await p.$('#agent-panel'))) { await p.click('.agent-fab'); await p.waitForTimeout(700); } if (!(await p.$('#ag-text:visible')) && await p.$('#ag-write')) { await p.click('#ag-write'); await p.waitForTimeout(250); } if (!(await p.$('#ag-text:visible')) && await p.$('#ag-voice')) { await p.click('#ag-voice'); await p.waitForTimeout(250); await p.evaluate(() => { localStorage.w777_agent_voice = '1'; }); } } /* v349: الصوت مشعول ← اللوحة «تحدّث معي» بلا خانة الكتابة ← 🔇 كتبيّن الكتابة، ومن بعد الصوت كيرجع */ // v329: «بوحدو» ← ✍️ كتحل الكتابة
     await p.fill('#ag-text', q); await p.keyboard.press('Enter'); await p.waitForTimeout(900); }
   if (sent.join() !== 'darija,ar,fr') bad.push('sent langs ' + sent);
   // 3) الصوت: صوت الجهاز المحسّن فالحين، بلا طلب للصوت الطبيعي

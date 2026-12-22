@@ -3952,7 +3952,7 @@
   const AG_DZ_RE = /(^|[\s،,.!?؟])(?:كن|كي|كت|غان|غادي ن)[\u0621-\u064A]{2,}|(^|[\s،,.!?؟])ن[\u0621-\u064A]{2,}و(?=$|[\s،,.!?؟])|(^|[\s،,.!?؟])فال[\u0621-\u064A]{2,}|(^|[\s،,.!?؟])ف(?:مكناس|فاس|الرباط|كازا|طنجة|مراكش|أكادير|حمرية|مرجان|المنزه|ويسلان|البرج)/g;
   const agDzScore = t => { const x = ' ' + t + ' '; return (x.match(new RegExp(AG_DZ.source, 'g')) || []).length * 2 + (x.match(AG_DZ2) || []).length + (x.match(AG_DZ_RE) || []).length; };
   // الفصحى: كلمات ما كيستعملهاش المغاربة فالدارجة
-  const AG_FU = /(^|[\s،,.!?؟])(?:و|ف)?(هل|ماذا|لماذا|أين|الآن|سوف|لقد|الذي|التي|الذين|هذا|هذه|ذلك|تلك|لدي|لدينا|لديكم|لديك|أريد|أرغب|نرغب|تريد|يمكنني|يمكنك|أستطيع|من فضلك|أود|ليس|ليست|كم عدد|جزيلا|جزيلًا|جدا|جدًا|حاليا|حاليًا|يوجد|توجد|أيضا|أيضًا|إذا|لكن|عندما|بأقل|بأكثر|تقريبا|تقريبًا|في)(?=$|[\s،,.!?؟])/g;
+  const AG_FU = /(^|[\s،,.!?؟])(?:و|ف)?(هل|ماذا|لماذا|أين|الآن|سوف|لقد|الذي|التي|الذين|هذا|هذه|ذلك|تلك|لدي|لدينا|لديكم|لديك|أريد|أرغب|نرغب|تريد|يمكنني|يمكنك|أستطيع|من فضلك|أود|ليس|ليست|كم عدد|جزيلا|جزيلًا|جدا|جدًا|حاليا|حاليًا|يوجد|توجد|أيضا|أيضًا|إذا|لكن|عندما|بأقل|بأكثر|تقريبا|تقريبًا|الغد|متى|كيف|كم|ما هو|ما هي|في)(?=$|[\s،,.!?؟])/g;
   const AG_DZ_LAT = /\b(bghit|bghina|bghiti|chi|wach|fin|fen|kayn|kayna|kaynin|3afak|afak|dyal|dial|diali|dyali|mzyan|mezyan|bzaf|bezaf|chhal|ch7al|shhal|daba|nkri|nchri|nbi3|salam|labas|hamdolah|hamdoullah|wakha|safi|khoya|khouya|chqa|chqqa|dar|bit|byout|bayt|jouj|juj|kra|lkra|mlyon|mlyoun|melyoun|ghadi|nta|nti|hna|smhli|sme7li|chokran|baraka|zwina|zwin|ta7t|t7t|f|l)\b/gi;
   function agDetectLang(t) {
     t = String(t || '');
@@ -4737,7 +4737,7 @@
       toast(ok ? 'تحفظات ذاكرة النطق ✓ — منير غادي يطبقها من دابا' : 'تعذر الحفظ — شوف الإنترنت', 4000);
     };
   }
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { agPron, agPhraseOf, agBare, agVoiceFor, vcLoad, vcSync, agSpeechAdd });
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { agPron, agPhraseOf, agBare, agVoiceFor, vcLoad, vcSync, agSpeechAdd, detectLang: agDetectLang, darijaFix: t => darijaFix(t) });
 
   // ---------- الوجه الحي: الفم كيتحل مع الصوت، العينين كيرمشو، والراس كيتحرك ----------
   // مكان الفم والعينين (نسبة من الصورة) كيحددو المدير مرة وحدة من الإعدادات.
@@ -5188,7 +5188,7 @@
   window.addEventListener('hashchange', () => { if (AG.open) agSetBg(); });
   function agOpen(o) {
     o = o || {};
-    AG.open = true; AG.man = agManOn(); AG.txt = !AG.man; // v342: الكلاسيكي ← الكتابة ديما ظاهرة AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
+    AG.open = true; AG.man = agManOn(); AG.txt = !AG.man; /* v342: الكلاسيكي ← الكتابة ديما ظاهرة */ AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
     try { localStorage.removeItem('w777_man_hide'); } catch (e) { /* */ }
     if (!o.boot) agUnlockTTS(); // الفتح كيكون بضغطة: كنشعلو الصوت من دابا باش أول جملة تخرج
     if (!AG.man && !(history.state && history.state.ag)) { try { history.pushState({ ag: 1 }, ''); } catch (e) { /* */ } }
