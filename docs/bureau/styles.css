@@ -3076,3 +3076,7 @@ body.ag-man-on .to-top { left: auto; right: auto; margin-left: 0; inset-inline-s
 .ag-head .grow b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .ag-head .ag-hlang { margin-inline-start: 8px; }
 @media (max-width: 520px) { .ag-head .ag-hlang { font-size: 0; gap: 0; } .ag-head .ag-hlang select { max-width: 132px; font-size: 13px; } }
+/* 📝 v350: فيشة الطلب ديال منير — جوج أعمدة ومضغوطة */
+.rq-card { grid-template-columns: 1fr 1fr; }
+.rq-card .lk-f input, .rq-card .lk-f select { min-height: 38px; width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; font-weight: 600; }
+.rq-card .lk-f:last-child { grid-column: 1 / -1; }

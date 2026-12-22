@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
     const o = await p.evaluate(() => { const pn = document.getElementById('agent-panel'); return { panel: !!pn && pn.getBoundingClientRect().width > 0, face: !!(pn && pn.querySelector('.ag-face')), ctl: !!document.getElementById('ag-ctl'), text: !!document.getElementById('ag-text') }; });
     out[vp.width + 'o'] = o;
     if (!o.panel || !o.face || !o.text) bad.push(vp.width + ' classic panel ' + JSON.stringify(o));
-    if (await p.$('#ag-write') || await p.$('#ag-hide')) bad.push(vp.width + ' standing-man buttons shown');
+    if (await p.$('#ag-hide')) /* v350: ✍️ ولا كاين حتى فالكلاسيكي */ bad.push(vp.width + ' standing-man buttons shown');
     if (vp.width === 390) await p.screenshot({ path: (process.env.SHOT || '/tmp') + '/v342-open.png' });
     await p.close();
   }

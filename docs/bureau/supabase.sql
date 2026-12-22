@@ -2478,3 +2478,24 @@ begin
 end $$;
 revoke all on function public.w777_agency_propose(text, text, text, text), public.w777_agency_decide(bigint, boolean) from public, anon;
 grant execute on function public.w777_agency_propose(text, text, text, text), public.w777_agency_decide(bigint, boolean) to authenticated;
+
+-- v350: 🎙️ Azure Speech (F0 فابور) — المفتاح والمنطقة فـ w777_secrets، والتطبيق كيعرف غير واش مربوط (w777_agent_config.azure_tts) بلا المفتاح
+alter table public.w777_agent_config add column if not exists azure_tts boolean not null default false;
+create or replace function public.w777_set_secret(n text, v text) returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not w777_is_admin() then raise exception 'forbidden'; end if;
+  if n not in ('anthropic_api_key', 'gemini_api_key', 'telegram_bot_token', 'telegram_chat_id', 'telegram_group_id', 'meta_page_token', 'azure_speech_key', 'azure_speech_region') then raise exception 'bad name'; end if;
+  if v is null or length(trim(v)) = 0 then
+    delete from w777_secrets where name = n;
+    if n = 'azure_speech_key' then update w777_agent_config set azure_tts = false where id = 1; end if;
+    return false;
+  end if;
+  if length(v) > 600 then raise exception 'too long'; end if;
+  insert into w777_secrets(name, value, updated_at) values (n, trim(v), now()) on conflict (name) do update set value = excluded.value, updated_at = now();
+  if n in ('azure_speech_key', 'azure_speech_region') then
+    update w777_agent_config set azure_tts = exists (select 1 from w777_secrets where name = 'azure_speech_key') and exists (select 1 from w777_secrets where name = 'azure_speech_region') where id = 1;
+  end if;
+  return true;
+end $$;
+revoke execute on function public.w777_set_secret(text, text) from public, anon;
+grant execute on function public.w777_set_secret(text, text) to authenticated;
