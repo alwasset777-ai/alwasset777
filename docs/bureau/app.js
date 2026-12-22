@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v353'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v354'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -5068,7 +5068,29 @@
   // (اختيار المدير بالسمع: الدارجة والفصحى بالنطق الصحيح بلا تشكيل). جلسة وحدة كتقرا الأجوبة وحدة بوحدة والصوت كيتلعب وهو كيوصل.
   // أي مشكل (الإنترنت، الضغط، الحصة، 6 ث بلا صوت) ← نفس الجملة كتمشي لصوت الجهاز فالحين، و«القارئ» كيرتاح شوية قبل ما نعاودو.
   var LR = { ws: null, st: 0, lang: '', q: [], busy: false, cur: null, stale: false, srcs: [], play: 0, off: 0, wd: 0, idle: 0, open: null, fails: 0, gen: -1 };
-  function agLiveVoice() { return !!LR && agVoiceMode() === 'live' && !LV.on && Date.now() > LR.off && !!(window.WebSocket && agAudio() && agAI() && window.W777_SYNC && window.W777_SYNC.isOn() && window.W777_SYNC.uid && window.W777_SYNC.uid()); }
+  function agLiveVoice() {
+    if (!LR || agVoiceMode() !== 'live' || LV.on || Date.now() <= LR.off || !window.WebSocket || !agAudio()) return false;
+    if (AGV.ext && (LR.tour && LR.st === 2 || lrPre(false))) return true; // 🎙️ v354: جولة المشترك (وضع العرض بلا حساب) بالرمز اللي تجاب قبل
+    return !!(agAI() && window.W777_SYNC && window.W777_SYNC.isOn() && window.W777_SYNC.uid && window.W777_SYNC.uid());
+  }
+  // 🎙️ v354: الرمز ديال الجولة (كيتجاب ملي المشترك باقي داخل لحسابو، قبل ما يدخل لوضع العرض) — مرة وحدة، صالح 50 ث للفتح
+  function lrPre(take, lang) {
+    let t = null; try { t = JSON.parse(sessionStorage.getItem('w777_tour_rt') || 'null'); } catch (e) { /* */ }
+    if (!t || !t.token || Date.now() - (+t.at || 0) > 50000) { if (t) try { sessionStorage.removeItem('w777_tour_rt'); } catch (e) { /* */ } return null; }
+    if (lang && t.lang !== lang) return null;
+    if (take) try { sessionStorage.removeItem('w777_tour_rt'); } catch (e) { /* */ }
+    return t;
+  }
+  async function lrTourToken() {
+    const Sy = window.W777_SYNC;
+    if (!(agVoiceMode() === 'live' && agVoiceOn() && tourSnd() && agAI() && Sy && Sy.isOn() && Sy.uid && Sy.uid() && window.WebSocket)) return;
+    const lang = agLang();
+    try {
+      const res = await within(Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ live_token: true, reader: true, lang, try: 0 }) }), 4000, null);
+      const j = res && res.ok ? await res.json().catch(() => null) : null;
+      if (j && j.token) sessionStorage.setItem('w777_tour_rt', JSON.stringify({ token: j.token, model: j.model, lang, at: Date.now() }));
+    } catch (e) { /* صوت الجهاز */ }
+  }
   function lrWarm() { if (agVoiceOn() && agHearing() && agLiveVoice()) lrOpen(agLang()).catch(e => { if (!LR.busy) { LR.off = Date.now() + 180000; if (/token (live|server|50\d)|ws/.test(String(e && e.message))) logErr(new Error('reader ' + e.message), 'reader', 'error'); } }); }
   function lrClose() {
     clearTimeout(LR.idle); clearTimeout(LR.wd);
@@ -5079,10 +5101,13 @@
     if (LR.open && LR.lang === lang) return LR.open;
     lrClose(); LR.lang = lang; LR.st = 1;
     const p = (async () => {
+      const pre = DB.isDemo ? lrPre(true, lang) : null; LR.tour = !!pre;
+      if (DB.isDemo && !pre) throw new Error('demo');
       for (let tryN = 0; tryN < 3; tryN++) {
-        const res = await window.W777_SYNC.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ live_token: true, reader: true, lang, try: tryN }) });
-        const j = await res.json().catch(() => ({}));
-        if (!j || !j.token) throw new Error('token ' + ((j && j.error) || res.status));
+        let j;
+        if (pre) j = Object.assign({ more: false }, pre);
+        else { const res = await window.W777_SYNC.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ live_token: true, reader: true, lang, try: tryN }) }); j = await res.json().catch(() => ({})); j._st = res.status; }
+        if (!j || !j.token) throw new Error('token ' + ((j && j.error) || j._st));
         const ok = await new Promise(done => {
           const ws = new WebSocket(LIVE_WS + '?access_token=' + encodeURIComponent(j.token));
           const t = setTimeout(() => { try { ws.close(); } catch (e) { /* */ } done(false); }, 8000);
@@ -12501,7 +12526,11 @@
     const b = $('#tour-bar'); if (b) b.remove();
   }
   function tourStart() {
-    if (!DB.isDemo) { try { localStorage.setItem('w777_demo', '1'); sessionStorage.setItem('w777_tour', '1'); } catch (e) { /* */ } location.replace(location.pathname + '#/'); setTimeout(() => location.reload(), 50); return; }
+    if (!DB.isDemo) {
+      const go = () => { try { localStorage.setItem('w777_demo', '1'); sessionStorage.setItem('w777_tour', '1'); } catch (e) { /* */ } location.replace(location.pathname + '#/'); setTimeout(() => location.reload(), 50); };
+      try { agUnlockTTS(); } catch (e) { /* */ }
+      toast('▶️ كنحضّرو الجولة…', 2500); lrTourToken().then(go, go); return; // 🎙️ v354: المشترك ← الصوت الطبيعي فالجولة
+    }
     tourStop(); tourI = 0; tourPaused = false;
     try { agUnlockTTS(); } catch (e) { /* */ }
     const bar = document.createElement('div'); bar.id = 'tour-bar'; bar.setAttribute('role', 'status');
@@ -15244,6 +15273,7 @@
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
     v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
+    v354: ['🎙️ الجولة ولات بصوت منير الطبيعي للمشتركين (الزوار بلا حساب كيبقاو بصوت التيليفون)'],
     v353: ['🎙️ صوت منير الطبيعي ولا حتى فلعبة «وصلة العقار» وفالجولة', '🔁 زر «عاود قول» تحت كل جواب ديال منير باش تسمعو مرة أخرى'], 
     v352: ['🎙️ منير ولا كيهضر بصوتو الطبيعي: الدارجة والفصحى بالنطق الصحيح (فابور)', '⚡ إلا ما خدمش الصوت (الإنترنت ولا الضغط) كيرجع بوحدو لصوت التيليفون — الاختيار فالإعدادات ← «🔊 صوت المساعد»'],
     v351: ['🧹 خانة «Azure» تحيدات من «🔗 الربط» (كانت كتطلب بطاقة بنكية)', '🇲🇦 للصوت المغربي فابور: حلّ التطبيق فـMicrosoft Edge فالحاسوب ← منير كيختار صوت «جمال» بوحدو'],
