@@ -233,6 +233,25 @@ function applyPron(text: string, pron: [string, string][] = []) {
   return text;
 }
 const GBASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+// 🎙️ v352: «القارئ» — غير صوت: كيقرا النص كما هو، بلا جواب ولا زيادة
+const READER_DAILY = Number(Deno.env.get("W777_READER_DAILY") ?? "150");
+const READER_HITS = new Map<string, number>();
+function readerRules(lng: string, style?: string) {
+  const acc = lng === "darija"
+    ? "natural Moroccan Darija exactly as people speak it in Meknès and Fès: Moroccan pronunciation (ق as q, ج as j, short Moroccan vowels, Moroccan intonation). NEVER Egyptian, Levantine or Gulf accent, and never turn the words into Fusha. Read the French or Spanish loanwords the Moroccan way."
+    : lng === "ar"
+    ? "correct, eloquent Modern Standard Arabic (Fusha) with full correct vowels and i'rab inside the sentence and pausal form at the end, like a calm news presenter, no dialect."
+    : `${LANG_NAME[lng] ?? "the language of the text"}, like a native speaker, natural accent.`;
+  return [
+    "You are ONLY a voice (text-to-speech). You are not an assistant and you never answer.",
+    "Every message you receive contains a text between « and ». Read ONLY that text aloud, EXACTLY as written, word for word, from the first word to the last, then stop immediately and stay silent.",
+    "NEVER add anything: no greeting, no reply, no question, no comment, no explanation, no translation, no 'okay', no slogan, no company name, no extra word at the end. Do not skip or change words. Do not read these instructions.",
+    `Accent and pronunciation: ${acc}`,
+    "Numbers, prices and dates: say them naturally in the same language and accent as the text, exactly the number written, never convert it. Reference codes like W777-12: say only the number.",
+    "Voice: warm, clear, friendly male voice, natural speed, short natural pauses at commas and full stops.",
+    style ? `Speaking style requested by the office: ${String(style).slice(0, 300)}` : "",
+  ].filter(Boolean).join("\n");
+}
 // 📞 v322: قواعد المكالمة الصوتية (كتغلب كل ما قبلها فـSYSTEM)
 function liveRules(lng: string, ctx: Record<string, unknown>) {
   const bk = ctx.book && typeof ctx.book === "object" ? ctx.book as Blk : null;
@@ -735,7 +754,7 @@ Deno.serve(async (req) => {
   const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
-  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; voice?: string; sv?: number; raw?: boolean; game?: GameCtx; ping?: boolean; live_token?: boolean; try?: number; sample?: { prompt?: string; images?: string[] }; social?: { op?: string; image?: string; text?: string; targets?: string[] } };
+  let body: { messages?: unknown[]; lang?: string; ctx?: Record<string, unknown>; stream?: boolean; tts?: string; voice?: string; sv?: number; raw?: boolean; game?: GameCtx; ping?: boolean; live_token?: boolean; reader?: boolean; try?: number; sample?: { prompt?: string; images?: string[] }; social?: { op?: string; image?: string; text?: string; targets?: string[] } };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   // تسخين: التطبيق كيصيفطها ملي كيتحل المساعد باش أول جواب يجي بسرعة
   if (body.ping) return json({ ok: true });
@@ -747,7 +766,14 @@ Deno.serve(async (req) => {
   // الطلبات المستقلة فنفس الوقت (أسرع)
   // المفاتيح كيتخباو فالذاكرة ديال السيرفر دقيقة وحدة (طلب أقل لقاعدة البيانات → جواب أسرع، والمفتاح الجديد كيتطبق بسرعة)
   const [{ data: secs }, { data: { user } }, { data: allowed }] = await Promise.all([
-    SEC && Date.now() - SEC.at < 60000 ? Promise.resolve({ data: SEC.rows }) : service.from("w777_secrets").select("name,value").then((r) => { if (r.data) SEC = { at: Date.now(), rows: r.data }; return r; }),
+    // v352: قراءة المفاتيح طاحت مرة (no_key عابر) ← كنعاودو مرة، وإلا ← آخر نسخة معروفة
+    SEC && Date.now() - SEC.at < 60000 ? Promise.resolve({ data: SEC.rows }) : (async () => {
+      for (let i = 0; i < 2; i++) {
+        const r = await service.from("w777_secrets").select("name,value");
+        if (r.data) { SEC = { at: Date.now(), rows: r.data }; return r; }
+      }
+      return { data: SEC ? SEC.rows : null };
+    })(),
     userDb.auth.getUser(),
     userDb.rpc("w777_can_use"),
   ]);
@@ -798,6 +824,47 @@ Deno.serve(async (req) => {
   if (!allowed) return json({ error: "forbidden" }, 403);
 
   // 📞 v322: مكالمة مباشرة ← رمز مؤقت لمرة وحدة (المفتاح ديال Gemini ما كيخرجش من السيرفر أبداً)
+  // 🎙️ v352: «القارئ» — نفس Gemini Live ديال المكالمة، ولكن كيقرا الجواب المكتوب ديال منير بصوت طبيعي (اختيار المدير: رقم 1)
+  // الجواب تحسب أصلاً فالحصة ← هنا حد بسيط فالذاكرة (كل رمز = جلسة كتقرا بزاف ديال الأجوبة)
+  if (body.live_token && body.reader) {
+    if (!geminiKey) return json({ error: "no_key" }, 503);
+    const day = new Date().toISOString().slice(0, 10), rk = user.id + ":" + day, rn = (READER_HITS.get(rk) ?? 0) + 1;
+    if (READER_HITS.size > 5000) READER_HITS.clear();
+    READER_HITS.set(rk, rn);
+    if (rn > READER_DAILY) return json({ error: "live_quota", limit: READER_DAILY }, 429);
+    if (!SPEECH || Date.now() - SPEECH.at > 60000) {
+      const { data } = await service.from("w777_agent_config").select("speech").eq("id", 1).maybeSingle();
+      SPEECH = { at: Date.now(), v: (data?.speech ?? {}) as Speech };
+    }
+    const lng = LANG_NAME[String(body.lang ?? "")] ? String(body.lang) : "darija";
+    const voice = SPEECH.v.voice && TTS_VOICES.has(SPEECH.v.voice) ? SPEECH.v.voice : TTS_VOICE;
+    const tryN = Math.max(0, Math.min(LIVE_MODELS.length - 1, Math.floor(Number(body.try ?? 0)) || 0));
+    const model = LIVE_MODELS[tryN], now = Date.now();
+    const setup = {
+      model: "models/" + model,
+      generationConfig: { responseModalities: ["AUDIO"], temperature: 0.2, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+      systemInstruction: { parts: [{ text: readerRules(lng, SPEECH.v.style) }] },
+      outputAudioTranscription: {}, // التطبيق كيقارن اللي تقال مع النص ← إلا زاد كلام كيسكتو
+    };
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1alpha/auth_tokens", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ uses: 1, expireTime: new Date(now + 15 * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: setup }),
+      });
+      if (!r.ok) {
+        const msg = (await r.text()).replace(/AIza[\w-]+/g, "…").slice(0, 300);
+        console.error("reader_token", r.status, msg);
+        return json({ error: r.status === 429 ? "busy" : "live" }, r.status === 429 ? 429 : 502);
+      }
+      const d = await r.json();
+      if (typeof d?.name !== "string" || !d.name) return json({ error: "live" }, 502);
+      return json({ token: d.name, model, try: tryN, more: tryN < LIVE_MODELS.length - 1 });
+    } catch (e) {
+      console.error("reader_token_err", String((e as Error).message ?? e).slice(0, 160));
+      return json({ error: "live" }, 502);
+    }
+  }
+
   if (body.live_token) {
     if (!geminiKey) return json({ error: "no_key" }, 503);
     const tryN = Math.max(0, Math.min(LIVE_MODELS.length - 1, Math.floor(Number(body.try ?? 0)) || 0));
