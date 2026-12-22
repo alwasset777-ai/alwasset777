@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v349'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v350'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4018,7 +4018,7 @@
     if (!Sy || !Sy.isOn()) return AG.cfg;
     try {
       const [rc, rm] = await Promise.all([
-        Sy.request('/rest/v1/w777_agent_config?id=eq.1&select=name,photo,face,ai_enabled,wa_group,tg_group,fb_group,socials,speech,updated_at').then(x => x.json()),
+        Sy.request('/rest/v1/w777_agent_config?id=eq.1&select=name,photo,face,ai_enabled,wa_group,tg_group,fb_group,socials,speech,azure_tts,updated_at').then(x => x.json()),
         Sy.request('/rest/v1/w777_agent_prefs?select=name,photo,face').then(x => (x.ok ? x.json() : null)).catch(() => null),
       ]);
       let r = Array.isArray(rc) ? rc[0] : null;
@@ -4184,7 +4184,7 @@
   const agTash = () => { const k = agTashK(); return agLang() === 'ar' && (k === 'all' || (k === 'learn' && /^#\/learn/.test(location.hash || ''))); };
   // 🗣️ v317: صوت الجهاز (ماجد…) كيغلط ملي النص بلا تشكيل ← كل جملة كتمشي «للمشكِّل» فالخادم (نموذج مخصّص بتعليمات دقيقة، 99% صحيح فالقياس) قبل ما تتقرا
   // v326: حتى منير فاللعبة (الفصحى) كيدوز من المشكِّل
-  const agSayTash = () => (AGV.ext || agLang() === 'ar') && agVoiceMode() !== 'cloud'; // اللعبة ديما بالفصحى (v265)
+  const agSayTash = () => (AGV.ext || agLang() === 'ar') && agVoiceMode() !== 'cloud' && !agAzOn(); // v350: Azure كيشكّل بوحدو // اللعبة ديما بالفصحى (v265)
   const AG_TK_KEY = 'w777_tk2', AG_TK = new Map(); // v326: tk2 = تعليمات المشكِّل الجديدة (القديم كيتنسى)
   try { localStorage.removeItem('w777_tk1'); (JSON.parse(localStorage.getItem(AG_TK_KEY) || '[]') || []).forEach(([a, b]) => AG_TK.set(a, b)); } catch (e) { /* */ }
   /* 🗣️ v326: «قاموس الكلمات المشكولة» فالجهاز — إلا المشكِّل تعطّل، الجملة ما كتتقراش بلا تشكيل:
@@ -4335,10 +4335,15 @@
   // 🔊 v309 (قرار المدير): «صوت الجهاز» الافتراضي — القياس الحي: الصوت الطبيعي المجاني 8–15 ث ومرات كيطيح ← كان كيتخلط مع صوت الجهاز
   // الصوت الطبيعي كيبقى: إلا اختارو المستعمل، ولا ما كاينش حتى صوت عربي فالجهاز
   const agVoiceMode = () => { try { return localStorage.getItem('w777_voice_mode') === 'cloud' ? 'cloud' : 'device'; } catch (e) { return 'device'; } };
+  const agVModeNow = () => { if (agAzLinked()) { try { if (localStorage.getItem('w777_voice_az') !== '0') return 'azure'; } catch (e) { return 'azure'; } } return agVoiceMode(); };
   const agDevVoiceOK = () => { if (!agTTS()) return false; try { return !!agVoice(AG_SR_LANG[agLang()] || 'ar-SA'); } catch (e) { return false; } };
-  const agCloudOK = () => !!(agAudio() && AG.cfg && AG.cfg.ai_enabled && window.W777_SYNC && window.W777_SYNC.isOn() && Date.now() > AGV.cloudOff && (agVoiceMode() === 'cloud' || !agDevVoiceOK()));
+  // 🇲🇦 v350: Azure (F0 فابور) مربوط ← الصوت المغربي الحقيقي للدارجة (جمال) + الفصحى (حامد) + 15 لغة، أقل من ثانية — الافتراضي إلا ما اختارش المستعمل «صوت الجهاز»
+  const AG_AZ_LANGS = new Set(['darija', 'ar', 'fr', 'en', 'es', 'it', 'de', 'nl', 'pt', 'da', 'ru', 'zh', 'ko', 'hi', 'ur', 'fa', 'he']);
+  const agAzLinked = () => !!(AG.cfg && AG.cfg.azure_tts);
+  const agAzOn = () => { if (!agAzLinked() || !AG_AZ_LANGS.has(agLang())) return false; try { return localStorage.getItem('w777_voice_az') !== '0'; } catch (e) { return true; } };
+  const agCloudOK = () => !!(agAudio() && AG.cfg && AG.cfg.ai_enabled && window.W777_SYNC && window.W777_SYNC.isOn() && Date.now() > AGV.cloudOff && (agAzOn() || agVoiceMode() === 'cloud' || !agDevVoiceOK()));
   // الصوت كيتخبى فالتيليفون: نفس الجملة (التحية، الأجوبة المحفوظة) كتتقرا فالحين بلا انتظار
-  const agTTSKey = txt => 'https://tts.w777.local/' + agLang() + '/' + agSpV() + '/' + encodeURIComponent(txt.slice(0, 600)); // v302: حتى 600 حرف + نسخة «ذاكرة النطق»
+  const agTTSKey = txt => 'https://tts.w777.local/' + agLang() + '/' + agSpV() + (agAzOn() ? '/az' : '') + '/' + encodeURIComponent(txt.slice(0, 600)); // v350: Azure ذاكرة منفصلة // v302: حتى 600 حرف + نسخة «ذاكرة النطق»
   async function agFetchVoice(txt) {
     let ab = null, cache = null;
     try { cache = await agTTSCache(); const hit = await cache.match(agTTSKey(txt)); if (hit) ab = await hit.arrayBuffer(); } catch (e) { /* */ }
@@ -5208,7 +5213,7 @@
         <div class="ag-wave"><span></span><span></span><span></span><span></span><span></span></div></div>
       <div class="ag-ctl" id="ag-ctl">
         ${agSR() ? `<button type="button" class="ag-talk" id="ag-talk" aria-label="🎤 ${esc(agLang() === 'darija' ? 'هضر معايا' : 'تحدّث معي')}">${agMicSvg}<b>${esc(agLang() === 'darija' ? 'هضر معايا' : agLang() === 'fr' ? 'Parlez-moi' : agLang() === 'en' ? 'Talk to me' : 'تحدّث معي')}</b></button>` : ''}
-        ${AG.man ? '<button type="button" class="ag-x ag-wr" id="ag-write" aria-pressed="false" title="✍️">✍️</button>' : ''}
+        <button type="button" class="ag-x ag-wr" id="ag-write" aria-pressed="false" title="✍️">✍️</button><!-- v350: ✍️ حتى فاللوحة الكلاسيكية (الكتابة ملي الصوت مشعول) -->
         ${agAI() && S.role ? `<button class="ag-x ag-callb" id="ag-call-btn" title="📞 مكالمة مباشرة مع منير" aria-label="📞">📞</button>` : ''}${agTTS() ? `<button class="ag-x" id="ag-voice" title="🔊">${agVoiceOn() ? '🔊' : '🔇'}</button>` : ''}<button class="ag-x" id="ag-new" title="${esc(t.fresh)}">↺</button>
         ${AG.man ? `<span class="ag-lw" title="🌐">🌐<select id="ag-lang" title="Langue">${AG_LANGS.map(x => `<option value="${x.id}" ${x.id === agLangSel() ? 'selected' : ''}>${x.l}</option>`).join('')}</select></span>` : ''}${AG.man ? `<button type="button" class="ag-x ag-hide" id="ag-hide" title="${agLang() === 'darija' ? 'خبّي منير' : 'إخفاء منير'}" aria-label="⤵">⤵</button>` : ''}</div>
       <div class="ag-callbar hidden" id="ag-callbar"><i class="lv-dot"></i><b id="lv-st"></b><small id="lv-time" dir="ltr"></small><button type="button" class="btn sm" id="lv-end">${agLang() === 'darija' ? 'سالي' : 'إنهاء'}</button></div>
@@ -5503,7 +5508,7 @@
     AG.txt = !!on;
     p.classList.toggle('ag-solo', !AG.txt); p.classList.toggle('ag-txtm', AG.txt);
     const w = $('#ag-write'), dz = agLang() === 'darija';
-    if (w) { w.setAttribute('aria-pressed', String(AG.txt)); w.textContent = AG.txt ? '🕴️' : '✍️'; w.title = AG.txt ? (dz ? 'رجع لمنير' : 'العودة إلى منير') : (dz ? 'كتب' : 'الكتابة'); w.setAttribute('aria-label', w.title); }
+    if (w) { w.setAttribute('aria-pressed', String(AG.txt)); w.textContent = AG.txt ? (AG.man ? '🕴️' : '🎙️') : '✍️'; w.title = AG.txt ? (AG.man ? (dz ? 'رجع لمنير' : 'العودة إلى منير') : (dz ? 'رجع للهضرة' : 'العودة إلى الصوت')) : (dz ? 'كتب' : 'الكتابة'); w.setAttribute('aria-label', w.title); w.hidden = !AG.man && !agSoloOK() && AG.txt; } // الكلاسيكي بلا صوت: الكتابة ديما ← بلا زر
     if (AG.txt) { const b = $('#ag-body'); if (b) b.scrollTop = b.scrollHeight; if (focus) setTimeout(() => { const ta = $('#ag-text'); if (ta) ta.focus(); }, 60); }
   }
   const agSoloOK = () => !!(agSR() && agTTS() && agVoiceOn());
@@ -5954,6 +5959,42 @@
   const agReq = r => ({ ref: r.ref, client: (r.client || {}).name, phone: (r.client || {}).phone, transaction: trxAr(r.transaction), types: (r.types || []).map(typeAr), city: r.city, districts: r.districts || [], budget_max: r.budgetMax || null, status: (RSTATUS[r.status] || {}).ar || r.status, follow_up: r.followUp || null });
   const byRef = (list, ref) => list.find(x => String(x.ref || '').toLowerCase() === String(ref || '').trim().toLowerCase());
   const agAsk = async msg => confirmBox(msg, '✓', false);
+  // 📝 v350: منير جمع الطلب من الهضرة (العملية، المدينة، الميزانية، النوع، البيوت، الاسم، الهاتف) ← فيشة «طلب جديد» معمّرة،
+  // المدير/الموظف كيشوف كلشي، كيصحح إلا بغا، و«✓ سجّل الطلب» — والتعديلات كترجع لـ a (اللي كيتسجل)
+  function agReqCard(a) {
+    const dz = agLang() === 'darija';
+    const tr = D.TRANSACTIONS.filter(t => /^(sale|rent|rent_furnished|seasonal)$/.test(t.id));
+    const row = (k, l, v, x = '') => `<label class="lk-f"><span>${l}</span><input data-rq="${k}" value="${esc(v == null ? '' : String(v))}" ${x} autocomplete="off"></label>`;
+    return new Promise(res => {
+      let done = false;
+      modal(`<h3>📝 ${dz ? 'فيشة الطلب — منير عمّرها من الهضرة' : 'بطاقة الطلب — عبّأها منير من المحادثة'}</h3>
+        <p class="muted" style="margin-top:0;font-size:13px">${dz ? 'شوف المعلومات، صحّح إلا بغيتي، ومن بعد «سجّل».' : 'راجع المعلومات وصحّحها عند الحاجة، ثم «سجّل».'}</p>
+        <div class="rq-card" style="display:grid;gap:6px">
+          ${row('client_name', '👤 الاسم', a.client_name)}
+          ${row('phone', '📞 الهاتف', a.phone, 'type="tel" inputmode="tel" dir="ltr"')}
+          <label class="lk-f"><span>🔁 العملية</span><select data-rq="transaction">${tr.map(t => `<option value="${t.id}"${t.id === (a.transaction || 'sale') ? ' selected' : ''}>${esc(t.ar)}</option>`).join('')}</select></label>
+          ${row('property_type_ar', '🏠 النوع', typeAr(a.property_type) || a.property_type || '')}
+          ${row('city', '📍 المدينة', a.city || S.settings.officeCity || '')}
+          ${row('districts', '🏘️ الأحياء', a.districts)}
+          ${row('budget_max', '💰 الميزانية القصوى (درهم)', a.budget_max ? String(Math.round(num(a.budget_max) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : '', 'inputmode="numeric" dir="ltr"')}
+          ${row('bedrooms_min', '🛏️ عدد البيوت (على الأقل)', a.bedrooms_min, 'inputmode="numeric" dir="ltr"')}
+          ${row('notes', '🗒️ ملاحظات', a.notes)}
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>إلغاء</button><button class="btn gold" id="rq-ok">✓ ${dz ? 'سجّل الطلب' : 'سجِّل الطلب'}</button></div>`,
+      (m, close) => {
+        $('#rq-ok', m).onclick = () => {
+          const g = k => { const i = $(`[data-rq="${k}"]`, m); return i ? i.value.trim() : ''; };
+          if (!g('client_name')) { toast(dz ? 'الاسم ضروري' : 'الاسم ضروري', 3000); return; }
+          a.client_name = g('client_name'); a.phone = g('phone'); a.transaction = g('transaction') || 'sale'; a.city = g('city'); a.districts = g('districts'); a.notes = g('notes');
+          const tAr = g('property_type_ar'), tId = Object.keys(TYPE).find(k => TYPE[k].ar === tAr || k === tAr);
+          a.property_type = tId || (tAr ? a.property_type : ''); if (tAr && !tId) a.notes = (a.notes ? a.notes + ' — ' : '') + 'النوع: ' + tAr;
+          a.budget_max = num(String(g('budget_max')).replace(/[^\d.]/g, '')) || null; a.bedrooms_min = num(g('bedrooms_min')) || '';
+          done = true; close(); res(true);
+        };
+        m.parentElement.addEventListener('click', e => { if (!done && (e.target === m.parentElement || e.target.closest('[data-close]'))) res(false); });
+      });
+    });
+  }
   let AG_PUBRES = null; // v291: آخر نتيجة ديال «publish_social» (للاختبار)
   const AG_TOOL_AR = { // v265: بالفصحى
     calculate: '🧮 أحسب…',
@@ -6027,7 +6068,7 @@
       case 'matches_for_request': { const r = byRef(S.reqs, a.ref); if (!r) return { error: 'not found' }; return { results: matchesForReq(r).slice(0, 10).map(x => Object.assign(agProp(x.p), { score: x.m.score })) }; }
       case 'matches_for_property': { const p = byRef(S.props, a.ref); if (!p) return { error: 'not found' }; return { results: matchesForProp(p).slice(0, 10).map(x => Object.assign(agReq(x.r), { score: x.m.score })) }; }
       case 'create_request': {
-        const ok = await agAsk(`🤖 زيد طلب جديد: ${a.client_name} — ${trxAr(a.transaction) || a.transaction}${a.city ? ' — ' + a.city : ''}${a.budget_max ? ' — ' + fmt(a.budget_max) + ' د' : ''}؟`);
+        const ok = await agReqCard(a); // 📝 v350: فيشة الطلب كاملة (قابلة للتعديل) من أجوبة الزبون ← الحفظ غير بالموافقة
         if (!ok) return { cancelled: true };
         const r = { id: uid(), createdAt: new Date().toISOString(), proposals: {}, status: 'new', priority: 'normal',
           client: { name: a.client_name, phone: a.phone || '', source: 'المساعد الذكي' }, transaction: a.transaction || 'sale',
@@ -6260,7 +6301,7 @@
           ${agMine() ? '<button class="btn sm" id="ag-my-reset">↺ رجّع الوكيل الأصلي</button>' : ''}</div>
         <p class="muted" style="font-size:12.5px;margin-bottom:0">الصورة والاسم اللي ختاريتي كيبانو غير عندك (فكل الأجهزة ديالك)، وما كيبدلو والو عند باقي المشتركين.</p></div>` : ''}
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px" id="ag-vmode-box"><b>🔊 صوت المساعد</b>
-        <span class="chips" id="ag-vmode-set">${[['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']].map(([k, l]) => `<button type="button" class="chip${agVoiceMode() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
+        <span class="chips" id="ag-vmode-set">${(agAzLinked() ? [['azure', '🇲🇦 الصوت المغربي (Azure، فالحين)']] : []).concat([['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']]).map(([k, l]) => `<button type="button" class="chip${agVModeNow() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
         <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button><a class="btn sm gold" href="#/voices">🎧 جرّب الأصوات</a>
         <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
         <details style="flex-basis:100%"><summary class="muted" style="cursor:pointer">📥 كيفاش تنزّل الصوت العربي المحسّن (فابور)</summary>
@@ -6292,6 +6333,11 @@
   const LK = [
     { id: 'claude', n: 'Claude (كلود)', bg: '#d97757', ico: '<b class="lk-t">C</b>', auto: 'claude',
       note: 'الوكيل منير خدام فابور بـGemini. Claude ذكاء أقوى ولكن **مخلص** (اختياري): إلا زدتي المفتاح، منير كيخدم بيه.' },
+    // 🇲🇦 v350: صوت منير بـAzure (F0 فابور، 500 000 حرف فالشهر، بلا اقتطاع) ← الدارجة بصوت مغربي حقيقي
+    { id: 'azure', n: 'Azure Speech (صوت منير المغربي)', bg: '#0078d4', ico: '<b class="lk-t">Az</b>', auto: 'azure',
+      sec: [['azure_speech_key', 'المفتاح (KEY 1)', 'مثلاً 1a2b3c…'], ['azure_speech_region', 'المنطقة (Location/Region)', 'westeurope', true]],
+      help: ['portal.azure.com ← «Créer une ressource» ← قلب على «Speech» ← «Créer»', 'Niveau tarifaire: «Free F0» (فابور) — Région: «West Europe»', 'من بعد «Accéder à la ressource» ← «Clés et point de terminaison» ← نسخ «KEY 1» ولصقو هنا', 'فخانة المنطقة كتب: westeurope (ولا اللي مكتوب فـ«Location/Region»)', '💾 حفظ ← «🧪 جرّب» ← تسمع منير بالدارجة بصوت جمال'],
+      note: 'بالمفتاح: منير كيهضر **الدارجة بصوت مغربي حقيقي** (جمال)، الفصحى بصوت حامد، و15 لغة أخرى — فأقل من ثانية. فابور حتى 500 000 حرف فالشهر (ملي يسالي كيرجع صوت الجهاز حتى الشهر الجاي، بلا خلاص).' },
     { id: 'whatsapp', n: 'WhatsApp', bg: '#25d366', f: [['wa', 'رقم واتساب ديال المكتب', '0600000000', 'tel'], ['@wa_group', 'رابط مجموعة واتساب', 'https://chat.whatsapp.com/…'], ['wa_channel', 'رابط قناة واتساب', 'https://whatsapp.com/channel/…']],
       note: 'واتساب ما عندوش نشر أوتوماتيكي فابور ← «مشاركة» ← «📱 نشر مباشر من التيليفون» (حتى «حالتي»).' },
     { id: 'facebook', n: 'Facebook', bg: '#0866ff', f: [['fb', 'رابط صفحة فيسبوك', 'https://www.facebook.com/…'], ['@fb_group', 'رابط مجموعة فيسبوك', 'https://www.facebook.com/groups/…']], auto: 'meta',
@@ -6423,10 +6469,10 @@
           ${(p.f || []).map(([k, l, ph, t]) => `<label class="lk-f"><span>${l}</span><input data-lkf="${k}" value="${esc(val(k))}" placeholder="${esc(ph)}" dir="ltr" ${t === 'tel' ? 'type="tel" inputmode="tel"' : ''} autocomplete="off"></label>`).join('')}
           ${p.auto && p.auto !== 'claude' ? `<div class="lk-auto" id="lk-auto-${p.id}">⏳ كنشوف النشر المباشر…</div>` : ''}
           ${p.id === 'telegram' ? autoPubBox() : ''}
-          ${(p.sec || []).map(([k, l, ph]) => `<label class="lk-f"><span>🔑 ${l}</span><input type="password" data-lks="${k}" placeholder="${esc(ph)}" dir="ltr" autocomplete="off"></label>`).join('')}
+          ${(p.sec || []).map(([k, l, ph, plain]) => `<label class="lk-f"><span>${plain ? '🌍' : '🔑'} ${l}</span><input type="${plain ? 'text' : 'password'}" data-lks="${k}" placeholder="${esc(ph)}" dir="ltr" autocomplete="off"></label>`).join('')}
           ${p.help ? `<details class="lk-help"><summary>📖 كيفاش نجيب المفتاح؟ (فابور)</summary><ol>${p.help.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` : ''}
           <p class="lk-note">${esc(p.note || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>
-          ${p.f || p.sec ? `<div class="btn-row"><button class="btn gold sm" data-lk-save="${p.id}">💾 حفظ</button>${p.sec ? `<button class="btn sm" data-lk-del="${p.id}">🗑️ مسح المفاتيح</button>` : ''}${p.auto === 'telegram' || p.auto === 'meta' ? `<button class="btn sm" data-lk-test="${p.id}">🧪 جرّب</button>` : ''}</div>` : ''}
+          ${p.f || p.sec ? `<div class="btn-row"><button class="btn gold sm" data-lk-save="${p.id}">💾 حفظ</button>${p.sec ? `<button class="btn sm" data-lk-del="${p.id}">🗑️ مسح المفاتيح</button>` : ''}${p.auto === 'telegram' || p.auto === 'meta' || p.auto === 'azure' ? `<button class="btn sm" data-lk-test="${p.id}">🧪 جرّب</button>` : ''}</div>` : ''}
         </div></details>`).join('')}</div></div>`;
   }
   function bindLinksCard() {
@@ -6439,7 +6485,10 @@
       try { st = await socialStatus(force); } catch (e) { st = null; }
       if (!card.isConnected) return;
       const put = (id, h) => { const b = $('#lk-auto-' + id, card); if (b) b.innerHTML = h; };
-      if (!st) { ['facebook', 'instagram', 'telegram'].forEach(id => put(id, '⚠️ ما قدرتش نشوف الحالة (الإنترنت؟)')); return; }
+      if (!st) { ['facebook', 'instagram', 'telegram', 'azure'].forEach(id => put(id, '⚠️ ما قدرتش نشوف الحالة (الإنترنت؟)')); return; }
+      const az = st.azure || {};
+      put('azure', az.ok ? `🟢 الصوت المغربي خدام (${esc(az.region || '')})${az.moroccan === false ? ' — ⚠️ ما لقيتش صوت جمال فهاد المنطقة' : ''}` : az.why === 'bad_key' ? '⚠️ المفتاح غالط ولا المنطقة ماشي ديالو — عاود نسخ «KEY 1» وتأكد من المنطقة' : az.why === 'no_region' ? '🟡 المفتاح محفوظ — باقي المنطقة (westeurope)' : az.why && az.why !== 'no_key' ? '⚠️ ما قدرتش نوصل لـAzure (' + esc(az.why) + ')' : '⚪ ما مربوطش — منير كيهضر بصوت الجهاز');
+      if (az.ok) { const e = $('#lk-st-azure', card); if (e) e.textContent = '🟢 مربوط'; if (!agAzLinked()) agLoadCfg(); }
       const tg = st.telegram || {}, m = st.meta || {};
       const tgg = st.telegram_group || {};
       put('telegram', (tg.ok && tgg.ok ? `👥 المجموعة «${esc(tgg.chat || '')}» مربوطة ✓<br>` : '') + (tg.ok ? `🟢 النشر المباشر خدام: البوت @${esc(tg.bot || '')} ← «${esc(tg.chat || '')}»` : tg.bot ? `🟡 البوت @${esc(tg.bot)} واجد — باقي القناة (${esc(tg.why === 'no_chat' ? 'كتبها لتحت' : tg.why || '')})` : '⚪ النشر المباشر ما مربوطش — زيد مفتاح البوت'));
@@ -6488,11 +6537,13 @@
           if (i.dataset.lks === 'telegram_chat_id' || i.dataset.lks === 'telegram_group_id') { v = v.replace(/^https?:\/\/t\.me\//i, '@'); if (!/^(@[\w]{4,}|-?\d{5,})$/.test(v)) throw new Error('القناة: كتب @اسم_القناة ولا رقم المجموعة'); }
           if (i.dataset.lks === 'telegram_bot_token' && !/^\d{6,}:[\w-]{30,}$/.test(v)) throw new Error('مفتاح البوت ماشي صحيح (بحال 123456:ABC…)');
           if (i.dataset.lks === 'meta_page_token' && !/^EA[\w]{40,}$/.test(v)) throw new Error('مفتاح Meta خاصو يبدا بـ EA…');
+          if (i.dataset.lks === 'azure_speech_key' && !/^[A-Za-z0-9]{32,100}$/.test(v)) throw new Error('مفتاح Azure ماشي صحيح (حروف وأرقام، 32 ولا أكثر — نسخ «KEY 1»)');
+          if (i.dataset.lks === 'azure_speech_region') { v = v.toLowerCase(); if (!/^[a-z0-9]{3,30}$/.test(v)) throw new Error('المنطقة: كتب بحال westeurope'); }
           await setSec(i.dataset.lks, v); i.value = '';
         }
         toast('تم الحفظ ✓');
         const st = $('#lk-st-' + p.id, card); if (st && (p.f || []).some(f => (f[0][0] === '@' ? patch[f[0].slice(1)] : socials[f[0]]))) st.textContent = '🟢 مربوط';
-        if (secs.length) paintAuto(true);
+        if (secs.length) { paintAuto(true); if (p.id === 'azure') agLoadCfg(); }
       } catch (e) { toast('تعذر: ' + e.message, 5000); }
       finally { b.disabled = false; }
     });
@@ -6503,6 +6554,22 @@
     });
     $$('[data-lk-test]', card).forEach(b => b.onclick = async () => {
       const id = b.dataset.lkTest, t = id === 'telegram' ? ['telegram'] : ['facebook'];
+      if (id === 'azure') { // 🇲🇦 v350: تجربة الصوت المغربي (بلا نشر)
+        agUnlockTTS(); await agLoadCfg();
+        if (!agAzLinked()) return toast('زيد المفتاح والمنطقة ودير «💾 حفظ» قبل', 4500);
+        try { localStorage.setItem('w777_voice_az', '1'); localStorage.setItem('w777_agent_voice', '1'); } catch (er) { /* */ }
+        b.disabled = true; const t0 = performance.now();
+        try {
+          const r = await Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tts: 'السلام عليكم، أنا منير. مرحبا بيك فمجموعة الوسيط، شنو نقدر نعاونك اليوم؟', lang: 'darija', raw: true }) });
+          if (!/audio/.test(r.headers.get('content-type') || '')) throw new Error('ما جاش الصوت');
+          const via = r.headers.get('x-tts') || '', ms = Math.round(performance.now() - t0);
+          const au = new Audio(URL.createObjectURL(await r.blob())); au.play().catch(() => {});
+          const box = $('#lk-auto-azure', card);
+          if (box) box.insertAdjacentHTML('beforeend', /^azure/.test(via) ? `<br>✅ تجربة: صوت جمال المغربي (${(ms / 1000).toFixed(1)} ث)` : `<br>⚠️ تجربة: Azure ما جاوبش — الصوت جا من Gemini (${(ms / 1000).toFixed(1)} ث). تأكد من المفتاح والمنطقة.`);
+        } catch (e) { toast('تعذر: ' + e.message, 5000); }
+        finally { b.disabled = false; }
+        return;
+      }
       if (!(await confirmBox(`🧪 ننشرو رسالة تجربة فـ${id === 'telegram' ? 'القناة ديال تيليغرام' : 'صفحة فيسبوك'} دابا؟ (تقدر تمسحها من بعد)`, 'جرّب', false))) return;
       b.disabled = true;
       try {
@@ -6602,11 +6669,11 @@
       try { localStorage.setItem('w777_tashkeel', b.dataset.tash); } catch (er) { /* */ }
       $$('#ag-tash-set [data-tash]').forEach(x => x.classList.toggle('on', x === b)); toast('تم ✓ — الفصحى المشكولة: ' + b.textContent);
     });
-    const vnm = () => { const n = $('#ag-vname'); if (!n) return; const v = agVoiceHQ(); n.textContent = agVoiceMode() === 'cloud' ? '🌐 الصوت الطبيعي ديال Gemini (كيحتاج الإنترنت، 8–15 ثانية قبل ما يبدا).' : v ? (v.hq ? '✅ الصوت المحسّن: ' + v.name : '⚠️ الصوت الحالي: ' + v.name + ' — نزّل الصوت المحسّن (الخطوات لتحت) باش يولي النطق أوضح.') : '⚠️ ما كاينش صوت عربي فهاد الجهاز — نزّلو (الخطوات لتحت)، ولا اختار «الصوت الطبيعي».'; };
+    const vnm = () => { const n = $('#ag-vname'); if (!n) return; const v = agVoiceHQ(); n.textContent = agVModeNow() === 'azure' ? '🇲🇦 Azure: الدارجة بصوت «جمال» المغربي، الفصحى بصوت «حامد»، و15 لغة أخرى — كيبدا فأقل من ثانية (فابور حتى 500 000 حرف فالشهر).' : agVoiceMode() === 'cloud' ? '🌐 الصوت الطبيعي ديال Gemini (كيحتاج الإنترنت، 8–15 ثانية قبل ما يبدا).' : v ? (v.hq ? '✅ الصوت المحسّن: ' + v.name : '⚠️ الصوت الحالي: ' + v.name + ' — نزّل الصوت المحسّن (الخطوات لتحت) باش يولي النطق أوضح.') : '⚠️ ما كاينش صوت عربي فهاد الجهاز — نزّلو (الخطوات لتحت)، ولا اختار «الصوت الطبيعي».'; };
     vnm(); try { speechSynthesis.addEventListener('voiceschanged', vnm); } catch (e) { /* */ }
     bindMyVoice();
     $$('#ag-vmode-set [data-vmode]').forEach(b => b.onclick = () => {
-      try { localStorage.setItem('w777_voice_mode', b.dataset.vmode); } catch (er) { /* */ }
+      try { if (b.dataset.vmode === 'azure') localStorage.setItem('w777_voice_az', '1'); else { localStorage.setItem('w777_voice_mode', b.dataset.vmode); if (agAzLinked()) localStorage.setItem('w777_voice_az', '0'); } } catch (er) { /* */ }
       $$('#ag-vmode-set [data-vmode]').forEach(x => x.classList.toggle('on', x === b)); vnm(); toast('تم ✓ — ' + b.textContent);
     });
     const vt = $('#ag-vtry'); if (vt) vt.onclick = () => { agUnlockTTS(); if (!agVoiceOn()) return toast('🔇 الصوت مطفي — شعّلو من 🔊 فوق منير'); AGV.ext = true; clearTimeout(vt._t); vt._t = setTimeout(() => { AGV.ext = false; }, 9000); const l0 = AG.turnLang; if (!/^(fr|en)$/.test(agLangSel())) AG.turnLang = 'ar'; agSpeak('مرحبًا، أنا منير، مساعدك في مجموعة الوسيط. مع الوسيط حلّك بسيط.'); AG.turnLang = l0; };
@@ -15019,6 +15086,7 @@
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
     v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
+    v350: ['🇲🇦 صوت منير المغربي (Azure، فابور): الدارجة بصوت «جمال» والفصحى بصوت «حامد» فأقل من ثانية — كيخدم ملي يتزاد المفتاح فـ«🔗 الربط»', '✍️ زر الكتابة فلوحة منير حتى ملي الصوت مشعول', '📝 منير كيعمّر «طلب جديد» من أجوبة الزبون، وكتشوف الفيشة وكتصححها قبل الحفظ'],
     v349: ['🇲🇦 منير كيعرف الدارجة مزيان (حتى بالحروف اللاتينية) وكيجاوب بالدارجة المغربية بلا كلمات مصرية ولا خليجية', '🗣️ الصوت أقل تقطيع: الجمل كتتقرا كاملة', '🏠 منير كيسول سؤال واحد فالمرة: المدينة، الميزانية، النوع، البيوت'],
     v347: ['🇲🇦 «مقارنة الأسعار»: ثمن المتر فكل مدن المغرب (58) من الأقرب لموقعك', '🔔 رنة التنبيه ديال الموعد: 7 رنات من الخفيفة للقوية (الضغط كيسمّعها)', '🎬 صوت الفتح الجديد: ضربة سينمائية خاصة بالمجموعة', '🎯 التطبيق ولا مركّز على الوكالات ومكاتب الخدمات العقارية والوسطاء: التسجيل (وكالة / وسيط / آخر)، والموثقون والتشطيب والمقاولات والجمعيات = اللوائح والخريطة و«🛎️ طلب خدمة»'],
     v346: ['📞 «كل الوكالات»: غير الوكالات اللي عندها رقم الهاتف (748)، ورقم الهاتف ولا ضروري ملي تزيد وكالة'],
