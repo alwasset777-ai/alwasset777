@@ -3080,3 +3080,9 @@ body.ag-man-on .to-top { left: auto; right: auto; margin-left: 0; inset-inline-s
 .rq-card { grid-template-columns: 1fr 1fr; }
 .rq-card .lk-f input, .rq-card .lk-f select { min-height: 38px; width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; font-weight: 600; }
 .rq-card .lk-f:last-child { grid-column: 1 / -1; }
+
+/* ---------- v353: 🎙️ عدّاد الصوت فـ«صحة التطبيق» + 🔁 «عاود قول» تحت أجوبة منير ---------- */
+.ah-voice { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13.5px; line-height: 1.7; }
+.ag-msg.bot > div { position: relative; }
+.ag-again { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 4px 0 0; padding: 0; border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 50%; background: var(--surface, #fff); font-size: 13px; line-height: 1; cursor: pointer; opacity: .75; vertical-align: middle; float: inline-end; }
+.ag-again:hover, .ag-again:focus-visible { opacity: 1; }
