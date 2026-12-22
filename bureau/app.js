@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v348'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v349'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -3947,6 +3947,13 @@
     pt: /\b(não|você|tenho|olá|obrigad[oa]|apartamento|casa|marcações|hoje|amanhã|procura|quais|minhas)\b/gi,
     da: /\b(jeg|ikke|har|hvilke|lejlighed|hus|aftaler|i dag|tak|hej|find|mine)\b/gi,
     ber: /\b(azul|nkki|ula|ad|ɣef|tanmmirt|wass|uxxam|mad)\b|ɣ|ɛ/gi };
+  // 🇲🇦 v349: كلمات وأشكال الدارجة الإضافية (الأفعال بـ«كن/كي/كت»، «ن…و» للجمع، «فالـ» لاصقة، «جوج»، «بيوت»…)
+  const AG_DZ2 = /(^|[\s،,.!?؟])(?:و|ف)?(جوج|بيوت|شوية|شويا|بلاصة|تيليفون|الكرا|كرا|نكري|نشري|نبيع|نشوف|نتفاهمو|نقدرو|نتلاقاو|نديرو|تقدرو|بغيتو|عافاكم|ولاد|دبا|مزيانة|غالي|رخيص|كتسوى|تسوى|فلوس|الحانوت|السمسار|الكوزينة|الصالون|الطاباقة|الطابق اللول|لول|التاني|ماعرفتش|مافهمتش|ماشي مشكل|نيت|ديالهم|ديالكم|بصح|صافي)(?=$|[\s،,.!?؟])/g;
+  const AG_DZ_RE = /(^|[\s،,.!?؟])(?:كن|كي|كت|غان|غادي ن)[\u0621-\u064A]{2,}|(^|[\s،,.!?؟])ن[\u0621-\u064A]{2,}و(?=$|[\s،,.!?؟])|(^|[\s،,.!?؟])فال[\u0621-\u064A]{2,}|(^|[\s،,.!?؟])ف(?:مكناس|فاس|الرباط|كازا|طنجة|مراكش|أكادير|حمرية|مرجان|المنزه|ويسلان|البرج)/g;
+  const agDzScore = t => { const x = ' ' + t + ' '; return (x.match(new RegExp(AG_DZ.source, 'g')) || []).length * 2 + (x.match(AG_DZ2) || []).length + (x.match(AG_DZ_RE) || []).length; };
+  // الفصحى: كلمات ما كيستعملهاش المغاربة فالدارجة
+  const AG_FU = /(^|[\s،,.!?؟])(?:و|ف)?(هل|ماذا|لماذا|أين|الآن|سوف|لقد|الذي|التي|الذين|هذا|هذه|ذلك|تلك|لدي|لدينا|لديكم|لديك|أريد|أرغب|نرغب|تريد|يمكنني|يمكنك|أستطيع|من فضلك|أود|ليس|ليست|كم عدد|جزيلا|جزيلًا|جدا|جدًا|حاليا|حاليًا|يوجد|توجد|أيضا|أيضًا|إذا|لكن|عندما|بأقل|بأكثر|تقريبا|تقريبًا|الغد|متى|كيف|كم|ما هو|ما هي|في)(?=$|[\s،,.!?؟])/g;
+  const AG_DZ_LAT = /\b(bghit|bghina|bghiti|chi|wach|fin|fen|kayn|kayna|kaynin|3afak|afak|dyal|dial|diali|dyali|mzyan|mezyan|bzaf|bezaf|chhal|ch7al|shhal|daba|nkri|nchri|nbi3|salam|labas|hamdolah|hamdoullah|wakha|safi|khoya|khouya|chqa|chqqa|dar|bit|byout|bayt|jouj|juj|kra|lkra|mlyon|mlyoun|melyoun|ghadi|nta|nti|hna|smhli|sme7li|chokran|baraka|zwina|zwin|ta7t|t7t|f|l)\b/gi;
   function agDetectLang(t) {
     t = String(t || '');
     const ar = (t.match(/[\u0600-\u06FF]/g) || []).length, la = (t.match(/[a-zA-Zàâçéèêëîïôûùüÿœ]/g) || []).length;
@@ -3958,6 +3965,8 @@
     if (sc(/[\u0900-\u097F]/g) >= 3) return 'hi';
     if (sc(/[\u0590-\u05FF]/g) >= 3) return 'he';
     if (sc(/[\u2D30-\u2D7F]/g) >= 3) return 'ber';
+    // 🇲🇦 v349: الدارجة بالحروف اللاتينية (3afak bghit chi chqa…) كانت كتتحسب إنجليزية ← الجواب بالإنجليزية
+    if (la > ar * 2 && la >= 3 && ((t.match(AG_DZ_LAT) || []).length >= 2 || /\b[a-z]*[379][a-z]+\b/i.test(t) && (t.match(AG_DZ_LAT) || []).length >= 1)) return 'darija';
     if (la > ar * 2 && la >= 3) {
       const hits = Object.entries(AG_LAT).map(([k, re]) => [k, (t.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
       if (hits[0][1] >= 2 && hits[0][1] > (hits[1] || [0, 0])[1]) return hits[0][0];
@@ -3966,7 +3975,11 @@
     if (!ar) return null;
     // الفارسية والأردية: «ی/ک» ديال الفارسية (ماشي ي/ك العربية) + حروف الأردية
     if (sc(/[\u06CC\u06A9]/g) >= 2) return sc(/[\u06D2\u0679\u0688\u0691\u06BA\u06BE]/g) >= 1 ? (/\b(وچ|تہاڈ|ساڈ|نیں|ہاں)/.test(t) ? 'pa' : 'ur') : 'fa';
-    return AG_DZ.test(' ' + t + ' ') ? 'darija' : 'ar';
+    // 🇲🇦 v349: نقط الدارجة ضد نقط الفصحى (قبل: كلمة وحدة من لائحة صغيرة، «عندي دار فالمنزه» ← فصحى)؛ التحية بوحدها ← نفس اللغة اللي قبل
+    const dz = agDzScore(t), fu = sc(AG_FU);
+    if (dz > fu) return 'darija';
+    if (fu > dz) return 'ar';
+    return null; // ما كاين حتى علامة (تحية، رقم، «عندي 80 مليون») ← كنكملو بنفس اللغة ديال المحادثة
   }
   const agTurnLang = () => { if (AG.turnLang) return AG.turnLang; try { const l = localStorage.getItem('w777_turn_lang'); return AG_LANGS.some(x => x.id === l && l !== 'auto') ? l : 'ar'; } catch (e) { return 'ar'; } };
   const agLang = () => { if (/^#\/learn/.test(location.hash || '')) return 'ar'; const l = agLangSel(); return l === 'auto' ? agTurnLang() : l; };
@@ -4242,14 +4255,17 @@
     const male = v => /male|homme|maged|tarik|hamed|naayf|majed|ماجد|rachid|thomas|daniel/i.test(v.name) && !/female/i.test(v.name);
     const fit = vs.filter(v => v.lang === tag || v.lang.replace('_', '-').startsWith(base));
     // v309: الصوت «المحسّن» (فابور فالآيفون والماك) أولاً، من بعد صوت الرجل، من بعد نفس اللهجة
-    const score = v => (AG_HQ.test(v.name) ? 8 : 0) + (male(v) ? 4 : 0) + (v.lang === tag ? 2 : 0) + (v.localService ? 1 : 0);
+    // 🇲🇦 v349: الدارجة ← الصوت المغربي (ar-MA: «Jamal/Mouna» فـEdge، فابور) قبل أي صوت آخر، وبلا الأصوات المصرية/الشامية/الخليجية إلا ما كان حتى بديل
+    const L = v => v.lang.replace('_', '-');
+    const dz = tag === 'ar-MA' ? v => (L(v) === 'ar-MA' ? 12 : /^ar-(EG|LB|SY|JO|IQ|KW|AE|QA|BH|OM|YE)/.test(L(v)) ? -3 : 0) : () => 0;
+    const score = v => (AG_HQ.test(v.name) ? 8 : 0) + (male(v) ? 4 : 0) + (L(v) === tag ? 2 : 0) + (v.localService ? 1 : 0) + dz(v);
     return fit.slice().sort((a, b) => score(b) - score(a))[0] || null;
   }
   const agVoiceHQ = () => { try { const l = agLangSel(), v = agVoice(/^(ar|darija|auto)$/.test(l) ? 'ar-MA' : AG_SR_LANG[l] || 'en-US'); return v ? { name: v.name, hq: AG_HQ.test(v.name) } : null; } catch (e) { return null; } };
   const agStage = on => { const st = $('#ag-stage'); if (st) st.classList.toggle('talk', on); };
   // نص صالح للقراية: بلا رموز ولا روابط ولا إيموجي
   function agSpeechText(src, isHtml) {
-    let txt = isHtml ? src : agFusha(src);
+    let txt = isHtml ? src : agLang() === 'darija' ? darijaFix(src) : agFusha(src); // v349: صمّام الدارجة حتى فالصوت
     if (isHtml) { const d = document.createElement('div'); d.innerHTML = src; $$('.ag-card small, .ag-stats small', d).forEach(x => x.remove()); $$('*', d).forEach(x => x.append(' ')); txt = d.textContent; }
     if (/[\u0600-\u06FF]/.test(txt)) txt = agSayAr(String(txt)); // v316: النص العربي (فصحى ولا دارجة)
     return String(txt).replace(/\*\*/g, '').replace(/[\p{Extended_Pictographic}️‍]/gu, ' ').replace(/[#*_`>|•]/g, ' ').replace(/https?:\/\/\S+/g, '').replace(/W777-0*(\d+)/g, '$1').replace(/DM-0*(\d+)/g, 'طلب $1').replace(/\s+/g, ' ').trim();
@@ -4284,15 +4300,19 @@
   function agSayFeed(delta) {
     if (!agVoiceOn() || !agHearing()) return;
     AGV.pend += delta;
+    /* 🗣️ v349: التقطيع على الجمل الكاملة فقط — قبل كانت أول قطعة 20 حرف وكنقطعو حتى فـ«:» و«؛»
+       ← كل قطعة كتولي جملة صوتية بوحدها (وقفة + النبرة كتعاود من الأول) = كلام متقطع.
+       دابا: الأولى جملة كاملة (45 حرف على الأقل)، والباقي جمل مجموعة (160–320 حرف)، والفاصلة غير إلا طالت الجملة بزاف */
     for (;;) {
-      // الجملة الأولى قصيرة (حتى الفاصلة، ولا ~70 حرف) باش الصوت يبدا بسرعة؛ الباقي جمل كاملة
       const first = !AGV.q.length && !AGV.playing && !AGV.said;
-      const min = AGV.ext ? (first ? 12 : 140) : (first ? 20 : 200); // v314: أول جملة قصيرة (الصوت كيبدا أسرع)
-      const re = /[.!?؟؛:](?=\s)|\n/g; let m, cut = -1;
+      const min = AGV.ext ? (first ? 12 : 140) : (first ? 45 : 160), max = AGV.ext ? 260 : (first ? 170 : 320);
+      const re = /[.!?؟…](?=\s)|\n/g; let m, cut = -1;
       while ((m = re.exec(AGV.pend))) { if (m.index + 1 >= min) { cut = m.index + 1; break; } }
-      // الجملة الأولى طويلة بلا نقطة: نقطعو فالفاصلة باش يبدا الصوت بلا ما نتسناو بزاف
-      if (cut < 0 && first && AGV.pend.length > 60) { const c = Math.max(AGV.pend.lastIndexOf('،', 130), AGV.pend.lastIndexOf(',', 130)); const sp = AGV.pend.lastIndexOf(' ', 120); cut = c > 40 ? c + 1 : sp > 40 ? sp : 120; }
-      if (cut < 0) { if (AGV.pend.length <= 520) break; const sp = AGV.pend.lastIndexOf(' ', 500); cut = sp > 80 ? sp : 500; }
+      if (cut < 0 && AGV.pend.length > max) {
+        const c = Math.max(AGV.pend.lastIndexOf('،', max), AGV.pend.lastIndexOf(',', max)), sp = AGV.pend.lastIndexOf(' ', max - 10);
+        cut = c > min * 0.6 ? c + 1 : sp > 40 ? sp : max;
+      }
+      if (cut < 0) break;
       agSayChunk(AGV.pend.slice(0, cut)); AGV.pend = AGV.pend.slice(cut);
     }
   }
@@ -4323,7 +4343,24 @@
     let ab = null, cache = null;
     try { cache = await agTTSCache(); const hit = await cache.match(agTTSKey(txt)); if (hit) ab = await hit.arrayBuffer(); } catch (e) { /* */ }
     if (!ab) ab = await agFetchVoiceNet(txt, cache);
-    return await new Promise((ok, ko) => { const p = AGV.ctx.decodeAudioData(ab, ok, ko); if (p && p.then) p.then(ok, ko); });
+    const buf = await new Promise((ok, ko) => { const p = AGV.ctx.decodeAudioData(ab, ok, ko); if (p && p.then) p.then(ok, ko); });
+    return agTrimSilence(buf);
+  }
+  // 🗣️ v349: الصمت فبداية وآخر كل قطعة (حتى 0.3 ث من كل جهة) كيزيد وقفة طويلة بين الجمل ← كنخليو غير 60ms قبل و150ms من بعد
+  function agTrimSilence(buf) {
+    try {
+      const d = buf.getChannelData(0), sr = buf.sampleRate, win = Math.round(sr * 0.01); let peak = 0;
+      for (let i = 0; i < d.length; i += 8) peak = Math.max(peak, Math.abs(d[i]));
+      const th = Math.max(0.004, peak * 0.03), loud = i => { let m = 0; for (let k = i; k < Math.min(d.length, i + win); k++) m = Math.max(m, Math.abs(d[k])); return m > th; };
+      let a = 0, b = d.length - win;
+      while (a < b && !loud(a)) a += win;
+      while (b > a && !loud(b)) b -= win;
+      a = Math.max(0, a - Math.round(sr * 0.06)); b = Math.min(d.length, b + win + Math.round(sr * 0.15));
+      if (b - a < sr * 0.2 || (a < sr * 0.05 && d.length - b < sr * 0.05)) return buf;
+      const out = AGV.ctx.createBuffer(buf.numberOfChannels, b - a, sr);
+      for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(a, b), c);
+      return out;
+    } catch (e) { return buf; }
   }
   async function agFetchVoiceNet(txt, cache) {
     const res = await window.W777_SYNC.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tts: txt, lang: agLang(), sv: agSpV() }) });
@@ -4361,7 +4398,7 @@
     let say = it.txt;
     if (it.tk) { say = await Promise.race([it.tk, new Promise(r => setTimeout(() => r(it.txt), Math.max(300, (it.lim || 2400) - (performance.now() - it.t0))))]); if (it.gen !== AGV.gen) return; } // v317: الجملة المشكولة
     if (agSayTash() && /[\u0621-\u064A]/.test(say)) say = agTashLocal(say); // v326: الكلمات اللي بقاو بلا تشكيل (المشكِّل تعطّل ولا تأخر) ← من القاموس
-    const tag = agLang() === 'ber' ? 'ber' : AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(say)); // v302: ذاكرة النطق حتى فصوت الجهاز
+    const tag = agLang() === 'ber' ? 'ber' : AG_TTS_TAG[agLang()] || AG_SR_LANG[agLang()] || 'ar-SA', u = new SpeechSynthesisUtterance(agPron(say)); // v349: الفصحى ← صوت ar-SA، الدارجة ← ar-MA // v302: ذاكرة النطق حتى فصوت الجهاز
     u.lang = tag; const v = agVoice(tag); if (v) u.voice = v;
     if (!v && speechSynthesis.getVoices().length) { if (/^(ar|darija)$/.test(agLang())) agVoiceTip('novoice'); /* v319: لغة بلا صوت فالجهاز (الأمازيغية…) ← الكتابة فقط */ agStage(false); AGV.playing = false; AGV.q = []; return; }
     const pf = agDevProf(); // 🎙️ v310: طريقة كلام المدير
@@ -4700,7 +4737,7 @@
       toast(ok ? 'تحفظات ذاكرة النطق ✓ — منير غادي يطبقها من دابا' : 'تعذر الحفظ — شوف الإنترنت', 4000);
     };
   }
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { agPron, agPhraseOf, agBare, agVoiceFor, vcLoad, vcSync, agSpeechAdd });
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { agPron, agPhraseOf, agBare, agVoiceFor, vcLoad, vcSync, agSpeechAdd, detectLang: agDetectLang, darijaFix: t => darijaFix(t) });
 
   // ---------- الوجه الحي: الفم كيتحل مع الصوت، العينين كيرمشو، والراس كيتحرك ----------
   // مكان الفم والعينين (نسبة من الصورة) كيحددو المدير مرة وحدة من الإعدادات.
@@ -5023,6 +5060,7 @@
   const AG_SR_LANG = { darija: 'ar-MA', ar: 'ar-MA', fr: 'fr-FR', en: 'en-US', es: 'es-ES', it: 'it-IT', de: 'de-DE', nl: 'nl-NL', pt: 'pt-PT', da: 'da-DK', ru: 'ru-RU', zh: 'zh-CN', ko: 'ko-KR', hi: 'hi-IN', ur: 'ur-PK', pa: 'pa-IN', fa: 'fa-IR', he: 'he-IL', ber: 'fr-FR' }; // v319 (الأمازيغية: ما كاينش صوت ← الفرنسية للميكروفون)
   const agMicSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   let agRec = null;
+  const AG_TTS_TAG = { ar: 'ar-SA', darija: 'ar-MA' }; // 🗣️ v349: لغة الصوت (الميكروفون كيبقى ar-MA للجوج باش يفهم المغاربة)
   function agListen(pre, btn) {
     const SR = agSR(), mic = btn || $('#ag-mic'), ta = $('#ag-text');
     if (!SR || !mic) return;
@@ -5150,7 +5188,7 @@
   window.addEventListener('hashchange', () => { if (AG.open) agSetBg(); });
   function agOpen(o) {
     o = o || {};
-    AG.open = true; AG.man = agManOn(); AG.txt = !AG.man; // v342: الكلاسيكي ← الكتابة ديما ظاهرة AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
+    AG.open = true; AG.man = agManOn(); AG.txt = !AG.man; /* v342: الكلاسيكي ← الكتابة ديما ظاهرة */ AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
     try { localStorage.removeItem('w777_man_hide'); } catch (e) { /* */ }
     if (!o.boot) agUnlockTTS(); // الفتح كيكون بضغطة: كنشعلو الصوت من دابا باش أول جملة تخرج
     if (!AG.man && !(history.state && history.state.ag)) { try { history.pushState({ ag: 1 }, ''); } catch (e) { /* */ } }
@@ -5268,7 +5306,16 @@
   const FUSHA_RE = FUSHA_FIX.map(([a, b]) => [new RegExp('(^|[' + FUSHA_B + '])([وف]?)' + a + '(?=$|[' + FUSHA_B + '])', 'g'), b]);
   const fushaFix = s => FUSHA_RE.reduce((t, [re, b]) => t.replace(re, (m, pre, w) => pre + w + b), FUSHA_SUB.reduce((t, [a, b]) => t.split(a).join(b), String(s || '')));
   const agFusha = s => agLang() === 'ar' ? fushaFix(s) : s;
+  // 🇲🇦 v349: صمّام الدارجة — كلمات مصرية/شامية/خليجية وأدوات الفصحى اللي كتفلت للجواب الدارجي ← المقابل المغربي (كلمة كاملة فقط)
+  const DARIJA_FIX = [['عايز', 'باغي'], ['عايزة', 'باغية'], ['عاوز', 'باغي'], ['دلوقتي', 'دابا'], ['كده', 'هكا'], ['كدا', 'هكا'], ['إزيك', 'لاباس عليك'], ['ازيك', 'لاباس عليك'],
+    ['ازاي', 'كيفاش'], ['إزاي', 'كيفاش'], ['أوي', 'بزاف'], ['بتاعك', 'ديالك'], ['بتاعي', 'ديالي'], ['بتاع', 'ديال'], ['هلق', 'دابا'], ['هيك', 'هكا'], ['كتير', 'بزاف'], ['منيح', 'مزيان'],
+    ['بدك', 'بغيتي'], ['بدّك', 'بغيتي'], ['بدي', 'بغيت'], ['بدّي', 'بغيت'], ['وايد', 'بزاف'], ['الحين', 'دابا'], ['شلون', 'كيفاش'], ['أبغى', 'بغيت'], ['ابغى', 'بغيت'], ['ماكو', 'ما كاينش'],
+    ['الآن', 'دابا'], ['حاليا', 'دابا'], ['حاليًا', 'دابا'], ['حالياً', 'دابا'], ['لماذا', 'علاش'], ['ماذا', 'شنو'], ['أين', 'فين'], ['كثيرًا', 'بزاف'], ['كثيرا', 'بزاف'], ['جدًا', 'بزاف'], ['جدا', 'بزاف'],
+    ['لا يوجد', 'ما كاينش'], ['يوجد', 'كاين'], ['توجد', 'كاينة'], ['لدينا', 'عندنا'], ['لديك', 'عندك'], ['لديكم', 'عندكم']];
+  const DARIJA_RE = DARIJA_FIX.map(([a, b]) => [new RegExp('(^|[' + FUSHA_B + '])([وف]?)' + a + '(?=$|[' + FUSHA_B + '])', 'g'), b]);
+  const darijaFix = s => DARIJA_RE.reduce((t, [re, b]) => t.replace(re, (m, pre, w) => pre + w + b), String(s || '')).replace(/(^|[.!؟?]\s*)هل /g, '$1واش ');
   function agMsgHtml(m) {
+    if (m.who === 'bot' && agLang() === 'darija' && m.text && !agCtParts(m.text)) return agFmt(darijaFix(String(m.text).replace(AG_HAR, '')));
     if (m.who === 'bot' && agLang() === 'ar' && m.text && !agCtParts(m.text)) return agFmt(fushaFix(agTash() ? m.text : String(m.text).replace(AG_HAR, ''))); // v316: التشكيل للصوت فقط
     const p = m.who === 'bot' && agCtParts(m.text || '');
     if (!p) return agFmt(m.text || '');
@@ -14972,6 +15019,7 @@
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
     v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
+    v349: ['🇲🇦 منير كيعرف الدارجة مزيان (حتى بالحروف اللاتينية) وكيجاوب بالدارجة المغربية بلا كلمات مصرية ولا خليجية', '🗣️ الصوت أقل تقطيع: الجمل كتتقرا كاملة', '🏠 منير كيسول سؤال واحد فالمرة: المدينة، الميزانية، النوع، البيوت'],
     v347: ['🇲🇦 «مقارنة الأسعار»: ثمن المتر فكل مدن المغرب (58) من الأقرب لموقعك', '🔔 رنة التنبيه ديال الموعد: 7 رنات من الخفيفة للقوية (الضغط كيسمّعها)', '🎬 صوت الفتح الجديد: ضربة سينمائية خاصة بالمجموعة', '🎯 التطبيق ولا مركّز على الوكالات ومكاتب الخدمات العقارية والوسطاء: التسجيل (وكالة / وسيط / آخر)، والموثقون والتشطيب والمقاولات والجمعيات = اللوائح والخريطة و«🛎️ طلب خدمة»'],
     v346: ['📞 «كل الوكالات»: غير الوكالات اللي عندها رقم الهاتف (748)، ورقم الهاتف ولا ضروري ملي تزيد وكالة'],
     v345: ['🎮 «الوسيط GAMES» رجع فبلاصتو فخانة «المجموعات» فالرئيسية'],
