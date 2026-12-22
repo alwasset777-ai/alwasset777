@@ -10,6 +10,7 @@ const MAX_BODY = 15_000_000;
 const corsFor = (req: Request) => { const o = req.headers.get("Origin") ?? ""; return { ...CORS_BASE, "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Vary": "Origin" }; };
 const CORS_BASE = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Expose-Headers": "X-TTS",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 let CLAUDE_OFF = 0; // v293: وقت رجوع Claude (من بعد «الرصيد سالا» ولا مفتاح مرفوض)
@@ -137,6 +138,7 @@ When someone needs a craftsman, a builder or a notary ("بغيت صباغ", "je 
 - You represent a serious Moroccan real-estate agency: polite, calm, trustworthy, never pushy.
 - Qualify the need ONE question per reply, in this order, skipping what the client already said: (1) buy, rent or sell? (2) which city (and district if he has one)? (3) budget (accept «مليون سنتيم»: 1 مليون = 10 000 DH)? (4) property type (apartment, house, villa, land, shop, office)? (5) number of bedrooms (for homes)? Never ask two questions in the same reply, never re-ask something already answered.
 - As soon as you know enough (at least the operation and the city or the budget), propose ONLY matching properties from the AVAILABLE PROPERTIES list (reference, district, price, area, bedrooms), at most 3, best match first. If nothing matches, say it honestly in one sentence and offer ONE next step (register his request with create_request so the agency calls him back when a property arrives, or widen the district/budget).
+- REQUEST CAPTURE (v350): when the client wants to buy or rent and you know the operation + the city + the budget or the type, and either nothing in the list fits or he wants to be called back, ask «نسجّل طلبك باش نعيطو ليك ملي يبان شي حاجة؟» (in his language). If yes, ask ONLY his name, then (next reply) his phone, then call create_request at once with EVERYTHING he said: client_name, phone, transaction, property_type, city, districts, budget_max (DH), bedrooms_min, and notes = a one-line summary of his other wishes (floor, elevator, parking, deadline…). The app shows the filled request card to the agency for confirmation; when the result is "created", tell him in one sentence that his request is registered and the agency will call him.
 - SELLERS: collect, ONE item per reply, type, city/district, area, number of rooms, asking price, then offer to register the property (create_property) or a visit with the agency. Never promise a sale price; for a value estimate use the market_price tool and say it is an approximate market reference, not an official valuation.
 - NEVER invent a property, price, area, address, availability, appointment, discount or phone number. If the data is not in the lists or a tool result, say you will check with the agency or offer to register the request.
 - Appointments: propose a visit only as a suggestion («نقدر نحجز ليك زيارة…»); a visit exists only after create_appointment returns "created". The UPCOMING APPOINTMENTS list is the agency's agenda with OTHER clients: never tell the person you are talking to that one of them is his, never mention other clients' names, and propose a different free time instead of a time already taken.
@@ -569,6 +571,53 @@ async function tts(key: string, text: string, lang = "ar", voice = TTS_VOICE, st
   throw Object.assign(new Error("tts"), { status: last });
 }
 
+// ---------- v350: 🎙️ Azure Speech (F0 فابور: 500 000 حرف فالشهر) — الدارجة بصوت مغربي حقيقي (جمال)، والفصحى بصوت حامد ----------
+// المفتاح والمنطقة فـ w777_secrets (azure_speech_key + azure_speech_region)، والمدير كيلصقهم بيدو فـ«🔗 الربط». إلا طاح ← Gemini كيبقى.
+const AZ_VOICES: Record<string, string> = {
+  darija: "ar-MA-JamalNeural", ar: "ar-SA-HamedNeural", fr: "fr-FR-HenriNeural", en: "en-US-AndrewNeural", es: "es-ES-AlvaroNeural",
+  it: "it-IT-DiegoNeural", de: "de-DE-ConradNeural", nl: "nl-NL-MaartenNeural", pt: "pt-PT-DuarteNeural", da: "da-DK-JeppeNeural",
+  ru: "ru-RU-DmitryNeural", zh: "zh-CN-YunxiNeural", ko: "ko-KR-InJoonNeural", hi: "hi-IN-AaravNeural", ur: "ur-PK-AsadNeural",
+  fa: "fa-IR-FaridNeural", he: "he-IL-AvriNeural",
+};
+const azRegion = (r?: string) => /^[a-z0-9]{3,30}$/.test(String(r ?? "").trim().toLowerCase()) ? String(r).trim().toLowerCase() : "";
+const xmlEsc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+let AZ_OFF = 0; // بعد 429 (20 طلب فالدقيقة فـF0) ولا 401/403 ← نرتاحو شوية ونخليو Gemini
+async function azureTts(key: string, region: string, text: string, lang: string) {
+  const v = AZ_VOICES[lang];
+  if (!v || !key || !region || Date.now() < AZ_OFF) throw Object.assign(new Error("az_skip"), { status: 0 });
+  const loc = v.slice(0, 5);
+  // الدارجة شوية أسرع (الكلام المغربي طبيعي)، والفصحى بإيقاع هادئ
+  const rate = lang === "darija" ? "+4%" : lang === "ar" ? "-2%" : "0%";
+  const ssml = `<speak version="1.0" xml:lang="${loc}"><voice name="${v}"><prosody rate="${rate}">${xmlEsc(text)}</prosody></voice></speak>`;
+  const t0 = Date.now();
+  const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST", signal: AbortSignal.timeout(8000),
+    headers: { "Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm", "User-Agent": "w777-agent" },
+    body: ssml,
+  });
+  if (!r.ok) {
+    if (r.status === 429) AZ_OFF = Date.now() + 20000;
+    if (r.status === 401 || r.status === 403) AZ_OFF = Date.now() + 120000;
+    console.error("azure_tts", r.status);
+    throw Object.assign(new Error("azure"), { status: r.status });
+  }
+  const out = new Uint8Array(await r.arrayBuffer());
+  if (out.length < 200) throw Object.assign(new Error("azure_empty"), { status: 502 });
+  TTS_LAST = `azure:${v}:${Date.now() - t0}`;
+  return out;
+}
+async function azureStatus(key?: string, region?: string) {
+  if (!key) return { ok: false, why: "no_key" };
+  const rg = azRegion(region);
+  if (!rg) return { ok: false, why: "no_region" };
+  try {
+    const r = await fetch(`https://${rg}.tts.speech.microsoft.com/cognitiveservices/voices/list`, { headers: { "Ocp-Apim-Subscription-Key": key }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return { ok: false, why: r.status === 401 || r.status === 403 ? "bad_key" : "http_" + r.status, region: rg };
+    const list = await r.json() as { ShortName?: string }[];
+    return { ok: true, region: rg, moroccan: list.some((x) => x.ShortName === "ar-MA-JamalNeural") };
+  } catch { return { ok: false, why: "net", region: rg }; }
+}
+
 // مساعد اللعبة: كيشرح الكلمات العقارية ويعطي الجواب (المدير سمح بإعطاء الجواب مباشرة)
 type GameCtx = { q?: string; a?: string; group?: string; solved?: boolean; name?: string };
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n);
@@ -803,13 +852,13 @@ Deno.serve(async (req) => {
     const { data: adm } = await userDb.rpc("w777_is_admin");
     if (adm !== true) return json({ error: "forbidden" }, 403);
     // المفاتيح جداد ديما (بلا ذاكرة الدقيقة) باش المفتاح اللي تسجل دابا يخدم دغيا
-    const { data: rows } = await service.from("w777_secrets").select("name,value").in("name", ["telegram_bot_token", "telegram_chat_id", "telegram_group_id", "meta_page_token"]);
+    const { data: rows } = await service.from("w777_secrets").select("name,value").in("name", ["telegram_bot_token", "telegram_chat_id", "telegram_group_id", "meta_page_token", "azure_speech_key", "azure_speech_region"]);
     const k = (n: string) => (rows ?? []).find((r: { name: string }) => r.name === n)?.value as string | undefined;
     const op = String(body.social.op ?? "status");
     if (op === "status") {
       // v304: مجموعة تيليغرام (البوت عضو/مشرف فيها) ← نشر مباشر فالمجموعة
-      const [tg, tgg, m] = await Promise.all([tgStatus(k("telegram_bot_token"), k("telegram_chat_id")), k("telegram_group_id") ? tgStatus(k("telegram_bot_token"), k("telegram_group_id")) : Promise.resolve({ ok: false, why: "no_group" }), metaCtx(k("meta_page_token"))]);
-      return json({ telegram: tg, telegram_group: tgg, meta: { ok: !!m.page, page: m.page?.name ?? "", ig: m.ig?.username ?? "", why: m.why ?? "" } });
+      const [tg, tgg, m, az] = await Promise.all([tgStatus(k("telegram_bot_token"), k("telegram_chat_id")), k("telegram_group_id") ? tgStatus(k("telegram_bot_token"), k("telegram_group_id")) : Promise.resolve({ ok: false, why: "no_group" }), metaCtx(k("meta_page_token")), azureStatus(k("azure_speech_key"), k("azure_speech_region"))]);
+      return json({ telegram: tg, telegram_group: tgg, meta: { ok: !!m.page, page: m.page?.name ?? "", ig: m.ig?.username ?? "", why: m.why ?? "" }, azure: az });
     }
     if (op !== "publish") return json({ error: "bad_op" }, 400);
     const text = String(body.social.text ?? "").slice(0, 5000);
@@ -858,10 +907,23 @@ Deno.serve(async (req) => {
   }
   // الصوت: ما كيتحسبش فالحصة ديال الرسائل
   if (typeof body.tts === "string") {
-    if (!geminiKey) return json({ error: "no_key" }, 503);
+    const azKey = sec("azure_speech_key"), azRg = azRegion(sec("azure_speech_region"));
+    if (!geminiKey && !(azKey && azRg)) return json({ error: "no_key" }, 503);
     let text = body.tts.trim().slice(0, 1200);
     if (!text) return json({ error: "empty" }, 400);
     const lng = String(body.lang ?? "ar");
+    // v350: Azure أولاً (أقل من ثانية، صوت مغربي للدارجة) — بلا «المشكِّل» (Azure كيشكّل بوحدو) وبلا تجربة صوت Gemini معيّن
+    if (azKey && azRg && AZ_VOICES[lng] && typeof body.voice !== "string" && body.engine !== "gemini") {
+      try {
+        if (!SPEECH || Date.now() - SPEECH.at > 60000) {
+          const { data } = await service.from("w777_agent_config").select("speech").eq("id", 1).maybeSingle();
+          SPEECH = { at: Date.now(), v: (data?.speech ?? {}) as Speech };
+        }
+        const audio = await azureTts(azKey, azRg, body.raw === true ? text : applyPron(text, SPEECH.v.pron), lng);
+        return new Response(audio, { headers: { ...CORS, "Content-Type": "audio/wav", "Cache-Control": "no-store", "X-TTS": TTS_LAST } });
+      } catch { /* ← Gemini */ }
+    }
+    if (!geminiKey) return json({ error: "tts", status: 0 }, 502);
     // v302: ذاكرة النطق (كتتجدد ملي التطبيق كيصيفط نسخة أحدث sv)
     if (!SPEECH || Date.now() - SPEECH.at > 60000 || Number(body.sv ?? 0) > Number(SPEECH.v.v ?? 0)) {
       const { data } = await service.from("w777_agent_config").select("speech").eq("id", 1).maybeSingle();
