@@ -837,6 +837,7 @@ Deno.serve(async (req) => {
       model: "models/" + model,
       generationConfig: { responseModalities: ["AUDIO"], temperature: 0.2, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
       systemInstruction: { parts: [{ text: readerRules(lng, SPEECH.v.style) }] },
+      outputAudioTranscription: {}, // التطبيق كيقارن اللي تقال مع النص ← إلا زاد كلام كيسكتو
     };
     try {
       const r = await fetch("https://generativelanguage.googleapis.com/v1alpha/auth_tokens", {
