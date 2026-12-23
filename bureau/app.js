@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v357'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v358'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -5257,6 +5257,10 @@
   // 🎯 v357: الجملة حسب السؤال (عقار، موعد، زبون، ثمن) — وإلا ما كانتش فالذاكرة ← الجملة العامة
   const FILL_TOPIC = [
     { re: /موعد|مواعيد|موعيد|rendez|rdv|appointment|meeting|visite|زيارة/i, t: { darija: 'واخا، نشوف ليك المواعيد.', ar: 'حسنًا، أتحقّق من المواعيد.', fr: 'Je regarde vos rendez-vous.', en: 'Let me check your appointments.' } },
+    // 🏷️ v358: مواضيع جداد (المطابقة، الإعلان، العقد) — قبل «الزبناء» و«العقارات» حيت السؤال كيقدر يكون فيه بجوج
+    { re: /مطابق|يناسب|كيناسب|تناسب|ناسب|match|correspond/i, t: { darija: 'مزيان، نشوف ليك المطابقة.', ar: 'حسنًا، أبحث لك عن المطابقات.', fr: 'Je cherche les correspondances.', en: 'Let me find the matches.' } },
+    { re: /إعلان|اعلان|ملصق|بوستر|انشر|نشر|ريلز|reels|ستوري|annonce|affiche|poster|publie|publish|story|\bads?\b|\bpub\b/i, t: { darija: 'واخا، نحضّر ليك الإعلان.', ar: 'حسنًا، أُحضّر لك الإعلان.', fr: 'Je prépare votre annonce.', en: 'Let me prepare your ad.' } },
+    { re: /عقد|عقود|كونطرا|contrat|contract|bail|lease/i, t: { darija: 'دقيقة، نحضّر ليك العقد.', ar: 'لحظة، أُحضّر لك العقد.', fr: 'Un instant, je prépare le contrat.', en: 'One moment, preparing the contract.' } },
     { re: /زبون|زبناء|زبائن|كليان|طلب|طلبات|client|demande|customer|lead/i, t: { darija: 'مزيان، نشوف ليك الزبناء.', ar: 'حسنًا، أراجع الزبائن.', fr: 'Je regarde vos clients.', en: 'Let me check your clients.' } },
     { re: /شحال|ثمن|تمن|سعر|قرض|كريدي|حساب|نسبة|prix|crédit|credit|price|loan|combien|how much/i, t: { darija: 'دقيقة، نحسب ليك.', ar: 'لحظة، أحسب لك.', fr: 'Un instant, je calcule.', en: 'One moment, let me work it out.' } },
     { re: /شقة|شقق|دار|ديور|فيلا|بقعة|أرض|ارض|محل|عقار|كراء|للكرا|للبيع|apparte|villa|maison|terrain|bien|location|flat|apartment|house|property|rent/i, t: { darija: 'مزيان، نقلب ليك فالعقارات.', ar: 'حسنًا، أبحث لك في العقارات.', fr: 'Je cherche dans les biens.', en: 'Let me search the properties.' } }];
@@ -5372,7 +5376,7 @@
       toast('تم ✓ — منير غادي يجاوب بصوت التيليفون');
     }), 1500);
   }
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { fill: () => ({ n: FILL.n || 0, i: FILL.i, last: FILL.last || '', greet: FILL.greet || 0 }), fillReset: () => { FILL.at = 0; FILL.n = 0; FILL.prep = {}; }, fillT: FILL_T, fillTopic: FILL_TOPIC.map(o => o.t), fillList, fillAll: L => fillGreetTexts(L).concat(fillList(L), FILL_TOPIC.map(o => o.t[L]).filter(Boolean)) });
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { fill: () => ({ n: FILL.n || 0, i: FILL.i, last: FILL.last || '', greet: FILL.greet || 0 }), fillReset: () => { FILL.at = 0; FILL.n = 0; FILL.prep = {}; }, fillT: FILL_T, fillTopic: FILL_TOPIC.map(o => o.t), fillList, fillTopicOf: (q, L) => fillTopic(q, L), fillAll: L => fillGreetTexts(L).concat(fillList(L), FILL_TOPIC.map(o => o.t[L]).filter(Boolean)) });
   // ---------- 📊 v353: عدّاد الصوت الطبيعي (واش المجاني كافي؟) ----------
   // كل جواب كيتحسب مرة: ✅ تقال بالصوت الطبيعي، ولا ↩️ رجع لصوت الجهاز (و⏳ شحال منهم بسبب الضغط/الحصة). بلا نص ولا اسم ← w777_voice_hit كل 5 دقايق.
   const VS = { ok: 0, fb: 0, busy: 0, okG: -1, fbG: -1 };
@@ -15444,6 +15448,7 @@
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
     v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
+    v358: ['🏷️ منير كيقول «لحظة» حتى للمطابقة («نشوف ليك المطابقة…»)، الإعلان («نحضّر ليك الإعلان…») والعقد («نحضّر ليك العقد…»)'],
     v357: ['🎯 منير كيقول «لحظة» حسب السؤال: «نقلب ليك فالعقارات…»، «نشوف ليك المواعيد…»', '✍️ تقدر تكتب الجمل ديالك فالإعدادات ← «🔊 صوت المساعد» ← «💬 جمل لحظة»', '👋 التحية بصوت منير الطبيعي فالحين'],
     v356: ['💬 منير كيقول «لحظة…» بصوتو ملي كيفكر، باش تعرف بلي سمعك', '⚡ الإنترنت بطيء؟ منير كيقترح عليك صوت التيليفون (أسرع)'],
     v355: ['⚡ منير ولا كيجاوب بالصوت بسرعة: ما بقاش كيتسنى ملي الصوت الطبيعي كيتعطّل — كيرجع لصوت التيليفون فالحين'],
