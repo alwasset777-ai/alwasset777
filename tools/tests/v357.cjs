@@ -96,7 +96,7 @@ const ANS = 'كاين عندنا شقة زوينة فحمرية بجوج بيو�
   await p.evaluate(() => { localStorage.w777_voice_mode = 'device'; window.W777_TEST.fillReset(); window.__utt = []; });
   await send('بغيت شقة للكراء فحمرية'); await p.waitForTimeout(5000);
   out.dev = await p.evaluate(() => window.__utt.map(u => u.text));
-  if (out.dev[0] !== D.t[3]) bad.push('device topic filler: ' + JSON.stringify(out.dev));
+  if (out.dev[0] !== D.t[D.t.length - 1]) bad.push('device topic filler: ' + JSON.stringify(out.dev));
   console.log(JSON.stringify({ bad, out, errs }, null, 1)); if (!bad.length && !errs.length) console.log('OK v357');
   await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();
