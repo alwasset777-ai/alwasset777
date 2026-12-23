@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v360'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v361'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -2669,6 +2669,7 @@
       await loadAll();
       toast(isNew ? 'تمت إضافة العقار ' + obj.ref + ' ✓' : 'تم حفظ التعديلات ✓');
       setTimeout(() => autoPublish(obj), 1500); // 🤖 v306
+      setTimeout(() => propSayPrep(obj), 2500); // 🏠 v361: منير كيحضّر تقديم العقار بصوتو
       const n = matchesForProp(obj).length;
       if (n) setTimeout(() => toast('🎯 ' + n + ' طلب مطابق لهذا العقار!', 3200), 900);
       location.hash = '#/property/' + obj.id;
@@ -2755,6 +2756,7 @@
       <div class="pd-actions no-print${p.pub ? ' is-pub' : ''}">
         <div class="pd-main">
           <button class="btn gold" id="p-pres">📺 عرض للزبون</button>
+          ${p.status === 'available' ? '<button class="btn" id="p-say" title="منير كيقدّم هاد العقار بصوتو">🔊 منير يقدّمو</button>' : ''}
           <button class="btn" id="p-share">${ic('share', 18)} مشاركة</button>
           <a class="btn primary" href="#/property/${p.id}/edit">${ic('edit', 18)} تعديل</a>
         </div>
@@ -2867,6 +2869,7 @@
     $('#p-fav').onclick = async () => { p.fav = !p.fav; await DB.saveRec('properties', p); toast(p.fav ? 'أضيف للمفضلة ★' : 'أزيل من المفضلة'); viewProp(id); };
     $('#p-share').onclick = () => shareProperty(p);
     $('#p-pres').onclick = () => presentProp(p);
+    const psb = $('#p-say'); if (psb) psb.onclick = () => { const L = propSayL(); vmSay(L, propSay(p, L)).then(how => { if (how === 'say') propSayPrep(p); }); }; // 🏠 v361
     bindPropOffice(p, () => { const y = window.scrollY; viewProp(p.id).then(() => window.scrollTo(0, y)); });
     $('#p-poster').onclick = () => posterModal(p);
     const pc = $('#p-cat'); if (pc) pc.onclick = () => toggleCatalog(p, () => viewProp(p.id));
@@ -4336,6 +4339,9 @@
     if (!txt || /^[\d\s.,:-]*$/.test(txt) || AGV.said > 1400) return;
     AGV.said += txt.replace(AG_HAR, '').length; // v316: التشكيل ما كيتحسبش
     const gen = AGV.gen;
+    // 🔁 v361: الجمل ديال هاد الجواب كتتسجّل مع الرسالة ← «عاود قول» من الذاكرة
+    const lm = AG.view[AG.view.length - 1];
+    if (lm && lm.who === 'bot' && !lm.html && !lm.vlSay && (lm.sg === undefined || lm.sg === gen) && !AGV.ext) { lm.sg = gen; lm.sayL = agLang(); (lm.say = lm.say || []).push(txt); }
     if (AGV.noLive !== gen && agLiveVoice()) { lrSay(txt, gen); return; } // 🎙️ v352: منير كيهضر بصوتو (Gemini Live)
     if (LR && agVoiceMode() === 'live' && Date.now() <= LR.off) vsHit('fb', gen, 'rest'); // 📊 v353: «القارئ» كيرتاح ← صوت الجهاز
     agSayDev(txt, gen);
@@ -5418,7 +5424,9 @@
   if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { vs: () => Object.assign({}, VS), vsFlush });
   // 🔁 v353: «عاود قول» — نفس الجواب بالصوت (حتى إلا كان الصوت مطفي)
   function agSayAgain(m) {
-    if (!m) return; agUnlockTTS(); AGV.force = true;
+    if (!m) return; agUnlockTTS();
+    if (m.say && !m.vlSay && agVoiceMode() === 'live') { vmReplay(m).then(ok => { if (!ok) { AGV.force = true; try { agSpeak(m.text || ''); } finally { AGV.force = false; } } }); return; } // 🔁 v361
+    AGV.force = true;
     try { if (m.vlSay) vlSpeak([[agLang(), m.vlSay]]); else if (m.text) agSpeak(m.text); else agSpeak(m.html || '', true); } finally { AGV.force = false; }
   }
   // ---------- الصورة 3D: كتميل مع الصبع/الفأرة ----------
@@ -6147,7 +6155,7 @@
     const bufs = await Promise.all(parts.map(([l, t]) => vlibBuf(l, t)));
     if (gen !== AGV.gen) return true;
     const c = agAudio();
-    if (!c || bufs.some(b => !b)) { parts.forEach(([l, t], i) => { if (!bufs[i]) vlQueue(l, t); }); return false; }
+    if (!c || bufs.some(b => !b)) { parts.forEach(([l, t], i) => { if (!bufs[i]) { if (VL.keys && VL.keys.has(VL.V.key(l, t))) vlQueue(l, t); else vmPrep(l, t); } }); return false; } // v361: ماشي من المكتبة (تقديم العقار…) ← بالصوت الطبيعي (Live)
     if (c.state !== 'running') { try { await Promise.race([c.resume(), vlSleep(400)]); } catch (e) { /* */ } }
     if (gen !== AGV.gen) return true;
     if (c.state !== 'running') return false;
@@ -6290,7 +6298,8 @@
     }
     if (r.type === 'props') {
       const ps = r.ps.slice(0, 6), more = r.ps.length > 6 ? `<a class="ag-more" href="#/properties?q=${encodeURIComponent(r.q)}">${esc(lx().more)} (${r.ps.length}) ←</a>` : '';
-      vlReply(`<div class="vl-props"><b>🏠 ${r.ps.length} ${L === 'ar' ? 'عقار مناسب' : 'عقار كيناسب'}</b>${ps.map(lxCard).join('')}${more}</div>`, vlPh('props'), [[L, vlPh('props')]]); return true;
+      const ps0 = propSay(ps[0], L); // 🏠 v361: كيقدّم أول عقار (من الذاكرة إلا تسجّل)
+      vlReply(`<div class="vl-props"><b>🏠 ${r.ps.length} ${L === 'ar' ? 'عقار مناسب' : 'عقار كيناسب'}</b>${ps.map(lxCard).join('')}${more}</div>`, vlPh('props') + ' ' + ps0, [[L, vlPh('props')], [L, ps0]]); return true;
     }
     if (r.type === 'entry') {
       const e = r.e, EL = vlLang(e), say = e.say[EL] || e.say.darija, cl = vlClose(EL);
@@ -6354,9 +6363,10 @@
     if (!VL.V) { vlibLoad().catch(() => {}); return null; }
     if (!txt || typeof caches === 'undefined') return null;
     const b = await within(vlibBuf(lang, txt), 600, null);
-    if (b) { const h = VL.V.key(lang, txt), ix = vmIdx(); if (ix[h]) { ix[h] = Date.now(); vmPut(ix); } }
+    if (b) { const h = VL.V.key(lang, txt), ix = vmIdx(); if (ix[h]) { ix[h] = typeof ix[h] === 'object' ? Object.assign(ix[h], { t: Date.now() }) : Date.now(); vmPut(ix); } }
     return b;
   }
+  const vmT = v => (v && typeof v === 'object' ? +v.t : +v) || 0; // v361: القيمة ولات {t, x: النص، l: اللغة} (القديمة رقم)
   const vmLen = t => [...String(t || '').replace(/[\u064B-\u0652\u0670]/g, '')].length;
   const vmLetters = t => String(t || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/[^\p{L}]/gu, '');
   // واش الصوت مطابق للنص؟ (الدارجة كتتكتب بزاف ديال الطرق ← ما كنطلبوش نفس الحروف، غير بلا زيادة وبطول معقول)
@@ -6382,8 +6392,8 @@
       await (await caches.open('w777-vlib')).put('vl/' + k, new Response(adpEnc(f, sr), { headers: { 'Content-Type': 'application/octet-stream' } }));
       VL.mem.delete(k);
       if (!lib && !(VL.keys && VL.keys.has(h))) {
-        const ix = vmIdx(); ix[h] = Date.now(); const ks = Object.keys(ix);
-        if (ks.length > VM_MAX) { const old = ks.sort((a, b) => ix[a] - ix[b]).slice(0, ks.length - VM_MAX), cache = await caches.open('w777-vlib'); for (const x of old) { delete ix[x]; cache.delete('vl/' + vlVoice() + '/' + x).catch(() => {}); } }
+        const ix = vmIdx(); ix[h] = { t: Date.now(), x: String(c.txt).slice(0, 220), l: c.lang }; const ks = Object.keys(ix);
+        if (ks.length > VM_MAX) { const old = ks.sort((a, b) => vmT(ix[a]) - vmT(ix[b])).slice(0, ks.length - VM_MAX), cache = await caches.open('w777-vlib'); for (const x of old) { delete ix[x]; cache.delete('vl/' + vlVoice() + '/' + x).catch(() => {}); } }
         vmPut(ix);
       }
       VL.saved = (VL.saved || 0) + 1;
@@ -6431,14 +6441,14 @@
     if (sc.turnComplete || sc.interrupted) c.done(!!sc.turnComplete);
   }
   // جملة وحدة ← true إلا تحفظات
-  async function vrRecord(lang, text) {
+  async function vrRecord(lang, text, lib = true) {
     try { await vrOpen(lang); } catch (e) { if (e && e.quota) VL.quota = Date.now(); return false; }
     if (!VR.ws) return false;
     const txt = VL.V.clean(text), n = vmLen(txt);
     return new Promise(res => {
       const c = { txt: text, lang, pcm: [], sec: 0, said: '', over: false, rate: 24000, cap: 1.2 + n * 0.12 };
       const to = setTimeout(() => { vrClose(); }, 7000 + n * 160); // النموذج بقا كيهضر ← الجلسة كتتسدّ (الجاية جديدة)
-      c.done = async ok => { if (c.fin) return; c.fin = 1; clearTimeout(to); if (VR.cur === c) VR.cur = null; res(ok && !c.over ? await vmSave(c, true) : false); };
+      c.done = async ok => { if (c.fin) return; c.fin = 1; clearTimeout(to); if (VR.cur === c) VR.cur = null; res(ok && !c.over ? await vmSave(c, lib) : false); };
       VR.cur = c;
       try { VR.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: rdWrap(lang, txt) }] }], turnComplete: true } })); } catch (e) { c.done(false); }
     });
@@ -6446,7 +6456,84 @@
   // منير خدام ولا اللوحة فيها «القارئ» محلول ← التسجيل كيتسنى (ما نحلّوش جوج جلسات فنفس الوقت)
   const vrBusy = () => AG.busy || AGV.playing || LR.busy || LV.on || document.hidden || (AG.open && LR.st === 2);
   const vlLive = () => agVoiceMode() === 'live' && !!window.WebSocket && !!agAudio();
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { vlib: () => vlibLoad().then(() => ({ ents: VL.ents.length, keys: VL.keys.size, n: VL.n, warm: VL.warm, tour: VL.tour && VL.tour.i })), vlRoute: t => { const r = vlibRoute(t); return r && { type: r.type, id: r.e && r.e.id, n: r.ps ? r.ps.length : r.top ? r.top.length : 0, top: r.top && r.top.map(x => x.id) }; }, adpRound: () => { const f = new Float32Array(2400).map((_, i) => Math.sin(i / 8) * 0.5), d = adpDec(adpEnc(f, 24000)); let e = 0; for (let i = 200; i < f.length; i++) e = Math.max(e, Math.abs(f[i] - d.f[i])); return { n: d.f.length, sr: d.sr, err: e }; }, vlKey: (l, t) => VL.V.key(l, t), vmCount: () => Object.keys(vmIdx()).length, vmHits: () => LR.mem || 0, vlWarm: f => vlibWarm(f), vlStop: () => { VL.stop = 1; vrClose(); }, vlState: () => ({ warm: VL.warm, err: VL.err, saved: VL.saved || 0 }) });
+  /* ---------- 🏠 v361: منير كيقدّم كل عقار بصوتو — الجملة كتتسجّل مسبقاً (Live) ملي كتسجّل العقار ← كيقولها فالحين ---------- */
+  function propSay(p, L) {
+    if (!p) return '';
+    const ar = L === 'ar', t = typeAr(p.type) || '', tr = trxShort(p.transaction) || '', loc = [p.district, p.city].filter(Boolean).join(ar ? '، ' : ' ف');
+    const area = Math.round(mktArea(p) || 0), beds = num((p.specs || {}).bedrooms) || 0, price = num(p.priceMax) || num(p.priceMin) || 0, u = p.priceUnit || 'درهم';
+    const fmt = v => String(fmtRaw ? fmtRaw(v) : v).replace(/[\u2066-\u2069]/g, ''); // بلا علامات الاتجاه (الصوت)
+    const bd = ar ? (beds === 1 ? 'غرفة واحدة' : beds === 2 ? 'غرفتان' : beds + ' غرف') : (beds === 1 ? 'بيت وحدة' : beds === 2 ? 'جوج بيوت' : beds + ' بيوت');
+    if (ar) return [`لدينا ${t} ${tr}${loc ? ' في ' + loc : ''}.`, area ? `المساحة ${area} متر مربع${beds ? '، وفيها ' + bd : ''}.` : beds ? `فيها ${bd}.` : '', price ? `السعر ${fmt(price)} ${u}.` : 'السعر عند الطلب.', 'يسعدني أن أحدد لك موعدًا للزيارة.'].filter(Boolean).join(' ');
+    return [`عندنا ${t} ${tr}${loc ? ' ف' + loc : ''}.`, area ? `المساحة ${area} متر مربع${beds ? '، فيها ' + bd : ''}.` : beds ? `فيها ${bd}.` : '', price ? `والثمن ${fmt(price)} ${u}.` : 'والثمن عند الطلب.', 'إلا عجبك، نحددو ليك موعد للزيارة.'].filter(Boolean).join(' ');
+  }
+  const propSayL = () => vlLangOK() ? agLang() : 'darija';
+  const VMQ = { q: [], run: 0 };
+  // كتتسجّل فالخلفية ملي يكون منير فاضي (نفس «القارئ»، فابور)؛ ما كاينش صوت طبيعي ← والو
+  function vmPrep(lang, text) {
+    const Sy = window.W777_SYNC;
+    if (!text || !vlLive() || !agAI() || !Sy || !Sy.isOn() || DB.isDemo || !agVoiceOn()) return;
+    if (location.hostname === 'localhost' && localStorage.getItem('w777_vl_warm') !== '1') return;
+    if (!VMQ.q.some(x => x[1] === text)) VMQ.q.push([lang, text]);
+    if (VMQ.run) return; VMQ.run = 1;
+    (async () => {
+      try {
+        await vlibLoad();
+        let fails = 0;
+        while (VMQ.q.length && fails < 3) {
+          if (VL.warm === 1) { await vlSleep(5000); continue; } // المكتبة كتتسجّل ← نتسناو باش ما يكونوش جوج جلسات
+          let w = 0; while (vrBusy()) { if (++w === 5) vrClose(); await vlSleep(3000); }
+          const [l, t] = VMQ.q[0];
+          if (await vmBuf(l, t)) { VMQ.q.shift(); continue; }
+          const ok = await vrRecord(l, t, false);
+          if (ok) { VMQ.q.shift(); fails = 0; } else { fails++; if (VL.quota) break; await vlSleep(4000); }
+        }
+      } catch (e) { /* */ }
+      vrClose(); VMQ.run = 0;
+    })();
+  }
+  const propSayPrep = p => { if (p && p.status === 'available' && !p.pub) vmPrep(propSayL(), propSay(p, propSayL())); };
+  // الجملة كاملة من الذاكرة ← فالحين؛ وإلا ← الصوت العادي (والجمل كتتحفظ وهو كيهضر)
+  async function vmSay(L, text) {
+    agUnlockTTS(); AGV.force = true;
+    try {
+      if (agVoiceMode() === 'live') { await vlibLoad().catch(() => {}); const b = await vmBuf(L, text); if (b) { agSayStart(); const c = agAudio(); if (c && c.state !== 'running') { try { await Promise.race([c.resume(), vlSleep(400)]); } catch (e) { /* */ } } lrPlayBuf(b); LR.mem = (LR.mem || 0) + 1; return 'mem'; } }
+      agSpeak(text); return 'say';
+    } finally { AGV.force = false; }
+  }
+  // 🔁 v361: «عاود قول» من الذاكرة (حتى بلا إنترنت) — الجمل اللي تقالت فهاد الجواب كاملين محفوظين ← كيتلعبو؛ وإلا ← الطريق العادي
+  async function vmReplay(m) {
+    if (!m || !m.say || !m.say.length || agVoiceMode() !== 'live' || typeof caches === 'undefined') return false;
+    try { await vlibLoad(); } catch (e) { return false; }
+    const L = m.sayL || agLang(), bufs = await Promise.all(m.say.map(t => vmBuf(L, t)));
+    if (bufs.some(b => !b)) return false;
+    agSayStart(); const c = agAudio(); if (!c) return false;
+    if (c.state !== 'running') { try { await Promise.race([c.resume(), vlSleep(400)]); } catch (e) { /* */ } }
+    bufs.forEach(b => lrPlayBuf(b)); LR.mem = (LR.mem || 0) + bufs.length;
+    return true;
+  }
+  // 🧠 v361: لائحة الجمل اللي حفظ منير (الإعدادات): سمع ولا مسح
+  function vmListHtml() {
+    const ix = vmIdx(), ks = Object.keys(ix).filter(h => ix[h] && typeof ix[h] === 'object' && ix[h].x).sort((a, b) => vmT(ix[b]) - vmT(ix[a]));
+    if (!ks.length) return '<p class="muted">ما زال منير ما حفظ حتى جملة. هضر معاه بـ«🎙️ صوت منير الطبيعي» والجمل كتتحفظ بوحدها.</p>';
+    return `<div class="vm-list">${ks.slice(0, 40).map(h => `<div class="vm-row" data-vmh="${h}"><span class="vm-tx">${esc(ix[h].x)}</span><button type="button" class="btn sm" data-vmplay="${h}" title="سمع">▶️</button><button type="button" class="btn sm" data-vmdel="${h}" title="مسح">✕</button></div>`).join('')}</div>${ks.length > 40 ? `<p class="muted">+ ${ks.length - 40} جملة أخرى (الأقدم)</p>` : ''}<button type="button" class="btn sm" id="vm-clear">🗑️ مسح الذاكرة كاملة</button>`;
+  }
+  async function vmDel(hs) {
+    const ix = vmIdx(), cache = typeof caches !== 'undefined' ? await caches.open('w777-vlib') : null;
+    for (const h of hs) { delete ix[h]; VL.mem.delete(vlVoice() + '/' + h); if (cache) await cache.delete('vl/' + vlVoice() + '/' + h).catch(() => {}); }
+    vmPut(ix);
+  }
+  function bindVmBox() {
+    const box = $('#vm-box'); if (!box) return;
+    const draw = () => { const l = $('#vm-list'); if (!l || !box.isConnected) return; l.innerHTML = vmListHtml(); const n = $('#vm-n'); if (n) n.textContent = Object.keys(vmIdx()).length; };
+    box.addEventListener('toggle', () => { if (box.open) draw(); });
+    box.addEventListener('click', async e => {
+      const pl = e.target.closest('[data-vmplay]'), dl = e.target.closest('[data-vmdel]');
+      if (pl) { const v = vmIdx()[pl.dataset.vmplay]; if (v && v.x) vmSay(v.l || agLang(), v.x); }
+      if (dl) { await vmDel([dl.dataset.vmdel]); draw(); vlStat(); toast('✓ تمسحات'); }
+      if (e.target.id === 'vm-clear' && confirm('نمسحو كاع الجمل اللي حفظ منير من كلامو؟ (المكتبة ديال التطبيق كتبقى)')) { await vmDel(Object.keys(vmIdx())); draw(); vlStat(); toast('✓ الذاكرة تمسحات'); }
+    });
+  }
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { vlib: () => vlibLoad().then(() => ({ ents: VL.ents.length, keys: VL.keys.size, n: VL.n, warm: VL.warm, tour: VL.tour && VL.tour.i })), vlRoute: t => { const r = vlibRoute(t); return r && { type: r.type, id: r.e && r.e.id, n: r.ps ? r.ps.length : r.top ? r.top.length : 0, top: r.top && r.top.map(x => x.id) }; }, adpRound: () => { const f = new Float32Array(2400).map((_, i) => Math.sin(i / 8) * 0.5), d = adpDec(adpEnc(f, 24000)); let e = 0; for (let i = 200; i < f.length; i++) e = Math.max(e, Math.abs(f[i] - d.f[i])); return { n: d.f.length, sr: d.sr, err: e }; }, vlKey: (l, t) => VL.V.key(l, t), vmCount: () => Object.keys(vmIdx()).length, vmHits: () => LR.mem || 0, vlWarm: f => vlibWarm(f), vlStop: () => { VL.stop = 1; vrClose(); }, vlState: () => ({ warm: VL.warm, err: VL.err, saved: VL.saved || 0 }), propSay: (id, L) => propSay(S.props.find(p => p.id === id), L || 'darija'), propPrep: id => propSayPrep(S.props.find(p => p.id === id)), vmQ: () => VMQ.q.length, vmIdx: () => vmIdx() });
   async function agSend(text, att) {
     if (agLangSel() === 'auto') { const dl = agDetectLang(text); if (dl) { if (dl !== agTurnLang() && AG.history.length && !AG.busy) AG.history = []; AG.turnLang = dl; try { localStorage.setItem('w777_turn_lang', dl); } catch (e) { /* */ } } } // v314: بدّل اللغة ← المحادثة كتبدا من جديد باش ما يرجعش للغة القديمة
     const Sy = window.W777_SYNC, t = agT();
@@ -6948,6 +7035,7 @@
         }
         await DB.saveRec('properties', o); await rememberDistricts(o.city, [o.district]); await loadAll();
         setTimeout(() => autoPublish(o), 1500); // 🤖 v306
+        setTimeout(() => propSayPrep(o), 2500); // 🏠 v361
         if (hint) AG.view.push({ who: 'bot', html: agPriceCard(o, hint) });
         const mt = matchesForProp(o), top = mt.slice(0, 5);
         if (top.length) AG.view.push({ who: 'bot', html: agMatchCard(o, mt) });
@@ -7092,6 +7180,7 @@
         <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button><a class="btn sm gold" href="#/voices">🎧 جرّب الأصوات</a>
         <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
         <small class="muted" style="flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="vl-stat">📚 مكتبة منير الصوتية…</span>${window.W777_SYNC && window.W777_SYNC.isOn() ? '<button type="button" class="btn sm" id="vl-go">⬇️ سجّل المكتبة دابا</button>' : ''}</small>
+        <details id="vm-box" class="vm-box" style="flex-basis:100%"><summary>🧠 الجمل اللي حفظ منير من كلامو (<span id="vm-n">${Object.keys(vmIdx()).length}</span>) — سمع ولا مسح</summary><div id="vm-list"></div></details>
         <details style="flex-basis:100%" id="ag-fill"><summary style="cursor:pointer"><b>💬 جمل «لحظة…»</b> <span class="muted" style="font-size:12.5px">— شنو كيقول منير ملي كيفكر</span></summary>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
             <select id="ag-fill-lang" class="input" style="width:auto">${[['darija', 'الدارجة'], ['ar', 'الفصحى'], ['fr', 'Français'], ['en', 'English']].map(([k, l]) => `<option value="${k}"${(agLang() === k) ? ' selected' : ''}>${l}</option>`).join('')}</select>
@@ -7469,7 +7558,7 @@
       try { if (b.dataset.vmode === 'azure') localStorage.setItem('w777_voice_az', '1'); else { localStorage.setItem('w777_voice_mode', b.dataset.vmode); if (agAzLinked()) localStorage.setItem('w777_voice_az', '0'); } } catch (er) { /* */ }
       $$('#ag-vmode-set [data-vmode]').forEach(x => x.classList.toggle('on', x === b)); vnm(); toast('تم ✓ — ' + b.textContent);
     });
-    vlStat(); const vg = $('#vl-go'); if (vg) vg.onclick = () => { agUnlockTTS(); toast('⏳ منير كيسجّل المكتبة الصوتية فالخلفية…'); VL.fails = 0; if (VL.warm === 2) VL.warm = 0; vlibWarm(true); setTimeout(vlStat, 4000); }; // 🎙️ v359
+    vlStat(); bindVmBox(); const vg = $('#vl-go'); if (vg) vg.onclick = () => { agUnlockTTS(); toast('⏳ منير كيسجّل المكتبة الصوتية فالخلفية…'); VL.fails = 0; if (VL.warm === 2) VL.warm = 0; vlibWarm(true); setTimeout(vlStat, 4000); }; // 🎙️ v359
     const vt = $('#ag-vtry'); if (vt) vt.onclick = () => { agUnlockTTS(); if (!agVoiceOn()) return toast('🔇 الصوت مطفي — شعّلو من 🔊 فوق منير'); AGV.ext = true; clearTimeout(vt._t); vt._t = setTimeout(() => { AGV.ext = false; }, 9000); const l0 = AG.turnLang; if (!/^(fr|en)$/.test(agLangSel())) AG.turnLang = 'ar'; agSpeak('مرحبًا، أنا منير، مساعدك في مجموعة الوسيط. مع الوسيط حلّك بسيط.'); AG.turnLang = l0; };
     $$('#ag-mouth-set [data-mouth]').forEach(b => b.onclick = () => {
       try { localStorage.setItem('w777_mouth', b.dataset.mouth); } catch (er) { /* */ }
@@ -15966,6 +16055,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v361: ['🏠 منير كيقدّم كل عقار بصوتو: ملي كتسجّل عقار، كيحضّر التقديم ديالو، وفصفحة العقار زر «🔊 منير يقدّمو»', '🧠 فالإعدادات ← «🔊 صوت المساعد»: لائحة الجمل اللي حفظ منير — سمعها ولا مسحها', '🔁 «عاود قول» كيخدم حتى بلا إنترنت (من ذاكرة منير)'],
     v360: ['🧠 «ذاكرة منير»: كل جملة كيقولها بصوتو الطبيعي كتتحفظ فالتيليفون ← المرة الجاية كيقولها فالحين بلا انتظار', '🎙️ «مكتبة منير الصوتية» ولات كتتسجّل بنفس صوت منير الطبيعي (فابور) — شوف العدّاد فالإعدادات ← «🔊 صوت المساعد»', '⚡ «🎙️ صوت منير الطبيعي (فالحين)»'],
     v359: ['🎙️ «مكتبة منير الصوتية»: قول ليه «علّمني التطبيق» ولا «بغيت عقد كراء» ولا «حل الخريطة» ← كيجاوب فالحين بالصوت والتصاور ويحل ليك الصفحة', '🏠 «بغيت شقة للكراء فالمنزه» ← العقارات اللي كتناسب، والضغط على وحدة كيحل الصفحة ديالها', '🤝 منير ولا كيستقبلك بجمل الاحترام والتقدير بالدارجة والفصحى', '📞 فالرئيسية: «زبناء ما تواصلتيش معاهم من 7 أيام» بزر واتساب، و«🏆 عقار الأسبوع» بالملصق والمشاركة', '📤 «شارك» حدا «أسبوعك» ← حصيلة الأسبوع كرسالة جاهزة', '🔐 تذكير ملي يفوت شهر بلا نسخة احتياطية'],
     v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
