@@ -64,7 +64,7 @@ const ANS = 'كاين عندنا شقة زوينة فحمرية بجوج بيو�
   await p.waitForTimeout(3500);
   out.live2 = sends.length - s0; out.utt2 = await p.evaluate(() => window.__utt.length);
   if (out.live2 < 1) bad.push('answer not spoken with natural voice after filler'); if (out.utt2) bad.push('device voice used in live mode');
-  const tt = tts.length; if (tts.slice(FT.length).some(t => !FT.includes(t)) && tt > FT.length) bad.push('extra tts');
+  const FA = await p.evaluate(() => window.W777_TEST.fillAll('darija')); if (tts.some(t => !FA.includes(t))) bad.push('extra tts'); // v357: + التحية والجمل حسب السؤال
   // (3) فأقل من 30 ث ← بلا «لحظة»؛ سريع ← بلا «لحظة»
   await send('شحال الثمن؟'); await p.waitForTimeout(4000);
   if ((await fill()).n !== 1) bad.push('filler repeated within 30s');
@@ -75,7 +75,7 @@ const ANS = 'كاين عندنا شقة زوينة فحمرية بجوج بيو�
   await p.evaluate(() => { localStorage.w777_voice_mode = 'device'; window.W777_TEST.fillReset(); window.__utt = []; }); delay = 2500;
   await send('بغيت فيلا فالمنزه'); await p.waitForTimeout(5000);
   out.dev = await p.evaluate(() => window.__utt.map(u => u.text));
-  if (!out.dev.length || !FT.includes(out.dev[0])) bad.push('device filler missing/not first: ' + JSON.stringify(out.dev));
+  const FA2 = await p.evaluate(() => window.W777_TEST.fillAll('darija')); if (!out.dev.length || !FA2.includes(out.dev[0])) bad.push('device filler missing/not first: ' + JSON.stringify(out.dev)); // v357: جملة حسب السؤال مقبولة
   if (out.dev.length < 2) bad.push('device answer missing after filler');
   // (5) الصوت الطبيعي ساكت جوج مرات ← الاقتراح
   await p.evaluate(() => { localStorage.w777_voice_mode = 'live'; localStorage.removeItem('w777_tip_slow'); window.W777_TEST.lrReset(); window.W777_TEST.fillReset(); window.__utt = []; }); mode = 'silent'; delay = 0;

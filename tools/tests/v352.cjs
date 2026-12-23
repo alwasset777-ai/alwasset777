@@ -112,7 +112,7 @@ const ANS = ['كاين عندنا شقة زوينة فحمرية بجوج بيو
   out.utt5 = await p.evaluate(() => window.__utt.length); out.toks5 = toks.length - nt;
   if (!out.toks5) bad.push('quota case: no token request (lrReset?)');
   if (!out.utt5) bad.push('quota → no device voice');
-  const FT = await p.evaluate(() => Object.values((window.W777_TEST && window.W777_TEST.fillT) || {}).flat()).catch(() => []); // v356: جمل «لحظة» كتتحضّر مرة وحدة (مسموح)
+  const FT = await p.evaluate(() => ['darija', 'ar', 'fr', 'en'].flatMap(L => (window.W777_TEST && window.W777_TEST.fillAll) ? window.W777_TEST.fillAll(L) : [])).catch(() => []); // v356: جمل «لحظة» كتتحضّر مرة وحدة (مسموح)
   const ttsX = tts.filter(t => !FT.includes(t)); if (ttsX.length) bad.push('cloud tts used ' + ttsX.length);
 
   // (1) الخانة فالإعدادات
