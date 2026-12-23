@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v356'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v357'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -4451,6 +4451,7 @@
     if (!(agVoiceOn() || AGV.force) || !agHearing()) return;
     const txt = agSpeechText(src, isHtml).slice(0, 700);
     if (!txt) return;
+    if (fillCachedSay(txt)) return; // 👋 v357: التحية بالصوت الطبيعي من الذاكرة
     agSayStart(); agSayFeed(txt + ' '); agSayFlush();
   }
   if (agTTS()) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* */ } }
@@ -5253,6 +5254,20 @@
   // صوت الجهاز ← بصوت الجهاز. مرة فـ30 ث على الأكثر (ما تولّيش مملّة)، وكتدوّر بين الجمل.
   const FILL_T = { darija: ['مزيان، دقيقة نشوف ليك.', 'واخا، غادي نشوف ليك دابا.', 'فهمتك، لحظة وحدة.'], ar: ['حسنًا، لحظةً من فضلك.', 'فهمتُ، دعني أتحقّق.', 'طيّب، أبحث لك الآن.'],
     fr: ['D’accord, un instant.', 'Je regarde ça tout de suite.', 'Bien compris, une seconde.'], en: ['Okay, one moment.', 'Let me check that for you.', 'Got it, one second.'] };
+  // 🎯 v357: الجملة حسب السؤال (عقار، موعد، زبون، ثمن) — وإلا ما كانتش فالذاكرة ← الجملة العامة
+  const FILL_TOPIC = [
+    { re: /موعد|مواعيد|موعيد|rendez|rdv|appointment|meeting|visite|زيارة/i, t: { darija: 'واخا، نشوف ليك المواعيد.', ar: 'حسنًا، أتحقّق من المواعيد.', fr: 'Je regarde vos rendez-vous.', en: 'Let me check your appointments.' } },
+    { re: /زبون|زبناء|زبائن|كليان|طلب|طلبات|client|demande|customer|lead/i, t: { darija: 'مزيان، نشوف ليك الزبناء.', ar: 'حسنًا، أراجع الزبائن.', fr: 'Je regarde vos clients.', en: 'Let me check your clients.' } },
+    { re: /شحال|ثمن|تمن|سعر|قرض|كريدي|حساب|نسبة|prix|crédit|credit|price|loan|combien|how much/i, t: { darija: 'دقيقة، نحسب ليك.', ar: 'لحظة، أحسب لك.', fr: 'Un instant, je calcule.', en: 'One moment, let me work it out.' } },
+    { re: /شقة|شقق|دار|ديور|فيلا|بقعة|أرض|ارض|محل|عقار|كراء|للكرا|للبيع|apparte|villa|maison|terrain|bien|location|flat|apartment|house|property|rent/i, t: { darija: 'مزيان، نقلب ليك فالعقارات.', ar: 'حسنًا، أبحث لك في العقارات.', fr: 'Je cherche dans les biens.', en: 'Let me search the properties.' } }];
+  const fillTopic = (q, L) => { const x = FILL_TOPIC.find(o => o.re.test(q || '')); return x && x.t[L] || ''; };
+  // ✍️ v357: الجمل ديال المدير (فالسحابة لكل المشتركين: speech.fill) ولا ديالك (فهاد الجهاز: w777_fill) — بلاصة الجمل العادية
+  const FILL_MAX = 6;
+  function fillMine() { try { return JSON.parse(localStorage.getItem('w777_fill') || '{}') || {}; } catch (e) { return {}; } }
+  function fillList(L) {
+    const mine = fillMine()[L], cloud = (agSpeech().fill || {})[L], ok = a => Array.isArray(a) && a.filter(Boolean).length;
+    return (ok(mine) ? mine : ok(cloud) ? cloud : FILL_T[L] || []).map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, FILL_MAX);
+  }
   const FILL_MS = 1200, FILL = { at: 0, i: 0, prep: {} };
   async function fillBuf(txt) {
     try {
@@ -5262,37 +5277,90 @@
       return agTrimSilence(buf);
     } catch (e) { return null; }
   }
-  // مرة وحدة لكل لغة فهاد الجلسة: الجمل اللي ما كايناش فالذاكرة كتتجاب وحدة بوحدة فالخلفية (أول مشكل ← كنوقفو)
-  async function fillPrep() {
-    const lang = agLang(), L = FILL_T[lang];
-    if (!L || FILL.prep[lang] || agVoiceMode() !== 'live' || !agLiveVoice() || DB.isDemo) return;
+  // صوت محفوظ ← فنفس خط «القارئ» (الجواب كيتصفّ من موراه بلا ما يتخلطو)
+  function lrPlayBuf(buf) {
+    const c = agAudio(); if (!c || !buf) return false;
+    const src = c.createBufferSource(); src.buffer = buf; src.connect(AGV.an);
+    const now = c.currentTime; if (LR.play < now + 0.02) LR.play = now + 0.04;
+    src.start(LR.play); LR.play += buf.duration + 0.12; LR.srcs.push(src); AGV.src = src;
+    AGV.playing = true; agStage(true); if (AGV.onTalk) AGV.onTalk();
+    src.onended = () => { LR.srcs = LR.srcs.filter(x => x !== src); if (AGV.src === src) AGV.src = LR.srcs[LR.srcs.length - 1] || null; lrIdle(); };
+    return true;
+  }
+  // 👋 v357: التحية (والجمل الثابتة) بالصوت الطبيعي من الذاكرة ← فالحين بلا ما نتسناو «القارئ»
+  function fillGreetTexts(L) { const t = (AG_T[L] || {}).hi; return t ? [agSpeechText(t).slice(0, 700)] : []; }
+  function fillCachedSay(txt) {
+    if (!txt || txt.length > 600 || AGV.ext || agVoiceMode() !== 'live' || !agLiveVoice() || typeof caches === 'undefined') return false; // كنقلبو فالذاكرة (بضع ms)؛ ما كايناش ← الطريق العادي
+    agSayStart(); const gen = AGV.gen, force = AGV.force; // 🔁 «عاود قول»: AGV.force كيتطفى من بعد agSpeak ← كنرجعوه للطريق العادي
+    fillBuf(txt).then(async buf => {
+      const c = agAudio();
+      if (gen !== AGV.gen) return;
+      if (buf && c && c.state !== 'running') { try { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) { /* */ } }
+      if (gen !== AGV.gen) return;
+      if (buf && c && c.state === 'running' && lrPlayBuf(buf)) { FILL.greet = (FILL.greet || 0) + 1; return; }
+      const f0 = AGV.force; AGV.force = force || f0; try { agSayFeed(txt + ' '); agSayFlush(); } finally { AGV.force = f0; } // ما كايناش فالذاكرة ← الطريق العادي («القارئ»)
+    });
+    return true;
+  }
+  // مرة وحدة لكل لغة فهاد الجلسة: الجمل (العادية/ديالك + حسب السؤال + التحية) اللي ما كايناش فالذاكرة كتتجاب وحدة بوحدة فالخلفية (أول مشكل ← كنوقفو)
+  async function fillPrep(force) {
+    const lang = agLang(), L = fillList(lang);
+    if (!L.length || (FILL.prep[lang] && !force) || agVoiceMode() !== 'live' || !agLiveVoice() || DB.isDemo) return;
     FILL.prep[lang] = 1;
     let cache; try { cache = await agTTSCache(); } catch (e) { return; }
-    for (const t of L) {
-      try { if (await cache.match(agTTSKey(t))) continue; await agFetchVoiceNet(t, cache); } catch (e) { return; }
+    const all = [...new Set(fillGreetTexts(lang).concat(L, FILL_TOPIC.map(o => o.t[lang]).filter(Boolean)))];
+    for (const t of all) {
+      try { if (!(await cache.match(agTTSKey(t)))) await agFetchVoiceNet(t, cache); } catch (e) { return; }
       if (agLang() !== lang) return;
     }
   }
-  function fillLater(gen) { if (!AGV.ext && agVoiceOn() && agHearing() && FILL_T[agLang()]) setTimeout(() => fillNow(gen), FILL_MS); }
-  async function fillNow(gen) {
+  function fillLater(gen, q) { if (!AGV.ext && agVoiceOn() && agHearing() && fillList(agLang()).length) setTimeout(() => fillNow(gen, q), FILL_MS); }
+  async function fillNow(gen, q) {
     const busy = () => gen !== AGV.gen || AGV.said || AGV.q.length || (LR && (LR.srcs.length || LR.cur)) || !AG.busy || !agVoiceOn();
     if (busy() || AGV.playing || Date.now() - FILL.at < 30000) return;
-    const L = FILL_T[agLang()]; if (!L) return;
-    const txt = L[FILL.i % L.length];
+    const lang = agLang(), L = fillList(lang); if (!L.length) return;
+    const gen1 = L[FILL.i % L.length], top = fillTopic(q, lang);
     if (AGV.noLive !== gen && agLiveVoice()) {
-      const buf = await fillBuf(txt), c = agAudio();
+      let txt = top, buf = top ? await fillBuf(top) : null;
+      if (!buf) { txt = gen1; buf = await fillBuf(gen1); }
+      const c = agAudio();
       if (!buf || !c || busy() || AGV.playing) return;
       if (c.state !== 'running') { try { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) { /* */ } if (c.state !== 'running' || busy()) return; }
-      FILL.at = Date.now(); FILL.i++; AGV.fillG = gen; FILL.n = (FILL.n || 0) + 1;
-      const src = c.createBufferSource(); src.buffer = buf; src.connect(AGV.an);
-      const now = c.currentTime; if (LR.play < now + 0.02) LR.play = now + 0.04;
-      src.start(LR.play); LR.play += buf.duration + 0.12; LR.srcs.push(src); AGV.src = src; // الجواب كيتصفّ من موراها بلا ما يتخلطو
-      AGV.playing = true; agStage(true); if (AGV.onTalk) AGV.onTalk();
-      src.onended = () => { LR.srcs = LR.srcs.filter(x => x !== src); if (AGV.src === src) AGV.src = LR.srcs[LR.srcs.length - 1] || null; lrIdle(); };
+      FILL.at = Date.now(); if (txt === gen1) FILL.i++; AGV.fillG = gen; FILL.n = (FILL.n || 0) + 1; FILL.last = txt;
+      lrPlayBuf(buf);
     } else if (agVoiceMode() === 'device' || (agVoiceMode() === 'live' && !agCloudOK())) {
-      FILL.at = Date.now(); FILL.i++; AGV.fillG = gen; FILL.n = (FILL.n || 0) + 1;
+      const txt = top || gen1;
+      FILL.at = Date.now(); if (txt === gen1) FILL.i++; AGV.fillG = gen; FILL.n = (FILL.n || 0) + 1; FILL.last = txt;
       agSayDev(txt, gen);
     }
+  }
+  // ✍️ v357: خانة «💬 جمل لحظة» فـ«🔊 صوت المساعد»
+  function bindFillBox() {
+    const box = $('#ag-fill'); if (!box) return;
+    const sel = $('#ag-fill-lang', box), ta = $('#ag-fill-txt', box);
+    const show = () => { ta.value = fillList(sel.value).join('\n'); };
+    show(); sel.onchange = show;
+    const lines = () => ta.value.split('\n').map(x => x.trim().slice(0, 80)).filter(Boolean).slice(0, FILL_MAX);
+    const done = async (arr, msg) => {
+      const L = sel.value, mine = fillMine();
+      if (arr) mine[L] = arr; else delete mine[L];
+      try { localStorage.setItem('w777_fill', JSON.stringify(mine)); } catch (e) { /* */ }
+      if (S.role === 'admin' && syOn()) {
+        try { await agLoadCfg(); } catch (e) { /* */ }
+        const sp = JSON.parse(JSON.stringify(agSpeech())); sp.fill = Object.assign({}, sp.fill || {}); if (arr) sp.fill[L] = arr; else delete sp.fill[L];
+        const ok = await agSpeechSave(sp, true); if (!ok) toast('⚠️ تحفظ فهاد الجهاز فقط (ما وصلش للسحابة)');
+      }
+      FILL.prep[L] = 0; FILL.i = 0; show(); toast(msg);
+      if (L === agLang()) setTimeout(() => fillPrep(true), 300);
+    };
+    $('#ag-fill-save', box).onclick = () => { const a = lines(); if (!a.length) return toast('كتب جملة وحدة على الأقل'); done(a, 'تم ✓ — منير غادي يقول جملك'); };
+    $('#ag-fill-reset', box).onclick = () => done(null, 'تم ✓ — رجعو الجمل العادية');
+    $('#ag-fill-try', box).onclick = () => {
+      agUnlockTTS(); if (!agVoiceOn()) return toast('🔇 الصوت مطفي — شعّلو من 🔊 فوق منير');
+      const a = lines(); if (!a.length) return;
+      AGV.ext = true; setTimeout(() => { AGV.ext = false; }, 8000);
+      const l0 = AG.turnLang; AG.turnLang = sel.value; agSpeak(a[0]); AG.turnLang = l0;
+    };
   }
   // ⚡ v356: الإنترنت بطيء (الصوت الطبيعي تعطّل جوج مرات ف10 د) ← نقترحو صوت التيليفون، مرة فالنهار
   function slowTip() {
@@ -5304,7 +5372,7 @@
       toast('تم ✓ — منير غادي يجاوب بصوت التيليفون');
     }), 1500);
   }
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { fill: () => ({ n: FILL.n || 0, i: FILL.i }), fillReset: () => { FILL.at = 0; FILL.n = 0; FILL.prep = {}; }, fillT: FILL_T });
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { fill: () => ({ n: FILL.n || 0, i: FILL.i, last: FILL.last || '', greet: FILL.greet || 0 }), fillReset: () => { FILL.at = 0; FILL.n = 0; FILL.prep = {}; }, fillT: FILL_T, fillTopic: FILL_TOPIC.map(o => o.t), fillList, fillAll: L => fillGreetTexts(L).concat(fillList(L), FILL_TOPIC.map(o => o.t[L]).filter(Boolean)) });
   // ---------- 📊 v353: عدّاد الصوت الطبيعي (واش المجاني كافي؟) ----------
   // كل جواب كيتحسب مرة: ✅ تقال بالصوت الطبيعي، ولا ↩️ رجع لصوت الجهاز (و⏳ شحال منهم بسبب الضغط/الحصة). بلا نص ولا اسم ← w777_voice_hit كل 5 دقايق.
   const VS = { ok: 0, fb: 0, busy: 0, okG: -1, fbG: -1 };
@@ -5965,7 +6033,7 @@
     AG.history.push({ role: 'user', content: att ? [...(att.blocks || [att.block]), { type: 'text', text: AG.pics.length ? text + `\n[${AG.pics.length} photos attached in the app; when you call create_property they are added to the property automatically]` : text }] : text });
     AG.busy = true; AG.live = null; agRender();
     agMood('think', null, 0);
-    agSayStart(); lrWarm(); fillLater(AGV.gen); // 🎙️ v352: كنفتحو صوت منير وهو كيفكر (باش يبدا يهضر بسرعة) + 💬 v356: «لحظة…»
+    agSayStart(); lrWarm(); fillLater(AGV.gen, text); // 🎙️ v352: كنفتحو صوت منير وهو كيفكر (باش يبدا يهضر بسرعة) + 💬 v356: «لحظة…»
     let paint = 0;
     const onText = d => {
       if (!AG.live) { AG.live = { who: 'bot', text: '' }; AG.view.push(AG.live); agRender(); }
@@ -6585,6 +6653,14 @@
         <span class="chips" id="ag-vmode-set">${(agAzLinked() ? [['azure', '🇲🇦 الصوت المغربي (Azure، فالحين)']] : []).concat([['live', '🎙️ صوت منير الطبيعي'], ['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']]).map(([k, l]) => `<button type="button" class="chip${agVModeNow() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
         <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button><a class="btn sm gold" href="#/voices">🎧 جرّب الأصوات</a>
         <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
+        <details style="flex-basis:100%" id="ag-fill"><summary style="cursor:pointer"><b>💬 جمل «لحظة…»</b> <span class="muted" style="font-size:12.5px">— شنو كيقول منير ملي كيفكر</span></summary>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
+            <select id="ag-fill-lang" class="input" style="width:auto">${[['darija', 'الدارجة'], ['ar', 'الفصحى'], ['fr', 'Français'], ['en', 'English']].map(([k, l]) => `<option value="${k}"${(agLang() === k) ? ' selected' : ''}>${l}</option>`).join('')}</select>
+            <small class="muted">جملة فكل سطر (حتى ${FILL_MAX})، قصيرة بحال «تشرفنا، دقيقة…»</small></div>
+          <textarea id="ag-fill-txt" class="input" rows="4" maxlength="500" style="width:100%"></textarea>
+          <div class="btn-row" style="margin-top:6px"><button type="button" class="btn sm primary" id="ag-fill-save">💾 حفظ</button><button type="button" class="btn sm" id="ag-fill-try">▶️ سمع</button><button type="button" class="btn sm" id="ag-fill-reset">↺ الجمل العادية</button></div>
+          <small class="muted" id="ag-fill-note">${S.role === 'admin' ? 'جملك كتولي لكل المشتركين (إلا ما بدّلوهاش). ' : ''}منير كيقول حتى جمل حسب السؤال: «نقلب ليك فالعقارات…»، «نشوف ليك المواعيد…».</small>
+        </details>
         <details style="flex-basis:100%"><summary class="muted" style="cursor:pointer">📥 كيفاش تنزّل الصوت العربي المحسّن (فابور)</summary>
           <ol style="margin:6px 0;padding-inline-start:20px;font-size:13.5px;line-height:1.8">
             <li><b>الآيفون:</b> الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية ← «ماجد» ← نزّل «محسّن» (ولا «ممتاز» إلا كان).</li>
@@ -6949,6 +7025,7 @@
     const vnm = () => { const n = $('#ag-vname'); if (!n) return; const v = agVoiceHQ(); n.textContent = agVModeNow() === 'live' ? '🎙️ منير كيهضر بصوتو الطبيعي (الدارجة والفصحى بالنطق الصحيح، فابور). إلا ما خدمش (الإنترنت ولا الضغط)، كيرجع بوحدو لصوت الجهاز.' : agVModeNow() === 'azure' ? '🇲🇦 Azure: الدارجة بصوت «جمال» المغربي، الفصحى بصوت «حامد»، و15 لغة أخرى — كيبدا فأقل من ثانية (فابور حتى 500 000 حرف فالشهر).' : agVoiceMode() === 'cloud' ? '🌐 الصوت الطبيعي ديال Gemini (كيحتاج الإنترنت، 8–15 ثانية قبل ما يبدا).' : v ? (v.hq ? '✅ الصوت المحسّن: ' + v.name : '⚠️ الصوت الحالي: ' + v.name + ' — نزّل الصوت المحسّن (الخطوات لتحت) باش يولي النطق أوضح.') : '⚠️ ما كاينش صوت عربي فهاد الجهاز — نزّلو (الخطوات لتحت)، ولا اختار «الصوت الطبيعي».'; };
     vnm(); try { speechSynthesis.addEventListener('voiceschanged', vnm); } catch (e) { /* */ }
     bindMyVoice();
+    bindFillBox();
     $$('#ag-vmode-set [data-vmode]').forEach(b => b.onclick = () => {
       try { if (b.dataset.vmode === 'azure') localStorage.setItem('w777_voice_az', '1'); else { localStorage.setItem('w777_voice_mode', b.dataset.vmode); if (agAzLinked()) localStorage.setItem('w777_voice_az', '0'); } } catch (er) { /* */ }
       $$('#ag-vmode-set [data-vmode]').forEach(x => x.classList.toggle('on', x === b)); vnm(); toast('تم ✓ — ' + b.textContent);
@@ -15367,6 +15444,7 @@
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
     v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
+    v357: ['🎯 منير كيقول «لحظة» حسب السؤال: «نقلب ليك فالعقارات…»، «نشوف ليك المواعيد…»', '✍️ تقدر تكتب الجمل ديالك فالإعدادات ← «🔊 صوت المساعد» ← «💬 جمل لحظة»', '👋 التحية بصوت منير الطبيعي فالحين'],
     v356: ['💬 منير كيقول «لحظة…» بصوتو ملي كيفكر، باش تعرف بلي سمعك', '⚡ الإنترنت بطيء؟ منير كيقترح عليك صوت التيليفون (أسرع)'],
     v355: ['⚡ منير ولا كيجاوب بالصوت بسرعة: ما بقاش كيتسنى ملي الصوت الطبيعي كيتعطّل — كيرجع لصوت التيليفون فالحين'],
     v354: ['🎙️ الجولة ولات بصوت منير الطبيعي للمشتركين (الزوار بلا حساب كيبقاو بصوت التيليفون)'],
