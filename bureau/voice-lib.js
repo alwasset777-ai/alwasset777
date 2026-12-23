@@ -189,6 +189,7 @@
       (V.OPEN[lang] || []).concat(V.CLOSE[lang] || []).forEach(t => L.push([lang, t, 0]));
       Object.values(V.PH).forEach(p => p[lang] && L.push([lang, p[lang], 0]));
       (ctx.greet && ctx.greet[lang] ? [ctx.greet[lang]] : []).forEach(t => L.push([lang, t, 0]));
+      (ctx.extra && ctx.extra[lang] || []).forEach(t => t && L.push([lang, t, 0])); // v360: جمل «لحظة…» (العامة + حسب السؤال)
     });
     const pri = { guide: 1, svc: 1, game: 2, contract: 2, news: 2, academy: 3 };
     V.entries(ctx).forEach(e => langs.forEach(lang => { const t = e.say[lang]; if (t && !(e.kind === 'academy' && lang === 'darija')) L.push([lang, t, pri[e.kind] || 3]); }));
