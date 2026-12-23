@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v358'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v359'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1458,6 +1458,10 @@
       <div class="chips" style="margin-top:6px">${vers.map(x => `<span class="chip${vNum(x.ver) >= vMax ? ' on' : ''}">${esc(x.ver || '—')} · ${fmt(+x.n || 0)}</span>`).join('')}</div>
       <small class="muted">كل جهاز كيتحدّث بوحدو ملي يتحل التطبيق.</small>${staleBox}</div>` : staleBox;
     rows = rows.filter(x => x.kind !== 'update'); // 🔄 v241: الإصلاح الأوتوماتيكي ديال النسخة ماشي خطأ
+    // 🔴 v360 (الفكرة 12): إنذار السرعة — الفتح تعطّل / بطيء ولا صوت منير كيرجع بزاف لصوت التيليفون
+    const slowN = rows.filter(x => x.kind === 'boot' || /timeout|late|slow|boot-/i.test(String(x.place || '') + ' ' + String(x.msg || ''))).reduce((n, x) => n + (+x.n || 0), 0);
+    const vRate = vOk + vFb >= 20 ? Math.round(100 * vOk / (vOk + vFb)) : 100;
+    const alarm = slowN >= 3 || vRate < 80 ? `<div class="ah-alarm">🔴 <b>إنذار السرعة:</b> ${slowN >= 3 ? `الفتح تعطّل ولا تبطّا ${fmt(slowN)} مرة فآخر 7 أيام` : ''}${slowN >= 3 && vRate < 80 ? ' · ' : ''}${vRate < 80 ? `صوت منير رجع لصوت التيليفون فـ${100 - vRate}% من الأجوبة` : ''}<small class="muted" style="display:block">صيفطها ليا («صحة التطبيق») باش نصلّح السبب.</small></div>` : '';
     const tot = rows.reduce((n, x) => n + (+x.n || 0), 0), boots = rows.filter(x => x.kind === 'boot').reduce((n, x) => n + (+x.n || 0), 0);
     const KIND = { boot: '🛟 الفتح تعطّل', error: '⚠️ خطأ' };
     const list = rows.slice(0, 12).map(x => `<div class="ah-row"><div class="ah-h"><b>${KIND[x.kind] || esc(x.kind)}</b><span class="badge ${x.kind === 'boot' ? 'red' : 'gray'}">×${fmt(+x.n || 0)}</span></div>
@@ -1465,6 +1469,7 @@
       <small class="muted">${devAr(x.ua)} · ${esc(x.ver || '—')} · آخر مرة: ${esc(whenText(x.last_at))}</small></div>`).join('');
     box.innerHTML = `<div class="card card-pad app-health" style="margin-bottom:14px"><h3 class="section-title">🩺 صحة التطبيق <span class="badge ${tot ? 'red' : 'green'}">${tot ? fmt(tot) + ' خطأ' : '✅ بلا أخطاء'}</span></h3>
       <p class="muted" style="margin-top:0;font-size:12.5px">آخر 7 أيام، من كل الأجهزة — بلا أسماء ولا معلومات شخصية. كنشوفها حتى أنا كل صباح وكنصلّح.</p>
+      ${alarm}
       ${verLine}
       ${voiceLine}
       ${tot ? `<div class="kv kv-sm"><div><small>⚠️ الأخطاء</small><b>${fmt(tot)}</b></div><div><small>🛟 الفتح تعطّل</small><b>${fmt(boots)}</b></div><div><small>📋 أنواع</small><b>${fmt(rows.length)}</b></div></div>
@@ -1985,7 +1990,7 @@
     const np = S.props.filter(p => (p.createdAt || '') >= since).length, nr = S.reqs.filter(r => (r.createdAt || '') >= since).length;
     const ap = S.appts.filter(a => a.status === 'done' && (a.date || '') >= d7 && (a.date || '') <= td).length;
     const deals = S.props.filter(p => ['sold', 'rented'].includes(p.status) && (p.updatedAt || '') >= since).length;
-    return `<div class="card wk-card" id="home-week"><div class="wk-h"><b>📅 أسبوعك</b><small>آخر 7 أيام</small></div>
+    return `<div class="card wk-card" id="home-week"><div class="wk-h"><b>📅 أسبوعك</b><small>آخر 7 أيام</small><button type="button" class="btn sm wk-share" id="wk-share" title="شارك الحصيلة">📤 شارك</button></div>
       <div class="wk-row">${wkIt('🏠', np, 'عقار جديد', 4)}${wkIt('👥', nr, 'طلب جديد', 212)}${wkIt('📅', ap, 'موعد تمّ', 268)}${wkIt('🤝', deals, 'صفقة', 145)}${S.role === 'admin' ? '<div id="home-wk-net" class="wk-net"></div>' : ''}</div></div>`;
   }
   async function homeWeekNet() {
@@ -2002,7 +2007,7 @@
     return `--p:${p.toFixed(3)};--gh:${h};--c:hsl(${h} 100% 55%)`;
   }
   async function viewHome() {
-    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0); setTimeout(homeUpd, 0); setTimeout(homeSreq, 0); setTimeout(homeGoal, 0);
+    setTimeout(homeRewards, 0); setTimeout(homeWeekNet, 0); setTimeout(homeSec, 0); setTimeout(homeUpd, 0); setTimeout(homeSreq, 0); setTimeout(homeGoal, 0); setTimeout(() => { const b = $('#wk-share'); if (b) b.onclick = wkShare; }, 0); setTimeout(homeForgot, 0); setTimeout(homeWkProp, 0); setTimeout(homeBackup, 0); setTimeout(homeJoined, 0); // v360
     const avail = S.props.filter(p => p.status === 'available');
     const open = S.reqs.filter(openReq);
     // أول فتح: الصفحة كتبان فورا، والفرص كتتحسب فالخلفية ومن بعد كتتعرض
@@ -2020,7 +2025,7 @@
     const saleValue = avail.filter(p => p.transaction === 'sale').reduce((s, p) => s + (num(p.priceMax) || num(p.priceMin) || 0), 0);
     const todayAppts = S.appts.filter(a => a.status === 'planned' && a.date === today()).sort((x, y) => (x.time || '').localeCompare(y.time || ''));
 
-    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main"><div id="home-upd"></div><div id="home-goal"></div><div id="home-sreq"></div>` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
+    main().innerHTML = `<div class="home-wrap"><aside id="home-rail" class="p-rail hidden" aria-label="الشركاء"></aside><div class="home-main"><div id="home-upd"></div><div id="home-goal"></div><div id="home-sreq"></div><div id="home-joined"></div><div id="home-forgot"></div><div id="home-wkp"></div><div id="home-bk"></div>` + gdBanner() + (DB.isVisitor ? visitCard() : '') + (S.role === 'admin' ? '<div id="home-sec"></div><div id="home-rw"></div>' : '') + '<div id="home-al"></div>' + homeSearch() + (S.role === 'agency' && S.agency && S.agency.seat_no ? perkCard(S.agency, true) : '') + `
       <div class="hero">
         <div class="hero-marq"><span>${S.role === 'agency' ? esc(myAgencyName()) : esc(String(S.settings.officeName || '').replace(/^مكتب الوسيط/, 'مجموعة الوسيط').replace(/\s*777/g, '')).replace(/الوسيط/, '<b class="r777">الوسيط</b>')} — قاعدة بيانات المكتب بين يديك، حتى بدون إنترنت — مع الوسيط حلّك بسيط ✨</span></div>
         <div id="home-flags" class="flag-band hidden"></div>
@@ -4447,8 +4452,16 @@
     if (m) toast(m, 7000);
   }
   // الطريقة القديمة (جواب كامل دفعة وحدة) — للمساعد البسيط
+  // 🎙️ v359: المكتبة أولاً، وإلا ← نفس الطريق القديم (ذاكرة التحية ولا «القارئ»)
+  async function agSpeakLib(src) {
+    if (await vlibPlay([[agLang(), src]])) return;
+    const txt = agSpeechText(src).slice(0, 700); if (!txt) return;
+    if (fillCachedSay(txt)) return;
+    agSayStart(); agSayFeed(txt + ' '); agSayFlush();
+  }
   function agSpeak(src, isHtml) {
     if (!(agVoiceOn() || AGV.force) || !agHearing()) return;
+    if (!isHtml && VL.keys && vlLangOK() && VL.keys.has(VL.V.key(agLang(), src))) { agSpeakLib(src); return; } // 🎙️ v359: جملة من المكتبة (التحية…) ← فالحين
     const txt = agSpeechText(src, isHtml).slice(0, 700);
     if (!txt) return;
     if (fillCachedSay(txt)) return; // 👋 v357: التحية بالصوت الطبيعي من الذاكرة
@@ -5257,6 +5270,8 @@
   // 🎯 v357: الجملة حسب السؤال (عقار، موعد، زبون، ثمن) — وإلا ما كانتش فالذاكرة ← الجملة العامة
   const FILL_TOPIC = [
     { re: /موعد|مواعيد|موعيد|rendez|rdv|appointment|meeting|visite|زيارة/i, t: { darija: 'واخا، نشوف ليك المواعيد.', ar: 'حسنًا، أتحقّق من المواعيد.', fr: 'Je regarde vos rendez-vous.', en: 'Let me check your appointments.' } },
+    // 🗺️ v359 (الفكرة 1): الخريطة والموقع
+    { re: /خريطة|الخريطة|خريطه|الموقع|فين جا|فين كاين|أين يقع|location|localisation|carte|\bmap\b|gps/i, t: { darija: 'دقيقة، نشوف ليك الخريطة والموقع.', ar: 'لحظة، أتحقق لك من الخريطة والموقع.', fr: 'Un instant, je regarde la carte.', en: 'One moment, checking the map.' } },
     // 🏷️ v358: مواضيع جداد (المطابقة، الإعلان، العقد) — قبل «الزبناء» و«العقارات» حيت السؤال كيقدر يكون فيه بجوج
     { re: /مطابق|يناسب|كيناسب|تناسب|ناسب|match|correspond/i, t: { darija: 'مزيان، نشوف ليك المطابقة.', ar: 'حسنًا، أبحث لك عن المطابقات.', fr: 'Je cherche les correspondances.', en: 'Let me find the matches.' } },
     { re: /إعلان|اعلان|ملصق|بوستر|انشر|نشر|ريلز|reels|ستوري|annonce|affiche|poster|publie|publish|story|\bads?\b|\bpub\b/i, t: { darija: 'واخا، نحضّر ليك الإعلان.', ar: 'حسنًا، أُحضّر لك الإعلان.', fr: 'Je prépare votre annonce.', en: 'Let me prepare your ad.' } },
@@ -5276,6 +5291,7 @@
   async function fillBuf(txt) {
     try {
       const c = agAudio(); if (!c) return null;
+      if (VL.V && vlLangOK()) { const vb = await vlibBuf(agLang(), txt); if (vb) return vb; } // 🎙️ v359: من المكتبة
       const cache = await agTTSCache(), hit = await cache.match(agTTSKey(txt)); if (!hit) return null;
       const ab = await hit.arrayBuffer(), buf = await new Promise((ok, ko) => { const p = c.decodeAudioData(ab, ok, ko); if (p && p.then) p.then(ok, ko); });
       return agTrimSilence(buf);
@@ -5323,7 +5339,7 @@
     const busy = () => gen !== AGV.gen || AGV.said || AGV.q.length || (LR && (LR.srcs.length || LR.cur)) || !AG.busy || !agVoiceOn();
     if (busy() || AGV.playing || Date.now() - FILL.at < 30000) return;
     const lang = agLang(), L = fillList(lang); if (!L.length) return;
-    const gen1 = L[FILL.i % L.length], top = fillTopic(q, lang);
+    const gen1 = L[FILL.i % L.length], top = (/^#\/learn/.test(location.hash) && VL.V && VL.V.PH.acadq[lang]) || fillTopic(q, lang); // 🎓 v359 (الفكرة 2): فالأكاديمية «سؤالٌ وجيه…»
     if (AGV.noLive !== gen && agLiveVoice()) {
       let txt = top, buf = top ? await fillBuf(top) : null;
       if (!buf) { txt = gen1; buf = await fillBuf(gen1); }
@@ -5396,7 +5412,7 @@
   // 🔁 v353: «عاود قول» — نفس الجواب بالصوت (حتى إلا كان الصوت مطفي)
   function agSayAgain(m) {
     if (!m) return; agUnlockTTS(); AGV.force = true;
-    try { if (m.text) agSpeak(m.text); else agSpeak(m.html || '', true); } finally { AGV.force = false; }
+    try { if (m.vlSay) vlSpeak([[agLang(), m.vlSay]]); else if (m.text) agSpeak(m.text); else agSpeak(m.html || '', true); } finally { AGV.force = false; }
   }
   // ---------- الصورة 3D: كتميل مع الصبع/الفأرة ----------
   function agTilt(stage, card) {
@@ -5525,6 +5541,7 @@
   let agGreeted = 0;
   // ⚡ v313: الخادم ديال منير كيتسخّن 4 ث من بعد الفتح وملي ترجع للتطبيق ← أول سؤال ما كيتسناش «الإقلاع البارد»
   setTimeout(() => { try { agPing(); } catch (e) { /* */ } }, 4000);
+  setTimeout(() => { try { vlibWarm(); } catch (e) { /* */ } }, 30000); // 🎙️ v359: المكتبة الصوتية كتتسجّل فالخلفية
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') try { agPing(); } catch (e) { /* */ } });
   // 🖼️ v208: خلفية دائرة منير كتبدل حسب الخدمة (الأكاديمية ← صورة تعليمية…)
   const AG_BG = [[/^#\/learn/, 'academy', 'i', '#1f4d36'], [/^#\/game/, 'games', 'i', '#5c0a14'], [/^#\/guide/, 'guide', 'i', '#3a0a10'],
@@ -5547,7 +5564,7 @@
     o = o || {};
     AG.open = true; AG.man = agManOn(); AG.txt = !AG.man; /* v342: الكلاسيكي ← الكتابة ديما ظاهرة */ AG.seenLast = AG.view[AG.view.length - 1]; // 🧍 v329: منير الأصلي ← إنسان واقف حدا التطبيق (بلا لوحة)
     try { localStorage.removeItem('w777_man_hide'); } catch (e) { /* */ }
-    if (!o.boot) { agUnlockTTS(); setTimeout(lrWarm, 300); setTimeout(fillPrep, 5000); } // الفتح كيكون بضغطة: كنشعلو الصوت من دابا باش أول جملة تخرج + ⚡ v355: الصوت الطبيعي كيتحل من دابا (ماشي من بعد السؤال)
+    if (!o.boot) { agUnlockTTS(); setTimeout(lrWarm, 300); setTimeout(fillPrep, 5000); vlibLoad().catch(() => {}); setTimeout(() => vlibWarm(), 12000); } // الفتح كيكون بضغطة: كنشعلو الصوت من دابا باش أول جملة تخرج + ⚡ v355: الصوت الطبيعي كيتحل من دابا (ماشي من بعد السؤال)
     if (!AG.man && !(history.state && history.state.ag)) { try { history.pushState({ ag: 1 }, ''); } catch (e) { /* */ } }
     const t = agT(), L = AG_LANGS.find(x => x.id === agLang()) || AG_LANGS[0];
     const p = document.createElement('div');
@@ -5878,6 +5895,12 @@
       + (AG.busy && !AG.live ? `<div class="ag-msg bot"><img src="${agPhoto()}" alt=""><div class="ag-dots">${esc(t.think)}<span>.</span><span>.</span><span>.</span></div></div>` : '');
     $$('.ag-sugg button', body).forEach(b => b.onclick = () => { agUnlockTTS(); agSend(b.textContent); });
     $$('[data-ct]', body).forEach(b => b.onclick = () => agContractOut(b.dataset.ct, +b.dataset.i));
+    // 🎙️ v359: بطاقات المكتبة: 🔊 سمع، التالي/وقف (الدليل)، تكبير الصورة، والرابط ← الصفحة (فالتيليفون اللوحة كتسد باش تبان الصفحة)
+    $$('[data-vlsay]', body).forEach(b => b.onclick = () => { agUnlockTTS(); VL.tour = null; vlSayEntry(b.dataset.vlsay, true); vlSlides(b.dataset.vlsay); });
+    $$('[data-vlnext]', body).forEach(b => b.onclick = () => { agUnlockTTS(); vlTour(+b.dataset.vlnext + 1); });
+    $$('[data-vlstop]', body).forEach(b => b.onclick = () => vlTourStop());
+    $$('[data-vlimg]', body).forEach(im => im.onclick = () => modal(`<img src="${im.src}" alt="" style="width:100%;border-radius:12px">`));
+    $$('.ag-lib a[href^="#/"], .vl-props a[href^="#/"]', body).forEach(a => a.addEventListener('click', () => { VL.tour = null; if (innerWidth < 760) setTimeout(agClose, 80); }));
     $$('[data-again]', body).forEach(b => b.onclick = e => { e.stopPropagation(); agSayAgain(AG.view[+b.dataset.again]); });
     $$('a.ag-card, a.ag-more', body).forEach(a => a.addEventListener('click', () => { if (window.innerWidth < 960) { if (AG.man) agTxt(false); else agHide(); } }));
     const acts = $('#ag-acts');
@@ -6018,10 +6041,297 @@
     keys.slice(60).forEach(x => delete all[x]);
     try { localStorage.setItem(AGC, JSON.stringify(all)); } catch (e) { /* */ }
   }
+  /* ---------- 🎙️ v359: «مكتبة منير الصوتية» (voice-lib.js) — الدليل، الأكاديمية، العقود، الألعاب، الخدمات + جمل الاحترام ----------
+     كل جملة كتتسجّل مرة وحدة بنفس الصوت (TTS ديال الخادم ← ADPCM فذاكرة w777-vlib، ولا جاهزة من voice/index.json) ← منير كيجاوب فالحين.
+     السؤال كيتفهم فالجهاز (vlibRoute): علّمني التطبيق، العقود، الألعاب، العقارات، الدروس، الخدمات ← بطاقة بالصور + «افتح الصفحة». */
+  const VL = { V: null, ents: null, idx: undefined, keys: null, mem: new Map(), p: null, warm: 0, tour: null, fails: 0, oi: 0, q: [], qrun: 0, n: 0 };
+  const vlLangOK = () => /^(ar|darija)$/.test(agLang());
+  const vlVoice = () => agSpeech().voice || 'Charon';
+  const vlSleep = ms => new Promise(r => setTimeout(r, ms));
+  const vlCtx = () => ({ guide: window.W777_GUIDE, acad: window.W777_ACAD, contracts: CONTRACTS, news: WHATS_NEW[APP_BUILD] || [], greet: { darija: AG_T.darija.hi, ar: AG_T.ar.hi } });
+  function vlibLoad() {
+    if (VL.p) return VL.p;
+    VL.p = (async () => {
+      if (!window.W777_GUIDE) await loadScript('guide-data.js');
+      if (!window.W777_VLIB) await loadScript('voice-lib.js');
+      VL.V = window.W777_VLIB; vlRebuild();
+      try { const r = await fetch('voice/index.json?v=' + APP_BUILD); VL.idx = r.ok ? await r.json() : null; } catch (e) { VL.idx = null; }
+      return VL;
+    })();
+    VL.p.catch(() => { VL.p = null; });
+    return VL.p;
+  }
+  function vlRebuild() { const c = vlCtx(); VL.ents = VL.V.entries(c); VL.keys = new Set(VL.V.texts(c).map(x => x.h)); }
+  // 🗜️ IMA ADPCM (4 بت): الصوت 24 kHz كيصغر 4 مرات (~12 KB فالثانية) فذاكرة الجهاز
+  const ADP_STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
+  const ADP_IDX = [-1, -1, -1, -1, 2, 4, 6, 8];
+  function adpEnc(f, sr) {
+    const n = f.length, out = new Uint8Array(12 + ((n + 1) >> 1)), dv = new DataView(out.buffer);
+    out.set([87, 55, 65, 49]); dv.setUint32(4, sr, true); dv.setUint32(8, n, true);
+    let pred = 0, idx = 0;
+    for (let i = 0; i < n; i++) {
+      const s = Math.max(-32768, Math.min(32767, Math.round(f[i] * 32767)));
+      let step = ADP_STEP[idx], diff = s - pred, code = 0, dq = step >> 3;
+      if (diff < 0) { code = 8; diff = -diff; }
+      if (diff >= step) { code |= 4; diff -= step; dq += step; }
+      step >>= 1; if (diff >= step) { code |= 2; diff -= step; dq += step; }
+      step >>= 1; if (diff >= step) { code |= 1; dq += step; }
+      pred = Math.max(-32768, Math.min(32767, pred + (code & 8 ? -dq : dq)));
+      idx = Math.max(0, Math.min(88, idx + ADP_IDX[code & 7]));
+      if (i & 1) out[12 + (i >> 1)] |= code << 4; else out[12 + (i >> 1)] = code;
+    }
+    return out.buffer;
+  }
+  function adpDec(ab) {
+    const u = new Uint8Array(ab); if (u.length < 12 || u[0] !== 87 || u[1] !== 55) return null;
+    const dv = new DataView(ab), sr = dv.getUint32(4, true), n = dv.getUint32(8, true), f = new Float32Array(n);
+    let pred = 0, idx = 0;
+    for (let i = 0; i < n; i++) {
+      const b = u[12 + (i >> 1)], code = i & 1 ? b >> 4 : b & 15, step = ADP_STEP[idx];
+      let dq = step >> 3; if (code & 4) dq += step; if (code & 2) dq += step >> 1; if (code & 1) dq += step >> 2;
+      pred = Math.max(-32768, Math.min(32767, pred + (code & 8 ? -dq : dq)));
+      idx = Math.max(0, Math.min(88, idx + ADP_IDX[code & 7]));
+      f[i] = pred / 32768;
+    }
+    return { f, sr };
+  }
+  const vlDecode = (c, ab) => new Promise((ok, ko) => { const p = c.decodeAudioData(ab, ok, ko); if (p && p.then) p.then(ok, ko); });
+  async function vlibBuf(lang, text) {
+    if (!VL.V) return null;
+    const c = agAudio(); if (!c) return null;
+    const h = VL.V.key(lang, text), k = vlVoice() + '/' + h;
+    if (VL.mem.has(k)) return VL.mem.get(k);
+    let buf = null;
+    try {
+      if (VL.idx && VL.idx.voice === vlVoice() && VL.idx.clips && VL.idx.clips[h]) { const r = await fetch('voice/' + h + '.mp3'); if (r.ok) buf = await vlDecode(c, await r.arrayBuffer()); }
+      if (!buf && typeof caches !== 'undefined') {
+        const hit = await (await caches.open('w777-vlib')).match('vl/' + k);
+        const d = hit && adpDec(await hit.arrayBuffer());
+        if (d) { buf = c.createBuffer(1, d.f.length, d.sr); buf.getChannelData(0).set(d.f); }
+      }
+    } catch (e) { buf = null; }
+    if (buf) { VL.mem.set(k, buf); if (VL.mem.size > 40) VL.mem.delete(VL.mem.keys().next().value); }
+    return buf;
+  }
+  // ⬇️ التسجيل: نفس خادم الصوت (body.tts) ونفس الصوت ← ذاكرة w777-vlib
+  async function vlibFetch(lang, text) {
+    const Sy = window.W777_SYNC; if (!Sy || !Sy.isOn() || DB.isDemo || !VL.V || typeof caches === 'undefined') return false;
+    const h = VL.V.key(lang, text), k = 'vl/' + vlVoice() + '/' + h, cache = await caches.open('w777-vlib');
+    if (await cache.match(k)) return true;
+    const res = await Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tts: VL.V.clean(text), lang, sv: agSpV() }) });
+    if (!/audio/.test(res.headers.get('content-type') || '')) throw new Error('tts');
+    const c = agAudio(); if (!c) return false;
+    const buf = agTrimSilence(await vlDecode(c, await res.arrayBuffer()));
+    await cache.put(k, new Response(adpEnc(buf.getChannelData(0), buf.sampleRate), { headers: { 'Content-Type': 'application/octet-stream' } }));
+    return true;
+  }
+  // الجمل اللي ما كايناش ← كتتسجّل فالخلفية (وحدة بوحدة) باش المرة الجاية تكون فالحين
+  function vlQueue(lang, text) {
+    if (location.hostname === 'localhost' && localStorage.getItem('w777_vl_warm') !== '1') return;
+    if (!VL.q.some(x => x[1] === text)) VL.q.push([lang, text]);
+    if (VL.qrun) return; VL.qrun = 1;
+    (async () => { while (VL.q.length && VL.fails < 3) { const [l, t] = VL.q.shift(); try { await vlibFetch(l, t); VL.fails = 0; } catch (e) { VL.fails++; } await vlSleep(1200); } VL.qrun = 0; })();
+  }
+  // ▶️ كيلعب الجمل وحدة من بعد وحدة (الاحترام + الجواب) إلا كانو كاملين؛ وإلا ← false (الطريق العادي) والناقص كيتسجّل
+  async function vlibPlay(parts) {
+    if (!(agVoiceOn() || AGV.force) || !agHearing() || !VL.V) return false;
+    agSayStart(); const gen = AGV.gen;
+    const bufs = await Promise.all(parts.map(([l, t]) => vlibBuf(l, t)));
+    if (gen !== AGV.gen) return true;
+    const c = agAudio();
+    if (!c || bufs.some(b => !b)) { parts.forEach(([l, t], i) => { if (!bufs[i]) vlQueue(l, t); }); return false; }
+    if (c.state !== 'running') { try { await Promise.race([c.resume(), vlSleep(400)]); } catch (e) { /* */ } }
+    if (gen !== AGV.gen) return true;
+    if (c.state !== 'running') return false;
+    bufs.forEach(b => lrPlayBuf(b)); VL.n++;
+    return true;
+  }
+  // الصوت (المكتبة ولا الطريق العادي) ← كيرجع رقم الجواب (باش نعرفو ملي يسكت)
+  async function vlSpeak(parts) {
+    if (!(agVoiceOn() || AGV.force) || !agHearing()) return -1;
+    if (await vlibPlay(parts)) return AGV.gen;
+    const txt = parts.map(p => p[1]).join(' ');
+    agSayStart(); agSayFeed(txt + ' '); agSayFlush();
+    return AGV.gen;
+  }
+  // منير سكت (حتى 1.2 ث بلا صوت) ← fn
+  function vlAfter(gen, fn) {
+    let quiet = 0, n = 0;
+    const t = setInterval(() => {
+      if (AGV.gen !== gen || !AG.open || ++n > 600) { clearInterval(t); return; }
+      const talking = AGV.playing || AGV.synth || (LR && (LR.srcs.length || LR.busy || LR.q.length)) || AGV.q.length;
+      quiet = talking ? 0 : quiet + 1;
+      if (quiet >= 3 && n > 4) { clearInterval(t); fn(); }
+    }, 400);
+  }
+  const vlOpen = L => { const a = VL.V.OPEN[L] || VL.V.OPEN.darija; return a[(VL.oi++) % a.length]; };
+  const vlClose = L => { const a = VL.V.CLOSE[L] || VL.V.CLOSE.darija; return (VL.oi % 3 === 0) ? a[(VL.oi / 3 | 0) % a.length] : ''; };
+  const vlLang = e => (e && e.kind === 'academy' ? 'ar' : agLang());
+  // 🔎 كنقلبو فالمكتبة بالكلمات (العنوان ×3، الكلمات الزايدة ×2، الوصف ×1)
+  function vlScore(q, kinds) {
+    const stop = /^(كيف|كيفاش|فين|أين|وين|شنو|ما|ماذا|هل|واش|في|فـ|على|من|الى|إلى|و|ديال|ليا|لي|بغيت|أريد|اريد|نشوف|حل|افتح|ورّيني|وريني|علمني|اشرح|شرح|عافاك|من فضلك|صفحة|الصفحة|the|how|open|show|comment|je|le|la|les|de|un|une)$/;
+    const tk = tokens(q).filter(w => w.length > 1 && !stop.test(w)).map(w => w.replace(/^(ال|وال|بال|فال|لل)(?=\S{2,})/, ''));
+    if (!tk.length) return [];
+    return VL.ents.filter(e => kinds.includes(e.kind)).map(e => {
+      const T = norm(e.t), K = norm(e.kw || ''), D = norm(e.tag || '');
+      return { e, sc: tk.reduce((a, w) => a + (T.includes(w) ? 3 : K.includes(w) ? 2 : D.includes(w) ? 1 : 0), 0) };
+    }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc);
+  }
+  const VL_NAV = /(^|[^\p{L}])(حل|حلّ|حلي|افتح|فتح|دخلني|دخّلني|خدني|ديني|ورّيني|وريني|وريلي|نشوف|فين|أين|وين|كيفاش|كيف|شرح|اشرح|علمني|علّمني|عرّفني|عرفني|صفحة|الصفحة|show|open|how|ouvre|montre|comment)(?=$|[^\p{L}])/iu;
+  const VL_FILL = /(^|[^\p{L}])(عمّر|عمر|عمّري|صلح|صلّح|صحح|صحّح|راجع|حرر|حرّر|اكتب|كتب ليا|املأ|املا|إملأ|ملء|corrige|remplis|rédige|fill|fix|draft|write)(?=$|[^\p{L}])/iu;
+  function vlibRoute(text) {
+    if (!VL.ents || !vlLangOK()) return null;
+    const t = String(text || '').trim(); if (!t || t.length > 220) return null;
+    if (VL_FILL.test(t)) return null; // «عمّر / صلّح / اكتب…» ← الذكاء (العقد كيتعمّر معاه)
+    if (/شكون نتا|شكون انت|شكون أنت|شكون هو منير|من أنت|من انت|منو نتا|عرّ?ف ب?راسك|عرّ?ف ب?نفسك|قدّ?م راسك|قدّ?م نفسك|qui es[- ]tu|who are you/i.test(t)) return { type: 'who' };
+    if (/(علّ?مني|علمنى|اشرح لي|شرح ليا|شرح لي|نتعلم|أتعلم|اتعلم|عرّ?فني).{0,12}(التطبيق|البرنامج|الأبليكاسيون|لابليكاسيون)|كيفاش نخدم ب?التطبيق|كيف أستعمل التطبيق|كيف استعمل التطبيق|teach me the app|apprends[- ]moi l/i.test(t)) return { type: 'teach' };
+    if (/شنو الجديد|اش جديد|آش جديد|اش كاين جديد|الجديد ف?التطبيق|ما الجديد|ماهو الجديد|جديد التطبيق|what'?s new|quoi de neuf/i.test(t)) { const e = VL.ents.find(x => x.kind === 'news'); return e ? { type: 'entry', e } : null; }
+    if (/(^|[^\p{L}])(لعب|نلعب|لعبة|اللعبة|ألعاب|الألعاب|العاب|game|games|jeu|jeux)(?=$|[^\p{L}])/iu.test(t)) {
+      const s = vlScore(t, ['game']); return s.length && s[0].sc >= 2 ? { type: 'entry', e: s[0].e } : { type: 'games' };
+    }
+    if (/(^|[^\p{L}])(عقد|العقد|عقود|العقود|كونطرا|لكونطرا|contrat|contrats|bail|contract)(?=$|[^\p{L}])/iu.test(t) && !VL_FILL.test(t)) {
+      const s = vlScore(t.replace(/عقد|العقد|عقود|العقود|نموذج|كونطرا/g, ' '), ['contract']);
+      return { type: 'contracts', top: s.length && s[0].sc >= 3 ? s.filter(x => x.sc >= s[0].sc - 1).slice(0, 3).map(x => x.e) : [] };
+    }
+    if (/(^|[^\p{L}])(درس|الدرس|دروس|أكاديمية|الأكاديمية|اكاديمية|الوحدة|تكوين|M[1-7])(?=$|[^\p{L}])/iu.test(t) && !/شهادة|اختبار|امتحان|quiz/i.test(t)) return { type: 'academy', q: t };
+    // 🏠 عقار: النوع + فعل الطلب ← العقارات المتاحة (الضغط على وحدة ← الصفحة ديالها)
+    const f = lxParse(t);
+    if (f.type && /(بغيت|باغي|باغية|كنقلب|نقلب|قلب ليا|عندك|عندكم|كاين|كاينة|واش كاين|جيب|عطيني|ورّيني|وريني|للبيع|للكراء|للكرا|نشري|نكري|نشريو|نكريو|أبحث|ابحث|أريد|اريد|أرغب|je cherche|cherche|looking for|i want)/i.test(t) && !/شحال من|كم عدد|how many|combien de/i.test(t)) {
+      let ps = (f.q ? lxFind(S.props, propHay, f.q) : S.props.slice()).filter(p => p.status === 'available' && f.type(p));
+      if (f.trx) ps = ps.filter(p => f.trx === 'rent' ? isRent(p.transaction) : !isRent(p.transaction));
+      if (f.max) ps = ps.filter(p => { const v = num(p.priceMax) || num(p.priceMin); return v && v <= f.max; });
+      if (f.min) ps = ps.filter(p => { const v = num(p.priceMax) || num(p.priceMin); return v && v >= f.min; });
+      if (f.beds) ps = ps.filter(p => num((p.specs || {}).bedrooms) >= f.beds);
+      return ps.length ? { type: 'props', ps, q: f.q || '' } : null;
+    }
+    // 📘 الدليل والخدمات: «كيفاش / فين / حل / شرح…» ولا سؤال قصير
+    // ما كنخطفوش أسئلة المعطيات (مواعيد الغد، شحال عندي…) ولا الأسئلة العامة: خاص فعل واضح (كيفاش، فين، حل، شرح، علّمني…)
+    if (!VL_NAV.test(t) || AG_DATA.test(t) || /الغد|غدوة|البارح|لديك|عندك|عندكم|ديالك/.test(t)) return null;
+    const s = vlScore(t, ['guide', 'svc']);
+    if (!s.length || s[0].sc < 3 || (s[1] && s[1].sc === s[0].sc && s[0].e.go !== s[1].e.go)) return null;
+    return { type: 'entry', e: s[0].e };
+  }
+  const vlImg = x => x.startsWith('@') ? x.slice(1) + '.webp' : gdImg(x);
+  function vlCard(e, o = {}) {
+    const imgs = (e.img || []).map(x => `<img src="${vlImg(x)}" alt="" loading="lazy" decoding="async" data-vlimg${x.startsWith('@') ? '' : ` data-gdfb="guide/${x}.webp"`}>`).join('');
+    const ic = { guide: '📘', svc: '🧰', game: '🎮', contract: '📄', academy: '🎓', news: '🆕' }[e.kind] || '✨';
+    const steps = (e.steps && e.steps.length ? e.steps : e.lines || []).map(s => `<li>${esc(s)}</li>`).join('');
+    return `<div class="ag-card ag-lib" data-vl="${esc(e.id)}">${imgs ? `<div class="vl-shots">${imgs}</div>` : ''}
+      <b>${ic} ${esc(e.t)}</b>${e.tag ? `<small>${esc(e.tag)}</small>` : ''}${steps ? `<ol class="vl-steps">${steps}</ol>` : ''}
+      <div class="vl-btns">${e.go ? `<a class="vl-go" href="${esc(e.go)}">↗️ ${agLang() === 'ar' ? 'افتح الصفحة' : 'حل الصفحة'}</a>` : ''}<button type="button" data-vlsay="${esc(e.id)}">🔊 ${agLang() === 'ar' ? 'استمع' : 'سمع'}</button>${o.tour ? `<button type="button" data-vlnext="${o.i}">${agLang() === 'ar' ? 'التالي' : 'اللي من بعدو'} ←</button><button type="button" data-vlstop>⏹</button>` : ''}</div></div>`;
+  }
+  function vlPicker(title, items) { return `<div class="ag-card ag-lib vl-pick"><b>${title}</b><div class="vl-chips">${items.join('')}</div></div>`; }
+  const vlPh = k => VL.V.PH[k][agLang()] || VL.V.PH[k].darija;
+  // جواب من المكتبة: البطاقة + الصوت + المحادثة كتعرف شنو تقال (باش الذكاء يكمّل من بعد)
+  function vlReply(html, say, parts) {
+    AG.view.push({ who: 'bot', html, vlSay: say });
+    AG.history.push({ role: 'assistant', content: [{ type: 'text', text: VL.V.clean(say) }] });
+    agRender(); agMood('happy', null, 2200);
+    return vlSpeak(parts);
+  }
+  function vlSayEntry(id, again) {
+    const e = VL.ents && VL.ents.find(x => x.id === id); if (!e) return -1;
+    const L = vlLang(e), say = e.say[L] || e.say.darija;
+    if (again) AGV.force = true;
+    try { return vlSpeak([[L, say]]); } finally { AGV.force = false; }
+  }
+  // 🖼️ الصور كتدوز وحدة بوحدة مع الشرح
+  function vlSlides(id) {
+    const card = [...$$('.ag-lib[data-vl]')].reverse().find(x => x.dataset.vl === id), sh = card && $('.vl-shots', card);
+    if (!sh || sh.children.length < 2) return;
+    let i = 0; const gen = AGV.gen;
+    const t = setInterval(() => { if (AGV.gen !== gen || !sh.isConnected) { clearInterval(t); return; } i = (i + 1) % sh.children.length; sh.scrollTo({ left: sh.children[i].offsetLeft - sh.offsetLeft, behavior: 'smooth' }); }, 4500);
+  }
+  // 📘 «علّمني التطبيق»: درس بدرس بالصور والصوت، والدرس الجاي كيبدا بوحدو ملي يسالي
+  async function vlTour(i) {
+    const G = VL.ents.filter(x => x.kind === 'guide'); const e = G[i]; if (!e) return;
+    VL.tour = { i }; const me = VL.tour;
+    AG.view.push({ who: 'bot', html: vlCard(e, { tour: 1, i }) }); agRender();
+    const body = $('#ag-body'); if (body) body.scrollTop = body.scrollHeight;
+    const L = agLang(), parts = (i === 0 ? [[L, vlPh('teach')]] : []).concat([[L, e.say[L] || e.say.darija]]);
+    const gen = await vlSpeak(parts);
+    vlSlides(e.id);
+    if (gen < 0 || VL.tour !== me) return;
+    vlAfter(gen, () => { if (VL.tour !== me) return; if (i + 1 < G.length) setTimeout(() => { if (VL.tour === me) vlTour(i + 1); }, 1200); else { VL.tour = null; vlSpeak([[L, vlPh('done')]]); } });
+  }
+  function vlTourStop() { VL.tour = null; agHush(); }
+  async function vlibAnswer(text) {
+    if (!vlLangOK()) return false;
+    try { await Promise.race([vlibLoad(), vlSleep(1500).then(() => { throw new Error('slow'); })]); } catch (e) { return false; }
+    const r = vlibRoute(text); if (!r) return false;
+    const L = agLang();
+    AG.history.push({ role: 'user', content: text });
+    if (r.type === 'who') { vlReply(`<div>${esc(vlPh('who'))}</div>`, vlPh('who'), [[L, vlPh('who')]]); return true; }
+    if (r.type === 'teach') { AG.history.push({ role: 'assistant', content: [{ type: 'text', text: vlPh('teach') }] }); vlTour(0); return true; }
+    if (r.type === 'games') {
+      const items = VL.ents.filter(x => x.kind === 'game').map(g => `<a class="vl-chip" href="${g.go}">🎮 ${esc(g.t)}</a>`);
+      vlReply(vlPicker('🎮 الوسيط GAMES', items), vlPh('games'), [[L, vlPh('games')]]); return true;
+    }
+    if (r.type === 'contracts') {
+      const all = VL.ents.filter(x => x.kind === 'contract'), byF = Object.fromEntries(all.map(x => [x.f, x]));
+      const grp = CT_GROUPS.map(([g, title]) => { const l = CONTRACTS.filter(c => (c.g || 'base') === g && byF[c.f]); return l.length ? `<small class="vl-g">${esc(title)}</small>` + l.map(c => `<a class="vl-chip" href="${byF[c.f].go}">${c.ic || '📄'} ${esc(c.ar)}</a>`).join('') : ''; });
+      const top = r.top.map(e => vlCard(e)).join('');
+      if (r.top.length === 1) { const e = r.top[0]; vlReply(top, e.say[L], [[L, vlOpen(L)], [L, e.say[L]]]); return true; }
+      vlReply(top + vlPicker('📄 نماذج العقود (' + all.length + ')', grp), vlPh('contracts'), [[L, vlPh('contracts')]]); return true;
+    }
+    if (r.type === 'academy') {
+      if (!window.W777_ACAD) { try { await loadScript('academy-data.js'); vlRebuild(); } catch (e) { AG.history.pop(); return false; } }
+      const s = vlScore(r.q.replace(/درس|الدرس|دروس|أكاديمية|الأكاديمية|اكاديمية|الوحدة|تكوين/g, ' '), ['academy']);
+      if (!s.length || s[0].sc < 3) { AG.history.pop(); return false; }
+      const e = s[0].e; vlReply(vlCard(e), e.say.ar, [['ar', VL.V.PH.academy.ar], ['ar', e.say.ar]]); vlSlides(e.id); return true;
+    }
+    if (r.type === 'props') {
+      const ps = r.ps.slice(0, 6), more = r.ps.length > 6 ? `<a class="ag-more" href="#/properties?q=${encodeURIComponent(r.q)}">${esc(lx().more)} (${r.ps.length}) ←</a>` : '';
+      vlReply(`<div class="vl-props"><b>🏠 ${r.ps.length} ${L === 'ar' ? 'عقار مناسب' : 'عقار كيناسب'}</b>${ps.map(lxCard).join('')}${more}</div>`, vlPh('props'), [[L, vlPh('props')]]); return true;
+    }
+    if (r.type === 'entry') {
+      const e = r.e, EL = vlLang(e), say = e.say[EL] || e.say.darija, cl = vlClose(EL);
+      vlReply(vlCard(e), say, [[EL, vlOpen(EL)], [EL, say]].concat(cl ? [[EL, cl]] : [])); vlSlides(e.id); return true;
+    }
+    AG.history.pop(); return false;
+  }
+  // ⏳ فالخلفية: الجهاز كيسجّل المكتبة شوية بشوية (المدير: كلشي بجوج لغات؛ الآخرين: اللغة ديالهم، 50 فالنهار)
+  async function vlibWarm(force) {
+    const Sy = window.W777_SYNC;
+    if (VL.warm || !Sy || !Sy.isOn() || DB.isDemo || !agAI() || !agVoiceOn() || typeof caches === 'undefined') return;
+    if (location.hostname === 'localhost' && !force && localStorage.getItem('w777_vl_warm') !== '1') return; // الاختبارات القديمة كيحسبو طلبات الصوت
+    VL.warm = 1;
+    try { await vlibLoad(); } catch (e) { VL.warm = 0; return; }
+    const admin = S.role === 'admin', day = today();
+    let st = {}; try { st = JSON.parse(localStorage.getItem('w777_vl_day') || '{}') || {}; } catch (e) { /* */ }
+    if (st.d !== day) st = { d: day, n: 0 };
+    const cap = admin ? 220 : 50, langs = admin ? ['darija', 'ar'] : [vlLangOK() ? agLang() : 'darija'];
+    const list = VL.V.texts(vlCtx(), langs), cache = await caches.open('w777-vlib'), v = vlVoice();
+    for (const x of list) {
+      if ((st.n >= cap && !force) || VL.fails >= 3) break;
+      if (VL.idx && VL.idx.voice === v && VL.idx.clips && VL.idx.clips[x.h]) continue;
+      if (await cache.match('vl/' + v + '/' + x.h)) continue;
+      while (AG.busy || AGV.playing || document.hidden) await vlSleep(3000);
+      try { await vlibFetch(x.lang, x.text); st.n++; VL.fails = 0; try { localStorage.setItem('w777_vl_day', JSON.stringify(st)); } catch (e) { /* */ } }
+      catch (e) { VL.fails++; await vlSleep(20000); }
+      vlStat();
+      await vlSleep(admin ? 2000 : 6000);
+    }
+    VL.warm = 2;
+  }
+  // 📊 شحال محفوظ فهاد الجهاز (الإعدادات ← «🔊 صوت المساعد»)
+  async function vlStat() {
+    const el = $('#vl-stat'); if (!el) return;
+    try {
+      await vlibLoad();
+      const v = vlVoice(), list = VL.V.texts(vlCtx()), ks = new Set((await (await caches.open('w777-vlib')).keys()).map(r => decodeURIComponent(new URL(r.url).pathname).replace(/^.*\/vl\//, 'vl/')));
+      const ok = list.filter(x => ks.has('vl/' + v + '/' + x.h) || (VL.idx && VL.idx.voice === v && VL.idx.clips && VL.idx.clips[x.h])).length;
+      if (el.isConnected) el.textContent = `📚 ${ok} / ${list.length} جملة محفوظة بالصوت فهاد الجهاز${VL.warm === 1 ? ' — كيتسجّلو دابا…' : ''}`;
+    } catch (e) { /* */ }
+  }
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { vlib: () => vlibLoad().then(() => ({ ents: VL.ents.length, keys: VL.keys.size, n: VL.n, warm: VL.warm, tour: VL.tour && VL.tour.i })), vlRoute: t => { const r = vlibRoute(t); return r && { type: r.type, id: r.e && r.e.id, n: r.ps ? r.ps.length : r.top ? r.top.length : 0, top: r.top && r.top.map(x => x.id) }; }, adpRound: () => { const f = new Float32Array(2400).map((_, i) => Math.sin(i / 8) * 0.5), d = adpDec(adpEnc(f, 24000)); let e = 0; for (let i = 200; i < f.length; i++) e = Math.max(e, Math.abs(f[i] - d.f[i])); return { n: d.f.length, sr: d.sr, err: e }; }, vlKey: (l, t) => VL.V.key(l, t) });
   async function agSend(text, att) {
     if (agLangSel() === 'auto') { const dl = agDetectLang(text); if (dl) { if (dl !== agTurnLang() && AG.history.length && !AG.busy) AG.history = []; AG.turnLang = dl; try { localStorage.setItem('w777_turn_lang', dl); } catch (e) { /* */ } } } // v314: بدّل اللغة ← المحادثة كتبدا من جديد باش ما يرجعش للغة القديمة
     const Sy = window.W777_SYNC, t = agT();
     AG.view.push({ who: 'me', text: att ? `📎 ${att.name}\n${text}` : text }); AG.talked = true;
+    VL.tour = null;
+    // 🎙️ v359: مكتبة منير ← جواب فالحين (علّمني التطبيق، العقود، الألعاب، العقارات، الدروس، الخدمات) بلا ما نتسناو الذكاء
+    if (!att && !AG.busy && await vlibAnswer(text).catch(() => false)) return;
     if (!agAI()) { if (att) AG.view.push({ who: 'bot', text: agLang() === 'fr' ? '📎 Les fichiers joints sont lus uniquement par l’assistant IA (à activer par l’administrateur dans les Paramètres).' : agLang() === 'en' ? '📎 Attachments are only read by the AI assistant (the admin can turn it on in Settings).' : '📎 لا يقرأ الملفاتِ المرفقةَ إلا المساعدُ الذكي، ويمكن للمدير تفعيله من الإعدادات.' }); agLocal(text); return; }
     if (!Sy || !Sy.isOn()) { AG.view.push({ who: 'bot', text: t.login }); agRender(); return; }
     // أسئلة «كيفاش نستعمل التطبيق»: الجواب كيتخبى فالتيليفون → نفس السؤال كيتجاوب فالحين
@@ -6092,6 +6402,8 @@
       }
     } finally { AG.busy = false; AG.live = null; agRender(); agMood('happy', null, 2200); }
     if (ck && finalTxt && !usedTools && finalTxt.length > 20) agCachePut(ck, finalTxt);
+    // 📘 v359: سؤال «كيفاش…» جاوب عليه الذكاء ← بطاقة الدرس بالصور + «افتح الصفحة» من المكتبة (بلا صوت زايد)
+    if (finalTxt && !usedTools && AG_HOWTO.test(text) && VL.ents && vlLangOK()) { const sc = vlScore(text, ['guide', 'svc']); if (sc.length && sc[0].sc >= 4) { AG.view.push({ who: 'bot', html: vlCard(sc[0].e) }); agRender(); } }
     // v317: «الفصحى المشكولة»: التشكيل اللي كيبان كيتصحح بنفس «المشكِّل» الدقيق
     if (finalTxt && agTash() && !agCtParts(finalTxt)) {
       const m = [...AG.view].reverse().find(x => x.who === 'bot' && x.text === finalTxt);
@@ -6657,6 +6969,7 @@
         <span class="chips" id="ag-vmode-set">${(agAzLinked() ? [['azure', '🇲🇦 الصوت المغربي (Azure، فالحين)']] : []).concat([['live', '🎙️ صوت منير الطبيعي'], ['device', '⚡ صوت الجهاز (فالحين)'], ['cloud', '🌐 الصوت الطبيعي (أبطأ)']]).map(([k, l]) => `<button type="button" class="chip${agVModeNow() === k ? ' on' : ''}" data-vmode="${k}">${l}</button>`).join('')}</span>
         <button type="button" class="btn sm" id="ag-vtry">▶️ جرّب</button><a class="btn sm gold" href="#/voices">🎧 جرّب الأصوات</a>
         <small class="muted" style="flex-basis:100%" id="ag-vname"></small>
+        <small class="muted" style="flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="vl-stat">📚 مكتبة منير الصوتية…</span>${window.W777_SYNC && window.W777_SYNC.isOn() ? '<button type="button" class="btn sm" id="vl-go">⬇️ سجّل المكتبة دابا</button>' : ''}</small>
         <details style="flex-basis:100%" id="ag-fill"><summary style="cursor:pointer"><b>💬 جمل «لحظة…»</b> <span class="muted" style="font-size:12.5px">— شنو كيقول منير ملي كيفكر</span></summary>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
             <select id="ag-fill-lang" class="input" style="width:auto">${[['darija', 'الدارجة'], ['ar', 'الفصحى'], ['fr', 'Français'], ['en', 'English']].map(([k, l]) => `<option value="${k}"${(agLang() === k) ? ' selected' : ''}>${l}</option>`).join('')}</select>
@@ -7034,6 +7347,7 @@
       try { if (b.dataset.vmode === 'azure') localStorage.setItem('w777_voice_az', '1'); else { localStorage.setItem('w777_voice_mode', b.dataset.vmode); if (agAzLinked()) localStorage.setItem('w777_voice_az', '0'); } } catch (er) { /* */ }
       $$('#ag-vmode-set [data-vmode]').forEach(x => x.classList.toggle('on', x === b)); vnm(); toast('تم ✓ — ' + b.textContent);
     });
+    vlStat(); const vg = $('#vl-go'); if (vg) vg.onclick = () => { agUnlockTTS(); toast('⏳ منير كيسجّل المكتبة الصوتية فالخلفية…'); VL.fails = 0; if (VL.warm === 2) VL.warm = 0; vlibWarm(true); setTimeout(vlStat, 4000); }; // 🎙️ v359
     const vt = $('#ag-vtry'); if (vt) vt.onclick = () => { agUnlockTTS(); if (!agVoiceOn()) return toast('🔇 الصوت مطفي — شعّلو من 🔊 فوق منير'); AGV.ext = true; clearTimeout(vt._t); vt._t = setTimeout(() => { AGV.ext = false; }, 9000); const l0 = AG.turnLang; if (!/^(fr|en)$/.test(agLangSel())) AG.turnLang = 'ar'; agSpeak('مرحبًا، أنا منير، مساعدك في مجموعة الوسيط. مع الوسيط حلّك بسيط.'); AG.turnLang = l0; };
     $$('#ag-mouth-set [data-mouth]').forEach(b => b.onclick = () => {
       try { localStorage.setItem('w777_mouth', b.dataset.mouth); } catch (er) { /* */ }
@@ -7261,6 +7575,9 @@
       <p class="muted" style="font-size:12.5px;margin-top:14px">⚠️ نماذج إرشادية: العقود المهمة (البيع النهائي، الهبة، المبادلة، الرهن) خاصهم يتحرّرو عند موثق أو عدول أو محامي مقبول لدى محكمة النقض.</p>`;
     bindPrint(main());
     bindAgCard(main(), { ct: '' });
+    // 📄 v359: «#/contracts?c=01-bail-habitation» (من منير) ← الصفحة كتنزل للعقد المختار وكيضوي
+    const want = new URLSearchParams((location.hash.split('?')[1] || '')).get('c'), hit = want && $(`[data-agfill="${CSS.escape(want)}"]`);
+    if (hit) { const cd = hit.closest('.doc-card'); setTimeout(() => { cd.scrollIntoView({ block: 'center', behavior: 'smooth' }); cd.classList.add('vl-hit'); setTimeout(() => cd.classList.remove('vl-hit'), 4200); }, 250); }
     $$('[data-agfill]').forEach(b => b.onclick = () => { const c = CONTRACTS.find(x => x.f === b.dataset.agfill) || {}; agStart(`بغيت نعمّر نموذج «${c.ar}» (${c.f}). قرا النموذج وسولني على المعلومات اللي خاصاك وحدة بوحدة، ومن بعد عطيني العقد كامل معمّر.`); });
   }
   /* ---------- 🎓 أكاديمية الوسيط 777: 7 وحدات، دروس بالصور، اختبار لكل وحدة (70%) ← الوحدة الموالية، وشهادة (academy.js) ---------- */
@@ -10013,6 +10330,86 @@
     let off = false; try { off = localStorage.getItem('w777_goal_ok') === '1'; } catch (e) { /* */ }
     box.innerHTML = n >= GOAL_SUBS && !off ? `<div class="card card-pad goal-card">🎉 <b>فتّو ${fmt(GOAL_SUBS)} مشترك (${fmt(n)})!</b> وقت نبداو نطوّرو الخدمات ديال الشركات الأخرى: التشطيب، المقاولات، الموثقين، الجمعيات السكنية والمستثمرين. قول لـClaude: «فتنا 2000 مشترك، بدا خدمات الشركات».<div class="btn-row" style="margin-top:8px"><button class="btn sm" id="goal-ok" type="button">✓ فهمت</button></div></div>` : '';
     const ok = $('#goal-ok', box); if (ok) ok.onclick = () => { try { localStorage.setItem('w777_goal_ok', '1'); } catch (e) { /* */ } box.innerHTML = ''; };
+  }
+  /* ---------- v360: أفكار المدير (6، 7، 8، 9، 11، 12) — بطاقات صغيرة فالرئيسية ---------- */
+  // 📞 (6) «زبون نسيتيه»: طلب مفتوح ما تواصلتيش معاه 7 أيام (آخر تواصل ← آخر تعديل ← التسجيل)
+  const fgLast = r => r.contactedAt || r.updatedAt || r.createdAt || '';
+  function homeForgot() {
+    const box = $('#home-forgot'); if (!box) return;
+    const lim = new Date(Date.now() - 7 * 864e5).toISOString();
+    const L = DB.isVisitor ? [] : S.reqs.filter(r => openReq(r) && fgLast(r) && fgLast(r) < lim && r.client && (r.client.phone || r.client.whatsapp)).sort((a, b) => fgLast(a).localeCompare(fgLast(b)));
+    if (!L.length) { box.innerHTML = ''; return; }
+    const msg = r => `السلام عليكم ${String(r.client.name || '').split(' ')[0]} 👋\nكنتمنّاو تكون بخير. واش باقي كتقلب على ${r.transaction && isRent(r.transaction) ? 'الكراء' : 'العقار'}؟ عندنا عروض جديدة قد تناسبك، إلا بغيتي نصيفطهم ليك دابا. 🏠`;
+    box.innerHTML = `<div class="card card-pad fg-card"><b>📞 زبناء ما تواصلتيش معاهم من 7 أيام (${fmt(L.length)})</b>
+      ${L.slice(0, 3).map(r => `<div class="fg-row"><a class="grow" href="#/request/${r.id}"><b>${esc(r.client.name || 'زبون')}</b><small class="muted">${esc([trxAr(r.transaction), r.city].filter(Boolean).join(' · '))} · ${esc(whenText(fgLast(r)))}</small></a>
+        <a class="btn sm wa" target="_blank" rel="noopener" data-fg="${r.id}" href="https://wa.me/${waPhone(r.client.whatsapp || r.client.phone)}?text=${encodeURIComponent(msg(r))}">${ic('wa', 14)} واتساب</a><button type="button" class="btn sm" data-fg="${r.id}">✓ تواصلت</button></div>`).join('')}
+      ${L.length > 3 ? `<a class="ag-more" href="#/requests">كل الطلبات (${fmt(L.length)}) ←</a>` : ''}</div>`;
+    $$('[data-fg]', box).forEach(b => b.addEventListener('click', async () => {
+      const r = S.reqs.find(x => x.id === b.dataset.fg); if (!r) return;
+      r.contactedAt = new Date().toISOString(); try { await DB.saveRec('requests', r); } catch (e) { /* */ }
+      setTimeout(homeForgot, 300);
+    }));
+  }
+  // 🏆 (7) «عقار الأسبوع»: كل أسبوع أحسن عقار متاح (أكثر صور + الأحدث) ← الملصق والمشاركة بضغطة
+  const wkNo = () => Math.floor((Date.now() / 864e5 + 3) / 7);
+  function homeWkProp() {
+    const box = $('#home-wkp'); if (!box) return;
+    let st = {}; try { st = JSON.parse(localStorage.getItem('w777_wkprop') || '{}') || {}; } catch (e) { /* */ }
+    const nPh = p => (p.media || []).filter(m => m.kind === 'photo' && !m.hide).length;
+    const L = DB.isVisitor || DB.isDemo ? [] : S.props.filter(p => p.status === 'available' && !p.pub && !p.private && nPh(p) > 0);
+    if (!L.length || (st.w === wkNo() && st.x)) { box.innerHTML = ''; return; }
+    let p = st.w === wkNo() && L.find(x => x.id === st.id);
+    if (!p) { L.sort((a, b) => (nPh(b) - nPh(a)) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))); p = L[0]; st = { w: wkNo(), id: p.id }; try { localStorage.setItem('w777_wkprop', JSON.stringify(st)); } catch (e) { /* */ } }
+    box.innerHTML = `<div class="card card-pad wkp-card"><div class="wkp-h"><b>🏆 عقار الأسبوع</b><button type="button" class="ag-x" id="wkp-x" aria-label="إخفاء">✕</button></div>
+      <a href="#/property/${p.id}" class="wkp-p"><b>${esc(p.title || typeAr(p.type))}</b><small class="muted">${esc(p.ref || '')} · ${esc([p.district, p.city].filter(Boolean).join('، '))} · ${esc(priceText(p))}</small></a>
+      <p class="muted" style="margin:6px 0;font-size:12.5px">أحسن عقار عندك هاد السيمانة (${nPh(p)} صور): نشرو دابا باش يوصل لأكبر عدد ديال الزبناء.</p>
+      <div class="btn-row"><button type="button" class="btn sm gold" id="wkp-poster">🖼️ الملصق</button><button type="button" class="btn sm" id="wkp-share">📤 شارك</button><a class="btn sm" href="#/property/${p.id}">👁️ الصفحة</a></div></div>`;
+    $('#wkp-x', box).onclick = () => { st.x = 1; try { localStorage.setItem('w777_wkprop', JSON.stringify(st)); } catch (e) { /* */ } box.innerHTML = ''; };
+    $('#wkp-poster', box).onclick = () => posterModal(p);
+    $('#wkp-share', box).onclick = () => shareProperty(p);
+  }
+  // 📤 (8) حصيلة الأسبوع كرسالة جاهزة (للفريق ولا للشريك)
+  function wkShareText() {
+    const since = new Date(Date.now() - 7 * 864e5).toISOString(), d7 = since.slice(0, 10), td = today();
+    const np = S.props.filter(p => (p.createdAt || '') >= since).length, nr = S.reqs.filter(r => (r.createdAt || '') >= since).length;
+    const ap = S.appts.filter(a => a.status === 'done' && (a.date || '') >= d7 && (a.date || '') <= td).length, deals = S.props.filter(p => ['sold', 'rented'].includes(p.status) && (p.updatedAt || '') >= since).length;
+    const nm = (S.agency && S.agency.name) || S.settings.officeName || '';
+    return `📅 حصيلة الأسبوع${nm ? ' — ' + nm : ''}\n🏠 عقارات جداد: ${np}\n👥 طلبات جداد: ${nr}\n📅 مواعيد تمّت: ${ap}\n🤝 صفقات: ${deals}\n\nمع الوسيط حلّك بسيط ✨`;
+  }
+  async function wkShare() {
+    const text = wkShareText();
+    try { if (navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  }
+  // ✅ (9) للمدير: وكالة من لائحة «كل الوكالات» تسجّلات فالتطبيق (نفس الرقم) — مرة لكل وكالة
+  async function homeJoined() {
+    const box = $('#home-joined'); if (!box) return;
+    if (!syOn() || S.role !== 'admin' || DB.isDemo) { box.innerHTML = ''; return; }
+    let dir = []; try { dir = await loadDir(); } catch (e) { return; }
+    if (!window.W777_AGENCIES) { try { await loadScript('agencies-data.js'); } catch (e) { return; } }
+    if (!box.isConnected || !window.W777_AGENCIES) return;
+    const k9 = t => String(t || '').replace(/\D/g, '').slice(-9), listed = new Map();
+    (window.W777_AGENCIES.list || []).forEach(a => { const k = k9(a[2]); if (k.length === 9) listed.set(k, a); });
+    let seen = []; try { seen = JSON.parse(localStorage.getItem('w777_ag_joined') || '[]') || []; } catch (e) { /* */ }
+    const lim = new Date(Date.now() - 30 * 864e5).toISOString();
+    const J = dir.filter(a => a.terms_at && a.terms_at >= lim && listed.has(k9(a.phone)) && !seen.includes(a.uid));
+    if (!J.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="card card-pad fg-card"><b>✅ وكالات من «كل الوكالات» تسجّلات فالتطبيق (${fmt(J.length)})</b>
+      ${J.slice(0, 4).map(a => `<div class="fg-row"><span class="grow"><b>${esc(a.name || a.code || '')}</b><small class="muted">${esc(listed.get(k9(a.phone))[0])} · ${esc(whenText(a.terms_at))}</small></span>${a.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(a.phone)}?text=${encodeURIComponent('مرحبا بيكم فمجموعة الوسيط 🤝 تشرّفنا بتسجيلكم، وأي سؤال أنا فالخدمة.')}">${ic('wa', 14)} رحّب</a>` : ''}</div>`).join('')}
+      <button type="button" class="btn sm" id="jn-ok" style="margin-top:6px">✓ شفتهم</button></div>`;
+    $('#jn-ok', box).onclick = () => { try { localStorage.setItem('w777_ag_joined', JSON.stringify(seen.concat(J.map(a => a.uid)).slice(-500))); } catch (e) { /* */ } box.innerHTML = ''; };
+  }
+  // 🔐 (11) تذكير الشهر: فات 30 يوم بلا نسخة احتياطية (ولا عمرك ما درتيها)
+  async function homeBackup() {
+    const box = $('#home-bk'); if (!box) return;
+    if (DB.isVisitor || DB.isDemo || (!S.props.length && !S.reqs.length)) { box.innerHTML = ''; return; }
+    let last = null; try { last = await DB.getMeta('lastBackup'); } catch (e) { /* */ }
+    let first = '', snooze = 0; try { first = localStorage.getItem('w777_bk_first') || ''; if (!first) { first = new Date().toISOString(); localStorage.setItem('w777_bk_first', first); } snooze = +localStorage.getItem('w777_bk_snooze') || 0; } catch (e) { /* */ }
+    const ref = last || first, old = ref && Date.now() - Date.parse(ref) > 30 * 864e5;
+    if (!box.isConnected || !old || snooze > Date.now()) { if (box.isConnected) box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="card card-pad fg-card"><b>🔐 ${last ? 'فات شهر بلا نسخة احتياطية' : 'باقي ما درتي حتى نسخة احتياطية'}</b><small class="muted" style="display:block">المعلومات ديالك غالية: نسخة مشفّرة بكلمة سر كتحميها حتى إلا ضاع التيليفون.</small>
+      <div class="btn-row" style="margin-top:6px"><a class="btn sm gold" href="#/settings?s=data">💾 دير نسخة دابا</a><button type="button" class="btn sm" id="bk-later">⏰ من بعد</button></div></div>`;
+    $('#bk-later', box).onclick = () => { try { localStorage.setItem('w777_bk_snooze', String(Date.now() + 7 * 864e5)); } catch (e) { /* */ } box.innerHTML = ''; };
   }
   // بطاقة «ما لقيتيش؟ صيفط طلب» (صفحات الخدمات والسوق)
   if (location.hostname === 'localhost') window.W777_GOAL = () => homeGoal();
@@ -15447,6 +15844,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v359: ['🎙️ «مكتبة منير الصوتية»: قول ليه «علّمني التطبيق» ولا «بغيت عقد كراء» ولا «حل الخريطة» ← كيجاوب فالحين بالصوت والتصاور ويحل ليك الصفحة', '🏠 «بغيت شقة للكراء فالمنزه» ← العقارات اللي كتناسب، والضغط على وحدة كيحل الصفحة ديالها', '🤝 منير ولا كيستقبلك بجمل الاحترام والتقدير بالدارجة والفصحى', '📞 فالرئيسية: «زبناء ما تواصلتيش معاهم من 7 أيام» بزر واتساب، و«🏆 عقار الأسبوع» بالملصق والمشاركة', '📤 «شارك» حدا «أسبوعك» ← حصيلة الأسبوع كرسالة جاهزة', '🔐 تذكير ملي يفوت شهر بلا نسخة احتياطية'],
     v348: ['🌐 اختيار لغة منير رجع للفوق حدا السمية ديالو'],
     v358: ['🏷️ منير كيقول «لحظة» حتى للمطابقة («نشوف ليك المطابقة…»)، الإعلان («نحضّر ليك الإعلان…») والعقد («نحضّر ليك العقد…»)'],
     v357: ['🎯 منير كيقول «لحظة» حسب السؤال: «نقلب ليك فالعقارات…»، «نشوف ليك المواعيد…»', '✍️ تقدر تكتب الجمل ديالك فالإعدادات ← «🔊 صوت المساعد» ← «💬 جمل لحظة»', '👋 التحية بصوت منير الطبيعي فالحين'],
