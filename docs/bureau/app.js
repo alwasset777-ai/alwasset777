@@ -887,7 +887,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v362'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v363'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -5344,8 +5344,13 @@
     FILL.prep[lang] = 1;
     let cache; try { cache = await agTTSCache(); } catch (e) { return; }
     const all = [...new Set(fillGreetTexts(lang).concat(L, FILL_TOPIC.map(o => o.t[lang]).filter(Boolean)))];
+    // 🩺 v363 (التقرير اليومي): الصوت القديم كيطيح (502 / tts_too_long) مع كل فتحة ← اللي فالمكتبة (المسجّلة بالـLive) ما كتتعاودش، ومن بعد أول خطأ راحة 6 ساعات
+    try { if (Date.now() - (+localStorage.getItem('w777_fill_fail') || 0) < 6 * 3600e3) return; } catch (e) { /* */ }
     for (const t of all) {
-      try { if (!(await cache.match(agTTSKey(t)))) await agFetchVoiceNet(t, cache); } catch (e) { return; }
+      try {
+        if (VL.V && vlLangOK() && await within(vlibBuf(lang, t), 600, null)) continue;
+        if (!(await cache.match(agTTSKey(t)))) await agFetchVoiceNet(t, cache);
+      } catch (e) { try { localStorage.setItem('w777_fill_fail', String(Date.now())); } catch (x) { /* */ } return; }
       if (agLang() !== lang) return;
     }
   }
