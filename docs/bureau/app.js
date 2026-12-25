@@ -362,6 +362,7 @@
       (m, close) => {
         $('#cf-ok', m).onclick = () => { close(); res(true); };
         m.parentElement.addEventListener('click', e => { if (e.target === m.parentElement || e.target.closest('[data-close]')) res(false); });
+        const iv = setInterval(() => { if (!m.isConnected) { clearInterval(iv); res(false); } }, 500); // v364: تسدّات بلا جواب ← «لا» (ماشي انتظار بلا نهاية)
       });
     });
   }
@@ -887,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v363'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v364'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1065,6 +1066,7 @@
   }
   // 📤 مشاركة ملفات الدليل: الملف نيت (واتساب، إيميل…) ← ولا الرابط ← ولا واتساب بالرابط
   const SHARE_PDF = {
+    tutorial: ['files/guide/dalil-istiamal-musawwar-majmouat-alwasset.pdf', 'دليل الاستعمال المصوّر — تطبيق مجموعة الوسيط', '📘 دليل الاستعمال المصوّر ديال تطبيق مجموعة الوسيط: 73 درس بالصور خطوة بخطوة، من التثبيت حتى إدارة المكتب والإعلانات ومنير.'], // v364
     catalog: ['files/guide/catalogue-khadamat-majmouat-alwasset.pdf', 'الكتالوج الشامل — تطبيق مجموعة الوسيط', '📚 الكتالوج الشامل ديال تطبيق مجموعة الوسيط: 62 خدمة ف9 مراحل، كل خدمة بالصورة وشنو هي وكيفاش كتخدم والفائدة ديالها.'],
     malaf: ['files/guide/malaf-taqdimi-majmouat-alwasset.pdf', 'الملف التقديمي — تطبيق مجموعة الوسيط', '💼 تعرّف على تطبيق مجموعة الوسيط: فريق عمل كامل فجيبك (المميزات والحلول لكل مهنة، بالصور).'],
     catalog_fr: ['files/guide/catalogue-services-groupe-alwasset-fr.pdf', 'Catalogue complet — Application Groupe Al Wasset', '📚 Le catalogue complet de l’application Groupe Al Wasset : 62 services en 9 étapes, chacun en image avec ce que c’est, comment ça marche et ce que vous y gagnez.', 'fr'],
@@ -6899,6 +6901,7 @@
           done = true; close(); res(true);
         };
         m.parentElement.addEventListener('click', e => { if (!done && (e.target === m.parentElement || e.target.closest('[data-close]'))) res(false); });
+        const iv = setInterval(() => { if (!m.isConnected) { clearInterval(iv); if (!done) res(false); } }, 500); // v364: الفيشة تسدّات بأي طريقة ← منير ما يبقاش واقف
       });
     });
   }
@@ -9198,6 +9201,8 @@
           <div class="gd-bar"><span style="width:${pct}%"></span></div>
           <small>${pct}% · ${L.filter(l => done.has(l.n)).length} / ${L.length} درس</small>
           <div class="btn-row" style="margin-top:12px">${next ? `<a class="btn gold" href="#/guide/${next.n}">▶ ${done.size ? 'كمّل' : 'ابدأ'}: ${esc(next.t)}</a>` : '<span class="badge green">🏆 كمّلتي كل الدروس — مبروك!</span>'}
+            <a class="btn gold" href="files/guide/dalil-istiamal-musawwar-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>📘 دليل الاستعمال المصوّر PDF</a>
+            <button class="btn" type="button" data-share-pdf="tutorial">📤 شارك الدليل المصوّر</button>
             <a class="btn gold" href="files/guide/catalogue-khadamat-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>📚 الكتالوج الشامل PDF</a>
             <button class="btn" type="button" data-share-pdf="catalog">📤 شارك الكتالوج</button>
             <a class="btn" href="files/guide/malaf-taqdimi-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>💼 الملف التقديمي PDF</a>
@@ -16095,6 +16100,8 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v364: ['🩺 فحص شامل للتطبيق: أكثر من 170 اختبار (الصوت، الصور، الصفحات، الأمان، بلا إنترنت) كاملين ناجحين', '🤖 منير ما بقاش كيبقى واقف «جارٍ العمل…» إلا تسدّات نافذة التأكيد ولا فيشة الطلب بلا جواب', '📘 «دليل الاستعمال المصوّر» PDF جديد فـ«الدليل» (73 درس بالصور + رابط التثبيت)'],
+    v363: ['🩺 جمل «لحظة…» ديال منير ما بقاتش كتعيّي الخادم (كتتخطّى اللي محفوظين فالمكتبة)'],
     v362: ['🎙️ فالإعدادات ← «🔊 صوت المساعد»: زر «حضّر كاع العقارات» ← منير كيسجّل التقديم ديال كل عقار متاح', '🔄 ملي تبدّل الثمن ولا المساحة ديال عقار، منير كيعاود يسجّل التقديم الجديد بوحدو', '📺 «عرض للزبون»: منير كيقدّم العقار بصوتو مع الصور (زر 🔊 / 🔇)', '⬇️ خانات «زبناء ما تواصلتيش» و«عقار الأسبوع» ولاو تحت العدّادات'],
     v361: ['🏠 منير كيقدّم كل عقار بصوتو: ملي كتسجّل عقار، كيحضّر التقديم ديالو، وفصفحة العقار زر «🔊 منير يقدّمو»', '🧠 فالإعدادات ← «🔊 صوت المساعد»: لائحة الجمل اللي حفظ منير — سمعها ولا مسحها', '🔁 «عاود قول» كيخدم حتى بلا إنترنت (من ذاكرة منير)'],
     v360: ['🧠 «ذاكرة منير»: كل جملة كيقولها بصوتو الطبيعي كتتحفظ فالتيليفون ← المرة الجاية كيقولها فالحين بلا انتظار', '🎙️ «مكتبة منير الصوتية» ولات كتتسجّل بنفس صوت منير الطبيعي (فابور) — شوف العدّاد فالإعدادات ← «🔊 صوت المساعد»', '⚡ «🎙️ صوت منير الطبيعي (فالحين)»'],

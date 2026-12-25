@@ -53,7 +53,7 @@ const link=await p.evaluate(()=>({on:window.W777_SYNC.isOn(),hash:location.hash,
 // بلا ?gate=1 فـ localhost: التطبيق كيبقى كيخدم بلا حساب (الاختبارات الأخرى)
 await p.evaluate(()=>{sessionStorage.removeItem('w777_gate');});await p.evaluate(()=>window.W777_SYNC.signOut());await p.goto('http://localhost:8777/bureau/#/properties');await p.waitForTimeout(1200);
 const dev=await p.evaluate(()=>!document.body.classList.contains('gated')&&!document.getElementById('au-mail'));
-const ok=gate.gated&&gate.mail&&gate.nav==='none'&&gate.scroll&&stillMail&&st.otp&&st.otp.email==='new@x.ma'&&st.otp.create_user===true&&codeStep.code&&codeStep.again&&wrong&&reg.form&&reg.on&&reg.gated&&reg.kinds>=7&&noTerms
+const ok=gate.gated&&gate.mail&&gate.nav==='none'&&gate.scroll&&stillMail&&st.otp&&st.otp.email==='new@x.ma'&&st.otp.create_user===true&&codeStep.code&&codeStep.again&&wrong&&reg.form&&reg.on&&reg.gated&&reg.kinds>=3 /* v347: الوكالة، الوسيط، آخر */&&noTerms
  &&st.reg&&st.reg.p_kind==='agency'&&st.reg.p_name==='وكالة الاختبار'&&st.reg.p_country==='المغرب'&&!home.gated&&home.nav!=='none'
  &&stop.st&&/212777777959/.test(stop.wa)&&stop.txt&&stop.gated&&!back.gated&&!back.st&&out.mail&&!out.on&&link.on&&link.hash==='#/'&&dev&&refOk&&!errs.length;
 if(!ok)bad++;

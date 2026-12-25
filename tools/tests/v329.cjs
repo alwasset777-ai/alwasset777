@@ -57,7 +57,7 @@ const SHOT = process.env.SHOT;
       const r = {}, wait = ms => new Promise(f => setTimeout(f, ms)), st = document.getElementById('ag-stage');
       const P = document.getElementById('agent-panel');
       st.classList.add('talk'); await wait(450); r.talk = st.dataset.pose;
-      const h0 = location.hash; history.replaceState(null, '', '#/learn'); await wait(450); r.learn = st.dataset.pose; history.replaceState(null, '', h0 || '#/');
+      const h0 = location.hash; history.replaceState(null, '', '#/learn'); await wait(250); st.classList.add('talk'); await wait(450); r.learn = st.dataset.pose; history.replaceState(null, '', h0 || '#/');
       st.classList.remove('talk'); await wait(450); r.after = st.dataset.pose;
       return r;
     });
