@@ -235,7 +235,7 @@ const SVC_K = {
     try { await q.fill('#wkf [name=title]', 'صباغة داخلية فاخرة'); await q.selectOption('#wkf [name=cat]', 'صباغة'); await q.selectOption('#wkf [name=pmode]', 'للمتر المربع (م²)'); await q.fill('#wkf [name=price]', '40');
       await q.setInputFiles('#svc-file', { name: 'a.webp', mimeType: 'image/webp', buffer: IMG }); await q.waitForTimeout(1500); await q.click('#wk-save'); await q.waitForTimeout(1800); } catch (e) { console.log('work', e.message.split('\n')[0]); }
     await go(q, '#/works', 1600); await shot(q, 'w01-works');
-    await go(q, '#/finishing', 2000); await shot(q, 'w03-services');
+    await go(q, '#/finishing/svc', 2000); await shot(q, 'w03-services'); // v333: التبويب الأول ولا «القريبين مني»
     await tap(q, '.svc-card, [data-svc]', 1500); await shot(q, 'w03b-service');
     await q.context().close(); }
 

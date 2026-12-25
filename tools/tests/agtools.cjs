@@ -24,7 +24,7 @@ await p.route(/functions\/v1\/w777-agent/,async r=>{const bd=JSON.parse(r.reques
   r.fulfill({json:{content:calls.map(([n,a],i)=>({type:'tool_use',id:'t'+i,name:n,input:a})),stop_reason:'tool_use'}});});
 await p.click('#agent-fab');await p.waitForTimeout(700);
 // تأكيد الإضافات (الطلب، الموعد، الحالة) بوحدها
-await p.evaluate(()=>{window.__cf=setInterval(()=>{const b=document.getElementById('cf-ok');if(b)b.click();},150);});
+await p.evaluate(()=>{window.__cf=setInterval(()=>{const b=document.getElementById('cf-ok')||document.getElementById('rq-ok');if(b)b.click();},150);});
 await p.fill('#ag-text','جرب كل الأدوات');await p.evaluate(()=>document.getElementById('ag-form').requestSubmit());
 for(let i=0;i<40&&!results;i++)await p.waitForTimeout(500);
 const hash=await p.evaluate(()=>location.hash);

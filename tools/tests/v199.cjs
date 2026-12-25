@@ -11,6 +11,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   await p.route(/rest\/v1\/rpc\/w777_agent_face/, r => r.fulfill({ json: [] }));
   await p.route(/functions\/v1\/w777-agent/, r => { const bd = JSON.parse(r.request().postData() || '{}'); if (bd.ping || bd.tts !== undefined) return r.fulfill({ json: { ok: true } });
     if (typeof bd.tashkeel_text === 'string') return r.fulfill({ json: { ok: true, text: bd.tashkeel_text } }); // v317: المشكِّل ماشي سؤال
+    if (bd.live_token) return r.fulfill({ status: 503, json: { error: 'off' } }); // v352: رمز «القارئ» ماشي سؤال
     sent.push(bd); r.fulfill({ json: { content: [{ type: 'text', text: 'الوكيل العقاري هو الوسيط بين المالك والمشتري.' }], stop_reason: 'end_turn' } }); });
   await p.goto(BASE); await F.login(p, BASE);
   // 1) خدمات المجموعة ← دائرة الأكاديمية
