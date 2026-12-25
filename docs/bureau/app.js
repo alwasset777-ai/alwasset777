@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v364'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v365'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -9201,7 +9201,7 @@
           <div class="gd-bar"><span style="width:${pct}%"></span></div>
           <small>${pct}% · ${L.filter(l => done.has(l.n)).length} / ${L.length} درس</small>
           <div class="btn-row" style="margin-top:12px">${next ? `<a class="btn gold" href="#/guide/${next.n}">▶ ${done.size ? 'كمّل' : 'ابدأ'}: ${esc(next.t)}</a>` : '<span class="badge green">🏆 كمّلتي كل الدروس — مبروك!</span>'}
-            <a class="btn gold" href="files/guide/dalil-istiamal-musawwar-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>📘 دليل الاستعمال المصوّر PDF</a>
+            <a class="btn gold" href="files/guide/dalil-istiamal-musawwar-majmouat-alwasset.pdf" target="_blank" rel="noopener" download data-dl-log="tutorial">📘 دليل الاستعمال المصوّر PDF</a>
             <button class="btn" type="button" data-share-pdf="tutorial">📤 شارك الدليل المصوّر</button>
             <a class="btn gold" href="files/guide/catalogue-khadamat-majmouat-alwasset.pdf" target="_blank" rel="noopener" download>📚 الكتالوج الشامل PDF</a>
             <button class="btn" type="button" data-share-pdf="catalog">📤 شارك الكتالوج</button>
@@ -9229,6 +9229,7 @@
       }).join('')}`;
     bindAgCard(main(), { guide: 'سلام منير! علمني كيفاش نستعمل تطبيق مجموعة الوسيط من الأول، خطوة بخطوة.' });
     $$('[data-share-pdf]').forEach(b => b.onclick = () => sharePdf(b.dataset.sharePdf, b));
+    $$('[data-dl-log]').forEach(a => a.addEventListener('click', () => logShare(a.dataset.dlLog, 'view', 'ar'))); // v365: التحميل كيتحسب
     bindRefCard();
     const r = $('#gd-reset'); if (r) r.onclick = async () => { if (await confirmBox('إعادة الدليل من الأول؟', 'إعادة', false)) { gdSave(new Set()); viewGuide(); } };
   }
@@ -11345,7 +11346,7 @@
     try { const r = await Sy.request('/rest/v1/rpc/w777_share_stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) return; rows = await r.json(); } catch (e) { return; }
     if (!Array.isArray(rows)) return;
     if (!$('#share-stats')) return;
-    const K = [['install', '📲 صفحة التثبيت'], ['demo', '🎬 رابط التجربة (وضع العرض)'], ['malaf', '💼 الملف التقديمي'], ['malaf_fr', '🇫🇷 الملف بالفرنسية'], ['catalog', '📚 الكتالوج الشامل'], ['catalog_fr', '🇫🇷 الكتالوج بالفرنسية'], ['dalil', '📘 الدليل الشامل'], ['page', '🌐 صفحة «تعرّف على التطبيق»']];
+    const K = [['install', '📲 صفحة التثبيت'], ['demo', '🎬 رابط التجربة (وضع العرض)'], ['malaf', '💼 الملف التقديمي'], ['malaf_fr', '🇫🇷 الملف بالفرنسية'], ['catalog', '📚 الكتالوج الشامل'], ['catalog_fr', '🇫🇷 الكتالوج بالفرنسية'], ['tutorial', '📘 دليل الاستعمال المصوّر'], ['dalil', '📕 الدليل الشامل (القديم)'], ['page', '🌐 صفحة «تعرّف على التطبيق»']];
     const V = { file: 'ملف', link: 'رابط', wa: 'واتساب', view: 'زيارة', other: 'آخر' };
     const sum = (k, f) => rows.filter(r => r.kind === k).reduce((n, r) => n + (+r[f] || 0), 0);
     const tot = f => rows.reduce((n, r) => n + (+r[f] || 0), 0);
@@ -16100,6 +16101,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v365: ['📊 مشاركات «دليل الاستعمال المصوّر» ولاو كيتحسبو فـ«📊 المشاركات والزيارات»'],
     v364: ['🩺 فحص شامل للتطبيق: أكثر من 170 اختبار (الصوت، الصور، الصفحات، الأمان، بلا إنترنت) كاملين ناجحين', '🤖 منير ما بقاش كيبقى واقف «جارٍ العمل…» إلا تسدّات نافذة التأكيد ولا فيشة الطلب بلا جواب', '📘 «دليل الاستعمال المصوّر» PDF جديد فـ«الدليل» (73 درس بالصور + رابط التثبيت)'],
     v363: ['🩺 جمل «لحظة…» ديال منير ما بقاتش كتعيّي الخادم (كتتخطّى اللي محفوظين فالمكتبة)'],
     v362: ['🎙️ فالإعدادات ← «🔊 صوت المساعد»: زر «حضّر كاع العقارات» ← منير كيسجّل التقديم ديال كل عقار متاح', '🔄 ملي تبدّل الثمن ولا المساحة ديال عقار، منير كيعاود يسجّل التقديم الجديد بوحدو', '📺 «عرض للزبون»: منير كيقدّم العقار بصوتو مع الصور (زر 🔊 / 🔇)', '⬇️ خانات «زبناء ما تواصلتيش» و«عقار الأسبوع» ولاو تحت العدّادات'],
