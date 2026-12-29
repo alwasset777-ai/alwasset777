@@ -3122,3 +3122,17 @@ body.ag-man-on .to-top { left: auto; right: auto; margin-left: 0; inset-inline-s
 /* v362: 🔊 منير يقدّم العقار فـ«📺 عرض للزبون» + الخانات تحت العدّادات */
 .pres-say { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 19px; cursor: pointer; margin-inline-end: 8px; }
 .home-low > div:not(:empty) { margin-top: 12px; }
+
+/* v366: مربعات «أسبوعك» ولاو روابط — نفس الشكل */
+a.wk-it { color: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a.wk-it:active { transform: scale(.97); }
+a.wk-it:focus-visible { outline: 2px solid hsl(var(--h) 70% 45%); outline-offset: 2px; }
+
+/* v366: لائحة الحرفيين والشركات داخل «القريبين مني» */
+.tr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 4px; }
+.tr-head > b { font-size: 17px; font-weight: 900; }
+.tr-head .btn { margin-inline-start: auto; }
+.tr-web { font-size: 11.5px; color: #1d5fbf; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.ag-ib.soc svg { width: 16px; height: 16px; }
+.nb-t small { white-space: nowrap; }
+.nb-grid[hidden], #nb-list[hidden] { display: none !important; }
