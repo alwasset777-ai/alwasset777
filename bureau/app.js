@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v366'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v367'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -6234,6 +6234,8 @@
       return { type: 'contracts', top: s.length && s[0].sc >= 3 ? s.filter(x => x.sc >= s[0].sc - 1).slice(0, 3).map(x => x.e) : [] };
     }
     if (/(^|[^\p{L}])(درس|الدرس|دروس|أكاديمية|الأكاديمية|اكاديمية|الوحدة|تكوين|M[1-7])(?=$|[^\p{L}])/iu.test(t) && !/شهادة|اختبار|امتحان|quiz/i.test(t)) return { type: 'academy', q: t };
+    // 🧰 v367: حرفي / شركة + فعل الطلب ← أقرب 3 من لائحة الحرفيين (trades-data.js)
+    const tr = trFind(t); if (tr) return tr;
     // 🏠 عقار: النوع + فعل الطلب ← العقارات المتاحة (الضغط على وحدة ← الصفحة ديالها)
     const f = lxParse(t);
     if (f.type && /(بغيت|باغي|باغية|كنقلب|نقلب|قلب ليا|عندك|عندكم|كاين|كاينة|واش كاين|جيب|عطيني|ورّيني|وريني|للبيع|للكراء|للكرا|نشري|نكري|نشريو|نكريو|أبحث|ابحث|أريد|اريد|أرغب|je cherche|cherche|looking for|i want)/i.test(t) && !/شحال من|كم عدد|how many|combien de/i.test(t)) {
@@ -6295,6 +6297,55 @@
     vlAfter(gen, () => { if (VL.tour !== me) return; if (i + 1 < G.length) setTimeout(() => { if (VL.tour === me) vlTour(i + 1); }, 1200); else { VL.tour = null; vlSpeak([[L, vlPh('done')]]); } });
   }
   function vlTourStop() { VL.tour = null; agHush(); }
+  // 🧰 v367: «بغيت نجار فمكناس» ← منير كيعطي أقرب 3 حرفيين بالهاتف والطريق (فالجهاز، بلا ذكاء)
+  // كل حرفة (نفس الترتيب ديال NEAR_Q): الكلمات بالدارجة والفصحى والفرنسية
+  const TR_KW = {
+    finishing: ['ألومنيوم|الومنيوم|الألومنيوم|الالومنيوم|ألمنيوم|الألمنيوم|ألوميتال|الوميتال|aluminium|alu\\b', 'نجار|نجارة|النجارة|النجار|menuisier|menuiserie bois|ébéniste|ebeniste', 'صباغ|الصباغ|صباغة|الصباغة|دهان|peintre|peinture', 'جباص|الجباص|جبس|الجبس|جبص|بلاتر|plâtrier|platrier|plâtre|staff|placo',
+      'زلايجي|الزلايجي|زليج|الزليج|رخام|الرخام|كارلاج|carrelage|carreleur|marbre|zellige', 'بلومبي|البلومبي|ترصيص|سباك|plombier|plomberie', 'تريسيان|الطريسيان|التريسيان|كهربائي|الكهربائي|ضو|électricien|electricien', 'حداد|الحداد|فيرونري|ferronnier|ferronnerie',
+      'زجاج|الزجاج|الجاج|vitrier|vitrerie|miroiterie', 'باركي|الباركي|باركيه|parquet', 'عزل|العزل|تسرب|التسرب|إيطانشيتي|étanchéité|etancheite|isolation', 'مطابخ|المطابخ|كوزينة|كوزينات|cuisine équipée|cuisiniste',
+      'كليماتيزور|الكليما|كليما|تكييف|التكييف|climatisation|climatiseur', 'أبواب|الأبواب|ابواب|بيبان|نوافذ|شراجم|portes|fenêtres|fenetres', 'مواد البناء|مواد ديال البني|ماطيريال|matériaux|materiaux|quincaillerie|droguerie', 'ديكور|الديكور|décoration|decoration|décorateur'],
+    contractor: ['مقاول|مقاولة|المقاول|شركة البناء|شركة بناء|شركات البناء|btp|entreprise de construction|entrepreneur', 'بناء فيلا|بناء الفيلا|نبني فيلا|نبني دار|بناء دار|construire villa', 'ترميم|الترميم|تهيئة|rénovation|renovation', 'أشغال عمومية|الأشغال العمومية|travaux publics',
+      'مهندس معماري|المهندس المعماري|أرشيتيكت|ارشيتكت|architecte', 'مكتب الدراسات|مكتب دراسات|bureau d.?études|bureau d.?etudes', 'طوبوغراف|طبوغراف|مساح|جيومتر|géomètre|geometre|topographe', 'مختبر|laboratoire', 'كراء الآلات|كراء آلات|كراء الماكينات|location engins', 'منعش|المنعش|promoteur'],
+    association: ['ودادية|الودادية|جمعية سكنية|amicale', 'تعاونية سكنية|coopérative d.?habitat', 'سانديك|السانديك|اتحاد الملاك|syndic', 'سكن اقتصادي|السكن الاقتصادي|logement social|logement économique'],
+  };
+  const TR_RX = Object.fromEntries(Object.entries(TR_KW).map(([k, a]) => [k, a.map(w => new RegExp('(^|[^\\p{L}])(?:' + w + ')', 'iu'))]));
+  const TR_ASK = /(بغيت|باغي|باغية|بغينا|خاصني|خصني|خاصنا|محتاج|كنقلب|نقلب|قلب ليا|كاين|كاينة|عطيني|جيب ليا|ورّيني|وريني|فين نلقى|فين كاين|نلقى|الأقرب|اقرب|قريب|قراب|أريد|أبحث|ابحث|أحتاج|احتاج|دلني|دلّني|je cherche|besoin|trouve[rz]?|où|proche|près)/iu;
+  function trFind(t) {
+    if (!TR_ASK.test(t)) return null;
+    const prop = !!lxParse(t).type; // «بغيت شقة فيها ديكور» ← العقارات، ماشي الحرفيين (المقاولات والجمعيات كيبقاو: «نبني دار»، «سانديك العمارة»)
+    for (const kind of ['finishing', 'contractor', 'association']) {
+      let i = -1, len = 0; // الأدق هو اللي كيربح («نبني دار» قبل «مقاول»)
+      TR_RX[kind].forEach((r, j) => { const m = t.match(r); if (m && m[0].length > len) { len = m[0].length; i = j; } });
+      if (i >= 0 && (!prop || kind !== 'finishing')) return { type: 'trades', kind, i, q: t };
+    }
+    return null;
+  }
+  async function trAnswer(r, L) {
+    if (!window.W777_TRADES) { try { await loadScript('trades-data.js'); } catch (e) { return false; } }
+    const G = await ntGeo('MA'), C = G.C, Q = NEAR_Q[r.kind][r.i], K = KINDS[r.kind];
+    const rows = (window.W777_TRADES.T[r.kind] || {})[String(r.i)] || [];
+    // المدينة: من الجملة («فمكناس»، «ف الرباط»)، ولا الموقع ديال هاد الجلسة، ولا مدينة الحساب
+    const nt = norm(r.q), ck = Object.keys(C).sort((a, b) => C[b][0].length - C[a][0].length).find(k => { const n = norm(C[k][0]); return n.length > 2 && (nt.includes(n) || nt.includes(norm(k))); });
+    let pos = null; try { pos = JSON.parse(sessionStorage.getItem('w777_nt_pos') || 'null'); } catch (e) { /* */ }
+    const home = Object.keys(C).find(k => norm(C[k][0]) === norm((S.agency && S.agency.city) || S.settings.officeCity || ''));
+    const from = ck ? [C[ck][1], C[ck][2]] : pos ? [pos.lat, pos.lng] : home ? [C[home][1], C[home][2]] : null;
+    const where = ck ? C[ck][0] : pos ? (L === 'ar' ? 'موقعك' : 'موقعك') : home ? C[home][0] : '';
+    const L3 = rows.map(x => ({ name: x[0], city: C[x[1]] ? C[x[1]][0] : '', tel: x[2], web: x[4], g: [x[7], x[8]], km: from ? kmBetween(from, [x[7], x[8]]) : null }))
+      .sort((a, b) => from ? a.km - b.km : 0).slice(0, 3);
+    const list = `#/${K.route}/near?t=${r.i}`;
+    if (!L3.length) {
+      const msg = L === 'ar' ? `لا توجد لديّ لائحة لـ«${Q[1]}» حاليًا، افتح الخريطة لتجد الأقرب إليك.` : `ما عنديش لائحة ديال «${Q[1]}» دابا، حل الخريطة وتلقى الأقرب ليك.`;
+      vlReply(`<div class="ag-card ag-lib"><b>${Q[0]} ${esc(Q[1])}</b><small>${esc(msg)}</small><div class="vl-btns"><a class="vl-go" href="#/${K.route}/near">🗺️ ${L === 'ar' ? 'القريبون منك' : 'القريبين منك'}</a></div></div>`, msg, [[L, msg]]); return true;
+    }
+    const mob = t => /^0[67]/.test(t);
+    const card = n => `<div class="ag-card tr-ag"><b>${esc(n.name)}</b><small>📍 ${esc(n.city)}${n.km != null ? ' · ' + kmTxt(n.km) : ''} · <span dir="ltr">${esc(n.tel.replace(/\s+/g, '\u00a0'))}</span></small>
+      <div class="vl-btns"><a href="${telLink(n.tel)}">📞 ${L === 'ar' ? 'اتصل' : 'عيّط'}</a>${mob(n.tel) ? `<a target="_blank" rel="noopener" href="https://wa.me/${waPhone(n.tel)}">💬 واتساب</a>` : ''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${n.g[0]},${n.g[1]}">🗺️ ${L === 'ar' ? 'الطريق' : 'الطريق'}</a>${n.web ? `<a target="_blank" rel="noopener" href="${esc(n.web)}">🌐</a>` : ''}</div></div>`;
+    const a = L3[0], nm = Q[1].replace(/\s*\(.*\)/, '');
+    const say = L === 'ar' ? `وجدتُ لك ${arN(rows.length, ['جهةً واحدة', 'جهتين', 'جهات', 'جهةً', 'جهة'])} في «${nm}»${where ? '، والأقرب إلى ' + where : ''} هو ${a.name} في ${a.city}${a.km != null ? '، على بُعد ' + kmTxt(a.km) : ''}.`
+      : `لقيت ليك ${rows.length} فـ«${nm}»${where ? '، والأقرب لـ' + where : ''} هو ${a.name} فـ${a.city}${a.km != null ? '، على ' + kmTxt(a.km) : ''}.`;
+    vlReply(`<div class="vl-props"><b>${Q[0]} ${esc(Q[1])} — ${L === 'ar' ? 'الأقرب إليك' : 'الأقرب ليك'}${where ? ' (' + esc(where) + ')' : ''}</b>${L3.map(card).join('')}<a class="ag-more" href="${list}">📋 ${L === 'ar' ? 'القائمة كاملة' : 'اللائحة كاملة'} (${rows.length}) ←</a></div>`, say, [[L, say]]);
+    return true;
+  }
   async function vlibAnswer(text) {
     if (!vlLangOK()) return false;
     try { await Promise.race([vlibLoad(), vlSleep(1500).then(() => { throw new Error('slow'); })]); } catch (e) { return false; }
@@ -6320,6 +6371,7 @@
       if (!s.length || s[0].sc < 3) { AG.history.pop(); return false; }
       const e = s[0].e; vlReply(vlCard(e), e.say.ar, [['ar', VL.V.PH.academy.ar], ['ar', e.say.ar]]); vlSlides(e.id); return true;
     }
+    if (r.type === 'trades') { if (await trAnswer(r, L)) return true; AG.history.pop(); return false; }
     if (r.type === 'props') {
       const ps = r.ps.slice(0, 6), more = r.ps.length > 6 ? `<a class="ag-more" href="#/properties?q=${encodeURIComponent(r.q)}">${esc(lx().more)} (${r.ps.length}) ←</a>` : '';
       const ps0 = propSay(ps[0], L); // 🏠 v361: كيقدّم أول عقار (من الذاكرة إلا تسجّل)
@@ -6583,7 +6635,7 @@
       if (e.target.id === 'vm-clear' && confirm('نمسحو كاع الجمل اللي حفظ منير من كلامو؟ (المكتبة ديال التطبيق كتبقى)')) { await vmDel(Object.keys(vmIdx())); draw(); vlStat(); toast('✓ الذاكرة تمسحات'); }
     });
   }
-  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { vlib: () => vlibLoad().then(() => ({ ents: VL.ents.length, keys: VL.keys.size, n: VL.n, warm: VL.warm, tour: VL.tour && VL.tour.i })), vlRoute: t => { const r = vlibRoute(t); return r && { type: r.type, id: r.e && r.e.id, n: r.ps ? r.ps.length : r.top ? r.top.length : 0, top: r.top && r.top.map(x => x.id) }; }, adpRound: () => { const f = new Float32Array(2400).map((_, i) => Math.sin(i / 8) * 0.5), d = adpDec(adpEnc(f, 24000)); let e = 0; for (let i = 200; i < f.length; i++) e = Math.max(e, Math.abs(f[i] - d.f[i])); return { n: d.f.length, sr: d.sr, err: e }; }, vlKey: (l, t) => VL.V.key(l, t), vmCount: () => Object.keys(vmIdx()).length, vmHits: () => LR.mem || 0, vlWarm: f => vlibWarm(f), vlStop: () => { VL.stop = 1; vrClose(); }, vlState: () => ({ warm: VL.warm, err: VL.err, saved: VL.saved || 0 }), propSay: (id, L) => propSay(S.props.find(p => p.id === id), L || 'darija'), propPrep: id => propSayPrep(S.props.find(p => p.id === id)), vmQ: () => VMQ.q.length, vmIdx: () => vmIdx(), psAll: () => propSayAll(), psState: () => { const x = propSayState(); return { ready: x.ready, total: x.total }; } });
+  if (location.hostname === 'localhost') window.W777_TEST = Object.assign(window.W777_TEST || {}, { vlib: () => vlibLoad().then(() => ({ ents: VL.ents.length, keys: VL.keys.size, n: VL.n, warm: VL.warm, tour: VL.tour && VL.tour.i })), vlRoute: t => { const r = vlibRoute(t); return r && { type: r.type, kind: r.kind, i: r.i, id: r.e && r.e.id, n: r.ps ? r.ps.length : r.top ? r.top.length : 0, top: r.top && r.top.map(x => x.id) }; }, adpRound: () => { const f = new Float32Array(2400).map((_, i) => Math.sin(i / 8) * 0.5), d = adpDec(adpEnc(f, 24000)); let e = 0; for (let i = 200; i < f.length; i++) e = Math.max(e, Math.abs(f[i] - d.f[i])); return { n: d.f.length, sr: d.sr, err: e }; }, vlKey: (l, t) => VL.V.key(l, t), vmCount: () => Object.keys(vmIdx()).length, vmHits: () => LR.mem || 0, vlWarm: f => vlibWarm(f), vlStop: () => { VL.stop = 1; vrClose(); }, vlState: () => ({ warm: VL.warm, err: VL.err, saved: VL.saved || 0 }), propSay: (id, L) => propSay(S.props.find(p => p.id === id), L || 'darija'), propPrep: id => propSayPrep(S.props.find(p => p.id === id)), vmQ: () => VMQ.q.length, vmIdx: () => vmIdx(), psAll: () => propSayAll(), psState: () => { const x = propSayState(); return { ready: x.ready, total: x.total }; } });
   async function agSend(text, att) {
     if (agLangSel() === 'auto') { const dl = agDetectLang(text); if (dl) { if (dl !== agTurnLang() && AG.history.length && !AG.busy) AG.history = []; AG.turnLang = dl; try { localStorage.setItem('w777_turn_lang', dl); } catch (e) { /* */ } } } // v314: بدّل اللغة ← المحادثة كتبدا من جديد باش ما يرجعش للغة القديمة
     const Sy = window.W777_SYNC, t = agT();
@@ -16164,6 +16216,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v367: ['🧰 قول لمنير «بغيت نجار فمكناس» ولا «فين نلقى بلومبي قريب» ← كيعطيك أقرب 3 بالهاتف، واتساب والطريق، واللائحة كاملة'],
     v366: ['🧰 «القريبين مني» فالتشطيب والمقاولات والجمعيات: كل حرفة كتحل لائحة الشركات (2262) بالهاتف، الموقع، الشبكات والطريق فالخريطة', '📅 مربعات «أسبوعك» ولاو كيديوك نيشان للعقارات، الطلبات، المواعيد والمشاركات'],
     v365: ['📊 مشاركات «دليل الاستعمال المصوّر» ولاو كيتحسبو فـ«📊 المشاركات والزيارات»'],
     v364: ['🩺 فحص شامل للتطبيق: أكثر من 170 اختبار (الصوت، الصور، الصفحات، الأمان، بلا إنترنت) كاملين ناجحين', '🤖 منير ما بقاش كيبقى واقف «جارٍ العمل…» إلا تسدّات نافذة التأكيد ولا فيشة الطلب بلا جواب', '📘 «دليل الاستعمال المصوّر» PDF جديد فـ«الدليل» (73 درس بالصور + رابط التثبيت)'],
