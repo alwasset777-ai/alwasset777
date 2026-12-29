@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v365'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v366'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -1985,7 +1985,22 @@
   // 📅 v215: تقرير الأسبوع فالرئيسية — لكل مشترك (العقارات والطلبات الجداد، المواعيد اللي تمّت، الصفقات)،
   // وللمدير زيادة الشبكة (التسجيلات، المشاركات، زيارات الصفحة، ضغطات «سجّل») من w777_week_stats()
   // v219: سطر واحد عصري — أيقونة فدائرة ملونة (--h = اللون) والرقم بارز حداها؛ فالتيليفون السطر كيتسحب
-  const wkIt = (i, n, t, h, full) => `<div class="wk-it" style="--h:${h}" title="${esc(full || t)}"><span class="wk-top"><span class="wk-ic" aria-hidden="true">${i}</span><b>${fmt(n)}</b></span><small>${t}</small></div>`;
+  // v366: كل مربع ولا رابط (بحال العدادات) ← الصفحة ديالو (`WK_GO`)
+  const WK_GO = { np: '#/properties', nr: '#/requests', ap: '#/appointments?f=all', deal: '#/properties', su: '#/agencies/manage', sh: '#/agencies/manage', vi: '#/agencies/manage', jo: '#/agencies/manage' };
+  const wkIt = (i, n, t, h, full, go) => `<a class="wk-it" href="${WK_GO[go] || '#/'}" data-wk="${go || ''}" style="--h:${h}" title="${esc(full || t)}"><span class="wk-top"><span class="wk-ic" aria-hidden="true">${i}</span><b>${fmt(n)}</b></span><small>${t}</small></a>`;
+  // قبل ما نمشيو: الفلاتر المناسبة (الأحدث، الصفقات، كل الطلبات) + النزول لـ«📊 المشاركات»
+  document.addEventListener('click', e => wkGo(e), true); // ضغطة وحدة كتكفي حتى إلا ترسمات الخانة من بعد
+  function wkGo(e) {
+    const a = e.target.closest('a[data-wk]'); if (!a) return;
+    const k = a.dataset.wk, PF = S.propFilters;
+    if (k === 'np') Object.assign(PF, { trx: '', status: '', type: '', cat: '', city: '', district: '', pmin: null, pmax: null, amin: null, amax: null, beds: null, fav: false, sort: 'new' });
+    else if (k === 'deal') { const since = new Date(Date.now() - 7 * 864e5).toISOString(); const d = S.props.filter(p => ['sold', 'rented'].includes(p.status) && (p.updatedAt || '') >= since); Object.assign(PF, { trx: '', status: d.some(p => p.status === 'sold') || !d.length ? 'sold' : 'rented', type: '', cat: '', city: '', district: '', fav: false, sort: 'new' }); }
+    else if (k === 'nr') Object.assign(S.reqFilters, { status: '', trx: '' });
+    else if (['sh', 'vi', 'jo'].includes(k)) { let t = 0, ok = 0; const iv = setInterval(() => { // الصفحة كتعاود ترسم من بعد التحميل ← كنعاودو حتى تبقى الخانة باينة
+      const b = $('#share-stats'); if (++t > 48 || ok > 2 || !location.hash.startsWith('#/agencies/manage') && t > 4) return clearInterval(iv);
+      if (!b || (!b.children.length && t < 8)) return; const y = b.getBoundingClientRect().top;
+      if (y >= 0 && y < innerHeight * .5) ok++; else { ok = 0; b.scrollIntoView({ block: 'start' }); } }, 250); }
+  }
   function weekCard() {
     if (!S.props.length && !S.reqs.length && S.role !== 'admin') return '';
     const since = new Date(Date.now() - 7 * 864e5).toISOString(), d7 = since.slice(0, 10), td = today();
@@ -1993,14 +2008,14 @@
     const ap = S.appts.filter(a => a.status === 'done' && (a.date || '') >= d7 && (a.date || '') <= td).length;
     const deals = S.props.filter(p => ['sold', 'rented'].includes(p.status) && (p.updatedAt || '') >= since).length;
     return `<div class="card wk-card" id="home-week"><div class="wk-h"><b>📅 أسبوعك</b><small>آخر 7 أيام</small><button type="button" class="btn sm wk-share" id="wk-share" title="شارك الحصيلة">📤 شارك</button></div>
-      <div class="wk-row">${wkIt('🏠', np, 'عقار جديد', 4)}${wkIt('👥', nr, 'طلب جديد', 212)}${wkIt('📅', ap, 'موعد تمّ', 268)}${wkIt('🤝', deals, 'صفقة', 145)}${S.role === 'admin' ? '<div id="home-wk-net" class="wk-net"></div>' : ''}</div></div>`;
+      <div class="wk-row">${wkIt('🏠', np, 'عقار جديد', 4, 0, 'np')}${wkIt('👥', nr, 'طلب جديد', 212, 0, 'nr')}${wkIt('📅', ap, 'موعد تمّ', 268, 0, 'ap')}${wkIt('🤝', deals, 'صفقة', 145, 0, 'deal')}${S.role === 'admin' ? '<div id="home-wk-net" class="wk-net"></div>' : ''}</div></div>`;
   }
   async function homeWeekNet() {
     const box = $('#home-wk-net'), Sy = window.W777_SYNC; if (!box || S.role !== 'admin' || !Sy || !Sy.request) return;
     let j = null;
     try { const r = await Sy.request('/rest/v1/rpc/w777_week_stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); if (r.ok) j = await r.json(); } catch (e) { /* */ }
     if (!box.isConnected || !j || typeof j !== 'object') return;
-    box.innerHTML = '<i class="wk-sep" aria-hidden="true"></i>' + wkIt('✍️', +j.signups || 0, 'تسجيلات', 28, 'تسجيلات جديدة فالشبكة') + wkIt('📤', +j.shares || 0, 'مشاركات', 190, 'مشاركات الملفات والصفحة') + wkIt('👀', +j.visits || 0, 'زيارات', 320, 'زيارات صفحة «تعرّف على التطبيق»') + wkIt('✅', +j.joins || 0, 'ضغطات «سجّل»', 160, 'ضغطات على زر «سجّل»');
+    box.innerHTML = '<i class="wk-sep" aria-hidden="true"></i>' + wkIt('✍️', +j.signups || 0, 'تسجيلات', 28, 'تسجيلات جديدة فالشبكة', 'su') + wkIt('📤', +j.shares || 0, 'مشاركات', 190, 'مشاركات الملفات والصفحة', 'sh') + wkIt('👀', +j.visits || 0, 'زيارات', 320, 'زيارات صفحة «تعرّف على التطبيق»', 'vi') + wkIt('✅', +j.joins || 0, 'ضغطات «سجّل»', 160, 'ضغطات على زر «سجّل»', 'jo');
   }
   // 🏎️ v205: عدّاد السرعة: الرقم ← نسبة (سلم لوغاريتمي) ← طول القوس ولونو (أزرق 210° ← أحمر 0°)
   function gauge(n, max) {
@@ -9860,6 +9875,8 @@
     main().innerHTML = head + '<div class="card card-pad muted">⏳ …</div>';
     let cc = ntCountry(), G = await ntGeo(cc);
     if (!G && cc !== 'MA') { cc = 'MA'; G = await ntGeo('MA'); }
+    // 🧰 v366: لائحة الحرفيين والشركات فالمغرب (Overture Maps، بالهاتف) ← كل حرفة كتحل اللائحة داخل التطبيق
+    if (!window.W777_TRADES) { try { await loadScript('trades-data.js'); } catch (e) { /* بلا إنترنت ← الخريطة */ } }
     if (!$('#main .page-head')) return;
     let C = G.C, cityKeys = [];
     const sortKeys = () => { cityKeys = Object.keys(C).sort((a, b) => C[a][0].localeCompare(C[b][0], 'ar')); };
@@ -9880,6 +9897,7 @@
         </form>
       </div>
       <div class="nb-grid" id="nb-grid">${Q.map((x, i) => `<a class="nb-t" data-i="${i}" target="_blank" rel="noopener" href="#"><span class="nb-ic">${x[0]}</span><b>${esc(x[1])}</b><small>🗺️ القريبين منك</small></a>`).join('')}</div>
+      <div id="nb-list" hidden></div>
       <div class="btn-row" style="margin:12px 0">${lockedKind(kind) ? '' : `<a class="btn sm" href="#/${K.route}/svc">${kind === 'association' ? '🏘️ المشاريع والحاجات فالتطبيق' : '🛍️ المنتجات والخدمات ديال المشتركين'}</a>`}<a class="btn sm" href="#/ask?t=new&k=${kind === 'association' ? '' : kind}">🛎️ صيفط طلب ← يتصلو بيك</a></div>
       <p class="muted nt-src">ℹ️ الخريطة كتتحل فـGoogle Maps: الأسماء، الهواتف، التقييمات والطريق ديما محيّنين. ${lockedKind(kind) ? '' : `واش نتا ${esc(K.one)}؟ <a href="./?gate=1">سجّل فالتطبيق مجاناً</a> باش تبان هنا للمشتركين.`}</p>`;
     // البحث بلغة البلاد (العربية فمصر وليبيا والسودان، الإنجليزية فالصومال، الفرنسية فالباقي)
@@ -9891,8 +9909,52 @@
       const v = collect($('#nb-f')); city = v.city || '';
       try { localStorage.setItem('w777_nt_city', city); } catch (e) { /* */ }
       $('#nb-from').textContent = pos ? '✓ قريب من موقعك' : city ? `فـ${C[city][0]} — ولا ضغط «استعمل موقعي» للأقرب بالضبط` : `${ccFlag(cc)} ${NT_CC_AR[cc]} — اختار المدينة ولا ضغط «استعمل موقعي»`;
-      $$('#nb-grid .nb-t').forEach(a => { a.href = url(qOf(Q[+a.dataset.i])); });
+      // v366: المغرب ← الحرفة اللي عندها لائحة كتحل داخل التطبيق (#/…/near?t=i)، الباقي ← الخريطة كيف قبل
+      $$('#nb-grid .nb-t').forEach(a => { const i = +a.dataset.i, n = trRows(i).length;
+        if (n) { a.href = `#/${K.route}/near?t=${i}`; a.target = ''; a.querySelector('small').textContent = `📋 ${n} · القريبين منك`; }
+        else { a.href = url(qOf(Q[i])); a.target = '_blank'; a.querySelector('small').textContent = '🗺️ القريبين منك'; } });
+      drawList();
     };
+    // 📋 v366: اللائحة ديال حرفة وحدة — كل شركة فإطار: الاسم، المدينة، العنوان، الهاتف، الموقع، الشبكات، الإيميل + الطريق
+    const TD = window.W777_TRADES, ti = query.t != null && query.t !== '' ? +query.t : -1;
+    function trRows(i) { return cc === 'MA' && TD && TD.T[kind] ? TD.T[kind][String(i)] || [] : []; }
+    const mob = t => /^0[67]/.test(String(t || '').trim());
+    const SOC_IC = [[/facebook|fb\.com/i, 'facebook', 'فيسبوك'], [/instagram/i, 'instagram', 'إنستغرام'], [/tiktok/i, 'tiktok', 'تيك توك'], [/linkedin/i, '', 'لينكدإن', '<b>in</b>'], [/youtube/i, '', 'يوتيوب', '▶️'], [/twitter|x\.com/i, 'x', 'X']];
+    const socBtn = u => { const m = SOC_IC.find(x => x[0].test(u)) || [0, '', 'الشبكة', '↗️']; const svg = m[1] && window.W777Share && window.W777Share.icon ? window.W777Share.icon(m[1]) : '';
+      return `<a class="ag-ib soc" target="_blank" rel="noopener" href="${esc(u)}" title="${m[2]}">${svg || m[3] || '↗️'}</a>`; };
+    const trCard = n => `<div class="ag-cell tr-cell" data-k="${esc(n.k)}">
+        <div class="ag-c-top"><span class="ag-c-ic">${Q[ti][0]}</span>${n.km != null ? `<span class="ag-c-km" title="المسافة">${kmTxt(n.km)}</span>` : ''}</div>
+        <b class="ag-c-name" title="${esc(n.name)}">${esc(n.name)}</b>
+        <small class="ag-c-city">📍 ${esc(n.city || '—')}</small>
+        ${n.addr ? `<small class="ag-c-addr" title="${esc(n.addr)}">${esc(n.addr)}</small>` : ''}
+        <span class="ag-c-tel" dir="ltr">${esc(n.tel.replace(/\s+/g, '\u00a0'))}</span>
+        ${n.web ? `<a class="tr-web" target="_blank" rel="noopener" href="${esc(n.web)}" dir="ltr">${esc(n.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 34))}</a>` : ''}
+        <div class="ag-c-btns">
+          <a class="ag-ib" href="${telLink(n.tel)}" title="عيّط">${ic('phone', 16)}</a>
+          ${mob(n.tel) ? `<a class="ag-ib wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone(n.tel)}" title="واتساب">${ic('wa', 16)}</a>` : ''}
+          <a class="ag-ib map" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${n.g[0]},${n.g[1]}" title="الطريق فالخريطة">🗺️</a>
+          ${n.web ? `<a class="ag-ib" target="_blank" rel="noopener" href="${esc(n.web)}" title="الموقع">🌐</a>` : ''}
+          ${n.soc.map(socBtn).join('')}
+          ${n.mail ? `<a class="ag-ib" href="mailto:${esc(n.mail)}" title="الإيميل">✉️</a>` : ''}
+        </div></div>`;
+    function drawList() {
+      const box = $('#nb-list'); if (!box) return;
+      const rows = ti >= 0 && Q[ti] ? trRows(ti) : [];
+      box.hidden = !rows.length; $('#nb-grid').hidden = !!rows.length;
+      if (!rows.length) return;
+      const from = pos ? [pos.lat, pos.lng] : city && C[city] ? [C[city][1], C[city][2]] : null;
+      const t = tokens(collect($('#nb-f')).q || '');
+      const L = rows.map((x, j) => ({ k: ti + '-' + j, name: x[0], ck: x[1], city: C[x[1]] ? C[x[1]][0] : '', tel: x[2], addr: x[3], web: x[4], soc: x[5] || [], mail: x[6], g: [x[7], x[8]] }))
+        .filter(n => !t.length || hit(norm([n.name, n.addr, n.city, n.tel, n.web].join(' ')), t));
+      L.forEach(n => { n.km = from ? kmBetween(from, n.g) : null; });
+      L.sort((a, b) => from ? a.km - b.km : a.city.localeCompare(b.city, 'ar') || a.name.localeCompare(b.name));
+      const nIn = city ? L.filter(n => n.ck === city).length : 0;
+      box.innerHTML = `<div class="tr-head"><a class="chip" href="#/${K.route}/near">→ كل الحرف</a><b>${Q[ti][0]} ${esc(Q[ti][1])}</b>
+          <a class="btn sm gold" target="_blank" rel="noopener" href="${url(qOf(Q[ti]))}">🗺️ كل القريبين فالخريطة</a></div>
+        <p class="muted" style="margin:6px 2px 10px">${L.length} ${L.length === rows.length ? '' : 'من ' + rows.length + ' '}فالمغرب${pos ? ' · مرتبين من الأقرب لموقعك' : city ? ` · ${nIn} فـ${esc(C[city][0])} · مرتبين من الأقرب لوسط المدينة` : ''}</p>
+        ${L.length ? `<div class="ag-grid">${L.map(trCard).join('')}</div>` : '<div class="card empty">ما لقينا والو بهاد البحث — جرّب الخريطة</div>'}
+        <p class="muted nt-src" style="margin:12px 2px 0">ℹ️ المصدر: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (قاعدة مفتوحة ومجانية، ${esc(TD.at || '')}) — غير اللي عندهم رقم الهاتف. الأسماء والأرقام ممكن يكون فيهم شي تبدال: تأكد قبل ما تخدم معاهم.</p>`;
+    }
     const bindCity = () => $('#nb-f [name=city]').addEventListener('change', () => { pos = null; try { sessionStorage.removeItem('w777_nt_pos'); } catch (e) { /* */ } draw(); });
     const setCc = async (n, keepPos) => {
       const g = await ntGeo(n); if (!g || !$('#nb-grid')) return;
@@ -9904,8 +9966,9 @@
     $('#nb-f [name=cc]').addEventListener('change', e => { pos = null; setCc(e.target.value); });
     $('#nb-f').onsubmit = e => {
       e.preventDefault(); const q = (collect($('#nb-f')).q || '').trim();
-      if (q) window.open(url(q), '_blank', 'noopener');
+      if (q && !trRows(ti).length) window.open(url(q), '_blank', 'noopener');
     };
+    $('#nb-f [name=q]').addEventListener('input', () => { if (trRows(ti).length) drawList(); });
     bindCity();
     const gps = quiet => {
       if (!navigator.geolocation) { if (!quiet) toast('تحديد الموقع غير مدعوم فهاد الجهاز'); return; }
@@ -16101,6 +16164,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v366: ['🧰 «القريبين مني» فالتشطيب والمقاولات والجمعيات: كل حرفة كتحل لائحة الشركات (2262) بالهاتف، الموقع، الشبكات والطريق فالخريطة', '📅 مربعات «أسبوعك» ولاو كيديوك نيشان للعقارات، الطلبات، المواعيد والمشاركات'],
     v365: ['📊 مشاركات «دليل الاستعمال المصوّر» ولاو كيتحسبو فـ«📊 المشاركات والزيارات»'],
     v364: ['🩺 فحص شامل للتطبيق: أكثر من 170 اختبار (الصوت، الصور، الصفحات، الأمان، بلا إنترنت) كاملين ناجحين', '🤖 منير ما بقاش كيبقى واقف «جارٍ العمل…» إلا تسدّات نافذة التأكيد ولا فيشة الطلب بلا جواب', '📘 «دليل الاستعمال المصوّر» PDF جديد فـ«الدليل» (73 درس بالصور + رابط التثبيت)'],
     v363: ['🩺 جمل «لحظة…» ديال منير ما بقاتش كتعيّي الخادم (كتتخطّى اللي محفوظين فالمكتبة)'],
