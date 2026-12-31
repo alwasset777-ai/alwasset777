@@ -53,8 +53,8 @@ const SHOT = process.env.SHOT;
   // 6) الملصق: زر «تحميل» العادي كيتسجل
   await p.evaluate(async () => { await window.W777_DB.saveRec('properties', { id: 'dl1', ref: 'DL-1', title: 'شقة', status: 'available', transaction: 'rent', type: 'apartment', city: 'مكناس', priceMin: 6000, media: [], createdAt: new Date().toISOString() }); await window.W777_TEST.loadAll(); location.hash = '#/property/dl1'; });
   await p.waitForTimeout(1500); await p.click('#p-poster');
-  await p.waitForFunction(() => { const a = document.querySelector('#pp-dl'); return a && /^blob:/.test(a.href); }, null, { timeout: 15000 }).catch(() => bad.push('poster'));
-  await p.click('#pp-dl'); await p.waitForTimeout(800); await p.keyboard.press('Escape');
+  await p.waitForFunction(() => { const a = document.querySelector('#pp-dla'); return a && /^blob:/.test(a.href); }, null, { timeout: 15000 }).catch(() => bad.push('poster'));
+  await p.click('#pp-dl'); await p.click('.dl-pick [data-dl=app]'); await p.waitForTimeout(800); await p.keyboard.press('Escape'); // v368: «تحميل» ← فين تتحفظ
   await p.evaluate(() => { location.hash = '#/downloads?k=image&n=general'; }); await p.waitForTimeout(900);
   const names = await p.$$eval('.dl-item .dl-meta b', a => a.map(x => x.textContent));
   if (!names.includes('DL-1.jpg')) bad.push('poster download not recorded ' + names);

@@ -189,7 +189,55 @@ const NEWS_Q = /آخر الأخبار|أخبار|خبر|هاد الأيام|هذ
 const NEED_TOOL = /شحال|كم\s|احسب|حسب|قرض|كريدي|قسط|القسط|طريطة|مصاريف|موثق|تسجيل|تحفيظ|كوميسيون|عمولة|سمسرة|ثمن|متر|مواعيد|موعد|زيد|أضف|اضف|سجل|قلب|ابحث|بحث|لقا|عندي|ديالي|حل(?:\s|ي|ل)|افتح|فتح|صاوب|دير ليا|W777-|DM-|عقار|شقة|دار\s|فيلا|بقعة|محل|طلب|زبون|زبناء|كراء|كاري|مالية|ربح|مداخيل|مصاريف|الشبكة|موثقين|وكالات|وسطاء|مقاول|عقد|نموذج|حالة|مباع|محجوز|combien|calcul|cr[ée]dit|frais|notaire|rdv|rendez|ajout|cherch|trouv|ouvr|contrat|bien|how much|loan|mortgage|fees|appointment|add |search|find|open|contract|property/i;
 // تحية ولا شكر فقط ← بلا أداة
 // ⚡ v315: سؤال على العقارات المتاحة (بلا حساب، بلا تسجيل، بلا مواعيد) + اللائحة جات مع الطلب ← الجواب مباشرة بلا مرحلة الأداة
-const AVAIL_Q = /عقار|شقة|شقق|دار|ديور|فيلا|بقعة|بقع|أرض|ارض|محل|حانوت|مكتب|رياض|متاح|عندكم|عندك|كاين|كاينة|للبيع|للكراء|كراء|بيع|appart|maison|villa|terrain|bien|local|louer|vendre|disponible|apartment|house|flat|land|for (?:sale|rent)/i;
+const AVAIL_Q = /chqa|chka|chaqa|b9a3|hanout|villa|kra|bi3|عقار|شقة|شقق|دار|ديور|فيلا|بقعة|بقع|أرض|ارض|محل|حانوت|مكتب|رياض|متاح|عندكم|عندك|كاين|كاينة|للبيع|للكراء|كراء|بيع|appart|maison|villa|terrain|bien|local|louer|vendre|disponible|apartment|house|flat|land|for (?:sale|rent)/i;
+// 🎯 v368 (القياس الحي: النموذج الخفيف كيقرا لائحة 135 عقار وكيغلط فالعدد والثمن والنوع، 2.5–3.3 ث):
+// الخادم كيحسب النتيجة بالضبط (النوع، العملية، الحي/المدينة، الميزانية) ← منير كيقراها غير، واللائحة الطويلة ما كتمشيش (أسرع)
+const arN = (s: unknown) => String(s ?? "").toLowerCase().replace(/[\u064B-\u0652\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+const PICK_TYPES: [RegExp, RegExp, string][] = [
+  [/شق[هة]|شقق|شقوق|استوديو|studio|duplex|دوبلكس|appart|apartment|flat|chqa|chka|chaqa|cha9a|ch9a/i, /شق|استوديو|دوبلكس|تريبلكس|بنتهاوس|سكن/, "apartment"],
+  [/فيلا|فيلات|villa/i, /فيلا|بنغالو/, "villa"],
+  [/(?:^|[^\p{L}])(?:دار|ديور|منزل|منازل|maison|house|dar|dyour)(?![\p{L}])/iu, /منزل|دار/, "house"],
+  [/ارض|أرض|اراضي|أراضي|بقع|terrain|land|(?:^|\s)lot|b9a3|bo9a3|ard/i, /ارض|بقع|ضيع/, "land"],
+  [/محل|محلات|حانوت|local|magasin|shop|commerce|hanout|mahal/i, /محل|حانوت|كراج/, "shop"],
+  [/(?:^|[^\p{L}])(?:مكتب|مكاتب|bureau|office)(?![\p{L}])/iu, /مكتب|بلاطو/, "office"],
+  [/رياض|riad/i, /رياض/, "riad"],
+];
+const PICK_RENT = /كراء|كرا|للكرا|نكري|نكتري|كري|اكتراء|ايجار|إيجار|location|louer|à louer|rent|kra|kira|lkra|nkri/i;
+const PICK_SALE = /للبيع|بيع|نشري|شراء|نشتري|vente|vendre|acheter|achat|buy|sale|bi3|lbi3|nchri|chra/i;
+function pickMax(q: string): number {
+  const m = /(?:تحت|اقل من|أقل من|ماكثرش من|ما كثرش من|ما يفوتش|حتى ل|max(?:imum)?|moins de|under|below|less than)\s*([\d][\d\s.,]*)\s*(مليون|ملايين|million|m|الف|ألف|آلاف|k|درهم|dh|mad)?/i.exec(q);
+  if (!m) return 0;
+  let n = Number(m[1].trim().replace(/[,.](?=\d{1,2}$)/, "#").replace(/[\s,.]/g, "").replace("#", ".")); if (!isFinite(n) || !n) return 0; // «1,2» = 1.2، «700.000» = 700000
+  const u = (m[2] || "").toLowerCase();
+  if (/مليون|ملايين|million|^m$/.test(u)) n *= n >= 10 ? 10000 : 1000000; // «80 مليون» (بالسنتيم) = 800 000 درهم
+  else if (/الف|ألف|آلاف|k/.test(u)) n *= 1000;
+  return n;
+}
+const fmtDH = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// 🔤 v368: «Hamria / Menzeh / Ouislane» ↔ «حمرية / المنزه / ويسلان»: نفس الحروف الساكنة (بلا حروف العلة)
+const SK_AR: Record<string, string> = { "ب": "b", "ت": "t", "ث": "t", "ج": "j", "ح": "h", "خ": "k", "د": "d", "ذ": "d", "ر": "r", "ز": "z", "س": "s", "ش": "s", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "غ": "g", "ف": "f", "ق": "k", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "", "گ": "g", "ڤ": "v" };
+const skAr = (x: string) => arN(String(x).replace(/ة/g, "")).replace(/^ال/, "").split("").map((c) => SK_AR[c] ?? "").join("").replace(/(.)\1+/g, "$1");
+const skLa = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(?:el|al)[- ]?/, "").replace(/ch|sh/g, "s").replace(/gh/g, "g").replace(/kh/g, "k").replace(/th/g, "t").replace(/dh/g, "d").replace(/q|c/g, "k").replace(/[^a-z]/g, "").replace(/[aeiouyw]/g, "").replace(/(.)\1+/g, "$1");
+function availPick(q: string, list: unknown[][]): { line: string; n: number } | null {
+  const nq = arN(q);
+  const ty = PICK_TYPES.filter(([qr]) => qr.test(q));
+  const rent = PICK_RENT.test(q), sale = PICK_SALE.test(q);
+  const lat = (q.match(/[a-zA-ZÀ-ÿ'-]{4,}/g) || []).map(skLa).filter((k) => k.length >= 3);
+  const places = [...new Set(list.flatMap((r) => [String(r[3] ?? ""), String(r[4] ?? "")]).filter((x) => arN(x).length >= 3))].filter((x) => nq.includes(arN(x)) || (lat.length > 0 && skAr(x).length >= 3 && lat.includes(skAr(x))));
+  const mx = pickMax(q);
+  if (!ty.length && !(rent !== sale) && !places.length && !mx) return null;
+  const rows = list.filter((r) => {
+    const t = arN(r[1]), tr = String(r[2] ?? "");
+    if (ty.length && !ty.some(([, rr]) => rr.test(t))) return false;
+    if (rent !== sale && !(rent ? /كراء/.test(tr) : /بيع|تفويت/.test(tr))) return false;
+    if (places.length && !places.some((x) => arN(r[3]) === arN(x) || arN(r[4]) === arN(x))) return false;
+    if (mx && (Number(r[5]) || 0) > mx) return false;
+    return true;
+  });
+  const f = [ty.length ? "type " + ty.map((x) => x[2]).join("/") : "", rent !== sale ? (rent ? "rent" : "sale") : "", places.length ? "place " + places.join("/") : "", mx ? "max price " + fmtDH(mx) + " DH" : ""].filter(Boolean).join(", ");
+  const show = rows.slice(0, 8).map((r) => `${r[0]}: ${r[1]}, ${r[2]}, ${[r[4], r[3]].filter(Boolean).join(" - ")}, ${Number(r[5]) ? fmtDH(Number(r[5])) + " DH" : "price not set"}${Number(r[6]) ? ", " + r[6] + " m²" : ""}${Number(r[7]) ? ", " + r[7] + " bedrooms" : ""}`);
+  return { n: rows.length, line: `EXACT SEARCH RESULT computed by the app for this question (filters: ${f}) — this is authoritative: there are exactly ${rows.length} matching available properties${rows.length > 8 ? " (the 8 newest are listed)" : ""}${rows.length ? ": " + show.join(" | ") : "."} Answer ONLY from this result: say the exact count ${rows.length}, give at most 3 of the listed references with their exact price as written (do not convert or shorten prices), never mention any other reference, never change a type. If the user named a place (district or city) that is NOT in the filters above, say plainly there is nothing available there and offer these as alternatives. ${rows.length ? "" : "Nothing matches: say so in one sentence and offer to register the client's request (create_request) or widen the search."}` };
+}
 const ACTION_Q = /احسب|حسب|قرض|كريدي|قسط|طريطة|مصاريف|موثق|تحفيظ|عمولة|كوميسيون|ربح|مداخيل|مواعيد|موعد|زيد|أضف|اضف|سجل|سجّل|بدل|بدّل|عدل|عدّل|امسح|مسح|حذف|افتح|فتح|صاوب|دير ليا|عقد|نموذج|طلب|زبون|زبناء|زبائن|مطابق|الشبكة|وكالات|وسطاء|مقاول|موثقين|انشر|نشر|صور|تصاور|مالك|هاتف|تيليفون|calcul|crédit|ajoute|rendez|contrat|client|publie|photo/i;
 const BYE_Q = /شكرا|شكراً|بسلامة|بالسلامة|مع السلامة|إلى اللقاء|الى اللقاء|تصبح على خير|صافي|الله يعطيك الصحة|بارك الله|merci|au revoir|bonne (?:journée|soirée)|à bientôt|thanks|thank you|bye|goodbye/i;
 const NO_TOOL = /^\s*(سلام|السلام عليكم|مرحبا|اهلا|أهلا|شكرا|شكراً|بارك الله|الله يعطيك الصحة|bonjour|salut|merci|hello|hi|thanks)[\s!.؟?،,]*$/i;
@@ -272,13 +320,19 @@ function liveRules(lng: string, ctx: Record<string, unknown>) {
     av && Array.isArray(av.list) ? `AVAILABLE PROPERTIES (${Number(av.total) || 0} available; row = [reference, type, sale/rent, city, district, price DH, area m², bedrooms]): ${JSON.stringify(av.list).slice(0, 9000)}` : "",
     bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 5000)}` : "",
     bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (row = [ref, client first name, types, sale/rent, city, districts, budget min, budget max, min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 5000)}` : "",
-    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS (row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 4000)}` : "",
+    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS (row = [date, time, type, place, client first name, property ref]): ${JSON.stringify((bk.appts.list as unknown[][]).map((r) => Array.isArray(r) ? [apptDay(String(r[0] ?? ""), String(ctx.today ?? "")), ...r.slice(1)] : r)).slice(0, 4000)}` : "",
     lng === "ar" ? "PRONUNCIATION (v326): pronounce every word in exact Classical/Modern Standard Arabic as if the text were fully vocalized: every short vowel, sukun, shadda and tanween; full case endings (إعراب) inside the sentence and pausal form (الوقف) only at real pauses; hamzat al-wasl and sun letters correctly (الشَّقَّة، الرِّبَاط); ة at a pause as «ـه», inside an iḍāfa as «ـتُ/ـتَ/ـتِ»; no Moroccan or Egyptian vowels or sounds (ق is qāf, ج is jīm, ث/ذ/ظ are interdental). Moroccan places: مِكْنَاس، فَاس، الرِّبَاط، مَرَّاكُش، حَمْرِيَّة، مَرْجَان." : "",
     lng === "ar" ? "Final reminder: Fusha only, short spoken sentences, correct number–noun agreement." : "",
     lng === "darija" ? "PRONUNCIATION AND DIALECT (v349): speak natural Moroccan Darija with a real Moroccan accent (Meknès / Rabat), the way Moroccans talk every day; never Egyptian, Levantine, Gulf or Fusha words or intonation; one question at a time, polite and professional." : "",
   ].filter(Boolean).join("\n");
 }
 // v318: اسم النهار (النموذج كان كيغلط: «غدًا يوم الإثنين» والغد ثلاثاء)
+// 📅 v368: كل موعد بسمية النهار + «اليوم/غدًا» (القياس الحي: النموذج قال «الخميس 1 يناير» وهو الجمعة)
+function apptDay(d: string, today: string) {
+  const t = Date.parse(d + "T12:00:00Z"), t0 = Date.parse(today + "T12:00:00Z"); if (!t) return d;
+  const k = t0 ? Math.round((t - t0) / 86400000) : NaN;
+  return `${d} ${new Date(t).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}${k === 0 ? " = TODAY" : k === 1 ? " = TOMORROW" : ""}`;
+}
 function dayName(d: string, add = 0) {
   const t = Date.parse(d + "T12:00:00Z"); if (!t) return d;
   const x = new Date(t + add * 86400000);
@@ -495,8 +549,10 @@ function geminiSSE(key: string, system: string, messages: Blk[], extra: Record<s
   const body = new ReadableStream({
     async start(ctl) {
       const send = (o: unknown) => ctl.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
+      const t0 = Date.now(); let tFirst = 0; // ⏱️ v368: القياس (بلا نص ولا معلومات): وقت أول كلمة والجواب كامل ← السجلات «chat_t»
       try {
         const { res, model } = await geminiOpen(key, system, messages, true, withTools, fast, force);
+        const tOpen = Date.now() - t0;
         const content: Blk[] = [];
         const rd = res.body!.pipeThrough(new TextDecoderStream()).getReader();
         let buf = "";
@@ -509,10 +565,11 @@ function geminiSSE(key: string, system: string, messages: Blk[], extra: Record<s
             const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
             if (!line.startsWith("data:")) continue;
             let j: Blk; try { j = JSON.parse(line.slice(5)); } catch { continue; }
-            pushParts(content, j?.candidates?.[0]?.content?.parts ?? [], model, (t) => send({ t }));
+            pushParts(content, j?.candidates?.[0]?.content?.parts ?? [], model, (t) => { if (!tFirst) tFirst = Date.now() - t0; send({ t }); });
           }
         }
         send({ done: true, ...finish(content), model, ...extra });
+        console.log("chat_t", model, tOpen, tFirst, Date.now() - t0, Math.round(system.length / 1000), content.some((b) => b.type === "tool_use") ? "tool" : "text");
       } catch (e) {
         const st = (e as { status?: number }).status ?? 0;
         send({ error: st === 429 ? "busy" : st === 401 || st === 403 ? "api" : "server", status: st, message: String((e as Error).message).slice(0, 200) });
@@ -1050,6 +1107,8 @@ Deno.serve(async (req) => {
   // 🧠 v324: نوع الطلب (A التطبيق / B عام / C بجوج) — كيتعطى للنموذج كتلميح، والقرار النهائي ديالو
   const isGeneral = !!lastUserText && !APP_HINT.test(lastUserText) && !FORCE_TOOL.test(lastUserText) && lastUserText.trim().length > 2;
   const KIND_AR: Record<string, string> = { agency: "real-estate agency", broker: "real-estate broker", contractor: "construction company (مقاولة)", finishing: "finishing company (تشطيب)", investor: "investor", notary: "notary (موثق)", association: "housing association (جمعية سكنية)", member: "client / member of the public" };
+  // 🎯 v368: سؤال على العقارات المتاحة (بلا فعل) واللائحة كاملة ← النتيجة محسوبة بالضبط بلاصة اللائحة الطويلة
+  const pick = ctx.avail && Array.isArray(ctx.avail.list) && ctx.avail.list.length >= (Number(ctx.avail.total) || 0) && AVAIL_Q.test(lastUserText) && !ACTION_Q.test(lastUserText) ? availPick(lastUserText, ctx.avail.list as unknown[][]) : null;
   const turnInfo = [
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     // v314: نفس القاعدة لكل لغة — المحادثة القديمة بلغة أخرى ما كتجرّش الجواب
@@ -1069,11 +1128,11 @@ Deno.serve(async (req) => {
     ctx.speech_style ? `The manager's standing notes on how you must speak and write (always follow them): ${String(ctx.speech_style).slice(0, 400)}` : "",
     ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
     ctx.snap ? `Live snapshot of the office right now (use it directly, no tool call needed for these numbers): ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",
-    ctx.avail && Array.isArray(ctx.avail.list) ? `AVAILABLE PROPERTIES — live list from the app, newest first (${Number(ctx.avail.total) || 0} available, ${ctx.avail.list.length} listed; each row = [reference, type, sale/rent, city, district, price in DH (0 = not set), area m² (0 = not set), bedrooms (0 = not set)]): ${JSON.stringify(ctx.avail.list).slice(0, 14000)}. For questions about what is available or finding a property by type, district, city, budget, area or bedrooms, answer DIRECTLY from this list in your first reply (no tool call): give the matching references with their key facts, at most 3, and the total count. Call search_properties only when the list is incomplete (listed < available) and nothing matches, or the user wants details beyond these fields.` : "",
+    pick ? pick.line : ctx.avail && Array.isArray(ctx.avail.list) ? `AVAILABLE PROPERTIES — live list from the app, newest first (${Number(ctx.avail.total) || 0} available, ${ctx.avail.list.length} listed; each row = [reference, type, sale/rent, city, district, price in DH (0 = not set), area m² (0 = not set), bedrooms (0 = not set)]): ${JSON.stringify(ctx.avail.list).slice(0, 14000)}. For questions about what is available or finding a property by type, district, city, budget, area or bedrooms, answer DIRECTLY from this list in your first reply (no tool call): give the matching references with their key facts, at most 3, and the total count. Call search_properties only when the list is incomplete (listed < available) and nothing matches, or the user wants details beyond these fields.` : "",
     // 📚 v318: «بنك المعلومات» — كل ما فالتطبيق كيجي مع السؤال ← الجواب فخطوة وحدة
     bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available: reserved, negotiation, sold, rented…; ${Number(bk.others.total) || 0} total; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 9000)}` : "",
     bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (${Number(bk.reqs.total) || 0} open; row = [ref, client first name, wanted types, sale/rent, city, districts, budget min DH, budget max DH (0 = not set), min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 12000)}` : "",
-    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS — next 14 days, in order (${Number(bk.appts.total) || 0}; row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 5000)}` : "",
+    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS — next 14 days, in order (${Number(bk.appts.total) || 0}; row = [date, time, type, place, client first name, property ref]): ${JSON.stringify((bk.appts.list as unknown[][]).map((r) => Array.isArray(r) ? [apptDay(String(r[0] ?? ""), String(ctx.today ?? "")), ...r.slice(1)] : r)).slice(0, 5000)}` : "",
     bk ? "OFFICE BOOK RULE: the available-properties list, the other properties, the open requests and the upcoming appointments above are the COMPLETE live data of the office. Answer questions about them (what is available, find/compare properties, which clients want what, follow-ups, today's/tomorrow's/this week's appointments, counts, budgets) DIRECTLY from these lists in ONE step, without calling a tool. Call a tool only to CHANGE data, open a page, compute (loan, fees, commission), run matching, read the network/other agencies, or when the lists are truncated and the answer is missing. Never guess beyond them." : "",
     /^#\/(learn|guide)/.test(String(ctx.page ?? "")) ? "The user is on a learning page: use Teacher mode." : "",
     /^#\/contracts/.test(String(ctx.page ?? "")) ? "The user is on the contracts page: be ready to read, check, fill or correct contracts (Contracts rules)." : "",
