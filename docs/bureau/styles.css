@@ -3161,3 +3161,6 @@ a.wk-it:focus-visible { outline: 2px solid hsl(var(--h) 70% 45%); outline-offset
 .pjp-why .chip { font-size: 11.5px; padding: 2px 8px; }
 .pjp-more { margin-top: 10px; }
 .pjp-more summary { cursor: pointer; font-weight: 700; }
+/* v371: صورة المدينة للمشروع بلا صورة */
+.pj-city { text-decoration: none; color: inherit; }
+.pj-city .pj-city-tag { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fff; font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
