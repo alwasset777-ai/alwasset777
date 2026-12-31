@@ -190,6 +190,49 @@ const NEED_TOOL = /شحال|كم\s|احسب|حسب|قرض|كريدي|قسط|ال
 // تحية ولا شكر فقط ← بلا أداة
 // ⚡ v315: سؤال على العقارات المتاحة (بلا حساب، بلا تسجيل، بلا مواعيد) + اللائحة جات مع الطلب ← الجواب مباشرة بلا مرحلة الأداة
 const AVAIL_Q = /عقار|شقة|شقق|دار|ديور|فيلا|بقعة|بقع|أرض|ارض|محل|حانوت|مكتب|رياض|متاح|عندكم|عندك|كاين|كاينة|للبيع|للكراء|كراء|بيع|appart|maison|villa|terrain|bien|local|louer|vendre|disponible|apartment|house|flat|land|for (?:sale|rent)/i;
+// 🎯 v368 (القياس الحي: النموذج الخفيف كيقرا لائحة 135 عقار وكيغلط فالعدد والثمن والنوع، 2.5–3.3 ث):
+// الخادم كيحسب النتيجة بالضبط (النوع، العملية، الحي/المدينة، الميزانية) ← منير كيقراها غير، واللائحة الطويلة ما كتمشيش (أسرع)
+const arN = (s: unknown) => String(s ?? "").toLowerCase().replace(/[\u064B-\u0652\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+const PICK_TYPES: [RegExp, RegExp, string][] = [
+  [/شق[هة]|شقق|شقوق|استوديو|studio|duplex|دوبلكس|appart|apartment|flat/i, /شق|استوديو|دوبلكس|تريبلكس|بنتهاوس|سكن/, "apartment"],
+  [/فيلا|فيلات|villa/i, /فيلا|بنغالو/, "villa"],
+  [/(?:^|[^\p{L}])(?:دار|ديور|منزل|منازل|maison|house)(?![\p{L}])/iu, /منزل|دار/, "house"],
+  [/ارض|أرض|اراضي|أراضي|بقع|terrain|land|(?:^|\s)lot/i, /ارض|بقع|ضيع/, "land"],
+  [/محل|محلات|حانوت|local|magasin|shop|commerce/i, /محل|حانوت|كراج/, "shop"],
+  [/(?:^|[^\p{L}])(?:مكتب|مكاتب|bureau|office)(?![\p{L}])/iu, /مكتب|بلاطو/, "office"],
+  [/رياض|riad/i, /رياض/, "riad"],
+];
+const PICK_RENT = /كراء|كرا|للكرا|نكري|نكتري|كري|اكتراء|ايجار|إيجار|location|louer|à louer|rent/i;
+const PICK_SALE = /للبيع|بيع|نشري|شراء|نشتري|vente|vendre|acheter|achat|buy|sale/i;
+function pickMax(q: string): number {
+  const m = /(?:تحت|اقل من|أقل من|ماكثرش من|ما كثرش من|ما يفوتش|حتى ل|max(?:imum)?|moins de|under|below|less than)\s*([\d][\d\s.,]*)\s*(مليون|ملايين|million|m|الف|ألف|آلاف|k|درهم|dh|mad)?/i.exec(q);
+  if (!m) return 0;
+  let n = Number(m[1].trim().replace(/[,.](?=\d{1,2}$)/, "#").replace(/[\s,.]/g, "").replace("#", ".")); if (!isFinite(n) || !n) return 0; // «1,2» = 1.2، «700.000» = 700000
+  const u = (m[2] || "").toLowerCase();
+  if (/مليون|ملايين|million|^m$/.test(u)) n *= n >= 10 ? 10000 : 1000000; // «80 مليون» (بالسنتيم) = 800 000 درهم
+  else if (/الف|ألف|آلاف|k/.test(u)) n *= 1000;
+  return n;
+}
+const fmtDH = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+function availPick(q: string, list: unknown[][]): { line: string; n: number } | null {
+  const nq = arN(q);
+  const ty = PICK_TYPES.filter(([qr]) => qr.test(q));
+  const rent = PICK_RENT.test(q), sale = PICK_SALE.test(q);
+  const places = [...new Set(list.flatMap((r) => [String(r[3] ?? ""), String(r[4] ?? "")]).filter((x) => arN(x).length >= 3))].filter((x) => nq.includes(arN(x)));
+  const mx = pickMax(q);
+  if (!ty.length && !(rent !== sale) && !places.length && !mx) return null;
+  const rows = list.filter((r) => {
+    const t = arN(r[1]), tr = String(r[2] ?? "");
+    if (ty.length && !ty.some(([, rr]) => rr.test(t))) return false;
+    if (rent !== sale && !(rent ? /كراء/.test(tr) : /بيع|تفويت/.test(tr))) return false;
+    if (places.length && !places.some((x) => arN(r[3]) === arN(x) || arN(r[4]) === arN(x))) return false;
+    if (mx && (Number(r[5]) || 0) > mx) return false;
+    return true;
+  });
+  const f = [ty.length ? "type " + ty.map((x) => x[2]).join("/") : "", rent !== sale ? (rent ? "rent" : "sale") : "", places.length ? "place " + places.join("/") : "", mx ? "max price " + fmtDH(mx) + " DH" : ""].filter(Boolean).join(", ");
+  const show = rows.slice(0, 8).map((r) => `${r[0]}: ${r[1]}, ${r[2]}, ${[r[4], r[3]].filter(Boolean).join(" - ")}, ${Number(r[5]) ? fmtDH(Number(r[5])) + " DH" : "price not set"}${Number(r[6]) ? ", " + r[6] + " m²" : ""}${Number(r[7]) ? ", " + r[7] + " bedrooms" : ""}`);
+  return { n: rows.length, line: `EXACT SEARCH RESULT computed by the app for this question (filters: ${f}) — this is authoritative: there are exactly ${rows.length} matching available properties${rows.length > 8 ? " (the 8 newest are listed)" : ""}${rows.length ? ": " + show.join(" | ") : "."} Answer ONLY from this result: say the exact count ${rows.length}, give at most 3 of the listed references with their exact price as written (do not convert or shorten prices), never mention any other reference, never change a type. ${rows.length ? "" : "Nothing matches: say so in one sentence and offer to register the client's request (create_request) or widen the search."}` };
+}
 const ACTION_Q = /احسب|حسب|قرض|كريدي|قسط|طريطة|مصاريف|موثق|تحفيظ|عمولة|كوميسيون|ربح|مداخيل|مواعيد|موعد|زيد|أضف|اضف|سجل|سجّل|بدل|بدّل|عدل|عدّل|امسح|مسح|حذف|افتح|فتح|صاوب|دير ليا|عقد|نموذج|طلب|زبون|زبناء|زبائن|مطابق|الشبكة|وكالات|وسطاء|مقاول|موثقين|انشر|نشر|صور|تصاور|مالك|هاتف|تيليفون|calcul|crédit|ajoute|rendez|contrat|client|publie|photo/i;
 const BYE_Q = /شكرا|شكراً|بسلامة|بالسلامة|مع السلامة|إلى اللقاء|الى اللقاء|تصبح على خير|صافي|الله يعطيك الصحة|بارك الله|merci|au revoir|bonne (?:journée|soirée)|à bientôt|thanks|thank you|bye|goodbye/i;
 const NO_TOOL = /^\s*(سلام|السلام عليكم|مرحبا|اهلا|أهلا|شكرا|شكراً|بارك الله|الله يعطيك الصحة|bonjour|salut|merci|hello|hi|thanks)[\s!.؟?،,]*$/i;
@@ -1053,6 +1096,8 @@ Deno.serve(async (req) => {
   // 🧠 v324: نوع الطلب (A التطبيق / B عام / C بجوج) — كيتعطى للنموذج كتلميح، والقرار النهائي ديالو
   const isGeneral = !!lastUserText && !APP_HINT.test(lastUserText) && !FORCE_TOOL.test(lastUserText) && lastUserText.trim().length > 2;
   const KIND_AR: Record<string, string> = { agency: "real-estate agency", broker: "real-estate broker", contractor: "construction company (مقاولة)", finishing: "finishing company (تشطيب)", investor: "investor", notary: "notary (موثق)", association: "housing association (جمعية سكنية)", member: "client / member of the public" };
+  // 🎯 v368: سؤال على العقارات المتاحة (بلا فعل) واللائحة كاملة ← النتيجة محسوبة بالضبط بلاصة اللائحة الطويلة
+  const pick = ctx.avail && Array.isArray(ctx.avail.list) && ctx.avail.list.length >= (Number(ctx.avail.total) || 0) && AVAIL_Q.test(lastUserText) && !ACTION_Q.test(lastUserText) ? availPick(lastUserText, ctx.avail.list as unknown[][]) : null;
   const turnInfo = [
     isAr ? "LANGUAGE (highest priority, overrides every example above): answer ONLY in eloquent Modern Standard Arabic (الفصحى), never Darija." : "",
     // v314: نفس القاعدة لكل لغة — المحادثة القديمة بلغة أخرى ما كتجرّش الجواب
@@ -1072,7 +1117,7 @@ Deno.serve(async (req) => {
     ctx.speech_style ? `The manager's standing notes on how you must speak and write (always follow them): ${String(ctx.speech_style).slice(0, 400)}` : "",
     ctx.socials ? `The agency's linked social accounts (give these exact links when asked; never invent others): ${JSON.stringify(ctx.socials).slice(0, 1500)}` : "",
     ctx.snap ? `Live snapshot of the office right now (use it directly, no tool call needed for these numbers): ${JSON.stringify(ctx.snap).slice(0, 3000)}` : "",
-    ctx.avail && Array.isArray(ctx.avail.list) ? `AVAILABLE PROPERTIES — live list from the app, newest first (${Number(ctx.avail.total) || 0} available, ${ctx.avail.list.length} listed; each row = [reference, type, sale/rent, city, district, price in DH (0 = not set), area m² (0 = not set), bedrooms (0 = not set)]): ${JSON.stringify(ctx.avail.list).slice(0, 14000)}. For questions about what is available or finding a property by type, district, city, budget, area or bedrooms, answer DIRECTLY from this list in your first reply (no tool call): give the matching references with their key facts, at most 3, and the total count. Call search_properties only when the list is incomplete (listed < available) and nothing matches, or the user wants details beyond these fields.` : "",
+    pick ? pick.line : ctx.avail && Array.isArray(ctx.avail.list) ? `AVAILABLE PROPERTIES — live list from the app, newest first (${Number(ctx.avail.total) || 0} available, ${ctx.avail.list.length} listed; each row = [reference, type, sale/rent, city, district, price in DH (0 = not set), area m² (0 = not set), bedrooms (0 = not set)]): ${JSON.stringify(ctx.avail.list).slice(0, 14000)}. For questions about what is available or finding a property by type, district, city, budget, area or bedrooms, answer DIRECTLY from this list in your first reply (no tool call): give the matching references with their key facts, at most 3, and the total count. Call search_properties only when the list is incomplete (listed < available) and nothing matches, or the user wants details beyond these fields.` : "",
     // 📚 v318: «بنك المعلومات» — كل ما فالتطبيق كيجي مع السؤال ← الجواب فخطوة وحدة
     bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available: reserved, negotiation, sold, rented…; ${Number(bk.others.total) || 0} total; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 9000)}` : "",
     bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (${Number(bk.reqs.total) || 0} open; row = [ref, client first name, wanted types, sale/rent, city, districts, budget min DH, budget max DH (0 = not set), min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 12000)}` : "",
