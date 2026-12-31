@@ -495,8 +495,10 @@ function geminiSSE(key: string, system: string, messages: Blk[], extra: Record<s
   const body = new ReadableStream({
     async start(ctl) {
       const send = (o: unknown) => ctl.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
+      const t0 = Date.now(); let tFirst = 0; // ⏱️ v368: القياس (بلا نص ولا معلومات): وقت أول كلمة والجواب كامل ← السجلات «chat_t»
       try {
         const { res, model } = await geminiOpen(key, system, messages, true, withTools, fast, force);
+        const tOpen = Date.now() - t0;
         const content: Blk[] = [];
         const rd = res.body!.pipeThrough(new TextDecoderStream()).getReader();
         let buf = "";
@@ -509,10 +511,11 @@ function geminiSSE(key: string, system: string, messages: Blk[], extra: Record<s
             const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
             if (!line.startsWith("data:")) continue;
             let j: Blk; try { j = JSON.parse(line.slice(5)); } catch { continue; }
-            pushParts(content, j?.candidates?.[0]?.content?.parts ?? [], model, (t) => send({ t }));
+            pushParts(content, j?.candidates?.[0]?.content?.parts ?? [], model, (t) => { if (!tFirst) tFirst = Date.now() - t0; send({ t }); });
           }
         }
         send({ done: true, ...finish(content), model, ...extra });
+        console.log("chat_t", model, tOpen, tFirst, Date.now() - t0, Math.round(system.length / 1000), content.some((b) => b.type === "tool_use") ? "tool" : "text");
       } catch (e) {
         const st = (e as { status?: number }).status ?? 0;
         send({ error: st === 429 ? "busy" : st === 401 || st === 403 ? "api" : "server", status: st, message: String((e as Error).message).slice(0, 200) });
