@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v368'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v369'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -14802,6 +14802,7 @@
     const box = document.createElement('div'); box.className = 'dl-pick'; box.setAttribute('role', 'menu');
     box.innerHTML = `<b>📥 فين بغيتي تحفظ الصورة؟</b>
       <button type="button" data-dl="here">${phone ? '📱 فهاد التيليفون <small>(الصور / الملفات)</small>' : '💻 فهاد الحاسوب <small>' + (window.showSaveFilePicker ? '(كتختار الدوسي)' : '(دوسي «التنزيلات»)') + '</small>'}</button>
+      ${!phone && !window.showSaveFilePicker ? `<details class="dl-tip"><summary>📂 بغيتي تختار الدوسي بيدك؟</summary><ol>${/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent) ? '<li><bdi dir="ltr"><b>Safari</b></bdi> ← <bdi dir="ltr"><b>Réglages…</b> (⌘ ,)</bdi> ← <bdi dir="ltr"><b>Général</b></bdi> ← <bdi dir="ltr">«Emplacement des fichiers téléchargés»</bdi> ← <bdi dir="ltr"><b>Demander pour chaque téléchargement</b></bdi> (مرة وحدة: من بعد كل تحميل كيسولك فين)</li>' : '<li>إعدادات المتصفح ← «التنزيلات» ← شعّل «اسألني فين نحفظ كل ملف»</li>'}<li>ولا <b>كليك يمين على الصورة</b> ← <bdi dir="ltr"><b>Enregistrer l’image sous…</b></bdi> ← اختار الدوسي</li><li>ولا حل التطبيق فـ<bdi dir="ltr"><b>Chrome</b></bdi>: «فهاد الحاسوب» كيحل نافذة الدوسي مباشرة</li></ol></details>` : ''}
       ${phone ? '' : '<button type="button" data-dl="phone">📱 صيفطها للتيليفون <small>(رمز QR)</small></button>'}
       <button type="button" data-dl="app">📥 فالتطبيق <small>(«التنزيلات» ديال مجموعة الوسيط)</small></button>`;
     (btn.closest('.btn-row') || btn).insertAdjacentElement('afterend', box); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // تحت الأزرار (داخل النافذة)
@@ -16249,6 +16250,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v369: ['📂 «تحميل» فـSafari: الشرح باش تختار الدوسي بيدك (Réglages ← Demander، ولا كليك يمين ← Enregistrer l’image sous…)'],
     v368: ['📥 «تحميل» الملصق: كتختار فين تتحفظ الصورة (هاد الحاسوب ولا التيليفون، صيفطها للتيليفون، ولا «التنزيلات» ديال التطبيق)', '🎯 منير أدق وأسرع فالعقارات: العدد والثمن والنوع محسوبين بالضبط، حتى بالفرنسية والدارجة بالحروف'],
     v367: ['🧰 قول لمنير «بغيت نجار فمكناس» ولا «فين نلقى بلومبي قريب» ← كيعطيك أقرب 3 بالهاتف، واتساب والطريق، واللائحة كاملة'],
     v366: ['🧰 «القريبين مني» فالتشطيب والمقاولات والجمعيات: كل حرفة كتحل لائحة الشركات (2262) بالهاتف، الموقع، الشبكات والطريق فالخريطة', '📅 مربعات «أسبوعك» ولاو كيديوك نيشان للعقارات، الطلبات، المواعيد والمشاركات'],

@@ -30,6 +30,7 @@ const SHOT = process.env.SHOT;
   await p.click('.dl-pick [data-dl=here]'); await p.waitForTimeout(600);
   out.saved = await p.evaluate(() => [window.__pick, window.__saved]); if (out.saved[0] !== 'W777-0368.jpg' || !(out.saved[1] > 1000)) bad.push('save picker ' + out.saved);
   if (await p.$('.dl-pick')) bad.push('menu stays');
+  if (await p.$('.dl-tip')) bad.push('tip shown with picker');
   // برّا ← كتسد
   await p.click('#pp-dl'); await p.click('.modal h3, h3'); await p.waitForTimeout(200); if (await p.$('.dl-pick')) bad.push('outside click');
   // التطبيق
@@ -38,6 +39,8 @@ const SHOT = process.env.SHOT;
   await p.evaluate(() => { delete window.showSaveFilePicker; window.showSaveFilePicker = undefined; });
   await p.click('#pp-dl'); await p.waitForTimeout(200);
   const lbl = await p.$eval('.dl-pick [data-dl=here]', x => x.textContent); if (!/التنزيلات/.test(lbl)) bad.push('safari label ' + lbl);
+  // v369: الشرح باش تختار الدوسي (بلا showSaveFilePicker)
+  if (!(await p.$('.dl-pick .dl-tip'))) bad.push('no folder tip'); else { await p.click('.dl-pick .dl-tip summary'); await p.waitForTimeout(200); out.tip = await p.$eval('.dl-pick .dl-tip', e => e.open && e.textContent.includes('Enregistrer')); if (!out.tip || !(await p.$('.dl-pick'))) bad.push('tip open'); if (SHOT) await p.screenshot({ path: SHOT + '/dl-tip.png' }); }
   await p.click('.dl-pick [data-dl=here]'); await p.waitForTimeout(300); if ((await p.evaluate(() => window.__dl)) !== 1) bad.push('plain download');
   // 📱 صيفطها للتيليفون ← لوحة «شارك» + الرمز
   await p.click('#pp-dl'); await p.click('.dl-pick [data-dl=phone]'); await p.waitForTimeout(800);
