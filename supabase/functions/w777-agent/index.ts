@@ -315,13 +315,19 @@ function liveRules(lng: string, ctx: Record<string, unknown>) {
     av && Array.isArray(av.list) ? `AVAILABLE PROPERTIES (${Number(av.total) || 0} available; row = [reference, type, sale/rent, city, district, price DH, area m², bedrooms]): ${JSON.stringify(av.list).slice(0, 9000)}` : "",
     bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 5000)}` : "",
     bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (row = [ref, client first name, types, sale/rent, city, districts, budget min, budget max, min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 5000)}` : "",
-    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS (row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 4000)}` : "",
+    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS (row = [date, time, type, place, client first name, property ref]): ${JSON.stringify((bk.appts.list as unknown[][]).map((r) => Array.isArray(r) ? [apptDay(String(r[0] ?? ""), String(ctx.today ?? "")), ...r.slice(1)] : r)).slice(0, 4000)}` : "",
     lng === "ar" ? "PRONUNCIATION (v326): pronounce every word in exact Classical/Modern Standard Arabic as if the text were fully vocalized: every short vowel, sukun, shadda and tanween; full case endings (إعراب) inside the sentence and pausal form (الوقف) only at real pauses; hamzat al-wasl and sun letters correctly (الشَّقَّة، الرِّبَاط); ة at a pause as «ـه», inside an iḍāfa as «ـتُ/ـتَ/ـتِ»; no Moroccan or Egyptian vowels or sounds (ق is qāf, ج is jīm, ث/ذ/ظ are interdental). Moroccan places: مِكْنَاس، فَاس، الرِّبَاط، مَرَّاكُش، حَمْرِيَّة، مَرْجَان." : "",
     lng === "ar" ? "Final reminder: Fusha only, short spoken sentences, correct number–noun agreement." : "",
     lng === "darija" ? "PRONUNCIATION AND DIALECT (v349): speak natural Moroccan Darija with a real Moroccan accent (Meknès / Rabat), the way Moroccans talk every day; never Egyptian, Levantine, Gulf or Fusha words or intonation; one question at a time, polite and professional." : "",
   ].filter(Boolean).join("\n");
 }
 // v318: اسم النهار (النموذج كان كيغلط: «غدًا يوم الإثنين» والغد ثلاثاء)
+// 📅 v368: كل موعد بسمية النهار + «اليوم/غدًا» (القياس الحي: النموذج قال «الخميس 1 يناير» وهو الجمعة)
+function apptDay(d: string, today: string) {
+  const t = Date.parse(d + "T12:00:00Z"), t0 = Date.parse(today + "T12:00:00Z"); if (!t) return d;
+  const k = t0 ? Math.round((t - t0) / 86400000) : NaN;
+  return `${d} ${new Date(t).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}${k === 0 ? " = TODAY" : k === 1 ? " = TOMORROW" : ""}`;
+}
 function dayName(d: string, add = 0) {
   const t = Date.parse(d + "T12:00:00Z"); if (!t) return d;
   const x = new Date(t + add * 86400000);
@@ -1121,7 +1127,7 @@ Deno.serve(async (req) => {
     // 📚 v318: «بنك المعلومات» — كل ما فالتطبيق كيجي مع السؤال ← الجواب فخطوة وحدة
     bk && Array.isArray(bk.others?.list) ? `OTHER PROPERTIES (not available: reserved, negotiation, sold, rented…; ${Number(bk.others.total) || 0} total; row = [ref, type, sale/rent, status, city, district, price DH]): ${JSON.stringify(bk.others.list).slice(0, 9000)}` : "",
     bk && Array.isArray(bk.reqs?.list) ? `OPEN CLIENT REQUESTS (${Number(bk.reqs.total) || 0} open; row = [ref, client first name, wanted types, sale/rent, city, districts, budget min DH, budget max DH (0 = not set), min bedrooms, follow-up date]): ${JSON.stringify(bk.reqs.list).slice(0, 12000)}` : "",
-    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS — next 14 days, in order (${Number(bk.appts.total) || 0}; row = [date, time, type, place, client first name, property ref]): ${JSON.stringify(bk.appts.list).slice(0, 5000)}` : "",
+    bk && Array.isArray(bk.appts?.list) ? `UPCOMING APPOINTMENTS — next 14 days, in order (${Number(bk.appts.total) || 0}; row = [date, time, type, place, client first name, property ref]): ${JSON.stringify((bk.appts.list as unknown[][]).map((r) => Array.isArray(r) ? [apptDay(String(r[0] ?? ""), String(ctx.today ?? "")), ...r.slice(1)] : r)).slice(0, 5000)}` : "",
     bk ? "OFFICE BOOK RULE: the available-properties list, the other properties, the open requests and the upcoming appointments above are the COMPLETE live data of the office. Answer questions about them (what is available, find/compare properties, which clients want what, follow-ups, today's/tomorrow's/this week's appointments, counts, budgets) DIRECTLY from these lists in ONE step, without calling a tool. Call a tool only to CHANGE data, open a page, compute (loan, fees, commission), run matching, read the network/other agencies, or when the lists are truncated and the answer is missing. Never guess beyond them." : "",
     /^#\/(learn|guide)/.test(String(ctx.page ?? "")) ? "The user is on a learning page: use Teacher mode." : "",
     /^#\/contracts/.test(String(ctx.page ?? "")) ? "The user is on the contracts page: be ready to read, check, fill or correct contracts (Contracts rules)." : "",
