@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v369'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v370'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -12267,23 +12267,113 @@
   async function pjFilesModal(r) {
     const files = r.files || [];
     let urls;
-    try { urls = await pjSign(files.map(f => f.p)); } catch (e) { toast('تعذر فتح الملفات: ' + e.message, 4000); return; }
+    try { urls = await pjSign(files.filter(f => f.p).map(f => f.p)); } catch (e) { toast('تعذر فتح الملفات: ' + e.message, 4000); return; }
     const of = t => files.filter(f => f.t === t);
     modal(`<div class="pair-head"><h3 style="margin:0">📎 ${esc(r.title)}</h3><button class="btn sm" data-close>✕</button></div>
       ${of('photo').length ? `<div class="pj-gal">${of('photo').map(f => `<a href="${esc(urls[f.p])}" target="_blank" rel="noopener"><img src="${esc(urls[f.p])}" alt="${esc(f.n)}" loading="lazy"></a>`).join('')}</div>` : ''}
       ${of('video').map(f => `<video class="pj-vid" src="${esc(urls[f.p])}" controls playsinline preload="metadata"></video>`).join('')}
       ${of('pdf').length ? `<div class="pj-docs">${of('pdf').map(f => `<a class="pj-doc" target="_blank" rel="noopener" href="${esc(urls[f.p])}"><span class="pj-doc-ic">PDF</span><b>${esc(f.n || 'ملف PDF')}</b><small>${fsz(f.s)}</small></a>`).join('')}</div>` : ''}
+      ${(() => { const pl = files.find(f => f.t === 'prop'); return pl ? `<a class="btn gold" style="margin-top:10px" href="${r.owner === window.W777_SYNC.uid() ? '#/property/' + encodeURIComponent(pl.id) : '#/agencies/p/' + r.owner + '/' + encodeURIComponent(pl.id)}" data-close>🏠 العقار وجميع صوره</a>` : ''; })()}
       ${files.length ? '' : '<p class="muted">ما كاين حتى ملف</p>'}`);
   }
   const pjCount = r => { const f = r.files || []; return ['photo', 'pdf', 'video'].map(t => [t, f.filter(x => x.t === t).length]).filter(x => x[1]); };
+  // 🏢 v370: الفرص الاستثمارية من عقاراتي ← «عرض المشاريع» (مقهى للبيع = فرصة، شقة للبيع = لا)
+  const PJ_C = { com: 'مشروع تجاري', tour: 'مشروع سياحي / فندقي', res: 'مشروع سكني', land: 'تجزئة وأراضي', agri: 'مشروع فلاحي', ind: 'مشروع صناعي / مستودعات', reno: 'ترميم وإعادة تأهيل' };
+  const PJ_STRONG = { cafe: 'com', restaurant: 'com', bakery: 'com', hammam: 'com', pharmacy: 'com', school: 'com', clinic: 'com', gas_station: 'com', building_offices: 'com',
+    hotel: 'tour', maison_hote: 'tour', riad_hotel: 'tour', auberge: 'tour', camping: 'tour', land_tourism: 'tour',
+    building: 'res', building_mixed: 'res', residence: 'res', project: 'res', plot_building: 'res',
+    land_project: 'land', land_commercial: 'land', land_equipment: 'land',
+    farm: 'agri', poultry: 'agri', orchard: 'agri', land_irrigated: 'agri', stable: 'agri',
+    factory: 'ind', warehouse: 'ind', hangar: 'ind', cold_storage: 'ind', industrial_lot: 'ind', land_industrial: 'ind' };
+  const PJ_MID = { shop: 'com', shop_corner: 'com', plateau: 'com', showroom: 'com', mall_shop: 'com', workshop: 'ind', tourist_apart: 'tour',
+    riad: 'tour', palace: 'tour', kasbah: 'tour', traditional_house: 'reno', land_urban: 'land', land_agri: 'agri', land_bour: 'agri', land_melk: 'agri' };
+  const PJ_KW = /مقهى|قهوة|caf[eé]|مطعم|restaurant|snack|فندق|h[oô]tel|ضيافة|maison d.h[oô]tes?|مخبزة|boulangerie|حمام|hammam|مصحة|clinique|مدرسة|حضانة|cr[eè]che|محطة وقود|station.service|مصنع|معمل|usine|مستودع|entrep[oô]t|هنكار|hangar|ضيعة|ferme|تجزئة|lotissement|استثمار|investiss|مردودية|rentab|أصل تجاري|الساروت|fonds de commerce|مكري|مكرية|lou[ée]e?|مركز تجاري|كومبليكس|complexe/i;
+  function pjOpp(p) {
+    if (!p || p.status !== 'available' || p.pub || p.partner || p.demo || isPriv(p)) return null;
+    const t = p.type, tc = TYPE[t] ? TYPE[t].cat : '', txt = [p.title, p.description].join(' '), kw = PJ_KW.test(txt);
+    const biz = ['pas_de_porte', 'partnership'].includes(p.transaction);
+    let s = 0, c = PJ_STRONG[t] || PJ_MID[t] || ''; const why = [];
+    if (PJ_STRONG[t]) { s += 60; why.push(typeAr(t)); } else if (PJ_MID[t]) { s += 30; why.push(typeAr(t)); }
+    else if (!kw && !biz) return null; // الشقق والفيلات والمنازل العادية ماشي مشاريع
+    if (biz) { s += 40; why.push(t === 'partnership' || p.transaction === 'partnership' ? 'شراكة' : 'أصل تجاري'); c = c || 'com'; }
+    if (kw) { s += 25; if (!PJ_STRONG[t]) why.push('نشاط تجاري / مردودية'); c = c || 'com'; }
+    const ar = num(p.areaTotal) || num(p.areaBuilt) || 0;
+    if ((tc === 'land' || tc === 'agri') && ar >= 10000) { s += 20; why.push(fmt(Math.round(ar / 1000) / 10) + ' هكتار'); }
+    else if ((tc === 'land' || tc === 'agri') && ar >= 1000) { s += 10; why.push(fmt(ar) + ' م²'); }
+    else if (ar >= 300) { s += 10; why.push(fmt(ar) + ' م²'); }
+    const price = num(p.priceMax) || num(p.priceMin) || 0;
+    if (p.transaction === 'sale' && price >= 3000000) s += 10;
+    if (isRent(p.transaction) && !PJ_STRONG[t]) s -= 15;
+    const ph = (p.media || []).filter(m => m.kind === 'photo' && !m.hide);
+    if (ph.length) s += 10; else { s -= 20; why.push('بلا صورة'); }
+    return { s, cat: PJ_C[c] || 'أخرى', why };
+  }
+  // كنصاوبو المشروع من العقار: صورة وحدة (الغلاف) + رابط للعقار وجميع صوره — بلا معلومات المالك
+  async function pjFromProp(p, o) {
+    const sid = uuid4(), files = [];
+    const ph = (p.media || []).filter(m => m.kind === 'photo' && !m.hide), cv = ph.find(m => m.id === p.cover) || ph[0];
+    if (cv) {
+      let b = await getBlob(cv.id, false) || await getBlob(cv.id, true);
+      if (b) {
+        if (!cv.wm) { try { b = await watermark(b, true); } catch (e) { /* */ } }
+        try { files.push(await pjUpload(sid, new File([b], (p.ref || 'photo') + '.jpg', { type: b.type || 'image/jpeg' }), 'photo')); } catch (e) { /* بلا صورة */ }
+      }
+    }
+    files.push({ t: 'prop', id: p.id, ref: p.ref || '' });
+    const price = num(p.priceMax) || num(p.priceMin) || null;
+    const desc = hideDigits(p.description || buildDescription(p)).slice(0, 1500);
+    const body = { id: sid, title: String(p.title || `${typeAr(p.type)} — ${[p.district, p.city].filter(Boolean).join('، ')}`).slice(0, 160), category: o.cat,
+      city: p.city || null, country: 'المغرب', amount: price, contribution: p.transaction === 'partnership' ? PJ_FUND[0] : 'مستثمر واحد',
+      phone: myAgencyPhone() || null, description: desc + (p.ref ? `\n🔖 المرجع: ${p.ref}` : ''), owner_name: myAgencyName(), files };
+    if (S.role === 'admin') body.status = 'approved';
+    await rq('/rest/v1/w777_projects', 'POST', body, 'return=minimal');
+  }
+  async function pjPropsView(head) {
+    const me = window.W777_SYNC.uid();
+    let mine = [];
+    try { mine = await rq(`/rest/v1/w777_projects?select=id,files&owner=eq.${me}&limit=1000`) || []; } catch (e) { main().innerHTML = head + netErr(e); return; }
+    const done = new Set(mine.flatMap(r => (r.files || []).filter(f => f.t === 'prop').map(f => f.id)));
+    const avail = S.props.filter(p => p.status === 'available' && !p.pub);
+    const all = avail.map(p => [p, pjOpp(p)]).filter(([p, o]) => o && o.s >= 35).sort((a, b) => b[1].s - a[1].s);
+    const cands = all.filter(([p]) => !done.has(p.id)), good = cands.filter(x => x[1].s >= 60), maybe = cands.filter(x => x[1].s < 60);
+    const nPriv = avail.filter(isPriv).length;
+    const row = ([p, o], on) => `<label class="pjp-row"><input type="checkbox" data-pjp="${esc(p.id)}"${on ? ' checked' : ''}>
+        ${coverOf(p) ? `<img data-thumb="${coverOf(p).id}" alt="" class="hidden">` : '<span class="pjp-noimg">🏢</span>'}
+        <span class="grow"><b>${esc(p.title || typeAr(p.type))}</b><small class="muted">${esc(p.ref || '')} · ${esc([p.district, p.city].filter(Boolean).join('، '))} · ${esc(priceText(p))}</small>
+        <span class="pjp-why">${o.why.map(w => `<span class="chip">${esc(w)}</span>`).join('')}<span class="chip gold">${esc(o.cat)}</span></span></span></label>`;
+    main().innerHTML = head + `<div class="card card-pad pjp-card">
+      <h3 class="section-title">🔍 الفرص الاستثمارية فعقاراتك</h3>
+      <p class="muted" style="margin:0 0 8px">قلّبت فـ${fmt(avail.length)} عقار متاح: لقيت <b>${fmt(good.length)}</b> فرصة زوينة${maybe.length ? ` و${fmt(maybe.length)} ممكنة` : ''}. المقاهي، المطاعم، الفنادق، العمارات، الأراضي ديال المشاريع، الضيعات والمستودعات كيتحسبو؛ الشقق والفيلات العادية لا.
+        كل مشروع كيتنشر بصورة وحدة (الغلاف بالعلامة المائية) وزر كيدي لصفحة العقار وجميع صوره — بلا معلومات المالك.${done.size ? ` <b>${fmt(done.size)}</b> عقار راه أصلاً فـ«عرض المشاريع».` : ''}${nPriv ? ` 🔒 ${fmt(nPriv)} «خاص بيا» ما تحسبوش.` : ''}</p>
+      ${good.length ? `<div class="pjp-list">${good.map(x => row(x, true)).join('')}</div>` : '<p class="muted">ما بقات حتى فرصة جديدة زوينة.</p>'}
+      ${maybe.length ? `<details class="pjp-more"><summary>➕ ممكنة (${fmt(maybe.length)}) — ما مختاراش</summary><div class="pjp-list">${maybe.map(x => row(x, false)).join('')}</div></details>` : ''}
+      ${cands.length ? `<div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pjp-go">🚀 <span>أضف المختارين للعرض</span> (<b id="pjp-n">${fmt(good.length)}</b>)</button></div>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0">${S.role === 'admin' ? '✅ المدير: كيتنشرو مباشرة.' : '🛡️ كيمشيو لمكتب الوسيط للمراجعة قبل ما يبانو.'}</p>` : ''}</div>`;
+    hydrateThumbs(main());
+    const count = () => { const n = $('#pjp-n'); if (n) n.textContent = fmt($$('[data-pjp]:checked').length); };
+    $$('[data-pjp]').forEach(i => i.onchange = count);
+    const go = $('#pjp-go'); if (!go) return;
+    go.onclick = async () => {
+      const ids = $$('[data-pjp]:checked').map(i => i.dataset.pjp); if (!ids.length) return toast('ختار عقار واحد على الأقل');
+      go.disabled = true; let ok = 0;
+      for (const id of ids) {
+        const x = cands.find(c => c[0].id === id); if (!x) continue;
+        go.querySelector('span').textContent = `جاري الإضافة ${fmt(ok + 1)} / ${fmt(ids.length)}…`;
+        try { await pjFromProp(x[0], x[1]); ok++; } catch (e) { toast('تعذر: ' + (x[0].ref || '') + ' — ' + e.message, 4000); }
+      }
+      toast(`✓ تزادو ${fmt(ok)} مشروع لـ«عرض المشاريع»`, 3500);
+      location.hash = S.role === 'admin' ? '#/projects' : '#/projects/mine';
+    };
+  }
   async function viewProjects(parts, query) {
     if (!await netGate('عرض المشاريع', '🚀')) return;
     const admin = S.role === 'admin', me = window.W777_SYNC.uid();
-    const tabs = [['', '🚀 المشاريع المنشورة'], ['mine', '📁 مشاريعي'], ['new', '➕ نشر مشروع']];
+    const tabs = [['', '🚀 المشاريع المنشورة'], ['props', '🏢 من عقاراتي'], ['mine', '📁 مشاريعي'], ['new', '➕ نشر مشروع']];
     if (admin) tabs.push(['review', '🛡️ المراجعة']);
     const tab = pickTab(tabs, parts[1] || '', '');
     const head = secHead('🚀', 'عرض المشاريع والتمويل', 'نشر المشروع العقاري ديالك باش تلقى المموّل ولا الشريك. كل مشروع كيبان للجميع غير من بعد موافقة مكتب الوسيط 777.', tabs, tab, 'projects');
     if (tab === 'new') return pjForm(head, query.id);
+    if (tab === 'props') return pjPropsView(head);
     let rows;
     try {
       const filter = tab === 'mine' ? `owner=eq.${me}` : tab === 'review' ? 'status=in.(pending,rejected)' : 'status=eq.approved';
@@ -12295,9 +12385,12 @@
         const owner = r.owner === me;
         const msg = `السلام عليكم، شفت المشروع «${r.title}» (${refOf('PJ', r.id)}) فتطبيق مجموعة الوسيط وبغيت نعرف أكثر.`;
         const contact = r.phone || W777_OFFICE;
-        const cover = (r.files || []).find(f => f.t === 'photo'), cnt = pjCount(r);
+        const cover = (r.files || []).find(f => f.t === 'photo'), cnt = pjCount(r), nPh = (r.files || []).filter(f => f.t === 'photo').length;
+        const pl = (r.files || []).find(f => f.t === 'prop'), plHref = pl ? (owner ? `#/property/${encodeURIComponent(pl.id)}` : `#/agencies/p/${r.owner}/${encodeURIComponent(pl.id)}`) : '';
         return `<div class="card card-pad pj-card">
-          ${cover ? `<button type="button" class="pj-cover" data-files="${r.id}"><img data-pjimg="${esc(cover.p)}" alt="">${cnt.length ? `<span>${cnt.map(([t, n]) => PJ_T[t][0] + ' ' + n).join(' · ')}</span>` : ''}</button>` : ''}
+          ${cover ? `<button type="button" class="pj-cover" data-files="${r.id}"><img data-pjimg="${esc(cover.p)}" alt="">${cnt.length ? `<span>${cnt.map(([t, n]) => PJ_T[t][0] + ' ' + n).join(' · ')}</span>` : ''}</button>`
+            : `<${plHref ? `a href="${plHref}"` : (cnt.length ? `button type="button" data-files="${r.id}"` : 'div')} class="pj-cover pj-noimg"><img src="icons/hub/svc-projects.webp?v=14" alt=""><span>${owner ? '📷 زيد صورة للمشروع' : '📷 بلا صورة'}</span></${plHref ? 'a' : cnt.length ? 'button' : 'div'}>`}
+          ${nPh || plHref ? `<div class="btn-row pj-pics">${nPh ? `<button type="button" class="btn sm gold" data-files="${r.id}">📸 الصور (${fmt(nPh)})</button>` : ''}${plHref ? `<a class="btn sm" href="${plHref}">🏠 العقار وجميع صوره${pl.ref ? ` <small dir="ltr">${esc(pl.ref)}</small>` : ''}</a>` : ''}</div>` : ''}
           <div class="btn-row" style="justify-content:space-between"><span class="badge gold">${esc(r.category || 'مشروع')}</span><span class="badge" dir="ltr">${refOf('PJ', r.id)}</span></div>
           <h3>${esc(r.title)}</h3>
           <div class="muted">📍 ${esc([r.city, r.country].filter(Boolean).join('، ') || '—')} · 👤 ${esc(r.owner_name || '—')}</div>
@@ -12360,7 +12453,7 @@
         <p class="muted" style="font-size:13px">🛡️ المشروع كيمشي لمكتب الوسيط 777 للمراجعة، ومن بعد الموافقة كيبان لجميع المشتركين. أي تعديل كيرجعو للمراجعة.</p>
         <div class="btn-row"><button class="btn gold" id="pj-save">${ic('check', 18)} ${id ? 'حفظ وإعادة الإرسال' : 'إرسال للمراجعة'}</button></div>
       </div>`;
-    const sid = id || uuid4(), files = (r.files || []).slice(), removed = [];
+    const sid = id || uuid4(), keep = (r.files || []).filter(f => !PJ_T[f.t]), files = (r.files || []).filter(f => PJ_T[f.t]), removed = [];
     let busy = 0;
     const drawFiles = async () => {
       const el = $('#pj-files'); if (!el) return;
@@ -12395,7 +12488,7 @@
       if (busy) return toast('تسنّى حتى يكمل رفع الملفات ⏳', 3000);
       const v = collect(f);
       const body = { title: v.title, category: v.category, city: v.city || null, country: v.country || 'المغرب', amount: num(v.amount), contribution: v.contribution, phone: v.phone || null, description: v.description || null, owner_name: myAgencyName(),
-        files: files.filter(x => x.p).map(({ p, n, t, s: sz }) => ({ p, n, t, s: sz })) };
+        files: files.filter(x => x.p).map(({ p, n, t, s: sz }) => ({ p, n, t, s: sz })).concat(keep) };
       try {
         if (id) await rq(`/rest/v1/w777_projects?id=eq.${id}`, 'PATCH', body);
         else await rq('/rest/v1/w777_projects', 'POST', Object.assign({ id: sid }, body), 'return=minimal');
@@ -16250,6 +16343,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v370: ['🏢 «عرض المشاريع» ← «من عقاراتي»: التطبيق كيلقى الفرص الاستثمارية فعقاراتك (مقهى، فندق، عمارة، أرض لمشروع…) وكينشرهم بضغطة', '📸 كل مشروع بالتصويرة ديالو + زر «الصور» و«العقار وجميع صوره»'],
     v369: ['📂 «تحميل» فـSafari: الشرح باش تختار الدوسي بيدك (Réglages ← Demander، ولا كليك يمين ← Enregistrer l’image sous…)'],
     v368: ['📥 «تحميل» الملصق: كتختار فين تتحفظ الصورة (هاد الحاسوب ولا التيليفون، صيفطها للتيليفون، ولا «التنزيلات» ديال التطبيق)', '🎯 منير أدق وأسرع فالعقارات: العدد والثمن والنوع محسوبين بالضبط، حتى بالفرنسية والدارجة بالحروف'],
     v367: ['🧰 قول لمنير «بغيت نجار فمكناس» ولا «فين نلقى بلومبي قريب» ← كيعطيك أقرب 3 بالهاتف، واتساب والطريق، واللائحة كاملة'],
