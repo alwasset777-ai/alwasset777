@@ -1,4 +1,4 @@
-// v371: الإضافة الأوتوماتيكية للمدير — «عرض المشاريع» — التصويرة ديال كل مشروع + زر الصور + «🏢 من عقاراتي» (الفرص الاستثمارية)
+// v372: المشاريع بالمراجع ديال المدير — «عرض المشاريع» — التصويرة ديال كل مشروع + زر الصور + «🏢 من عقاراتي» (الفرص الاستثمارية)
 // مقهى للبيع ← فرصة مختارة؛ أرض فلاحية 2 هكتار ← فرصة؛ محل 111 م² ← ممكنة (ما مختاراش)؛ شقة وفيلا ← لا؛ فندق «خاص بيا» ← لا؛ المقهى اللي تزاد ← ما كيعاودش
 const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'); const BASE = 'http://localhost:8777/bureau/';
 (async () => {
@@ -30,12 +30,12 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
     const DB = window.W777_DB, now = new Date().toISOString(), blob = await (await fetch(base + 'game/img/shop.webp')).blob();
     const ph = async (pid, n) => { const id = 'ph-' + pid; await DB.put('files', { id, owner: pid, kind: 'photo', name: n + '.webp', mime: 'image/webp', size: blob.size, blob, thumb: blob }); return [{ id, kind: 'photo', name: n + '.webp', mime: 'image/webp', size: blob.size }]; };
     const P = [
-      ['pp-cafe', 'W777-0801', 'cafe', 'sale', 'مقهى للبيع بحمرية', 120, 1200000, true],
+      ['pp-cafe', 'W777-0332', 'cafe', 'sale', 'مقهى للبيع بحمرية', 120, 1200000, true],
       ['pp-agri', 'W777-0802', 'land_agri', 'sale', 'أرض فلاحية 2 هكتار', 20000, 1500000, true],
       ['pp-shop', 'W777-0803', 'shop', 'sale', 'محل تجاري للبيع 111 م²', 111, 700000, true],
-      ['pp-apt', 'W777-0804', 'apartment', 'sale', 'شقة للبيع', 90, 650000, true],
+      ['pp-apt', 'W777-0335', 'apartment', 'sale', 'شقة للبيع', 90, 650000, true],
       ['pp-villa', 'W777-0805', 'villa', 'sale', 'فيلا للبيع', 400, 3500000, true],
-      ['pp-hotel', 'W777-0806', 'hotel', 'sale', 'فندق خاص', 900, 9000000, true],
+      ['pp-hotel', 'W777-0331', 'hotel', 'sale', 'فندق خاص', 900, 9000000, true],
       ['pp-old', 'W777-0700', 'cafe', 'sale', 'مقهى قديم مسجل', 100, 900000, true]];
     for (const [id, ref, type, tr, title, area, price, photo] of P) {
       const media = photo ? await ph(id, 'shop') : [];
@@ -44,18 +44,21 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
     }
     if (window.W777_TEST && window.W777_TEST.loadAll) await window.W777_TEST.loadAll();
   }, BASE);
-  // (1) المدير كيحل «عرض المشاريع» ← المقهى والأرض كيتزادو بوحدهم (بلا المحل، الشقة، الفيلا، الخاص، والمسجّل)
+  // (1) المدير كيحل «عرض المشاريع» ← غير المراجع ديالو: 0332 (مقهى) و0335 (شقة، اختارها هو)؛ 0331 خاص ← لا؛ 0802 (أرض، ماشي فاللائحة) ← لا
   await p.goto(BASE + '#/projects'); await p.waitForTimeout(6000);
   out.posts = posts.map(x => x.title);
-  if (posts.length !== 2 || !posts.some(x => /مقهى للبيع/.test(x.title)) || !posts.some(x => /فلاحية/.test(x.title))) bad.push('auto add ' + JSON.stringify(out.posts));
-  if (posts.some(x => x.status !== 'approved')) bad.push('admin auto → approved');
-  // (2) مرة وحدة فالجلسة
-  await p.goto(BASE + '#/projects/mine'); await p.waitForTimeout(3000);
-  if (posts.length !== 2) bad.push('ran twice ' + posts.length);
-  // (3) المسح ← ما يرجعش (جلسة جديدة)
-  await p.evaluate(() => { localStorage.w777_pj_skip = JSON.stringify(['pp-cafe', 'pp-agri']); sessionStorage.removeItem('w777_pj_auto'); });
-  posts.length = 0; await p.goto(BASE + '#/projects'); await p.waitForTimeout(4000);
-  if (posts.length) bad.push('skipped re-added ' + posts.map(x => x.title));
+  if (posts.length !== 2 || !posts.some(x => /مقهى للبيع/.test(x.title)) || !posts.some(x => /شقة/.test(x.title))) bad.push('refs auto add ' + JSON.stringify(out.posts));
+  if (posts.some(x => /فلاحية|فندق/.test(x.title))) bad.push('added outside list');
+  const apt = posts.find(x => /شقة/.test(x.title)) || {}; if (apt.category !== 'مشروع سكني') bad.push('apt category ' + apt.category);
+  // (2) «من عقاراتي» ← اللائحة + النتيجة (الخاص، اللي ما لقاش)
+  await p.goto(BASE + '#/projects/props'); await p.waitForTimeout(3000);
+  out.box = await p.evaluate(() => { const c = document.querySelector('.pjr-card'); return c ? { n: c.querySelectorAll('.pjr-list .chip').length, last: (c.querySelector('.pjr-last') || {}).textContent || '' } : null; });
+  if (!out.box || out.box.n !== 26 || !/0331/.test(out.box.last) || !/0328/.test(out.box.last)) bad.push('refs box ' + JSON.stringify(out.box));
+  // (3) لصق مرجع جديد ← كيتزاد
+  const n0 = posts.length; await p.fill('#pjr-in', 'W777-0802'); await p.click('#pjr-go'); await p.waitForTimeout(4000);
+  const nw = posts.slice(n0); if (nw.length !== 1 || !/فلاحية/.test((nw[0] || {}).title)) bad.push('pasted ref ' + JSON.stringify(nw.map(x => x.title)));
+  out.mine = await p.evaluate(() => localStorage.w777_pj_refs); if (/"777"/.test(out.mine || '')) bad.push('777 parsed as ref');
+  if (SHOT) await p.screenshot({ path: SHOT + '/pjr.png' });
   if (errs.length) bad.push('page errors');
   console.log(JSON.stringify({ bad, errs, out }, null, 1));
   await b.close(); process.exit(bad.length ? 1 : 0);
