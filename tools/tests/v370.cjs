@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   const SHOT = process.env.SHOT;
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', deviceScaleFactor: SHOT ? 2 : 1 }); const p = await c.newPage();
   p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; });
+  await p.addInitScript(() => { localStorage.w777_man = '0'; localStorage.w777_open_sound = '0'; localStorage.w777_guide_seen = '1'; if (!window.__AUTO) sessionStorage.w777_pj_auto = '1'; });
   await p.route(/gstatic|vercel\.app|tile\.openstreetmap|unpkg|translate/, r => r.abort()); await F.install(p);
   // المشاريع: واحد بالتصويرة + رابط العقار، واحد بلا تصويرة (PDF فقط)
   const ME = F.ME, PROJ = [
@@ -46,12 +46,13 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   }, BASE);
   // (1) صفحة المشاريع: كل مشروع بتصويرة + زر الصور + زر العقار
   await p.goto(BASE + '#/projects'); await p.waitForTimeout(2500);
-  out.cards = await p.evaluate(() => [...document.querySelectorAll('.pj-card')].map(c => ({ t: (c.querySelector('h3') || {}).textContent, img: !!c.querySelector('.pj-cover img'), noimg: !!c.querySelector('.pj-noimg'),
+  out.cards = await p.evaluate(() => [...document.querySelectorAll('.pj-card')].map(c => ({ t: (c.querySelector('h3') || {}).textContent, img: !!c.querySelector('.pj-cover img'), noimg: !!c.querySelector('.pj-noimg, .pj-city'),
     pics: !!c.querySelector('.pj-pics [data-files]'), prop: (c.querySelector('.pj-pics a') || {}).getAttribute ? c.querySelector('.pj-pics a').getAttribute('href') : '' })));
   if (out.cards.length !== 2 || !out.cards.every(x => x.img)) bad.push('every project shows an image ' + JSON.stringify(out.cards));
   const c1 = out.cards.find(x => /قديم/.test(x.t)) || {}, c2 = out.cards.find(x => /Ifrane/.test(x.t)) || {};
   if (!c1.pics || c1.prop !== '#/property/pp-old') bad.push('photos/prop buttons ' + JSON.stringify(c1));
-  if (!c2.noimg) bad.push('placeholder for project without photo ' + JSON.stringify(c2));
+  out.city = await p.evaluate(() => { const c = [...document.querySelectorAll('.pj-card')].find(x => /Ifrane/.test(x.textContent)); const i = c && c.querySelector('.pj-city img'); return i ? { src: i.getAttribute('src'), ok: i.naturalWidth > 0, tag: (c.querySelector('.pj-city-tag') || {}).textContent } : null; });
+  if (!out.city || !/cities\/ifrane/.test(out.city.src) || !out.city.ok || !/إفران/.test(out.city.tag)) bad.push('Ifrane city photo ' + JSON.stringify(out.city));
   await p.click('.pj-card .pj-pics [data-files]'); await p.waitForTimeout(800);
   out.gal = await p.evaluate(() => { const m = document.querySelector('.modal-bg'); return m ? { n: m.querySelectorAll('.pj-gal img').length, prop: !![...m.querySelectorAll('a')].find(a => /العقار وجميع صوره/.test(a.textContent)) } : null; });
   if (!out.gal || out.gal.n !== 1 || !out.gal.prop) bad.push('gallery modal ' + JSON.stringify(out.gal));
