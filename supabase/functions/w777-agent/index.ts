@@ -189,21 +189,21 @@ const NEWS_Q = /آخر الأخبار|أخبار|خبر|هاد الأيام|هذ
 const NEED_TOOL = /شحال|كم\s|احسب|حسب|قرض|كريدي|قسط|القسط|طريطة|مصاريف|موثق|تسجيل|تحفيظ|كوميسيون|عمولة|سمسرة|ثمن|متر|مواعيد|موعد|زيد|أضف|اضف|سجل|قلب|ابحث|بحث|لقا|عندي|ديالي|حل(?:\s|ي|ل)|افتح|فتح|صاوب|دير ليا|W777-|DM-|عقار|شقة|دار\s|فيلا|بقعة|محل|طلب|زبون|زبناء|كراء|كاري|مالية|ربح|مداخيل|مصاريف|الشبكة|موثقين|وكالات|وسطاء|مقاول|عقد|نموذج|حالة|مباع|محجوز|combien|calcul|cr[ée]dit|frais|notaire|rdv|rendez|ajout|cherch|trouv|ouvr|contrat|bien|how much|loan|mortgage|fees|appointment|add |search|find|open|contract|property/i;
 // تحية ولا شكر فقط ← بلا أداة
 // ⚡ v315: سؤال على العقارات المتاحة (بلا حساب، بلا تسجيل، بلا مواعيد) + اللائحة جات مع الطلب ← الجواب مباشرة بلا مرحلة الأداة
-const AVAIL_Q = /عقار|شقة|شقق|دار|ديور|فيلا|بقعة|بقع|أرض|ارض|محل|حانوت|مكتب|رياض|متاح|عندكم|عندك|كاين|كاينة|للبيع|للكراء|كراء|بيع|appart|maison|villa|terrain|bien|local|louer|vendre|disponible|apartment|house|flat|land|for (?:sale|rent)/i;
+const AVAIL_Q = /chqa|chka|chaqa|b9a3|hanout|villa|kra|bi3|عقار|شقة|شقق|دار|ديور|فيلا|بقعة|بقع|أرض|ارض|محل|حانوت|مكتب|رياض|متاح|عندكم|عندك|كاين|كاينة|للبيع|للكراء|كراء|بيع|appart|maison|villa|terrain|bien|local|louer|vendre|disponible|apartment|house|flat|land|for (?:sale|rent)/i;
 // 🎯 v368 (القياس الحي: النموذج الخفيف كيقرا لائحة 135 عقار وكيغلط فالعدد والثمن والنوع، 2.5–3.3 ث):
 // الخادم كيحسب النتيجة بالضبط (النوع، العملية، الحي/المدينة، الميزانية) ← منير كيقراها غير، واللائحة الطويلة ما كتمشيش (أسرع)
 const arN = (s: unknown) => String(s ?? "").toLowerCase().replace(/[\u064B-\u0652\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 const PICK_TYPES: [RegExp, RegExp, string][] = [
-  [/شق[هة]|شقق|شقوق|استوديو|studio|duplex|دوبلكس|appart|apartment|flat/i, /شق|استوديو|دوبلكس|تريبلكس|بنتهاوس|سكن/, "apartment"],
+  [/شق[هة]|شقق|شقوق|استوديو|studio|duplex|دوبلكس|appart|apartment|flat|chqa|chka|chaqa|cha9a|ch9a/i, /شق|استوديو|دوبلكس|تريبلكس|بنتهاوس|سكن/, "apartment"],
   [/فيلا|فيلات|villa/i, /فيلا|بنغالو/, "villa"],
-  [/(?:^|[^\p{L}])(?:دار|ديور|منزل|منازل|maison|house)(?![\p{L}])/iu, /منزل|دار/, "house"],
-  [/ارض|أرض|اراضي|أراضي|بقع|terrain|land|(?:^|\s)lot/i, /ارض|بقع|ضيع/, "land"],
-  [/محل|محلات|حانوت|local|magasin|shop|commerce/i, /محل|حانوت|كراج/, "shop"],
+  [/(?:^|[^\p{L}])(?:دار|ديور|منزل|منازل|maison|house|dar|dyour)(?![\p{L}])/iu, /منزل|دار/, "house"],
+  [/ارض|أرض|اراضي|أراضي|بقع|terrain|land|(?:^|\s)lot|b9a3|bo9a3|ard/i, /ارض|بقع|ضيع/, "land"],
+  [/محل|محلات|حانوت|local|magasin|shop|commerce|hanout|mahal/i, /محل|حانوت|كراج/, "shop"],
   [/(?:^|[^\p{L}])(?:مكتب|مكاتب|bureau|office)(?![\p{L}])/iu, /مكتب|بلاطو/, "office"],
   [/رياض|riad/i, /رياض/, "riad"],
 ];
-const PICK_RENT = /كراء|كرا|للكرا|نكري|نكتري|كري|اكتراء|ايجار|إيجار|location|louer|à louer|rent/i;
-const PICK_SALE = /للبيع|بيع|نشري|شراء|نشتري|vente|vendre|acheter|achat|buy|sale/i;
+const PICK_RENT = /كراء|كرا|للكرا|نكري|نكتري|كري|اكتراء|ايجار|إيجار|location|louer|à louer|rent|kra|kira|lkra|nkri/i;
+const PICK_SALE = /للبيع|بيع|نشري|شراء|نشتري|vente|vendre|acheter|achat|buy|sale|bi3|lbi3|nchri|chra/i;
 function pickMax(q: string): number {
   const m = /(?:تحت|اقل من|أقل من|ماكثرش من|ما كثرش من|ما يفوتش|حتى ل|max(?:imum)?|moins de|under|below|less than)\s*([\d][\d\s.,]*)\s*(مليون|ملايين|million|m|الف|ألف|آلاف|k|درهم|dh|mad)?/i.exec(q);
   if (!m) return 0;
@@ -214,11 +214,16 @@ function pickMax(q: string): number {
   return n;
 }
 const fmtDH = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// 🔤 v368: «Hamria / Menzeh / Ouislane» ↔ «حمرية / المنزه / ويسلان»: نفس الحروف الساكنة (بلا حروف العلة)
+const SK_AR: Record<string, string> = { "ب": "b", "ت": "t", "ث": "t", "ج": "j", "ح": "h", "خ": "k", "د": "d", "ذ": "d", "ر": "r", "ز": "z", "س": "s", "ش": "s", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "غ": "g", "ف": "f", "ق": "k", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "", "گ": "g", "ڤ": "v" };
+const skAr = (x: string) => arN(String(x).replace(/ة/g, "")).replace(/^ال/, "").split("").map((c) => SK_AR[c] ?? "").join("").replace(/(.)\1+/g, "$1");
+const skLa = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(?:el|al)[- ]?/, "").replace(/ch|sh/g, "s").replace(/gh/g, "g").replace(/kh/g, "k").replace(/th/g, "t").replace(/dh/g, "d").replace(/q|c/g, "k").replace(/[^a-z]/g, "").replace(/[aeiouyw]/g, "").replace(/(.)\1+/g, "$1");
 function availPick(q: string, list: unknown[][]): { line: string; n: number } | null {
   const nq = arN(q);
   const ty = PICK_TYPES.filter(([qr]) => qr.test(q));
   const rent = PICK_RENT.test(q), sale = PICK_SALE.test(q);
-  const places = [...new Set(list.flatMap((r) => [String(r[3] ?? ""), String(r[4] ?? "")]).filter((x) => arN(x).length >= 3))].filter((x) => nq.includes(arN(x)));
+  const lat = (q.match(/[a-zA-ZÀ-ÿ'-]{4,}/g) || []).map(skLa).filter((k) => k.length >= 3);
+  const places = [...new Set(list.flatMap((r) => [String(r[3] ?? ""), String(r[4] ?? "")]).filter((x) => arN(x).length >= 3))].filter((x) => nq.includes(arN(x)) || (lat.length > 0 && skAr(x).length >= 3 && lat.includes(skAr(x))));
   const mx = pickMax(q);
   if (!ty.length && !(rent !== sale) && !places.length && !mx) return null;
   const rows = list.filter((r) => {
@@ -231,7 +236,7 @@ function availPick(q: string, list: unknown[][]): { line: string; n: number } | 
   });
   const f = [ty.length ? "type " + ty.map((x) => x[2]).join("/") : "", rent !== sale ? (rent ? "rent" : "sale") : "", places.length ? "place " + places.join("/") : "", mx ? "max price " + fmtDH(mx) + " DH" : ""].filter(Boolean).join(", ");
   const show = rows.slice(0, 8).map((r) => `${r[0]}: ${r[1]}, ${r[2]}, ${[r[4], r[3]].filter(Boolean).join(" - ")}, ${Number(r[5]) ? fmtDH(Number(r[5])) + " DH" : "price not set"}${Number(r[6]) ? ", " + r[6] + " m²" : ""}${Number(r[7]) ? ", " + r[7] + " bedrooms" : ""}`);
-  return { n: rows.length, line: `EXACT SEARCH RESULT computed by the app for this question (filters: ${f}) — this is authoritative: there are exactly ${rows.length} matching available properties${rows.length > 8 ? " (the 8 newest are listed)" : ""}${rows.length ? ": " + show.join(" | ") : "."} Answer ONLY from this result: say the exact count ${rows.length}, give at most 3 of the listed references with their exact price as written (do not convert or shorten prices), never mention any other reference, never change a type. ${rows.length ? "" : "Nothing matches: say so in one sentence and offer to register the client's request (create_request) or widen the search."}` };
+  return { n: rows.length, line: `EXACT SEARCH RESULT computed by the app for this question (filters: ${f}) — this is authoritative: there are exactly ${rows.length} matching available properties${rows.length > 8 ? " (the 8 newest are listed)" : ""}${rows.length ? ": " + show.join(" | ") : "."} Answer ONLY from this result: say the exact count ${rows.length}, give at most 3 of the listed references with their exact price as written (do not convert or shorten prices), never mention any other reference, never change a type. If the user named a place (district or city) that is NOT in the filters above, say plainly there is nothing available there and offer these as alternatives. ${rows.length ? "" : "Nothing matches: say so in one sentence and offer to register the client's request (create_request) or widen the search."}` };
 }
 const ACTION_Q = /احسب|حسب|قرض|كريدي|قسط|طريطة|مصاريف|موثق|تحفيظ|عمولة|كوميسيون|ربح|مداخيل|مواعيد|موعد|زيد|أضف|اضف|سجل|سجّل|بدل|بدّل|عدل|عدّل|امسح|مسح|حذف|افتح|فتح|صاوب|دير ليا|عقد|نموذج|طلب|زبون|زبناء|زبائن|مطابق|الشبكة|وكالات|وسطاء|مقاول|موثقين|انشر|نشر|صور|تصاور|مالك|هاتف|تيليفون|calcul|crédit|ajoute|rendez|contrat|client|publie|photo/i;
 const BYE_Q = /شكرا|شكراً|بسلامة|بالسلامة|مع السلامة|إلى اللقاء|الى اللقاء|تصبح على خير|صافي|الله يعطيك الصحة|بارك الله|merci|au revoir|bonne (?:journée|soirée)|à bientôt|thanks|thank you|bye|goodbye/i;
