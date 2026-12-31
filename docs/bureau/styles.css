@@ -3143,3 +3143,6 @@ a.wk-it:focus-visible { outline: 2px solid hsl(var(--h) 70% 45%); outline-offset
 .dl-pick button { text-align: start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #e5e5e5); background: var(--bg, #fafafa); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 .dl-pick button:hover { border-color: #d71920; }
 .dl-pick small { font-weight: 400; color: var(--muted, #777); }
+.dl-pick .dl-tip { font-size: 12.5px; padding: 6px 10px; border-radius: 10px; background: #fff8e6; border: 1px dashed #e0b44c; }
+.dl-pick .dl-tip summary { cursor: pointer; font-weight: 700; }
+.dl-pick .dl-tip ol { margin: 6px 0 0; padding-inline-start: 18px; line-height: 1.7; }
