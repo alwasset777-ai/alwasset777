@@ -3136,3 +3136,10 @@ a.wk-it:focus-visible { outline: 2px solid hsl(var(--h) 70% 45%); outline-offset
 .ag-ib.soc svg { width: 16px; height: 16px; }
 .nb-t small { white-space: nowrap; }
 .nb-grid[hidden], #nb-list[hidden] { display: none !important; }
+
+/* 📥 v368: «تحميل» ← فين تتحفظ الصورة */
+.dl-pick { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--surface, #fff); border: 1px solid var(--line, #e5e5e5); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.dl-pick b { font-size: 13px; }
+.dl-pick button { text-align: start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #e5e5e5); background: var(--bg, #fafafa); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.dl-pick button:hover { border-color: #d71920; }
+.dl-pick small { font-weight: 400; color: var(--muted, #777); }
