@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v367'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v368'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -14793,12 +14793,44 @@
     x.fillText((p.catalog && syOn() ? 'امسح الرمز لمشاهدة الصور والتفاصيل' : 'امسح الرمز للتواصل عبر واتساب') + ' · المرجع ' + (p.ref || ''), W - 50, fy + 185);
     return c;
   }
+  /* ---------- 📥 v368: «تحميل» ← فين تتحفظ: هاد الجهاز (اختيار البلاصة)، التيليفون، ولا «التنزيلات» ديال التطبيق ---------- */
+  const isTouch = () => matchMedia('(pointer: coarse)').matches;
+  function dlPick(btn, blob, name, text, a) {
+    $$('.dl-pick').forEach(x => x.parentNode && x.parentNode.removeChild(x));
+    const f = new File([blob], name, { type: blob.type || 'image/jpeg' });
+    const phone = isTouch(), canSh = !!(navigator.canShare && (() => { try { return navigator.canShare({ files: [f] }); } catch (e) { return false; } })());
+    const box = document.createElement('div'); box.className = 'dl-pick'; box.setAttribute('role', 'menu');
+    box.innerHTML = `<b>📥 فين بغيتي تحفظ الصورة؟</b>
+      <button type="button" data-dl="here">${phone ? '📱 فهاد التيليفون <small>(الصور / الملفات)</small>' : '💻 فهاد الحاسوب <small>' + (window.showSaveFilePicker ? '(كتختار الدوسي)' : '(دوسي «التنزيلات»)') + '</small>'}</button>
+      ${phone ? '' : '<button type="button" data-dl="phone">📱 صيفطها للتيليفون <small>(رمز QR)</small></button>'}
+      <button type="button" data-dl="app">📥 فالتطبيق <small>(«التنزيلات» ديال مجموعة الوسيط)</small></button>`;
+    (btn.closest('.btn-row') || btn).insertAdjacentElement('afterend', box); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // تحت الأزرار (داخل النافذة)
+    const drop = () => { if (box.parentNode) box.parentNode.removeChild(box); document.removeEventListener('pointerdown', shut, true); };
+    const shut = ev => { if (!box.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) drop(); };
+    setTimeout(() => document.addEventListener('pointerdown', shut, true), 0);
+    box.onclick = async ev => {
+      const b = ev.target.closest('[data-dl]'); if (!b) return;
+      const w = b.dataset.dl; drop();
+      if (w === 'app') { await dlAdd(blob, name, 'general', text); toast('✓ تحفظات فـ«📥 التنزيلات» ديال التطبيق', 3500); return; }
+      if (w === 'phone') { const sh = window.W777Share && window.W777Share.open({ blob, name, text, title: name }); if (sh && sh.qr) sh.qr(); return; }
+      // هاد الجهاز
+      if (phone && canSh) { try { await navigator.share({ files: [f] }); dlAdd(blob, name, 'general', text); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      if (!phone && window.showSaveFilePicker) {
+        try {
+          const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'صورة', accept: { 'image/jpeg': ['.jpg', '.jpeg'] } }] });
+          const ws = await h.createWritable(); await ws.write(blob); await ws.close();
+          dlAdd(blob, name, 'general', text); toast('✓ تحفظات فالبلاصة اللي اخترتي', 3000); return;
+        } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      a.click(); toast(phone ? '✓ تحمّلات (شوف «الملفات» / «التنزيلات» فالتيليفون)' : '✓ تحمّلات فدوسي «التنزيلات» ديال الحاسوب', 3500);
+    };
+  }
   async function posterModal(p) {
     let kind = 'post', blob = null;
     modal(`<h3>🖼️ ملصق إعلاني جاهز</h3>
       <div class="seg" id="pf">${Object.entries(POSTER_FMT).map(([k, v]) => `<label><input type="radio" name="pf" value="${k}" ${k === kind ? 'checked' : ''}><span>${v[2]}</span></label>`).join('')}</div>
       <div class="poster-prev"><div class="poster-load">⏳ جاري التصميم…</div><img alt=""></div>
-      <div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pp-share">${ic('share', 16)} مشاركة</button>${S.role === 'admin' && syOn() ? '<button class="btn primary" id="pp-pub">🚀 انشر مباشرة</button>' : ''}<a class="btn" id="pp-dl" download="${esc((p.ref || 'w777') + '.jpg')}">${ic('download', 16)} تحميل</a><button class="btn" data-close>إغلاق</button></div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pp-share">${ic('share', 16)} مشاركة</button>${S.role === 'admin' && syOn() ? '<button class="btn primary" id="pp-pub">🚀 انشر مباشرة</button>' : ''}<button type="button" class="btn" id="pp-dl">${ic('download', 16)} تحميل ▾</button><a id="pp-dla" hidden download="${esc((p.ref || 'w777') + '.jpg')}"></a><button class="btn" data-close>إغلاق</button></div>
       <p class="muted" style="font-size:12px;margin:10px 0 0">جاهز لفيسبوك، إنستغرام، تيكتوك وستاتو واتساب. الرمز QR كيحل محادثة واتساب مع المكتب.</p>`, async box => {
       const img = $('.poster-prev img', box), ld = $('.poster-load', box);
       const render = async () => {
@@ -14806,11 +14838,12 @@
         try {
           const c = await posterCanvas(p, kind);
           blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
-          const u = URL.createObjectURL(blob); img.src = u; $('#pp-dl', box).href = u;
+          const u = URL.createObjectURL(blob); img.src = u; $('#pp-dla', box).href = u;
         } catch (e) { toast('تعذر: ' + e.message, 4000); }
         ld.classList.add('hidden'); img.style.opacity = 1;
       };
       $$('[name=pf]', box).forEach(r => r.onchange = () => { kind = r.value; render(); });
+      $('#pp-dl', box).onclick = e => { if (blob) dlPick(e.currentTarget, blob, (p.ref || 'w777') + (kind === 'post' ? '' : '-' + kind) + '.jpg', grpShareText(p), $('#pp-dla', box)); }; // 📥 v368: فين تتحفظ الصورة
       const pb = $('#pp-pub', box); if (pb) pb.onclick = () => { if (blob) publishModal(blob, grpShareText(p), (p.ref || '') + ' — ' + (p.title || '')); };
       $('#pp-share', box).onclick = async () => {
         if (!blob) return;
@@ -14818,7 +14851,7 @@
         if (window.W777Share) { window.W777Share.open({ blob, name: (p.ref || 'w777') + '.jpg', text: grpShareText(p), title: p.title || '' }); return; }
         const f = new File([blob], (p.ref || 'w777') + '.jpg', { type: 'image/jpeg' });
         try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: (p.title || '') + '\n' + priceText(p).replace(/[⁦⁩]/g, '') }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-        $('#pp-dl', box).click();
+        $('#pp-dla', box).click();
       };
       render();
     });
@@ -16216,6 +16249,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v368: ['📥 «تحميل» الملصق: كتختار فين تتحفظ الصورة (هاد الحاسوب ولا التيليفون، صيفطها للتيليفون، ولا «التنزيلات» ديال التطبيق)', '🎯 منير أدق وأسرع فالعقارات: العدد والثمن والنوع محسوبين بالضبط، حتى بالفرنسية والدارجة بالحروف'],
     v367: ['🧰 قول لمنير «بغيت نجار فمكناس» ولا «فين نلقى بلومبي قريب» ← كيعطيك أقرب 3 بالهاتف، واتساب والطريق، واللائحة كاملة'],
     v366: ['🧰 «القريبين مني» فالتشطيب والمقاولات والجمعيات: كل حرفة كتحل لائحة الشركات (2262) بالهاتف، الموقع، الشبكات والطريق فالخريطة', '📅 مربعات «أسبوعك» ولاو كيديوك نيشان للعقارات، الطلبات، المواعيد والمشاركات'],
     v365: ['📊 مشاركات «دليل الاستعمال المصوّر» ولاو كيتحسبو فـ«📊 المشاركات والزيارات»'],
