@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v371'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v372'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -12314,20 +12314,32 @@
   // 🤖 v371: المدير ← الفرص الزوينة كتزاد بوحدها لـ«عرض المشاريع» (مرة فالجلسة؛ اللي مسحتي ما كيرجعش)
   const pjSkip = () => { try { return JSON.parse(localStorage.w777_pj_skip || '[]'); } catch (e) { return []; } };
   let PJ_AUTO = false;
-  async function pjAutoAdd() {
-    if (PJ_AUTO || S.role !== 'admin' || !syOn() || DB.isDemo || sessionStorage.w777_pj_auto) return 0;
+  // 📋 v372: المدير كيختار المشاريع بالمراجع (W777-…) — غير هادو كيتزادو أوتوماتيكيا (ماشي اختيار التطبيق)
+  const PJ_REFS = ['0335', '0332', '0331', '0328', '0327', '0326', '0324', '0319', '0281', '0279', '0282', '0273', '0235', '0245', '0229', '0208', '0202', '0199', '0194', '0196', '0197', '0190', '0185', '0187', '0188', '0180'];
+  const pjNum = x => { const m = String(x || '').match(/(\d+)\s*$/); return m ? String(parseInt(m[1], 10)) : ''; };
+  const pjRefsMine = () => { try { return JSON.parse(localStorage.w777_pj_refs || '[]'); } catch (e) { return []; } };
+  const pjRefs = () => [...new Set(PJ_REFS.concat(pjRefsMine()).map(pjNum).filter(Boolean))];
+  const pjRefOf = p => /^W777/i.test(String(p.ref || '')) ? pjNum(p.ref) : '';
+  const PJ_CAT_BY = { apartment: 'res', house: 'res', building: 'res', land: 'land', agri: 'agri', commercial: 'com', tourism: 'tour', industrial: 'ind' };
+  const pjCatOf = p => { const o = pjOpp(p); return o ? o.cat : (PJ_C[PJ_CAT_BY[catOf(p.type)]] || 'أخرى'); };
+  async function pjAutoAdd(force) {
+    if (PJ_AUTO || S.role !== 'admin' || !syOn() || DB.isDemo || (!force && sessionStorage.w777_pj_auto)) return 0;
     PJ_AUTO = true; sessionStorage.w777_pj_auto = '1';
     try {
       const me = window.W777_SYNC.uid();
       const mine = await rq(`/rest/v1/w777_projects?select=id,files&owner=eq.${me}&limit=1000`) || [];
       const done = new Set(mine.flatMap(r => (r.files || []).filter(f => f.t === 'prop').map(f => f.id))), skip = new Set(pjSkip());
-      const list = S.props.map(p => [p, pjOpp(p)]).filter(([p, o]) => o && o.s >= 60 && !done.has(p.id) && !skip.has(p.id)).sort((a, b) => b[1].s - a[1].s).slice(0, 30);
-      if (!list.length) return 0;
-      toast(`🤖 كنزيد ${fmt(list.length)} فرصة استثمارية من عقاراتك لـ«عرض المشاريع»…`, 4000);
-      let ok = 0;
-      for (const [p, o] of list) { try { await pjFromProp(p, o); ok++; } catch (e) { /* الجاي */ } }
-      if (ok) { toast(`✓ تزادو ${fmt(ok)} مشروع من عقاراتك`, 4000); if (/^#\/projects/.test(location.hash)) route(); }
-      return ok;
+      const want = pjRefs(), byRef = new Map(S.props.filter(pjRefOf).map(p => [pjRefOf(p), p]));
+      const res = { added: [], had: [], missing: [], priv: [] }, todo = [];
+      for (const n of want) {
+        const p = byRef.get(n), ref = 'W777-' + n.padStart(4, '0');
+        if (!p) res.missing.push(ref); else if (isPriv(p)) res.priv.push(ref); else if (done.has(p.id) || skip.has(p.id)) res.had.push(ref); else todo.push(p);
+      }
+      if (todo.length) toast(`📋 كنزيد ${fmt(todo.length)} مشروع من المراجع اللي اخترتي…`, 4000);
+      for (const p of todo) { try { await pjFromProp(p, { cat: pjCatOf(p) }); res.added.push(p.ref); } catch (e) { res.missing.push((p.ref || '') + ' ⚠️'); } }
+      sessionStorage.w777_pj_last = JSON.stringify(res);
+      if (res.added.length) { toast(`✓ تزادو ${fmt(res.added.length)} مشروع لـ«عرض المشاريع»`, 4000); if (/^#\/projects/.test(location.hash)) route(); }
+      return res.added.length;
     } catch (e) { return 0; } finally { PJ_AUTO = false; }
   }
   // كنصاوبو المشروع من العقار: صورة وحدة (الغلاف) + رابط للعقار وجميع صوره — بلا معلومات المالك
@@ -12363,7 +12375,15 @@
         ${coverOf(p) ? `<img data-thumb="${coverOf(p).id}" alt="" class="hidden">` : '<span class="pjp-noimg">🏢</span>'}
         <span class="grow"><b>${esc(p.title || typeAr(p.type))}</b><small class="muted">${esc(p.ref || '')} · ${esc([p.district, p.city].filter(Boolean).join('، '))} · ${esc(priceText(p))}</small>
         <span class="pjp-why">${o.why.map(w => `<span class="chip">${esc(w)}</span>`).join('')}<span class="chip gold">${esc(o.cat)}</span></span></span></label>`;
-    main().innerHTML = head + `<div class="card card-pad pjp-card">
+    const last = (() => { try { return JSON.parse(sessionStorage.w777_pj_last || 'null'); } catch (e) { return null; } })();
+    const refBox = S.role === 'admin' ? `<div class="card card-pad pjr-card" style="margin-bottom:14px">
+      <h3 class="section-title">📋 المشاريع اللي اخترتي (بالمراجع)</h3>
+      <p class="muted" style="margin:0 0 8px">هادو كيتزادو بوحدهم لـ«عرض المشاريع» بصورة وحدة وزر العقار. لصق مراجع جداد (W777-0123 ولا غير 0123)، كل واحد فسطر ولا بفاصلة.</p>
+      <div class="pjr-list">${pjRefs().map(n => `<span class="chip">W777-${n.padStart(4, '0')}</span>`).join('')}</div>
+      <textarea id="pjr-in" rows="2" placeholder="0123, 0456…" style="width:100%;margin-top:8px"></textarea>
+      <div class="btn-row" style="margin-top:8px"><button class="btn gold" id="pjr-go">➕ زيدهم دابا</button></div>
+      ${last ? `<p class="muted pjr-last" style="font-size:13px;margin:8px 0 0">${last.added.length ? `✅ تزادو ${fmt(last.added.length)}. ` : ''}${last.had.length ? `☑️ ${fmt(last.had.length)} كانو أصلاً. ` : ''}${last.priv.length ? `🔒 «خاص بيا» ما تزادوش: ${esc(last.priv.join('، '))}. ` : ''}${last.missing.length ? `❓ ما لقيتهمش فعقاراتك فهاد الجهاز: ${esc(last.missing.join('، '))}.` : ''}</p>` : ''}</div>` : '';
+    main().innerHTML = head + refBox + `<div class="card card-pad pjp-card">
       <h3 class="section-title">🔍 الفرص الاستثمارية فعقاراتك</h3>
       <p class="muted" style="margin:0 0 8px">قلّبت فـ${fmt(avail.length)} عقار متاح: لقيت <b>${fmt(good.length)}</b> فرصة زوينة${maybe.length ? ` و${fmt(maybe.length)} ممكنة` : ''}. المقاهي، المطاعم، الفنادق، العمارات، الأراضي ديال المشاريع، الضيعات والمستودعات كيتحسبو؛ الشقق والفيلات العادية لا.
         كل مشروع كيتنشر بصورة وحدة (الغلاف بالعلامة المائية) وزر كيدي لصفحة العقار وجميع صوره — بلا معلومات المالك.${done.size ? ` <b>${fmt(done.size)}</b> عقار راه أصلاً فـ«عرض المشاريع».` : ''}${nPriv ? ` 🔒 ${fmt(nPriv)} «خاص بيا» ما تحسبوش.` : ''}</p>
@@ -12372,6 +12392,14 @@
       ${cands.length ? `<div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pjp-go">🚀 <span>أضف المختارين للعرض</span> (<b id="pjp-n">${fmt(good.length)}</b>)</button></div>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0">${S.role === 'admin' ? '✅ المدير: كيتنشرو مباشرة.' : '🛡️ كيمشيو لمكتب الوسيط للمراجعة قبل ما يبانو.'}</p>` : ''}</div>`;
     hydrateThumbs(main());
+    const rg = $('#pjr-go');
+    if (rg) rg.onclick = async () => {
+      const add = ($('#pjr-in').value.replace(/W\s*777\s*[-–]?/gi, ' ').match(/\d{1,6}/g) || []).map(pjNum).filter(Boolean);
+      if (add.length) localStorage.w777_pj_refs = JSON.stringify([...new Set(pjRefsMine().concat(add))]);
+      rg.disabled = true; rg.textContent = '⏳ جاري الإضافة…';
+      const sk = pjSkip().filter(id => !S.props.some(p => p.id === id && add.includes(pjRefOf(p)))); localStorage.w777_pj_skip = JSON.stringify(sk);
+      await pjAutoAdd(true); route();
+    };
     const count = () => { const n = $('#pjp-n'); if (n) n.textContent = fmt($$('[data-pjp]:checked').length); };
     $$('[data-pjp]').forEach(i => i.onchange = count);
     const go = $('#pjp-go'); if (!go) return;
@@ -12395,7 +12423,7 @@
     const tab = pickTab(tabs, parts[1] || '', '');
     const head = secHead('🚀', 'عرض المشاريع والتمويل', 'نشر المشروع العقاري ديالك باش تلقى المموّل ولا الشريك. كل مشروع كيبان للجميع غير من بعد موافقة مكتب الوسيط 777.', tabs, tab, 'projects');
     if (tab === 'new') return pjForm(head, query.id);
-    if (tab === 'props') return pjPropsView(head);
+    if (tab === 'props') { if (admin) setTimeout(() => pjAutoAdd().then(n => { if (!n && $('.pjr-card') && sessionStorage.w777_pj_last && !$('.pjr-last')) route(); }), 800); return pjPropsView(head); }
     let rows;
     try {
       const filter = tab === 'mine' ? `owner=eq.${me}` : tab === 'review' ? 'status=in.(pending,rejected)' : 'status=eq.approved';
@@ -16369,6 +16397,7 @@
   let healAt = 0, healing = false, healTold = '', healRetry = false;
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
+    v372: ['📋 «عرض المشاريع»: غير المشاريع اللي اخترتي بالمراجع كيتزادو أوتوماتيكيا (26 مرجع) + خانة باش تزيد مراجع جداد'],
     v371: ['🏞️ المشروع بلا صورة ← صورة حقيقية ديال المدينة (إفران)', '🤖 الفرص الاستثمارية من عقاراتك كتزاد بوحدها لـ«عرض المشاريع» (المدير)'],
     v370: ['🏢 «عرض المشاريع» ← «من عقاراتي»: التطبيق كيلقى الفرص الاستثمارية فعقاراتك (مقهى، فندق، عمارة، أرض لمشروع…) وكينشرهم بضغطة', '📸 كل مشروع بالتصويرة ديالو + زر «الصور» و«العقار وجميع صوره»'],
     v369: ['📂 «تحميل» فـSafari: الشرح باش تختار الدوسي بيدك (Réglages ← Demander، ولا كليك يمين ← Enregistrer l’image sous…)'],
