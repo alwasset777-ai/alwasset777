@@ -66,7 +66,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   if (L['pp-shop'] !== false) bad.push('shop should be "maybe" unchecked ' + JSON.stringify(out.list));
   ['pp-apt', 'pp-villa', 'pp-hotel', 'pp-old'].forEach(k => { if (k in L) bad.push('should not list ' + k); });
   if (SHOT) await p.screenshot({ path: SHOT + '/pj-props.png' });
-  await p.click('#pjp-go'); await p.waitForTimeout(4000);
+  await p.click('#pjp-go'); await p.waitForTimeout(20000);
   out.posts = posts.map(x => ({ title: x.title, cat: x.category, amount: x.amount, status: x.status, files: (x.files || []).map(f => f.t), desc: x.description }));
   if (posts.length !== 2) bad.push('2 projects posted ' + JSON.stringify(out.posts));
   const cafe = posts.find(x => /مقهى/.test(x.title)) || {};
@@ -75,7 +75,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   if ((cafe.files || []).filter(f => f.t === 'photo').length !== 1) bad.push('exactly one photo');
   const all = JSON.stringify(posts);
   if (/0612345678|0699999999|مالك سري/.test(all)) bad.push('owner/phone leaked into project');
-  if (ups.length !== 2) bad.push('2 photo uploads ' + ups.length);
+  if (ups.filter(u => /\.jpg$/.test(u)).length !== 2 || ups.filter(u => /\.pdf$/.test(u)).length !== 2) bad.push('2 photo + 2 pdf uploads ' + ups.length); // v373: + ملف PDF لكل مشروع
   out.hash = await p.evaluate(() => location.hash);
   // (3) من بعد: «من عقاراتي» ما كيعاودش المقهى والأرض
   await p.goto(BASE + '#/projects/props'); await p.waitForTimeout(2000);
