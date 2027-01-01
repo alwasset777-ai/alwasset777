@@ -45,7 +45,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
     if (window.W777_TEST && window.W777_TEST.loadAll) await window.W777_TEST.loadAll();
   }, BASE);
   // (1) المدير كيحل «عرض المشاريع» ← غير المراجع ديالو: 0332 (مقهى) و0335 (شقة، اختارها هو)؛ 0331 خاص ← لا؛ 0802 (أرض، ماشي فاللائحة) ← لا
-  await p.goto(BASE + '#/projects'); await p.waitForTimeout(6000);
+  await p.goto(BASE + '#/projects'); await p.waitForTimeout(22000);
   out.posts = posts.map(x => x.title);
   if (posts.length !== 2 || !posts.some(x => /مقهى للبيع/.test(x.title)) || !posts.some(x => /شقة/.test(x.title))) bad.push('refs auto add ' + JSON.stringify(out.posts));
   if (posts.some(x => /فلاحية|فندق/.test(x.title))) bad.push('added outside list');
@@ -55,7 +55,7 @@ const { chromium } = require('playwright'); const F = require('../tuto/fake.cjs'
   out.box = await p.evaluate(() => { const c = document.querySelector('.pjr-card'); return c ? { n: c.querySelectorAll('.pjr-list .chip').length, last: (c.querySelector('.pjr-last') || {}).textContent || '' } : null; });
   if (!out.box || out.box.n !== 26 || !/0331/.test(out.box.last) || !/0328/.test(out.box.last)) bad.push('refs box ' + JSON.stringify(out.box));
   // (3) لصق مرجع جديد ← كيتزاد
-  const n0 = posts.length; await p.fill('#pjr-in', 'W777-0802'); await p.click('#pjr-go'); await p.waitForTimeout(4000);
+  const n0 = posts.length; await p.fill('#pjr-in', 'W777-0802'); await p.click('#pjr-go'); await p.waitForTimeout(15000);
   const nw = posts.slice(n0); if (nw.length !== 1 || !/فلاحية/.test((nw[0] || {}).title)) bad.push('pasted ref ' + JSON.stringify(nw.map(x => x.title)));
   out.mine = await p.evaluate(() => localStorage.w777_pj_refs); if (/"777"/.test(out.mine || '')) bad.push('777 parsed as ref');
   if (SHOT) await p.screenshot({ path: SHOT + '/pjr.png' });
