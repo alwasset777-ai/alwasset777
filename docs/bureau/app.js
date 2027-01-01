@@ -888,7 +888,7 @@
   }
   // 🩺 v223: أخطاء التطبيق كتتسجل فالسحابة بلا معلومات شخصية (نوع الخطأ، الصفحة، النسخة، نوع الجهاز) ← المراقبة كل صباح
   const ERR_SEEN = new Set();
-  const APP_BUILD = 'v372'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
+  const APP_BUILD = 'v373'; // ⚠️ نفس الرقم ديال sw.js (الاختبار v225 كيتأكد)
   let appVer = APP_BUILD;
   const devTag = () => {
     const u = navigator.userAgent || '';
@@ -12318,28 +12318,113 @@
   const PJ_REFS = ['0335', '0332', '0331', '0328', '0327', '0326', '0324', '0319', '0281', '0279', '0282', '0273', '0235', '0245', '0229', '0208', '0202', '0199', '0194', '0196', '0197', '0190', '0185', '0187', '0188', '0180'];
   const pjNum = x => { const m = String(x || '').match(/(\d+)\s*$/); return m ? String(parseInt(m[1], 10)) : ''; };
   const pjRefsMine = () => { try { return JSON.parse(localStorage.w777_pj_refs || '[]'); } catch (e) { return []; } };
-  const pjRefs = () => [...new Set(PJ_REFS.concat(pjRefsMine()).map(pjNum).filter(Boolean))];
+  const pjRefsOff = () => { try { return JSON.parse(localStorage.w777_pj_refs_off || '[]'); } catch (e) { return []; } };
+  // v373: 0802 ملغي بطلب المدير (مرة وحدة — إلا لصقو بيدو كيرجع)
+  try { if (!localStorage.w777_pj_802) { localStorage.w777_pj_refs_off = JSON.stringify([...new Set(pjRefsOff().concat(['802']))]); localStorage.w777_pj_802 = '1'; } } catch (e) { /* */ }
+  const pjRefs = () => { const off = new Set(pjRefsOff()); return [...new Set(PJ_REFS.concat(pjRefsMine()).map(pjNum).filter(Boolean))].filter(n => !off.has(n)); };
+  // 💼 v373: ملف PDF «فرصة استثمارية» لكل مشروع (project/ بلا واجهة، كلشي فالجهاز)
+  let PJB = null;
+  function pjBuilder() {
+    if (PJB) return PJB;
+    PJB = new Promise((res, rej) => {
+      const f = document.createElement('iframe'); f.id = 'pj-build-frame'; f.src = 'project/index.html?build=1'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = 'PDF';
+      f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1200px;height:800px;opacity:0;pointer-events:none;border:0';
+      const on = e => { if (e.source === f.contentWindow && e.data && e.data.type === 'w777-project-ready') { clearTimeout(to); window.removeEventListener('message', on); res(f); } };
+      const to = setTimeout(() => { window.removeEventListener('message', on); PJB = null; f.remove(); rej(new Error('builder')); }, 25000);
+      window.addEventListener('message', on); document.body.appendChild(f);
+    });
+    return PJB;
+  }
+  // الوصف للعموم: بلا أرقام الهاتف وبلا جمل «للتواصل…» (المكتب هو اللي كيتواصل)
+  const PJ_TEL = /(?:\+|00)?212[\s.\-]?\d(?:[\s.\-]?\d){8}|(?<!\d)0[5-8](?:[\s.\-]?\d){8}(?!\d)/g;
+  const pjClean = t => String(t || '').split(/(?<=[.!؟?])\s+|\n+|\s[—–-]\s/).map(x => x.replace(PJ_TEL, '•••')).filter(x => x.trim() && !/•••|للتواصل|للاتصال|اتصل|تواصل معنا|واتساب|whats ?app|t[ée]l[ée]?phone|\btel\b|☎|📞/i.test(x)).join(' ').replace(/\s+/g, ' ').trim();
+  const PJ_CHECKS = ['التحقق من الرسم العقاري وخلوه من الرهون والتحملات', 'مراجعة الرخص اللازمة للنشاط (الاستغلال، السكن، التعمير)', 'مقارنة الثمن مع أثمنة السوق في نفس الحي', 'احتساب مصاريف الشراء والأشغال قبل الالتزام', 'توثيق كل اتفاق كتابةً عند الموثق'];
+  const pjMode = p => p.transaction === 'partnership' ? 'شراكة' : p.transaction === 'pas_de_porte' ? 'شراء الأصل التجاري' : isRent(p.transaction) ? 'كراء' : 'شراء كامل أو شراكة';
+  // النصوص: Gemini (فابور) بالفصحى غير من المعطيات؛ إلا ما جاوبش ← الوصف ديال العقار
+  async function pjOppTexts(p, F, img) {
+    const base = { tagline: [F.category, [F.district, F.city].filter(Boolean).join('، ')].filter(Boolean).join(' · '), description: (pjClean(p.description) || pjClean(buildDescription(p))).slice(0, 520), strengths: (p.features || []).slice(0, 6).join('\n'), risks: PJ_CHECKS.join('\n') };
+    const Sy = window.W777_SYNC; if (!Sy || !Sy.isOn()) return base;
+    const prompt = `You are a senior writer of investment files for a Moroccan real-estate agency. Write the texts of a professional "investment opportunity" PDF for investors, in Modern Standard Arabic (clear, elegant, no dialect).
+Data: ${JSON.stringify(Object.assign({}, F, { description: base.description }))}
+Rules: use ONLY this data and what you see in the photo. Never invent prices, yields, surfaces, distances, names or guarantees. Prices in Moroccan dirhams. No phone numbers, no owner names, no emoji.
+tagline: max 70 characters. description: 3–5 sentences (max 520 characters) presenting the opportunity for an investor. strengths: 4–6 short items (max 70 characters) explaining why it is a good investment based on the data. risks: 4–5 honest checks to do before investing (legal title, permits, market price, costs).
+Reply ONLY with JSON: {"tagline":"","description":"","strengths":[],"risks":[]}`;
+    try {
+      const res = await within(Sy.request('/functions/v1/w777-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sample: { prompt, images: img ? [img] : [] } }) }), 30000, null);
+      const d = res && res.ok ? await res.json().catch(() => ({})) : {}, j = d && d.json;
+      if (!j || typeof j !== 'object') return base;
+      const L = v => (Array.isArray(v) ? v : String(v || '').split('\n')).map(x => pjClean(x)).filter(Boolean);
+      const rk = [...new Set(L(j.risks).concat(PJ_CHECKS))].slice(0, 5);
+      return { tagline: pjClean(j.tagline || base.tagline).slice(0, 80) || base.tagline, description: (pjClean(j.description) || base.description).slice(0, 620),
+        strengths: (L(j.strengths).length ? L(j.strengths) : L(base.strengths)).slice(0, 6).join('\n'), risks: rk.join('\n') };
+    } catch (e) { return base; }
+  }
+  async function pjPdf(p, cat) {
+    const f = await pjBuilder(), A = await studioAgency();
+    const ph = (p.media || []).filter(m => m.kind === 'photo' && !m.hide), cv = ph.find(m => m.id === p.cover) || ph[0];
+    if (cv) { ph.splice(ph.indexOf(cv), 1); ph.unshift(cv); }
+    const photos = [];
+    for (const m of ph.slice(0, 10)) {
+      let b = await within(getBlob(m.id, false).then(x => x || getBlob(m.id, true)), 15000, null); if (!b) continue;
+      if (!m.wm) b = await within(watermark(b, true), 8000, b);
+      photos.push(b);
+    }
+    const v = num(p.priceMax) || num(p.priceMin), ar = num(p.areaBuilt) || num(p.areaUseful) || num(p.areaTotal);
+    const F = { title: String(p.title || `${typeAr(p.type)} — ${[p.district, p.city].filter(Boolean).join('، ')}`).slice(0, 120), category: cat || pjCatOf(p), ptype: typeAr(p.type) || '',
+      trx: p.transaction || 'sale', price: v ? String(Math.round(v)) : '', city: p.city || '', district: p.district || '', surface: ar ? String(Math.round(ar)) : '',
+      land: num(p.areaTotal) && num(p.areaTotal) > ar ? String(Math.round(num(p.areaTotal))) : '', legal: p.titleStatus || '', mode: pjMode(p), ref: p.ref || '', features: (p.features || []).join('\n') };
+    let img = '';
+    if (photos[0]) { try { const c = await compressImage(photos[0], 1024, 0.8); img = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result || '')); fr.onerror = () => r(''); fr.readAsDataURL(c.blob); }); } catch (e) { img = ''; } }
+    const texts = await pjOppTexts(p, F, img);
+    const agency = { name: A.name || '', slogan: A.slogan || '', phones: (A.phones || []).join(' · '), whatsapp: A.whatsapp || '', email: A.email || '', website: A.website || '', address: [A.address, A.city].filter(Boolean).join(' · '), logo: A.logo || '' };
+    const id = 'b' + uid();
+    return new Promise((res, rej) => {
+      const on = e => { if (e.source === f.contentWindow && e.data && e.data.type === 'w777-project-built' && e.data.id === id) { clearTimeout(to); window.removeEventListener('message', on); e.data.ok && e.data.blob ? res(e.data.blob) : rej(new Error(e.data.error || 'pdf')); } };
+      const to = setTimeout(() => { window.removeEventListener('message', on); rej(new Error('pdf timeout')); }, 120000);
+      window.addEventListener('message', on);
+      f.contentWindow.postMessage({ type: 'w777-project-build', id, kind: 'opp', lang: 'ar', agency, fields: F, texts, photos }, location.origin);
+    });
+  }
+  async function pjPdfFile(sid, p, cat) {
+    const b = await pjPdf(p, cat);
+    return pjUpload(sid, new File([b], `ملف المستثمر — ${p.ref || 'مشروع'}.pdf`, { type: 'application/pdf' }), 'pdf');
+  }
   const pjRefOf = p => /^W777/i.test(String(p.ref || '')) ? pjNum(p.ref) : '';
   const PJ_CAT_BY = { apartment: 'res', house: 'res', building: 'res', land: 'land', agri: 'agri', commercial: 'com', tourism: 'tour', industrial: 'ind' };
   const pjCatOf = p => { const o = pjOpp(p); return o ? o.cat : (PJ_C[PJ_CAT_BY[catOf(p.type)]] || 'أخرى'); };
+  const PJ_FAIL = new Set(); // اللي طاحو فهاد الجلسة ما كيتعاودوش حتى الجلسة الجاية
   async function pjAutoAdd(force) {
-    if (PJ_AUTO || S.role !== 'admin' || !syOn() || DB.isDemo || (!force && sessionStorage.w777_pj_auto)) return 0;
-    PJ_AUTO = true; sessionStorage.w777_pj_auto = '1';
+    if (PJ_AUTO || S.role !== 'admin' || !syOn() || DB.isDemo) return 0;
+    PJ_AUTO = true;
     try {
       const me = window.W777_SYNC.uid();
       const mine = await rq(`/rest/v1/w777_projects?select=id,files&owner=eq.${me}&limit=1000`) || [];
-      const done = new Set(mine.flatMap(r => (r.files || []).filter(f => f.t === 'prop').map(f => f.id))), skip = new Set(pjSkip());
-      const want = pjRefs(), byRef = new Map(S.props.filter(pjRefOf).map(p => [pjRefOf(p), p]));
-      const res = { added: [], had: [], missing: [], priv: [] }, todo = [];
+      const rowBy = new Map(); mine.forEach(r => (r.files || []).filter(f => f.t === 'prop').forEach(f => rowBy.set(f.id, r)));
+      const skip = new Set(pjSkip()), want = pjRefs(), byRef = new Map(S.props.filter(pjRefOf).map(p => [pjRefOf(p), p]));
+      const res = { added: [], had: [], missing: [], priv: [], pdf: 0, at: Date.now() }, todo = [], upg = [];
       for (const n of want) {
         const p = byRef.get(n), ref = 'W777-' + n.padStart(4, '0');
-        if (!p) res.missing.push(ref); else if (isPriv(p)) res.priv.push(ref); else if (done.has(p.id) || skip.has(p.id)) res.had.push(ref); else todo.push(p);
+        if (!p) res.missing.push(ref); else if (isPriv(p)) res.priv.push(ref);
+        else if (rowBy.has(p.id)) { res.had.push(ref); const r = rowBy.get(p.id); if ((r.files || []).some(f => f.t === 'pdf')) res.pdf++; else if (!PJ_FAIL.has(p.id)) upg.push([p, r]); }
+        else if (skip.has(p.id)) res.had.push(ref); else if (!PJ_FAIL.has(p.id)) todo.push(p);
       }
-      if (todo.length) toast(`📋 كنزيد ${fmt(todo.length)} مشروع من المراجع اللي اخترتي…`, 4000);
-      for (const p of todo) { try { await pjFromProp(p, { cat: pjCatOf(p) }); res.added.push(p.ref); } catch (e) { res.missing.push((p.ref || '') + ' ⚠️'); } }
+      const all = todo.length + upg.length; let k = 0;
+      const step = t => { k++; toast(`📋 ${t} ${fmt(k)} / ${fmt(all)}…`, 6000); };
+      for (const p of todo) {
+        step('كنزيد المشروع مع ملف PDF');
+        const r = await within(pjFromProp(p, { cat: pjCatOf(p) }).then(x => x || 'ok'), 180000, null);
+        if (r) { res.added.push(p.ref); if (r === 'pdf') res.pdf++; } else { PJ_FAIL.add(p.id); res.missing.push((p.ref || '') + ' ⚠️'); }
+      }
+      for (const [p, r] of upg) {
+        step('كنصاوب ملف PDF ديال المستثمر');
+        try {
+          const f = await within(pjPdfFile(r.id, p, pjCatOf(p)), 150000, null); if (!f) throw new Error('timeout');
+          await rq(`/rest/v1/w777_projects?id=eq.${r.id}`, 'PATCH', { files: (r.files || []).concat([f]) }); res.pdf++;
+        } catch (e) { PJ_FAIL.add(p.id); }
+      }
       sessionStorage.w777_pj_last = JSON.stringify(res);
-      if (res.added.length) { toast(`✓ تزادو ${fmt(res.added.length)} مشروع لـ«عرض المشاريع»`, 4000); if (/^#\/projects/.test(location.hash)) route(); }
-      return res.added.length;
+      if (all) { toast(`✓ ${res.added.length ? `تزادو ${fmt(res.added.length)} مشروع · ` : ''}${fmt(res.pdf)} مشروع بملف PDF`, 4500); if (/^#\/projects/.test(location.hash)) route(); }
+      return res.added.length + (all ? 1 : 0);
     } catch (e) { return 0; } finally { PJ_AUTO = false; }
   }
   // كنصاوبو المشروع من العقار: صورة وحدة (الغلاف) + رابط للعقار وجميع صوره — بلا معلومات المالك
@@ -12353,14 +12438,17 @@
         try { files.push(await pjUpload(sid, new File([b], (p.ref || 'photo') + '.jpg', { type: b.type || 'image/jpeg' }), 'photo')); } catch (e) { /* بلا صورة */ }
       }
     }
+    let hasPdf = false;
+    try { const f = await within(pjPdfFile(sid, p, o.cat), 150000, null); if (f) { files.push(f); hasPdf = true; } } catch (e) { /* المشروع كيتزاد حتى بلا PDF، والملف كيتصاوب المرة الجاية */ }
     files.push({ t: 'prop', id: p.id, ref: p.ref || '' });
     const price = num(p.priceMax) || num(p.priceMin) || null;
-    const desc = hideDigits(p.description || buildDescription(p)).slice(0, 1500);
+    const desc = (pjClean(p.description) || pjClean(buildDescription(p))).slice(0, 1500);
     const body = { id: sid, title: String(p.title || `${typeAr(p.type)} — ${[p.district, p.city].filter(Boolean).join('، ')}`).slice(0, 160), category: o.cat,
       city: p.city || null, country: 'المغرب', amount: price, contribution: p.transaction === 'partnership' ? PJ_FUND[0] : 'مستثمر واحد',
       phone: myAgencyPhone() || null, description: desc + (p.ref ? `\n🔖 المرجع: ${p.ref}` : ''), owner_name: myAgencyName(), files };
     if (S.role === 'admin') body.status = 'approved';
     await rq('/rest/v1/w777_projects', 'POST', body, 'return=minimal');
+    return hasPdf ? 'pdf' : 'ok';
   }
   async function pjPropsView(head) {
     const me = window.W777_SYNC.uid();
@@ -12376,13 +12464,20 @@
         <span class="grow"><b>${esc(p.title || typeAr(p.type))}</b><small class="muted">${esc(p.ref || '')} · ${esc([p.district, p.city].filter(Boolean).join('، '))} · ${esc(priceText(p))}</small>
         <span class="pjp-why">${o.why.map(w => `<span class="chip">${esc(w)}</span>`).join('')}<span class="chip gold">${esc(o.cat)}</span></span></span></label>`;
     const last = (() => { try { return JSON.parse(sessionStorage.w777_pj_last || 'null'); } catch (e) { return null; } })();
+    const refs = pjRefs(), byRef = new Map(S.props.filter(pjRefOf).map(p => [pjRefOf(p), p]));
+    const rowBy = new Map(); mine.forEach(r => (r.files || []).filter(f => f.t === 'prop').forEach(f => rowBy.set(f.id, r)));
+    const stOf = n => { const p = byRef.get(n); if (!p) return 'miss'; if (isPriv(p)) return 'priv'; const r = rowBy.get(p.id); return r ? ((r.files || []).some(f => f.t === 'pdf') ? 'pdf' : 'on') : 'wait'; };
+    const sts = refs.map(stOf), cnt = k => sts.filter(x => k.includes(x)).length;
+    const ST_IC = { pdf: '✅', on: '☑️', wait: '⏳', priv: '🔒', miss: '❓' }, ST_T = { pdf: 'فـ«عرض المشاريع» بملف PDF', on: 'فـ«عرض المشاريع» (الـPDF كيتصاوب)', wait: 'كيتسنى الإضافة', priv: '«خاص بيا» — ما كيتزادش', miss: 'ما لقيتوش فعقاراتك فهاد الجهاز' };
     const refBox = S.role === 'admin' ? `<div class="card card-pad pjr-card" style="margin-bottom:14px">
       <h3 class="section-title">📋 المشاريع اللي اخترتي (بالمراجع)</h3>
-      <p class="muted" style="margin:0 0 8px">هادو كيتزادو بوحدهم لـ«عرض المشاريع» بصورة وحدة وزر العقار. لصق مراجع جداد (W777-0123 ولا غير 0123)، كل واحد فسطر ولا بفاصلة.</p>
-      <div class="pjr-list">${pjRefs().map(n => `<span class="chip">W777-${n.padStart(4, '0')}</span>`).join('')}</div>
+      <div class="pjr-sum"><b>${fmt(refs.length)} مرجع</b><span>✅ ${fmt(cnt(['pdf', 'on']))} تزادو</span><span>📄 ${fmt(cnt(['pdf']))} بملف PDF</span><span>⏳ ${fmt(cnt(['wait']))} باقيين</span>${cnt(['priv']) ? `<span>🔒 ${fmt(cnt(['priv']))} خاص</span>` : ''}${cnt(['miss']) ? `<span>❓ ${fmt(cnt(['miss']))} ما لقيتهمش</span>` : ''}</div>
+      <p class="muted" style="margin:0 0 8px">هادو كيتزادو بوحدهم لـ«عرض المشاريع»: صورة وحدة، زر العقار، و<b>ملف PDF «فرصة استثمارية»</b> للمستثمر. ✕ كتحيد المرجع من اللائحة. لصق مراجع جداد (W777-0123 ولا غير 0123)، كل واحد فسطر ولا بفاصلة.</p>
+      <div class="pjr-list">${refs.map((n, i) => { const p = byRef.get(n), r = `W777-${n.padStart(4, '0')}`; return `<span class="chip pjr-chip pjr-${sts[i]}" title="${esc(ST_T[sts[i]])}">${p ? `<a href="#/property/${encodeURIComponent(p.id)}">${ST_IC[sts[i]]} ${r}</a>` : `${ST_IC[sts[i]]} ${r}`}<button type="button" class="pjr-x" data-pjrx="${n}" aria-label="حيّد ${r}">✕</button></span>`; }).join('')}</div>
       <textarea id="pjr-in" rows="2" placeholder="0123, 0456…" style="width:100%;margin-top:8px"></textarea>
       <div class="btn-row" style="margin-top:8px"><button class="btn gold" id="pjr-go">➕ زيدهم دابا</button></div>
-      ${last ? `<p class="muted pjr-last" style="font-size:13px;margin:8px 0 0">${last.added.length ? `✅ تزادو ${fmt(last.added.length)}. ` : ''}${last.had.length ? `☑️ ${fmt(last.had.length)} كانو أصلاً. ` : ''}${last.priv.length ? `🔒 «خاص بيا» ما تزادوش: ${esc(last.priv.join('، '))}. ` : ''}${last.missing.length ? `❓ ما لقيتهمش فعقاراتك فهاد الجهاز: ${esc(last.missing.join('، '))}.` : ''}</p>` : ''}</div>` : '';
+      ${last ? `<p class="muted pjr-last" style="font-size:13px;margin:8px 0 0">${last.added.length ? `✅ تزادو ${fmt(last.added.length)}. ` : ''}${last.had.length ? `☑️ ${fmt(last.had.length)} كانو أصلاً. ` : ''}${last.priv.length ? `🔒 «خاص بيا» ما تزادوش: ${esc(last.priv.join('، '))}. ` : ''}${last.missing.length ? `❓ ما لقيتهمش فعقاراتك فهاد الجهاز: ${esc(last.missing.join('، '))}.` : ''}</p>` : ''}
+      ${cnt(['wait', 'on']) ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">⏳ خلّي هاد الصفحة محلولة: كل مشروع كياخد شي دقيقة (الصور + الـPDF)، وإلا سدّيتيها كيكمّل المرة الجاية.</p>` : ''}</div>` : '';
     main().innerHTML = head + refBox + `<div class="card card-pad pjp-card">
       <h3 class="section-title">🔍 الفرص الاستثمارية فعقاراتك</h3>
       <p class="muted" style="margin:0 0 8px">قلّبت فـ${fmt(avail.length)} عقار متاح: لقيت <b>${fmt(good.length)}</b> فرصة زوينة${maybe.length ? ` و${fmt(maybe.length)} ممكنة` : ''}. المقاهي، المطاعم، الفنادق، العمارات، الأراضي ديال المشاريع، الضيعات والمستودعات كيتحسبو؛ الشقق والفيلات العادية لا.
@@ -12392,10 +12487,17 @@
       ${cands.length ? `<div class="btn-row" style="margin-top:12px"><button class="btn gold" id="pjp-go">🚀 <span>أضف المختارين للعرض</span> (<b id="pjp-n">${fmt(good.length)}</b>)</button></div>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0">${S.role === 'admin' ? '✅ المدير: كيتنشرو مباشرة.' : '🛡️ كيمشيو لمكتب الوسيط للمراجعة قبل ما يبانو.'}</p>` : ''}</div>`;
     hydrateThumbs(main());
+    $$('[data-pjrx]').forEach(b => b.onclick = async () => {
+      const n = b.dataset.pjrx, r = `W777-${n.padStart(4, '0')}`, p = byRef.get(n), row = p && rowBy.get(p.id);
+      if (!await confirmBox(`تحيد ${r} من اللائحة؟${row ? ' (المشروع ديالو كيبقى فـ«عرض المشاريع» — تقدر تمسحو من تما)' : ''}`, 'حيّد', false)) return;
+      localStorage.w777_pj_refs_off = JSON.stringify([...new Set(pjRefsOff().concat([n]))]);
+      localStorage.w777_pj_refs = JSON.stringify(pjRefsMine().filter(x => pjNum(x) !== n));
+      toast(`✓ تحيّد ${r}`); route();
+    });
     const rg = $('#pjr-go');
     if (rg) rg.onclick = async () => {
       const add = ($('#pjr-in').value.replace(/W\s*777\s*[-–]?/gi, ' ').match(/\d{1,6}/g) || []).map(pjNum).filter(Boolean);
-      if (add.length) localStorage.w777_pj_refs = JSON.stringify([...new Set(pjRefsMine().concat(add))]);
+      if (add.length) { localStorage.w777_pj_refs = JSON.stringify([...new Set(pjRefsMine().concat(add))]); localStorage.w777_pj_refs_off = JSON.stringify(pjRefsOff().filter(x => !add.includes(x))); }
       rg.disabled = true; rg.textContent = '⏳ جاري الإضافة…';
       const sk = pjSkip().filter(id => !S.props.some(p => p.id === id && add.includes(pjRefOf(p)))); localStorage.w777_pj_skip = JSON.stringify(sk);
       await pjAutoAdd(true); route();
@@ -12423,7 +12525,7 @@
     const tab = pickTab(tabs, parts[1] || '', '');
     const head = secHead('🚀', 'عرض المشاريع والتمويل', 'نشر المشروع العقاري ديالك باش تلقى المموّل ولا الشريك. كل مشروع كيبان للجميع غير من بعد موافقة مكتب الوسيط 777.', tabs, tab, 'projects');
     if (tab === 'new') return pjForm(head, query.id);
-    if (tab === 'props') { if (admin) setTimeout(() => pjAutoAdd().then(n => { if (!n && $('.pjr-card') && sessionStorage.w777_pj_last && !$('.pjr-last')) route(); }), 800); return pjPropsView(head); }
+    if (tab === 'props') { if (admin) setTimeout(() => pjAutoAdd().then(n => { if (!n && $('.pjr-card') && sessionStorage.w777_pj_last && !$('.pjr-last') && /^#\/projects\/props/.test(location.hash)) route(); }), 800); return pjPropsView(head); }
     let rows;
     try {
       const filter = tab === 'mine' ? `owner=eq.${me}` : tab === 'review' ? 'status=in.(pending,rejected)' : 'status=eq.approved';
@@ -12435,14 +12537,14 @@
         const owner = r.owner === me;
         const msg = `السلام عليكم، شفت المشروع «${r.title}» (${refOf('PJ', r.id)}) فتطبيق مجموعة الوسيط وبغيت نعرف أكثر.`;
         const contact = r.phone || W777_OFFICE;
-        const cover = (r.files || []).find(f => f.t === 'photo'), cnt = pjCount(r), nPh = (r.files || []).filter(f => f.t === 'photo').length;
+        const cover = (r.files || []).find(f => f.t === 'photo'), cnt = pjCount(r), nPh = (r.files || []).filter(f => f.t === 'photo').length, pdf0 = (r.files || []).find(f => f.t === 'pdf' && f.p);
         const pl = (r.files || []).find(f => f.t === 'prop'), plHref = pl ? (owner ? `#/property/${encodeURIComponent(pl.id)}` : `#/agencies/p/${r.owner}/${encodeURIComponent(pl.id)}`) : '';
         return `<div class="card card-pad pj-card">
           ${cover ? `<button type="button" class="pj-cover" data-files="${r.id}"><img data-pjimg="${esc(cover.p)}" alt="">${cnt.length ? `<span>${cnt.map(([t, n]) => PJ_T[t][0] + ' ' + n).join(' · ')}</span>` : ''}</button>`
             : (() => { const ci = pjCityImg(r.city), tag = owner ? 'a' : plHref ? 'a' : cnt.length ? 'button' : 'div';
                 const at = owner ? `href="#/projects/new?id=${r.id}"` : plHref ? `href="${plHref}"` : cnt.length ? `type="button" data-files="${r.id}"` : '';
                 return `<${tag} ${at} class="pj-cover ${ci ? 'pj-city' : 'pj-noimg'}"><img src="${ci ? ci.src : 'icons/hub/svc-projects.webp?v=14'}" alt="">${ci ? `<em class="pj-city-tag">📍 ${esc(ci.name)}</em>` : ''}<span>${owner ? '📷 زيد صورة المشروع' : ci ? '📷 صورة المدينة' : '📷 بلا صورة'}</span></${tag}>`; })()}
-          ${nPh || plHref ? `<div class="btn-row pj-pics">${nPh ? `<button type="button" class="btn sm gold" data-files="${r.id}">📸 الصور (${fmt(nPh)})</button>` : ''}${plHref ? `<a class="btn sm" href="${plHref}">🏠 العقار وجميع صوره${pl.ref ? ` <small dir="ltr">${esc(pl.ref)}</small>` : ''}</a>` : ''}</div>` : ''}
+          ${nPh || plHref || pdf0 ? `<div class="btn-row pj-pics">${pdf0 ? `<button type="button" class="btn sm pj-pdf" data-pjpdf="${esc(pdf0.p)}">📄 ملف المستثمر (PDF)</button>` : ''}${nPh ? `<button type="button" class="btn sm gold" data-files="${r.id}">📸 الصور (${fmt(nPh)})</button>` : ''}${plHref ? `<a class="btn sm" href="${plHref}">🏠 العقار وجميع صوره${pl.ref ? ` <small dir="ltr">${esc(pl.ref)}</small>` : ''}</a>` : ''}</div>` : ''}
           <div class="btn-row" style="justify-content:space-between"><span class="badge gold">${esc(r.category || 'مشروع')}</span><span class="badge" dir="ltr">${refOf('PJ', r.id)}</span></div>
           <h3>${esc(r.title)}</h3>
           <div class="muted">📍 ${esc([r.city, r.country].filter(Boolean).join('، ') || '—')} · 👤 ${esc(r.owner_name || '—')}</div>
@@ -12462,6 +12564,8 @@
       }).join('') || (tab === 'mine' ? emptyCard('📁', 'مازال ما نشرتي حتى مشروع', '<a class="btn gold" href="#/projects/new">➕ نشر مشروع</a>')
         : tab === 'review' ? emptyCard('🛡️', 'ما كاين حتى مشروع فانتظار المراجعة', '') : emptyCard('🚀', 'مازال ما كاين حتى مشروع منشور', 'كن الأول! <a class="btn gold" href="#/projects/new">➕ نشر مشروع</a>'))}</div>`;
     $$('[data-files]').forEach(b => b.onclick = () => pjFilesModal(rows.find(r => r.id === b.dataset.files)));
+    // الـPDF: النافذة كتتحل من الضغطة (باش ما يمنعهاش المتصفح) والرابط الموقّع كيجي من بعد
+    $$('[data-pjpdf]').forEach(b => b.onclick = () => { const w = window.open('', '_blank'); pjSign([b.dataset.pjpdf]).then(u => { const x = u[b.dataset.pjpdf]; if (!x) throw new Error('url'); if (w) w.location.href = x; else location.href = x; }).catch(e => { if (w) w.close(); toast('تعذر فتح الملف: ' + e.message, 4000); }); });
     if (admin && (tab === '' || tab === 'mine')) setTimeout(pjAutoAdd, 800);
     const covers = $$('[data-pjimg]');
     if (covers.length) pjSign(covers.map(i => i.dataset.pjimg)).then(u => covers.forEach(i => { i.src = u[i.dataset.pjimg]; })).catch(() => {});
@@ -16398,6 +16502,7 @@
   // 🆕 v244: «✓ تحدّث التطبيق — شوف الجديد» مرة وحدة لكل نسخة (غير ملي كانت نسخة قبلها فهاد الجهاز) + تاريخ آخر تحديث
   const WHATS_NEW = {
     v372: ['📋 «عرض المشاريع»: غير المشاريع اللي اخترتي بالمراجع كيتزادو أوتوماتيكيا (26 مرجع) + خانة باش تزيد مراجع جداد'],
+    v373: ['💼 كل مشروع فـ«عرض المشاريع» عندو ملف PDF «فرصة استثمارية» للمستثمر (الصور، الأرقام، كيفاش تستثمر)', '📋 المراجع: العدد فوق الخانات، ✕ باش تحيد مرجع، والناقصين كيتكمّلو بوحدهم'],
     v371: ['🏞️ المشروع بلا صورة ← صورة حقيقية ديال المدينة (إفران)', '🤖 الفرص الاستثمارية من عقاراتك كتزاد بوحدها لـ«عرض المشاريع» (المدير)'],
     v370: ['🏢 «عرض المشاريع» ← «من عقاراتي»: التطبيق كيلقى الفرص الاستثمارية فعقاراتك (مقهى، فندق، عمارة، أرض لمشروع…) وكينشرهم بضغطة', '📸 كل مشروع بالتصويرة ديالو + زر «الصور» و«العقار وجميع صوره»'],
     v369: ['📂 «تحميل» فـSafari: الشرح باش تختار الدوسي بيدك (Réglages ← Demander، ولا كليك يمين ← Enregistrer l’image sous…)'],
